@@ -299,7 +299,8 @@ function CLASS.On(self, data)
 
     if cfg.mat then
 		for k, v in pairs(cfg.mat) do
-        	self:SetSubMaterial(self:GetSubMaterialIdByName(k), v)
+			local id = self:GetSubMaterialIdByName(k)
+			if id then self:SetSubMaterial(id, v) end
 		end
     end
 
@@ -350,7 +351,7 @@ function CLASS.On(self, data)
         end
     end )
 
-    self.CurAppearance = appearance
+    self.CurAppearance = Appearance
 end
 
 function CLASS.Guilt(self, victim)

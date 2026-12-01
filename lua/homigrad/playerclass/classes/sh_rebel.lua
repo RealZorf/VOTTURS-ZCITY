@@ -137,14 +137,18 @@ local rebel_subclasses = {
     default = {
         give_fn = function(ply)
             local wep1 = ply:Give(primary_weapons[math.random(#primary_weapons)])
-            ply:GiveAmmo(wep1:GetMaxClip1() * 3, wep1:GetPrimaryAmmoType(), true)
+            if IsValid(wep1) then
+                ply:GiveAmmo(wep1:GetMaxClip1() * 3, wep1:GetPrimaryAmmoType(), true)
 
-            if isfunction(primary_attachments[wep1:GetClass()]) then
-                primary_attachments[wep1:GetClass()](ply, wep1)
+                if isfunction(primary_attachments[wep1:GetClass()]) then
+                    primary_attachments[wep1:GetClass()](ply, wep1)
+                end
             end
 
             local wep2 = ply:Give(secondary_weapons[math.random(#secondary_weapons)])
-            ply:GiveAmmo(wep2:GetMaxClip1() * 3, wep2:GetPrimaryAmmoType(), true)
+            if IsValid(wep2) then
+                ply:GiveAmmo(wep2:GetMaxClip1() * 3, wep2:GetPrimaryAmmoType(), true)
+            end
 
             local wep_g = ply:Give("weapon_hg_hl2nade_tpik")
             if wep_g then wep_g.count = 1 end
@@ -155,8 +159,10 @@ local rebel_subclasses = {
         give_fn = function(ply)
             ply:Give("weapon_bandage_sh")
             local bbag = ply:Give("weapon_bloodbag")
-            bbag.bloodtype = "o-"
-            bbag.modeValues[1] = 1
+            if IsValid(bbag) then
+                bbag.bloodtype = "o-"
+                bbag.modeValues[1] = 1
+            end
             ply:Give("weapon_medkit_sh")
             ply:Give("weapon_mannitol")
             ply:Give("weapon_morphine")
@@ -168,21 +174,28 @@ local rebel_subclasses = {
             ply:Give("weapon_adrenaline")
 
             local wep1 = ply:Give(primary_weapons[math.random(#primary_weapons)])
-            ply:GiveAmmo(wep1:GetMaxClip1() * 3, wep1:GetPrimaryAmmoType(), true)
-            --hg.AddAttachmentForce(ply, wep1, "ent_att_laser2")
+            if IsValid(wep1) then
+                ply:GiveAmmo(wep1:GetMaxClip1() * 3, wep1:GetPrimaryAmmoType(), true)
+            end
 
             local wep2 = ply:Give(secondary_weapons[math.random(#secondary_weapons)])
-            ply:GiveAmmo(wep2:GetMaxClip1() * 3, wep2:GetPrimaryAmmoType(), true)
+            if IsValid(wep2) then
+                ply:GiveAmmo(wep2:GetMaxClip1() * 3, wep2:GetPrimaryAmmoType(), true)
+            end
         end
     },
 
     sniper = {
         give_fn = function(ply)
             local wep1 = ply:Give("weapon_hg_crossbow")
-            ply:GiveAmmo(wep1:GetMaxClip1() * 10, wep1:GetPrimaryAmmoType(), true)
+            if IsValid(wep1) then
+                ply:GiveAmmo(wep1:GetMaxClip1() * 10, wep1:GetPrimaryAmmoType(), true)
+            end
 
             local wep2 = ply:Give("weapon_revolver357")
-            ply:GiveAmmo(wep2:GetMaxClip1() * 3, wep2:GetPrimaryAmmoType(), true)
+            if IsValid(wep2) then
+                ply:GiveAmmo(wep2:GetMaxClip1() * 3, wep2:GetPrimaryAmmoType(), true)
+            end
         end
     },
 
@@ -195,7 +208,9 @@ local rebel_subclasses = {
             ply:Give("weapon_hg_pipebomb_tpik")
 
             local wep = ply:Give("weapon_revolver357")
-            ply:GiveAmmo(wep:GetMaxClip1() * 3, wep:GetPrimaryAmmoType(), true)
+            if IsValid(wep) then
+                ply:GiveAmmo(wep:GetMaxClip1() * 3, wep:GetPrimaryAmmoType(), true)
+            end
         end
     }
 }
@@ -238,7 +253,7 @@ function CLASS.On(self, data)
     end
 
     self:SetPlayerColor(Color(13,101,5):ToVector())
-    self:SetModel(rebel_models[mdl_key])
+    self:SetModel(rebel_models[mdl_key] or rebel_models["Male 07"])
     self:SetSubMaterial()
     self:SetNetVar("Accessories", "")
 

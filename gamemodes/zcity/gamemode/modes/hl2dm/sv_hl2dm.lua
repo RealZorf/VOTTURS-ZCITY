@@ -4,6 +4,7 @@ MODE.PrintName = "Half-Life 2 Deathmatch"
 MODE.Chance = 0.05
 
 MODE.LootSpawn = false
+MODE.SkipSpawnAppearance = true
 
 function MODE:ClearPlayerRoles() --Thanks to the deck!!
     for _, ply in player.Iterator() do
@@ -52,14 +53,19 @@ function MODE:GiveEquipment()
 		local snipersC = 1
 		local snipersR = 1
 
-		local players_alive = zb:CheckPlaying(true)
+		local players_alive = zb:CheckPlaying()
 		local leader = false
 		for _, ply in RandomPairs(players_alive) do
+			if not IsValid(ply) then continue end
+
 			ply:SetSuppressPickupNotices(true)
 			ply.noSound = true
+			ply.subClass = nil
+			ply.leader = nil
+			ply:SetNWString("PlayerRole", "")
 
-			local hands = ply:Give("weapon_hands_sh")
-			ply:SelectWeapon(hands)
+			ply:Give("weapon_hands_sh")
+			ply:SelectWeapon("weapon_hands_sh")
 
 			if ply:Team() == 1 then
 				if elites > 0 and not ply.subClass then
@@ -107,14 +113,15 @@ function MODE:GiveEquipment()
 				end
 			end
 			
-			local inv = ply:GetNetVar("Inventory",{})
-			inv["Weapons"]["hg_sling"] = true
-			ply:SetNetVar("Inventory",inv)
+			local inv = ply:GetNetVar("Inventory") or {}
+			inv.Weapons = inv.Weapons or {}
+			inv.Weapons.hg_sling = true
+			ply:SetNetVar("Inventory", inv)
 
 			ply:SetPlayerClass(ply:Team() == 1 and "Combine" or "Rebel")
 
-			timer.Simple(0.1,function()
-				ply.noSound = false
+			timer.Simple(0.1, function()
+				if IsValid(ply) then ply.noSound = false end
 			end)
 
 			ply:SetSuppressPickupNotices(false)
