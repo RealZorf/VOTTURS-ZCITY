@@ -396,54 +396,58 @@ hook.Add( "PlayerInitialSpawn","ZB_GuiltSQL", function( ply )
     ply.GuiltKarmaLoaded = false
     local name = ply:Name()
 	local steamID64 = ply:SteamID64()
-
-    --if not zb.GuiltSQL.Active then
-    --    zb.GuiltSQL.PlayerInstances[steamID64] = {}
-    --    return
-    --end 
+	local revision = ply.GuiltKarmaRevision or 0
 
 	local query = mysql:Select("zb_guilt")
 		query:Select("value")
 		query:Where("steamid", steamID64)
 		query:Callback(function(result)
 			if not IsValid(ply) then return end
-			if (IsValid(ply) and istable(result) and #result > 0 and result[1].value ~= nil) then
+			if (ply.GuiltKarmaRevision or 0) ~= revision then
+				if not (istable(result) and #result > 0) then
+					local amount = tonumber(ply.Karma) or cfg().DefaultKarma
+					local insertQuery = mysql:Insert("zb_guilt")
+						insertQuery:Insert("steamid", steamID64)
+						insertQuery:Insert("steam_name", name)
+						insertQuery:Insert("value", amount)
+					insertQuery:Execute()
+
+					zb.GuiltSQL.PlayerInstances[steamID64] = zb.GuiltSQL.PlayerInstances[steamID64] or {}
+					zb.GuiltSQL.PlayerInstances[steamID64].value = amount
+				end
+			elseif istable(result) and #result > 0 and result[1].value ~= nil then
 				local updateQuery = mysql:Update("zb_guilt")
 					updateQuery:Update("steam_name", name)
 					updateQuery:Where("steamid", steamID64)
 				updateQuery:Execute()
 
 				zb.GuiltSQL.PlayerInstances[steamID64] = {}
+				zb.GuiltSQL.PlayerInstances[steamID64].value = tonumber(result[1].value)
 
-                zb.GuiltSQL.PlayerInstances[steamID64].value = tonumber(result[1].value)
+				ply.Karma = ply:guilt_GetValue()
+				ply:SetNetVar("Karma", ply.Karma)
 
-                ply.Karma = ply:guilt_GetValue()
-                ply:SetNetVar("Karma", ply.Karma)
-
-                if zb.GuiltSQL.PlayerInstances[steamID64].value < 0 then
-                    -- Finish the existing join reset before pending decisions are applied.
-                    if IsBanImmune(ply) then SyncKarmaRuntime(ply, cfg().BanResetKarma)
-                    else EnforceLowKarma(ply, cfg().BanResetKarma) end
-                end
+				if zb.GuiltSQL.PlayerInstances[steamID64].value < 0 then
+					if IsBanImmune(ply) then SyncKarmaRuntime(ply, cfg().BanResetKarma)
+					else EnforceLowKarma(ply, cfg().BanResetKarma) end
+				end
 			else
+				local amount = cfg().DefaultKarma
 				local insertQuery = mysql:Insert("zb_guilt")
 					insertQuery:Insert("steamid", steamID64)
 					insertQuery:Insert("steam_name", name)
-					insertQuery:Insert("value", cfg().DefaultKarma)
+					insertQuery:Insert("value", amount)
 				insertQuery:Execute()
 
 				zb.GuiltSQL.PlayerInstances[steamID64] = {}
+				zb.GuiltSQL.PlayerInstances[steamID64].value = amount
 
-				zb.GuiltSQL.PlayerInstances[steamID64].value = cfg().DefaultKarma
-
-                ply.Karma = ply:guilt_GetValue()
-                ply:SetNetVar("Karma",ply.Karma)
+				ply.Karma = amount
+				ply:SetNetVar("Karma", amount)
 			end
 
-            if IsValid(ply) then
-                ply.GuiltKarmaLoaded = true
-                hook.Run("ZB_KarmaLoaded", ply)
-            end
+			ply.GuiltKarmaLoaded = true
+			hook.Run("ZB_KarmaLoaded", ply)
 		end)
 	query:Execute()
 
@@ -520,6 +524,7 @@ end
 function zb.SetPlayerKarma(ply, amount, persist)
     if not IsValid(ply) or not ply:IsPlayer() then return false end
 
+    ply.GuiltKarmaRevision = (ply.GuiltKarmaRevision or 0) + 1
     amount = math.Clamp(tonumber(amount) or 0, cfg().MinKarma, GetPlayerKarmaCap(ply))
     SyncKarmaRuntime(ply, amount)
     if EnforceLowKarma(ply) then return true end
