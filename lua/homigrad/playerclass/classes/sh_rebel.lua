@@ -151,7 +151,7 @@ local rebel_subclasses = {
             end
 
             local wep_g = ply:Give("weapon_hg_hl2nade_tpik")
-            if wep_g then wep_g.count = 1 end
+            if IsValid(wep_g) then wep_g.count = 1 end
         end
     },
 
@@ -313,7 +313,7 @@ end
 function CLASS.GiveEquipment(self, subClass)
     local ply = self
     local flashlight = self:Give("hg_flashlight")
-    flashlight:Use(self)
+    if IsValid(flashlight) then flashlight:Use(self) end
 
     giveSubClassLoadout(ply, subClass or "default")
 end
