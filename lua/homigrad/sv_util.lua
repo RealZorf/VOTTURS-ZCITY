@@ -397,6 +397,33 @@ end)
 
 SetGlobalBool("FullRealismMode",true)
 
+local function isStrayBullseye(bull)
+	local ply = bull.ply
+	local rag = bull.rag
+
+	if rag ~= nil then
+		return not IsValid(rag) or rag.bull ~= bull
+	end
+
+	if ply == nil then return false end
+	if not IsValid(ply) or not ply:IsPlayer() then return true end
+	if not ply:Alive() then return true end
+	return ply.bull ~= bull
+end
+
+timer.Create("ZC_StrayBullseyeCleanup", 2, 0, function()
+	for _, bull in ipairs(ents.FindByClass("npc_bullseye")) do
+		if IsValid(bull) and isStrayBullseye(bull) then
+			bull:Remove()
+		end
+	end
+end)
+
+hook.Add("PlayerDisconnected", "ZC_RemoveBullseye", function(ply)
+	if IsValid(ply.bull) then ply.bull:Remove() end
+	ply.bull = nil
+end)
+
 hook.Add("Player_Death","notarget_removebull",function(ply)
 	if IsValid(ply.bull) then
 		ply.bull:Remove()

@@ -604,6 +604,8 @@ hg.ConVars = hg.ConVars or {}
 		if IsValid(ply) and ply:Alive() and not IsValid(ply.bull) and SERVER then
 			timer.Simple(1, function()
 				if not IsValid(ply) or not ply:Alive() then return end
+				if IsValid(ply.bull) then return end
+				if IsValid(ply.FakeRagdoll) then return end
 				ply.bull = ents.Create("npc_bullseye")
 				local bull = ply.bull
 				local bon = ply:LookupBone("ValveBiped.Bip01_Head1")
@@ -616,10 +618,11 @@ hg.ConVars = hg.ConVars or {}
 				bull:SetKeyValue("targetname", "Bullseye")
 				bull:SetParent(ply, ply:LookupBone("ValveBiped.Bip01_Head1"))
 				bull:SetKeyValue("health", "9999")
-				bull:SetKeyValue("spawnflags", "256")
+				bull:SetKeyValue("spawnflags", tostring(256 + 65536)) -- 65536 = SF_BULLSEYE_NONSOLID
 				bull:Spawn()
 				bull:Activate()
 				bull:SetNotSolid(true)
+				bull:SetCollisionGroup(COLLISION_GROUP_IN_VEHICLE)
 				--bull:SetSolidFlags(FSOLID_TRIGGER)
 				--bull:SetCollisionGroup(COLLISION_GROUP_PLAYER)
 

@@ -195,10 +195,11 @@ function hg.Ragdoll_Create(ply)
 	bull:SetKeyValue( "targetname", "Bullseye" )
 	--bull:SetParent(ragdoll, ragdoll:LookupAttachment("eyes"))
 	bull:SetKeyValue( "health","9999" )
-	bull:SetKeyValue( "spawnflags","256" )
+	bull:SetKeyValue( "spawnflags", tostring(256 + 65536) ) -- 65536 = SF_BULLSEYE_NONSOLID
 	bull:Spawn()
 	bull:Activate()
 	bull:SetNotSolid(true)
+	bull:SetCollisionGroup(COLLISION_GROUP_IN_VEHICLE)
 	
 	--bull:SetCollisionBoundsWS(-Vector(5,5,5),Vector(5,5,5))
 	--bull:SetSurroundingBounds(-Vector(50,50,50),Vector(50,50,50))
