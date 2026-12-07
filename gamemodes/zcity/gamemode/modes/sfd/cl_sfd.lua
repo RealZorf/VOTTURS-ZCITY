@@ -3,15 +3,10 @@ MODE.name = "superfighters"
 
 local MODE = MODE
 
-local radius = nil
-local mapsize = 7500
--- MODE.MapSize = mapsize
-
 StartTime = StartTime or 0
 
 zb.ROUND_START = zb.ROUND_START or 0
 
-ZonePos = ZonePos or Vector(0,0,0)
 dmmusic = dmmusic or nil
 
 local roundend = false
@@ -69,7 +64,6 @@ net.Receive("supfight_start",function()
 	zb.RemoveFade()
 	
     StartTime = CurTime()
-	ZonePos = net.ReadVector()
     --surface.PlaySound("snd_jack_hmcd_deathmatch.mp3")
 end)
 
@@ -79,20 +73,43 @@ local fighter = {
     color1 = Color(0,120,190)
 }
 
---local zonemodel = ClientsideModel("models/hunter/misc/sphere375x375.mdl",RENDERGROUP_TRANSLUCENT)
---zonemodel:SetNoDraw(true)
---zonemodel:SetMaterial("hmcd_dmzone")
-
 local mat = Material("hmcd_dmzone")
 
-local mapsize = 7500
-
 function MODE:PostDrawTranslucentRenderables(bDepth, bSkybox, isDraw3DSkybox)
-	if(!bSkybox and !isDraw3DSkybox)then
-		--render.SetMaterial(mat)
-		--render.DrawSphere( ZonePos, -(mapsize * math.max(( (zb.ROUND_START + 300) - CurTime()) / 300,0.025)), 60, 60, color_white )
+	if bDepth or bSkybox or isDraw3DSkybox or zb.ROUND_STATE ~= 1 then return end
+	local zone = GetNetVar(self.ZoneNetVar)
+	if not zone then return end
+
+	render.SetMaterial(mat)
+	render.DrawSphere(zone.center, -self.GetZoneRadius(zone, CurTime()), 60, 48, color_white)
+end
+
+local zoneWarningColor = Color(173, 0, 0)
+
+local function drawLocalHealth(ply)
+	if not IsValid(ply) or not ply:Alive() or ply:Team() == TEAM_SPECTATOR or zb.ROUND_STATE == 3 then return end
+
+	local maxHealth = math.max(ply:GetMaxHealth(), 1)
+	local health = math.max(ply:Health(), 0)
+	local fraction = math.Clamp(health / maxHealth, 0, 1)
+	local x, y = math.floor(ScrW() * 0.04), math.floor(ScrH() * 0.89)
+	local width = math.Clamp(math.floor(ScrW() * 0.17), 144, 288)
+	local height = math.max(8, math.floor(ScrH() * 0.012))
+
+	draw.SimpleText(("HP  %d / %d"):format(health, maxHealth), "ZB_HomicideMedium", x, y - 4,
+		color_white, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
+	surface.SetDrawColor(0, 0, 0, 210)
+	surface.DrawRect(x - 2, y - 2, width + 4, height + 4)
+	surface.SetDrawColor(255 * (1 - fraction), 225 * fraction, 45, 255)
+	surface.DrawRect(x, y, math.floor(width * fraction), height)
+
+	if zb.ROUND_STATE ~= 1 then return end
+	local zone = GetNetVar(MODE.ZoneNetVar)
+	local now = CurTime()
+	if zone and MODE.IsOutsideZone(ply, zone, MODE.GetZoneRadius(zone, now)) then
+		local message = now >= zone.startsAt and "OUTSIDE ZONE"
+		draw.SimpleText(message, "ZB_HomicideMedium", x, y + height + 6, zoneWarningColor, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
 	end
-	--zonemodel:DrawModel()
 end
 
 function MODE:RenderScreenspaceEffects()
@@ -106,6 +123,8 @@ function MODE:RenderScreenspaceEffects()
 end
 
 function MODE:HUDPaint()
+	drawLocalHealth(LocalPlayer())
+
 	if zb.ROUND_START + 5 > CurTime() then
 		draw.SimpleText( string.FormattedTime(zb.ROUND_START + 5 - CurTime(), "%02i:%02i:%02i"	), "ZB_HomicideMedium", sw * 0.5, sh * 0.75, Color(255,55,55), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 	else
@@ -192,8 +211,6 @@ net.Receive("supfight_end",function()
 	
 	roundend = CurTime()
 
-	hook.Remove("Think", "ZoneSoundThink")
-	
 	if(MODE.SoundStation and MODE.SoundStation:IsValid())then
 		MODE.SoundStation:Stop()
 		

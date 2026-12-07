@@ -11,12 +11,39 @@ MODE.DisableDismemberment = true
 MODE.GuiltDisabled = true
 MODE.Chance = 0.04
 
-local radius = nil
-local mapsize = 7500
--- MODE.MapSize = mapsize
+local zoneDamage = 5
 
 util.AddNetworkString("supfight_start")
 util.AddNetworkString("supfight_end")
+
+local function makeCombatZone(positions)
+	if #positions == 0 then return end
+
+	local average = Vector()
+	for _, pos in ipairs(positions) do
+		average:Add(pos)
+	end
+	average:Div(#positions)
+
+	local center, closest
+	for _, pos in ipairs(positions) do
+		local distance = pos:DistToSqr(average)
+		if not closest or distance < closest then
+			center, closest = pos, distance
+		end
+	end
+
+	local radiusSqr = 0
+	for _, pos in ipairs(positions) do
+		radiusSqr = math.max(radiusSqr, pos:DistToSqr(center))
+	end
+
+	return {
+		center = center,
+		radius = math.sqrt(radiusSqr) + 2048,
+		startsAt = CurTime() + MODE.ZoneGracePeriod
+	}
+end
 
 function MODE:CanLaunch()
     return true
@@ -34,11 +61,7 @@ function MODE:Intermission()
 		ply:SetupTeam(0)
 	end
 
-	local rndpoints = zb.GetMapPoints("RandomSpawns")
-	zonepoint = table.Random(rndpoints)
-
 	net.Start("supfight_start")
-		net.WriteVector(zonepoint.pos)
 	net.Broadcast()
 end
 
@@ -57,8 +80,10 @@ function MODE:ShouldRoundEnd()
 end
 
 function MODE:RoundStart()
+	local spawnPositions = {}
 	for _, ply in player.Iterator() do
-		if not ply:Alive() then continue end
+		if not ply:Alive() or ply:Team() == TEAM_SPECTATOR then continue end
+		spawnPositions[#spawnPositions + 1] = ply:GetPos()
 		ply:SetSuppressPickupNotices(true)
 		ply.noSound = true
 		local hands = ply:Give("weapon_hands_sh")
@@ -83,6 +108,10 @@ function MODE:RoundStart()
 		ply:SetSuppressPickupNotices(false)
 		zb.GiveRole(ply, "Superfighter", Color(190,15,15))
 	end
+
+	local zone = makeCombatZone(spawnPositions)
+	self.nextZoneDamage = zone and zone.startsAt + 1 or nil
+	SetNetVar(self.ZoneNetVar, zone)
 end
 
 function MODE:GiveWeapons()
@@ -141,10 +170,29 @@ MODE.LootTable = {
 }
 
 function MODE:RoundThink()
-	if (self.nextBoxesThink or 0) < CurTime() then
-		self.nextBoxesThink = CurTime() + 2
+	local now = CurTime()
+	if (self.nextBoxesThink or 0) < now then
+		self.nextBoxesThink = now + 2
 
 		hook.Run("Boxes Think")
+	end
+
+	local zone = GetNetVar(self.ZoneNetVar)
+	if zb.ROUND_STATE ~= 1 or not zone or now < zone.startsAt or now < (self.nextZoneDamage or 0) then return end
+	self.nextZoneDamage = now + 1
+
+	local radius = self.GetZoneRadius(zone, now)
+	for _, ply in player.Iterator() do
+		if not ply:Alive() or ply:Team() == TEAM_SPECTATOR then continue end
+		if ply.organism and ply.organism.godmode then continue end
+		if not self.IsOutsideZone(ply, zone, radius) then continue end
+
+		local health = ply:Health() - zoneDamage
+		if health > 0 then
+			ply:SetHealth(health)
+		else
+			ply:Kill()
+		end
 	end
 end
 
@@ -155,6 +203,8 @@ function MODE:CanSpawn()
 end
 
 function MODE:EndRound()
+	SetNetVar(self.ZoneNetVar, nil)
+	self.nextZoneDamage = nil
 	timer.Simple(2,function()
 		net.Start("supfight_end")
 		local ent = zb:CheckAlive(true)[1]
