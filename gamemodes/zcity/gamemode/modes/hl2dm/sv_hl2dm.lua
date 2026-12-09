@@ -45,7 +45,10 @@ function MODE:GetPlySpawn(ply)
 end
 
 function MODE:GiveEquipment()
+	local roundData = self.saved
 	timer.Simple(0.1, function()
+		if CurrentRound() ~= self or self.saved ~= roundData or zb.ROUND_STATE ~= 0 then return end
+
 		local elites = 1
 		local medics = 1
 		local grenadiers = 1
@@ -57,6 +60,8 @@ function MODE:GiveEquipment()
 		local leader = false
 		for _, ply in RandomPairs(players_alive) do
 			if not IsValid(ply) then continue end
+			local teamId = ply:Team()
+			if teamId ~= 0 and teamId ~= 1 then continue end
 
 			ply:SetSuppressPickupNotices(true)
 			ply.noSound = true
@@ -67,7 +72,7 @@ function MODE:GiveEquipment()
 			ply:Give("weapon_hands_sh")
 			ply:SelectWeapon("weapon_hands_sh")
 
-			if ply:Team() == 1 then
+			if teamId == 1 then
 				if elites > 0 and not ply.subClass then
 					elites = elites - 1
 					ply.subClass = "elite"
@@ -118,13 +123,17 @@ function MODE:GiveEquipment()
 			inv.Weapons.hg_sling = true
 			ply:SetNetVar("Inventory", inv)
 
-			ply:SetPlayerClass(ply:Team() == 1 and "Combine" or "Rebel")
-
-			timer.Simple(0.1, function()
-				if IsValid(ply) then ply.noSound = false end
-			end)
+			local className = teamId == 1 and "Combine" or "Rebel"
+			local ok = pcall(ply.SetPlayerClass, ply, className)
 
 			ply:SetSuppressPickupNotices(false)
+			if ok then
+				timer.Simple(0.1, function()
+					if IsValid(ply) then ply.noSound = false end
+				end)
+			else
+				ply.noSound = false
+			end
 		end
 	end)
 end
