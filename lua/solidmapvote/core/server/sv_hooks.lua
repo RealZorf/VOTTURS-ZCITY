@@ -19,6 +19,16 @@ concommand.Add("smv_custom_rtv_enable", function(ply, cmd, args)
     PrintMessage(HUD_PRINTTALK, "[MapVote] Custom RTV has been " .. (newValue > 0 and "ENABLED" or "DISABLED") .. " by " .. adminName)
 end)
 
+concommand.Add("forcertv", function(ply)
+    if SolidMapVote.isOpen then return end
+    if IsValid(ply) and not SolidMapVote["Config"]["Force Vote Permission"](ply) then return end
+
+    local name = IsValid(ply) and ply:Nick() or "Server Console"
+    SolidMapVote.start()
+    SolidMapVote.sendMessage({ Color(0, 177, 106), name, color_white, " has forced the mapvote!" }, true)
+    print("[MapVote] " .. name .. " has forced the mapvote!")
+end)
+
 hook.Add( 'InitPostEntity', 'SolidMapVote.Init', function()
     SolidMapVote.votes = {}
     SolidMapVote.isOpen = false

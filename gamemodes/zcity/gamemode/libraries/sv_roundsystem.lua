@@ -804,6 +804,12 @@ net.Receive("AdminEndRound", function(_, ply)
 	zb:EndRound()
 end)
 
+concommand.Add("AdminEndRound", function(ply)
+	if IsValid(ply) and not ply:IsAdmin() then return end
+	if IsValid(ply) then ply:ChatPrint("Round ended!") else print("Round ended!") end
+	zb:EndRound()
+end)
+
 function zb:Unfreeze()
 	for _, ply in player.Iterator() do
 		if ply:Alive() then ply:Freeze(false) end
