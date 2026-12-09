@@ -31,7 +31,7 @@ function MODE:ChanceFunction(info)
         end
     end
 
-    return zb.ModesChances[self.name] or self.Chance
+    return zb.ModesChances[self.name]
 end
 
 util.AddNetworkString("zb_cs_round_intermission")

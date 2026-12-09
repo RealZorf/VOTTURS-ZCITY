@@ -92,6 +92,8 @@ local function addModeHook( MODE, hookName, func )
 	end )
 end
 
+local modesChancesLoaded = false
+
 local function InitMode()
 	if table.IsEmpty(MODE) then return end
 
@@ -122,8 +124,9 @@ local function InitMode()
 	if SERVER then
 		if MODE.SetupChances then
 			local chances_before_setup = table.Copy(zb.ModesChances or {})
-
-			MODE:SetupChances()
+			if not modesChancesLoaded then
+				MODE:SetupChances()
+			end
 
 			for chance_name in pairs(MODE.Types or {}) do
 				zb.validModeChances[chance_name] = true
@@ -135,7 +138,9 @@ local function InitMode()
 				end
 			end
 		else
-			zb.ModesChances[name] = zb.ModesChances[name] or MODE.Chance
+			if not modesChancesLoaded and zb.ModesChances[name] == nil then
+				zb.ModesChances[name] = MODE.Chance
+			end
 			zb.validModeChances[name] = true
 		end
 	end
@@ -154,24 +159,37 @@ if SERVER then
 		file.Write(chancesfile, util.TableToJSON(zb.ModesChances or {}, true))
 	end)
 
-	concommand.Add("zb_getmodeschances", function(ply, cmd, args)
-		if not ply:IsSuperAdmin() then return end
-		ply:zChatPrint(util.TableToJSON(zb.ModesChances, true))
+	concommand.Add("zb_getmodeschances", function(ply)
+		if IsValid(ply) and not ply:IsSuperAdmin() then return end
+
+		local json = util.TableToJSON(zb.ModesChances, true)
+		if IsValid(ply) then ply:zChatPrint(json) else print(json) end
 	end)
 
 	concommand.Add("zb_setmodechance", function(ply, cmd, args)
-		if not ply:IsSuperAdmin() then return end
+		if IsValid(ply) and not ply:IsSuperAdmin() then return end
+
 		local mode = args[1]
 		local chance = tonumber(args[2])
-
-		if !zb.ModesChances[mode] or !chance then return end
+		if not mode or chance == nil or not zb.validModeChances[mode] then
+			local msg = "zb_setmodechance <mode> <chance>"
+			if IsValid(ply) then ply:zChatPrint(msg) else print(msg) end
+			return
+		end
 
 		zb.ModesChances[mode] = chance
+
+		local msg = mode .. " chance set to " .. chance
+		if IsValid(ply) then ply:zChatPrint(msg) else print(msg) end
 	end)
 
-	concommand.Add("zb_savemodeschances", function(ply, cmd, args)
-		if not ply:IsSuperAdmin() then return end
+	concommand.Add("zb_savemodeschances", function(ply)
+		if IsValid(ply) and not ply:IsSuperAdmin() then return end
+
 		file.Write(chancesfile, util.TableToJSON(zb.ModesChances or {}, true))
+
+		local msg = "Saved mode chances to data/" .. chancesfile
+		if IsValid(ply) then ply:zChatPrint(msg) else print(msg) end
 	end)
 end
 
@@ -181,7 +199,8 @@ local function LoadModes()
 	local chancesChanged = false
 
 	if SERVER then
-		zb.ModesChances = util.JSONToTable(file.Read(chancesfile,  "DATA") or "") or {}
+		modesChancesLoaded = file.Exists(chancesfile, "DATA")
+		zb.ModesChances = util.JSONToTable(file.Read(chancesfile, "DATA") or "") or {}
 		zb.validModeChances = {}
 	end
 

@@ -444,48 +444,54 @@ function zb.AddCurrentModePlayed()
 end
 
 function zb.GetChance(name, addtbl)
+	local saved = zb.ModesChances[name]
+	if saved == nil then return 0 end
+
 	local mode = zb:GetMode(name)
-	local tbl = zb.modes[mode]
+	local tbl = mode and zb.modes[mode]
+	local newtbl = tbl and (tbl.Types and tbl.Types[name] or tbl)
 
-	local newtbl = tbl.Types and tbl.Types[name] or tbl
+	if newtbl and newtbl.ChanceFunction then
+		local chance = newtbl:ChanceFunction(addtbl or {})
+		if chance ~= nil then return chance end
+	end
 
-	return newtbl.ChanceFunction and newtbl:ChanceFunction(addtbl or {}) or zb.ModesChances[name] or newtbl.Chance or 0.1
+	return saved
 end
 
 function zb.GetModesChances()
-	local tbl = zb.GetAvailableModes()
 	local newtbl = {}
 
-	for i, name in pairs(tbl) do
-		newtbl[name] = zb.GetChance(name)
+	for _, name in pairs(zb.GetAvailableModes()) do
+		if zb.ModesChances[name] ~= nil then
+			newtbl[name] = zb.GetChance(name)
+		end
 	end
 
 	return newtbl
 end
 
 function zb.WeightedChanceMode(modes_chances)
-    local totalWeight = 0
-    local adjustedChances = {}
+	local totalWeight = 0
+	local adjustedChances = {}
 
-    for name, chance in pairs(modes_chances) do
-        local newchance = zb.GetChance(name, {rounds = zb.RoundList}) or chance
+	for name in pairs(modes_chances) do
+		local newchance = zb.GetChance(name, {rounds = zb.RoundList})
+		if newchance > 0 then
+			adjustedChances[name] = newchance
+			totalWeight = totalWeight + newchance
+		end
+	end
 
-        adjustedChances[name] = newchance
-        totalWeight = totalWeight + newchance
-    end
+	if totalWeight <= 0 then return end
 
-    local rnd = math.Rand(0, totalWeight)
-    local cumulative = 0
+	local rnd = math.Rand(0, totalWeight)
+	local cumulative = 0
 
-    for name, chance in pairs(adjustedChances) do
-        cumulative = cumulative + chance
-
-        if rnd <= cumulative then
-            return name
-        end
-    end
-
-    return table.GetFirstKey(adjustedChances) or "hmcd"
+	for name, chance in pairs(adjustedChances) do
+		cumulative = cumulative + chance
+		if rnd <= cumulative then return name end
+	end
 end
 
 function zb.GetWorldSize()
@@ -564,14 +570,11 @@ function zb.RerollChances()
     end
 
     for i = 1, 20 do
-        local cyclePos = (i - 1) % 4
-        local round
+        local preferSpecial = (i - 1) % 4 == 3
+        local round = zb.WeightedChanceMode(preferSpecial and specialPool or standardPool)
+			or zb.WeightedChanceMode(preferSpecial and standardPool or specialPool)
 
-        if cyclePos < 3 then
-            round = zb.WeightedChanceMode(standardPool)
-        else
-            round = zb.WeightedChanceMode(specialPool)
-        end
+        if not round then break end
 
         zb.RoundList[i] = round
 
@@ -581,7 +584,11 @@ function zb.RerollChances()
 		end
     end
 
-    zb.nextround = table.remove(zb.RoundList, 1)
+	if zb.RoundList[1] then
+		zb.nextround = table.remove(zb.RoundList, 1)
+	else
+		print("Modechances.json has no modes")
+	end
 	zb.SanitizeOncePerMapRoundList()
 end
 
