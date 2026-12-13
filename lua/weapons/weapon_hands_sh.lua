@@ -1580,6 +1580,7 @@ function SWEP:ApplyForce()
 					if (self.CPRThink or 0) < CurTime() then
 						self.CPRThink = CurTime() + (1 / 120) * 60
 						if org.alive then
+							local heartWasStopped = org.heartstop
 							--org.o2[1] = math.min(org.o2[1] + hg.organism.OxygenateBlood(org) * 2 * (ply.Profession == "doctor" and 2 or 1), org.o2.range)
 							org.pulse = math.min(org.pulse + 5 * (ply.Profession == "doctor" and 2 or 1),70)
 							org.CO = math.Approach(org.CO, 0, (ply.Profession == "doctor" and 2 or 1))
@@ -1597,6 +1598,8 @@ function SWEP:ApplyForce()
 							end
 
 							if org.pulse > 15 then org.heartstop = false end
+
+							hook.Run("ZB_PlayerCPR", ply, org.owner, heartWasStopped and not org.heartstop)
 						end
 
 						phys:ApplyForceCenter(-vector_up * 6000)
