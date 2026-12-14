@@ -541,55 +541,65 @@ function zb.CheckChances()
 end
 
 local STANDARD_MODES = {
-    soe = true,
-    standard = true,
-    gunfreezone = true
+	soe = true,
+	standard = true,
+	gunfreezone = true
 }
 
-function zb.IsStandardMode(mode)
-    return STANDARD_MODES[mode] == true
-end
-
 function zb.RerollChances()
-    zb.RoundList = {}
+	zb.RoundList = {}
 	zb.RoundListIsAutomatic = true
 
-    local chances = zb.GetModesChances()
+	local chances = zb.GetModesChances()
+	local standardPool = {}
+	local specialPool = {}
 
-    local standardPool = {}
-    local specialPool = {}
-
-    for name, chance in pairs(chances) do
-		if not zb.IsOncePerMapMode(name) or not zb.HasPlayedOncePerMapMode(name) then
-			if zb.IsStandardMode(name) then
+	for name, chance in pairs(chances) do
+		if chance > 0 and (not zb.IsOncePerMapMode(name) or not zb.HasPlayedOncePerMapMode(name)) then
+			if STANDARD_MODES[name] then
 				standardPool[name] = chance
 			else
 				specialPool[name] = chance
 			end
 		end
-    end
+	end
 
-    for i = 1, 20 do
-        local preferSpecial = (i - 1) % 4 == 3
-        local round = zb.WeightedChanceMode(preferSpecial and specialPool or standardPool)
-			or zb.WeightedChanceMode(preferSpecial and standardPool or specialPool)
+	local hasStandard = next(standardPool) ~= nil
+	local last = zb.CROUND
+	if hasStandard and STANDARD_MODES[last] then last = nil end
 
-        if not round then break end
+	for i = 1, 20 do
+		local preferSpecial = hasStandard and i % 4 == 0
+		local pool = (preferSpecial or not hasStandard) and specialPool or standardPool
+		local exclude = (preferSpecial or not hasStandard) and last or nil
+		local saved = exclude and pool[exclude]
+		if saved ~= nil then pool[exclude] = nil end
 
-        zb.RoundList[i] = round
+		local round = zb.WeightedChanceMode(pool)
+		if saved ~= nil then pool[exclude] = saved end
+		if not round and saved ~= nil then round = zb.WeightedChanceMode(pool) end
+		if not round and hasStandard then
+			round = zb.WeightedChanceMode(preferSpecial and standardPool or specialPool)
+		end
+		if not round then break end
+
+		zb.RoundList[i] = round
+		if not hasStandard or not STANDARD_MODES[round] then last = round end
 
 		if zb.IsOncePerMapMode(round) then
 			standardPool[round] = nil
 			specialPool[round] = nil
 		end
-    end
+	end
 
-	if zb.RoundList[1] then
+	local queued = zb.RoundList[1] ~= nil
+	if queued then
 		zb.nextround = table.remove(zb.RoundList, 1)
 	else
 		print("Modechances.json has no modes")
 	end
 	zb.SanitizeOncePerMapRoundList()
+	return queued
 end
 
 function zb.GetModesInfo()
@@ -746,12 +756,11 @@ function zb:RoundStart()
 
 	CurrentRound():RoundStart()
 
-	if #zb.RoundList == 0 then
-		zb.RerollChances()
-	end
+	local rerolled = #zb.RoundList == 0 and zb.RerollChances()
 	zb.SanitizeOncePerMapRoundList()
 
-	local nextMode = table.remove(zb.RoundList, 1)
+	-- Reroll already moved the upcoming mode into nextround. Popping again skipped it.
+	local nextMode = rerolled and zb.nextround or table.remove(zb.RoundList, 1)
 	print("Next game mode is " .. tostring(nextMode))
 
 	NextRound(zb.forcemode ~= "random" and zb.forcemode or (nextMode or "hmcd"))
