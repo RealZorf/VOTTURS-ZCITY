@@ -327,6 +327,13 @@ function zb.GetModes()
 	return newtbl
 end
 
+-- Keep these modes registered for manual use, but exclude them from rotation.
+local EXCLUDED_POOL_MODES = {
+	riot = true,
+	hl3 = true,
+	defense = true
+}
+
 function zb.GetAvailableModes()
 	zb.tdm_checkpoints()
 
@@ -335,7 +342,7 @@ function zb.GetAvailableModes()
 	for i, name in pairs(zb.GetModes()) do
 		local tbl = zb.modes[name]
 
-		if tbl.CanLaunch and tbl:CanLaunch() then
+		if not EXCLUDED_POOL_MODES[name] and tbl.CanLaunch and tbl:CanLaunch() then
 			if tbl.SubModes then
 				for _, name2 in pairs(tbl:SubModes()) do
 					table.insert(newtbl, name2)
