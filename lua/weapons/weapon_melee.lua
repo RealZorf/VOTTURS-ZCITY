@@ -974,7 +974,7 @@ function SWEP:MultiplyDMG(owner, ent, vellen, mul)
     end
 
     if self:GetInAttack() and self.MouseSwayAccumulator then
-        local swayBonus = math.Clamp(self.MouseSwayAccumulator / 180, 0, 0.5)
+        local swayBonus = math.Clamp(self.MouseSwayAccumulator / 180, 0, 0.2)
         mul = mul * (1.0 + swayBonus)
     end
 
@@ -1137,10 +1137,16 @@ function SWEP:BreakGlass(ent)
     end
 end
 
+local backstabCos = math.cos(math.rad(45))
 function SWEP:BehindAttack(ent)
     local owner = self:GetOwner()
+    if not IsValid(owner) or not IsValid(ent) or not ent:IsPlayer() then return false end
+    if owner:GetAimVector():Dot(ent:GetAimVector()) <= backstabCos then return false end
 
-    return self:IsEntSoft(ent) and ent:IsPlayer() and IsValid(owner) and (owner:GetAimVector():Dot(ent:GetAimVector()) > math.cos(math.rad(45)))
+    local toTarget = ent:GetPos() - owner:GetPos()
+    toTarget.z = 0
+    local facing = Angle(0, ent:EyeAngles().y, 0):Forward()
+    return facing:Dot(toTarget) > toTarget:Length2D() * backstabCos
 end
 
 function SWEP:PunchPlayer(ent, attacktype, trnormal, dmg)
@@ -1214,7 +1220,7 @@ function SWEP:BlockingLogic(ent, mul, attacktype, trace)
                     if defenderStamina < 65 and math.random() <= heavyBreakChance then
                         ent:EmitSound("blockbreak.ogg", 65, 112)
                         if SERVER then
-                            hg.drop(ent)
+                            hg.DisarmWeapon(ent, wep)
                             
                             net.Start("MeleeBlockEffect")
                             net.WriteVector(trace.HitPos)
@@ -1332,9 +1338,7 @@ function SWEP:CustomThink()
     end
 
 	if SERVER and not owner:IsNPC() and owner.organism and (not owner.organism.canmove or ((owner.organism.stun - CurTime()) > 0) or (owner.organism.larm == 1 and owner.organism.rarm == 1)) and IsValid(actwep) and self == actwep then
-		self:RemoveFake()
-		
-		hg.drop(owner)
+		hg.DisarmWeapon(owner, self)
 
 		return
 	end
@@ -1390,9 +1394,7 @@ function SWEP:CustomThink()
     self:SetHold(owner.suiciding and self.SuicideHoldType or self.HoldType)
 
     if SERVER and owner.organism and owner.organism.rarmamputated then
-        self:RemoveFake()
-		
-		hg.drop(owner)
+        hg.DisarmWeapon(owner, self)
 
         return
     end

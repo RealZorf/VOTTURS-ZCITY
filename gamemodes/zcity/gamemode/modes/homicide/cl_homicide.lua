@@ -385,11 +385,11 @@ local hmcd_traitor_role_tips = {
 		"fire forces people outside; hold the exits, not the flames."
 	},
 	traitor_lastmanstanding = {
-		"herd targets into their De Lisle sightline and sling setup.",
+		"call out targets crossing their rifle sightline.",
 		"pin victims down so their rifle shots are easy.",
 		"let them hold open lanes while you work close corners.",
-		"force targets across open ground when their De Lisle is posted.",
-		"if the rest of the cell falls, their Final Stand makes the De Lisle much faster.",
+		"give them room to use their flashbang.",
+		"their Final Stand bonus only applies to the De Lisle.",
 		"their brass knuckles cover close range; give them reload time.",
 		"their rifle controls distance; call movement before targets cross.",
 		"keep pressure off their reload and they can lock the map.",
@@ -497,8 +497,8 @@ local hmcd_traitor_self_tip_openers = {
 		"Make every loud blast create a quiet opening elsewhere;"
 	},
 	traitor_lastmanstanding = {
-		"Hold a long angle with the De Lisle;",
-		"If your last teammate falls, use Final Stand's faster handling;",
+		"Hold a long angle with your rifle -",
+		"Save your flashbang for a quick escape -",
 		"Use the sling and rifle to control open space;",
 		"Cover your reloads with distance and calls;",
 		"Tell your cell when someone crosses your lane;",

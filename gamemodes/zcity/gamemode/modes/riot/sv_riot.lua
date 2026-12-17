@@ -1,5 +1,6 @@
 MODE.name = "riot"
 MODE.PrintName = "Riot"
+MODE.ROUND_TIME = 360
 
 MODE.OverideSpawnPos = true
 MODE.LootSpawn = false

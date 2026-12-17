@@ -109,7 +109,7 @@ end
 
 hg.organism.AddBrainHemorrhage = addBrainHemorrhage
 
-local function damageBrainLobe(org, bone, dmg, dmgInfo, key)
+local function damageBrainLobe(org, bone, dmg, dmgInfo, key, brainBefore)
 	local profile = brainLobeProfiles[key]
 	if not profile then return 0 end
 	if dmgInfo:IsDamageType(DMG_BLAST) then dmg = dmg / 50 end
@@ -120,7 +120,11 @@ local function damageBrainLobe(org, bone, dmg, dmgInfo, key)
 	local penetrating = dmgInfo:IsDamageType(DMG_BULLET + DMG_BUCKSHOT + DMG_SLASH)
 	org.brainSwelling = math.Clamp((org.brainSwelling or 0) + delta * (penetrating and 0.12 or 0.08), 0, 1)
 
-	if delta >= 0.35 then
+	local shot = dmgInfo:IsDamageType(DMG_BULLET + DMG_BUCKSHOT) and penetratingOrganWound(dmg, dmgInfo) or 0
+	if shot > 0 and brainBefore ~= nil then
+		local permanentGain = math.min(shot * 3, 0.75)
+		org.brain = math.min(1, math.max(org.brain or 0, brainBefore + permanentGain))
+	elseif delta >= 0.35 then
 		local permanentGain = math.Clamp(math.Remap(delta, 0.35, 1, 0.05, 0.75), 0.05, 0.75)
 		org.brain = math.Clamp((org.brain or 0) + permanentGain, 0, 1)
 	end
@@ -176,10 +180,11 @@ local function damageBrainLobe(org, bone, dmg, dmgInfo, key)
 	return result
 end
 
-input_list.brainFrontal = function(org, bone, dmg, dmgInfo) return damageBrainLobe(org, bone, dmg, dmgInfo, "brainFrontal") end
-input_list.brainParietal = function(org, bone, dmg, dmgInfo) return damageBrainLobe(org, bone, dmg, dmgInfo, "brainParietal") end
-input_list.brainTemporal = function(org, bone, dmg, dmgInfo) return damageBrainLobe(org, bone, dmg, dmgInfo, "brainTemporal") end
-input_list.brainOccipital = function(org, bone, dmg, dmgInfo) return damageBrainLobe(org, bone, dmg, dmgInfo, "brainOccipital") end
+for key in pairs(brainLobeProfiles) do
+	input_list[key] = function(org, bone, dmg, dmgInfo, boneindex, dir, hit, ricochet, brainBefore)
+		return damageBrainLobe(org, bone, dmg, dmgInfo, key, brainBefore)
+	end
+end
 input_list.brain = input_list.brainFrontal
 
 hook.Add("HomigradDamage", "BrainHemorrhageTrauma", function(victim, dmgInfo, hitgroup)

@@ -21,6 +21,7 @@ function hg.organism.Trace(pos, dir, size, maxpen, boxs, center, endDis, organs,
 
 	local tracePos = Vector(pos)
 	local passing = 0
+	local headTrace
 	local tries = 20
 	while passing < distance and tries > 0 do
 		tries = tries - 1
@@ -37,8 +38,18 @@ function hg.organism.Trace(pos, dir, size, maxpen, boxs, center, endDis, organs,
 			end
 		end
 
-		frac = math.max(frac, 0.001)
-		dir = dir:GetNormalized() * frac * 100
+		if ricochetable and headTrace == nil and iHit and boxs[iHit][6] then
+			headTrace = boxs[iHit][6] == "ValveBiped.Bip01_Head1"
+		end
+		if headTrace and iHit then
+			passing = pos:Distance(hit)
+			if passing > distance or (maxpen > 0 and passing > maxpen) then break end
+			dir:Normalize()
+		else
+			frac = math.max(frac, 0.001)
+			dir = dir:GetNormalized() * frac * 100
+			passing = passing + 100 * frac
+		end
 
 		if iHit then
 			hitBoxs[iHit] = true
@@ -48,8 +59,6 @@ function hg.organism.Trace(pos, dir, size, maxpen, boxs, center, endDis, organs,
 				distance = distance - dirSub * distance
 			end
 		end
-
-		passing = passing + 100 * frac
 
 		if not inBody and iHit then
 			inBody = true

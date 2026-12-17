@@ -1320,12 +1320,8 @@ function SWEP:CoreStep()
 		self:RemoveFake()
 		
 		if hg_slings:GetBool() and (zb.CROUND and zb.CROUND == "hmcd" or gamemod == "sandbox") then
-			local inv = owner:GetNetVar("Inventory",{})
-			if not (inv["Weapons"] and inv["Weapons"]["hg_sling"] and not self:IsPistolHoldType()) then
-				hg.drop(owner, self)
-				hook.Run("PlayerDropWeapon", owner)
-			else
-				hook.Run("PlayerDropWeapon", owner)
+			hook.Run("PlayerDropWeapon", owner)
+			if not IsValid(owner:GetActiveWeapon()) then
 				owner:SetActiveWeapon(owner:GetWeapon("weapon_hands_sh"))
 			end
 		end

@@ -399,7 +399,7 @@ function SWEP:CustomAttack()
     local owner = self:GetOwner()
     if not IsValid(owner) or not owner:IsPlayer() or IsValid(owner.FakeRagdoll) then return true end
 
-    local tr = GetStrangleTrace(owner, 100)
+    local tr = GetStrangleTrace(owner, 115)
     if IsValid(tr.Entity) and IsChokeZoneHit(tr.Entity, tr) then
         StartStrangle(self, tr.Entity)
         self:SetInAttack(false)

@@ -302,6 +302,7 @@ hook.Add("Player Spawn", "homigrad-inventory", function(ply)
 end)
 
 hook.Add("WeaponEquip", "homigrad-inventory", function(wep, ply)
+    wep.hgForcedDrop = nil
     local inv = ply.inventory or {}
     if blackList[wep:GetClass()] then return end
 
@@ -359,61 +360,137 @@ hook.Add("PlayerAmmoChanged", "homigrad-inventory", function(ply,ammoID,oldcount
     end
 end)
 
-local vecZero = Vector(0, 0, 0)
+local function dropHull(wep, ply, rag)
+    local mins, maxs = wep:WorldSpaceAABB()
+    local origin = wep:GetPos()
+    return {
+        mins = mins - origin, maxs = maxs - origin,
+        filter = {ply, wep, rag}, mask = MASK_SOLID, collisiongroup = COLLISION_GROUP_WEAPON
+    }
+end
+
+local function fitsAt(hull, pos)
+    hull.start, hull.endpos = pos, pos
+    local tr = util.TraceHull(hull)
+    return not tr.StartSolid and not tr.Hit
+end
+
+local function settleWeapon(wep, pos)
+    wep:SetPos(pos)
+    local phys = wep:GetPhysicsObject()
+    if not IsValid(phys) then return end
+    phys:SetVelocity(vector_origin)
+    phys:AddAngleVelocity(-phys:GetAngleVelocity())
+    phys:Wake()
+end
+
+local function placeLooseWeapon(wep, ply, drop)
+    local center, original = drop.center, wep:GetAngles()
+    for turn = 0, 1 do
+        local ang = Angle(0, drop.yaw + turn * 90, 0)
+        wep:SetAngles(ang)
+        local hull = dropHull(wep, ply, drop.rag)
+        local offset = (hull.mins + hull.maxs) * 0.5
+        local lift = vector_up * (math.max(0, offset.z - hull.mins.z) + 4)
+        local side = ang:Right() * 18
+        for _, delta in ipairs({side + lift, lift, lift - side, vector_origin}) do
+            local target = center + delta
+            if fitsAt(hull, target - offset) and not util.TraceLine({
+                start = center, endpos = target, filter = hull.filter, mask = MASK_SOLID
+            }).Hit then
+                settleWeapon(wep, target - offset)
+                return target
+            end
+        end
+    end
+    wep:SetAngles(original)
+end
+
+local function releaseWeapon(ply, wep)
+    local rag = ply.FakeRagdoll
+    if not IsValid(rag) and not ply:Alive() then rag = ply:GetNWEntity("RagdollDeath") end
+    local root = IsValid(rag) and rag:GetPhysicsObject()
+    local drop = {
+        rag = IsValid(rag) and rag or nil, yaw = ply:EyeAngles().y,
+        center = IsValid(root) and root:GetPos() or ply:WorldSpaceCenter()
+    }
+    if wep.RemoveFake then wep:RemoveFake() end
+    ply:DropWeapon(wep, nil, vector_origin)
+    if not IsValid(wep) or IsValid(wep:GetOwner()) or IsValid(wep:GetParent()) then return end
+    wep.hgForcedDrop = drop
+    drop.start = placeLooseWeapon(wep, ply, drop)
+    return drop
+end
+
+local function checkForcedDrop(ply, wep, drop)
+    if not IsValid(wep) or wep.hgForcedDrop ~= drop then return false end
+    wep.hgForcedDrop = nil
+    if not IsValid(ply) or IsValid(wep:GetOwner()) or IsValid(wep:GetParent()) then return false end
+    if wep:GetNoDraw() or wep:IsPlayerHolding() or wep.sling then return false end
+
+    if not drop.start or util.TraceLine({
+        start = drop.start, endpos = wep:WorldSpaceCenter(), mask = MASK_SOLID_BRUSHONLY
+    }).Hit then
+        placeLooseWeapon(wep, ply, drop)
+    end
+    return true
+end
+
+function hg.DisarmWeapon(ply, wep)
+    if not ply:IsPlayer() or not IsValid(wep) or wep.NoDrop or ply:GetNWFloat("willsuicide", 0) > 0 then return end
+    timer.Simple(0, function()
+        if not IsValid(ply) or not ply:Alive() or not IsValid(wep) then return end
+        if ply:GetActiveWeapon() ~= wep or wep:GetOwner() ~= ply then return end
+        local drop = releaseWeapon(ply, wep)
+        if not drop then return end
+        wep.init = true
+        ply:SetActiveWeapon(ply:GetWeapon("weapon_hands_sh"))
+        timer.Simple(0.1, function() checkForcedDrop(ply, wep, drop) end)
+    end)
+end
+
 hook.Add("PlayerDropWeapon", "homigrad-inventory", function(ply)
     local wep = ply:GetActiveWeapon()
     if not IsValid(wep) or wep.NoDrop then return end
-    local eyeAngles = ply:EyeAngles()
-    eyeAngles.x = 0
-    local ent = hg.GetCurrentCharacter(ply)
-    local bon = ent:LookupBone("ValveBiped.Bip01_R_Hand")
-
-    if wep.RemoveFake then wep:RemoveFake() end
-    hg.SafeSetCollisionGroup(wep, COLLISION_GROUP_WORLD)
-    hg.SafeCollisionRulesChanged(wep)
-    ply:DropWeapon(wep, ply:EyePos(), vecZero)
-    wep:SetPos(ply:EyePos())
+    local drop = releaseWeapon(ply, wep)
+    if not drop then return end
     ply.inventory.Weapons[wep:GetClass()] = nil
     ply:SetNetVar("Inventory", ply.inventory)
     ply:SetActiveWeapon(NULL)
 
     timer.Simple(0.1,function()
-        if not IsValid(wep) then return end
-        if not IsValid(ply) then return end
+        if not checkForcedDrop(ply, wep, drop) then return end
         local ent = IsValid(ply:GetNWEntity("RagdollDeath")) and ply:GetNWEntity("RagdollDeath") or ply.FakeRagdoll
         if not IsValid(ent) then return end
         local bon = ent:LookupBone("ValveBiped.Bip01_R_Hand")
-        local handpos,handang = ent:GetPos(),ent:GetAngles()
-        if bon then
-            local phys = ent:GetPhysicsObjectNum(ent:TranslateBoneToPhysBone(bon))
-            if IsValid(phys) then
-                handpos = phys:GetPos()
-                handang = phys:GetAngles()
+        local physbone = bon and ent:TranslateBoneToPhysBone(bon)
+        local hand = physbone and physbone >= 0 and ent:GetPhysicsObjectNum(physbone)
+        local cons
+        if IsValid(hand) then
+            local pos, ang = LocalToWorld(wep.WorldPos and wep.WorldPos + Vector(3.5,0,0) or vector_origin,wep.WorldAng or angle_zero,hand:GetPos(),hand:GetAngles())
+            ang:RotateAroundAxis(ang:Forward(),180)
+            local oldAng = wep:GetAngles()
+            wep:SetAngles(ang)
+            local hull = dropHull(wep, ply, ent)
+            if fitsAt(hull, pos) then
+                settleWeapon(wep, pos)
+                cons = constraint.Weld(wep, ent, 0, physbone, 600, true, false)
+            else
+                wep:SetAngles(oldAng)
             end
         end
-
-        local localpos,localang = LocalToWorld(wep.WorldPos and wep.WorldPos + Vector(3.5,0,0) or vector_origin,wep.WorldAng or angle_zero,handpos,handang)
-        localang:RotateAroundAxis(localang:Forward(),180)
-        wep:SetPos(localpos)
-        wep:SetAngles(localang)
-        wep:SetVelocity(vector_origin)
         hg.SafeSetCollisionGroup(wep, COLLISION_GROUP_WEAPON)
         hg.SafeCollisionRulesChanged(wep)
 
-        local physbone = ent:TranslateBoneToPhysBone(bon)
-        local physbonetorso = ent:TranslateBoneToPhysBone(ent:LookupBone("ValveBiped.Bip01_Spine2"))
-
-        local cons = constraint.Weld(wep, ent, 0, physbone, 600, true, false)
-
-        if math.random(1,10) <= 2 then
+        if IsValid(cons) and math.random(1,10) <= 2 then
             timer.Simple(4, function()
+                if not IsValid(cons) or not IsValid(wep) or not IsValid(ent) or IsValid(wep:GetOwner()) then return end
                 timer.Simple(0, function()
-                    local cons2 = constraint.NoCollide(wep, ent, 0, 0)
+                    if IsValid(wep) and IsValid(ent) and not IsValid(wep:GetOwner()) then
+                        constraint.NoCollide(wep, ent, 0, 0)
+                    end
                 end)
-                if IsValid(cons) then
-                    cons:Remove()
-                    cons = nil
-                end
+                cons:Remove()
             end)
         end
 
@@ -421,7 +498,11 @@ hook.Add("PlayerDropWeapon", "homigrad-inventory", function(ply)
         local inv = enta:GetNetVar("Inventory",{})
         if not inv["Weapons"] then return end
         if inv["Weapons"]["hg_sling"] and weaponUsesSling(wep:GetClass(), wep) then
+            local spine = ent:LookupBone("ValveBiped.Bip01_Spine2")
+            local physbonetorso = spine and ent:TranslateBoneToPhysBone(spine)
+            if not physbonetorso or physbonetorso < 0 then return end
             local rope = constraint.Rope(wep,ent,0,physbonetorso,vector_origin,vector_origin,10,5,0,0,"null",true,color_white)
+            if not IsValid(rope) then return end
             wep.sling = true
             ent.rope_attach = wep
             inv["Weapons"]["hg_sling"] = nil

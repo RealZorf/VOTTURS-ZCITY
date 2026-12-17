@@ -179,12 +179,19 @@ if CLIENT then
 		local ply = LocalPlayer()
 		Dynamic = 0
 		local inv = ent:GetNetVar("Inventory")
+		if not inv then return end
+		local mask = ent.PAT_SearchVisibleLootMask
+		if istable(mask) and istable(inv.Weapons) then
+			inv = table.Copy(inv)
+			for class in pairs(inv.Weapons) do
+				if not mask.Weapons or not mask.Weapons[class] then inv.Weapons[class] = nil end
+			end
+		end
 		inv["Money"] = {}
 		-- local entmoney = ent:GetNetVar("zb_Scrappers_RaidMoney") or 0
 		-- if entmoney > 0 then inv["Money"]["Money"] = entmoney end
 		local armor = ent:GetNetVar("Armor")
 		inv["Armor"] = armor
-		if not inv then return end
 
 		local nameStr = "Unknown"
 		if IsValid(ent) then

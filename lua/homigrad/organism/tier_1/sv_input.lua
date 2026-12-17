@@ -9,8 +9,8 @@ hg.organism.input_list = hg.organism.input_list or {}
 local vecZero, angZero = Vector(), Angle()
 local hook_Run = hook.Run
 local input_list = hg.organism.input_list
-local function Trace_Bullet(box, hit, ricochet, org, organs, dmg, dmgInfo, dir)
-	dmg = dmgInfo:GetDamage() / 25
+local function Trace_Bullet(box, hit, ricochet, org, organs, brainBefore, dmgInfo, dir)
+	local dmg = dmgInfo:GetDamage() / 25
 	local organ = box[6] and organs[box[6]] and organs[box[6]][box[7]]
 	if not organ then return 0 end
 	local name = organ[1]
@@ -28,7 +28,7 @@ local function Trace_Bullet(box, hit, ricochet, org, organs, dmg, dmgInfo, dir)
 	dmg = hook_info.dmg
 	
 	if func and !hook_info.restricted then
-		return func(org, bone, dmg, dmgInfo, box[6], dir, hit, ricochet)
+		return func(org, bone, dmg, dmgInfo, box[6], dir, hit, ricochet, brainBefore)
 	else
 		return 0
 	end
@@ -900,7 +900,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 	local lastPos, hitBoxs, inputHole, outputHole, outputDir, distance, tracePoses = nil,{},{},{},{},nil,nil
 	if not ownerDead and boxs then
 		if dmgInfo:IsDamageType(DMG_BULLET+DMG_BUCKSHOT+DMG_SLASH+DMG_CLUB+DMG_GENERIC) then
-			lastPos, hitBoxs, inputHole, outputHole, outputDir, distance, tracePoses = hg.organism.Trace(dmgPos, dir, size, maxpen, boxs, pos, sphere, organs, dmgInfo:IsDamageType(DMG_BULLET+DMG_BUCKSHOT), Trace_Bullet, ent.organism, organs, dmg / 25, dmgInfo, dir)
+			lastPos, hitBoxs, inputHole, outputHole, outputDir, distance, tracePoses = hg.organism.Trace(dmgPos, dir, size, maxpen, boxs, pos, sphere, organs, dmgInfo:IsDamageType(DMG_BULLET+DMG_BUCKSHOT), Trace_Bullet, ent.organism, organs, org.brain or 0, dmgInfo, dir)
 		elseif dmgInfo:IsDamageType(DMG_BLAST) then
 			hg.organism.BlastTrace(dmgInfo:GetDamagePosition(), (ent:GetPos() - dmgInfo:GetDamagePosition()):Length() / 200, dmg * 2, boxs, organs, Trace_Blast, ent.organism, organs, dmg / 300, dmgInfo)
 			hg.organism.AddWoundManual(ent,dmg,vector_origin,angle_zero,math.random(0,ent:GetBoneCount()),CurTime())

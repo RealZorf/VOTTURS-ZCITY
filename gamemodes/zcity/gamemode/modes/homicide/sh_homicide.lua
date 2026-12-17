@@ -165,6 +165,9 @@ MODE.TraitorGear = {
 		{slot = "melee",
 			{item = "weapon_sogknife"},
 		},
+		{slot = "wire",
+			{item = "weapon_hg_fiberwire"},
+		},
 		{slot = "epinephrine",
 			{item = "weapon_adrenaline"},
 		},
@@ -178,6 +181,9 @@ MODE.TraitorGear = {
 	traitor_thief_soe = {
 		{slot = "melee",
 			{item = "weapon_sogknife"},
+		},
+		{slot = "wire",
+			{item = "weapon_hg_fiberwire"},
 		},
 		{slot = "radio",
 			{item = "weapon_walkie_talkie"},
@@ -543,6 +549,12 @@ MODE.TraitorGear = {
 				ply:GiveAmmo(20, wep:GetPrimaryAmmoType(), true)
 			end},
 		},
+		{slot = "flashbang",
+			{item = "weapon_hg_flashbang_tpik"},
+		},
+		{slot = "motion detector",
+			{item = "weapon_hg_motiontracker"},
+		},
 		{slot = "knuckles",
 			{item = "hg_brassknuckles", inventory = true},
 		},
@@ -570,6 +582,12 @@ MODE.TraitorGear = {
 		},
 		{slot = "nailgun",
 			{item = "weapon_nailgun"},
+		},
+		{slot = "flashbang",
+			{item = "weapon_hg_flashbang_tpik"},
+		},
+		{slot = "claymore",
+			{item = "weapon_claymore"},
 		},
 		{slot = "knuckles",
 			{item = "hg_brassknuckles", inventory = true},
@@ -823,7 +841,7 @@ For people who like to play chess.]],
 		Name = "Thief",
 		Description = [[Can search standing players.
 Every item found while searching a player is instantly revealed.
-Your starting gear is hidden from anyone searching you; only items you pick up during the round are exposed.]],
+Searches hide your starting gear, including your knife and fiberwire. Only items you pick up during the round are visible.]],
 		Objective = "You are the Thief. Pickpocket from the living, traitor items stay hidden when searched, and murder everyone.",
 		SpawnFunction = function(ply)
 			ply.HMCD_ThiefInitializing = true
@@ -840,7 +858,7 @@ Your starting gear is hidden from anyone searching you; only items you pick up d
 		Name = "Thief",
 		Description = [[Can search standing players.
 Every item found while searching a player is instantly revealed.
-Your starting gear is hidden from anyone searching you; only items you pick up during the round are exposed.
+Searches hide your starting gear, including your knife and fiberwire. Only items you pick up during the round are visible.
 Equipped with a walkie-talkie for State of Emergency coordination.]],
 		Objective = "You are the Thief. Pickpocket from the living, traitor items stay hidden when searched, and murder everyone.",
 		SpawnFunction = function(ply)
@@ -1081,10 +1099,9 @@ Perfect for aggressive players who want to spread chaos and kill as many people 
 	},
 	["traitor_lastmanstanding"] = {
 		Name = "Last Man Standing",
-		Description = [[A relentless killer who is ready to outlive everyone else.
-Armed with a concealed suppressed carbine and a brawler weapon, you are built for a brutal final showdown.
-Pick your shots carefully, stay calm under pressure and make sure you are the only one left standing.
-When your last living traitor teammate falls, Final Stand halves De Lisle recoil and handling times.]],
+		Description = [[Watch a long sightline with your suppressed De Lisle. Set the motion detector behind you and save your flashbang for a quick escape.
+You also carry brass knuckles, a sling, a flashlight and a radio.
+When your last traitor teammate falls, Final Stand reduces De Lisle recoil and speeds up follow-up shots and reloads.]],
 		Objective = "You are the last man standing. Hunt everyone down and be the only survivor.",
 		SpawnFunction = function(ply)
 			ply.Ability_LMSHadLivingTeammate = false
@@ -1102,10 +1119,9 @@ When your last living traitor teammate falls, Final Stand halves De Lisle recoil
 	},
 	["traitor_lastmanstanding_soe"] = {
 		Name = "Last Man Standing",
-		Description = [[A relentless killer who is ready to outlive everyone else.
-Armed with a suppressed carbine and extra ammunition, a nail gun, a brawler weapon, a stimulant and a radio, you are built for a brutal final showdown.
-Pick your shots carefully, stay calm under pressure and make sure you are the only one left standing.
-When your last living traitor teammate falls, Final Stand halves De Lisle recoil and handling times.]],
+		Description = [[Choose the suppressed De Lisle or the Karabiner 98k. Cover your flank with a claymore and use your flashbang to change positions.
+You also carry a nail gun, brass knuckles, a sling, a flashlight and a radio.
+When your last traitor teammate falls, Final Stand reduces recoil and speeds up follow-up shots and reloads for the De Lisle only.]],
 		Objective = "You are the last man standing. Hunt everyone down and be the only survivor.",
 		SpawnFunction = function(ply)
 			ply.Ability_LMSHadLivingTeammate = false

@@ -357,8 +357,6 @@ local function collectTraitorRolePairs()
 	for base, pair in pairs(byBase) do
 		local info = (pair.standard and MODE.SubRoles[pair.standard]) or (pair.soe and MODE.SubRoles[pair.soe])
 		if info then
-			local desc = info.Description or info.Objective or ""
-			if hg.ResolveKeybindText then desc = hg.ResolveKeybindText(desc) end
 			local stdObj = pair.standard and MODE.SubRoles[pair.standard] and MODE.SubRoles[pair.standard].Objective or ""
 			local soeObj = pair.soe and MODE.SubRoles[pair.soe] and MODE.SubRoles[pair.soe].Objective or ""
 			if hg.ResolveKeybindText then
@@ -368,7 +366,6 @@ local function collectTraitorRolePairs()
 			roles[#roles + 1] = {
 				Base = base,
 				Name = info.Name or base,
-				Description = desc,
 				StandardObjective = stdObj,
 				SOEObjective = soeObj,
 				Standard = pair.standard,
@@ -454,7 +451,9 @@ function TILE:FillExpand()
 	local mode, role = self:ModeRole()
 
 	local objective = (mode == "soe" and data.SOEObjective or data.StandardObjective) or ""
-	local description = data.Description or ""
+	local info = role and MODE.SubRoles[role]
+	local description = info and info.Description or ""
+	if hg.ResolveKeybindText then description = hg.ResolveKeybindText(description) end
 	if description == objective then description = "" end
 	if objective ~= "" then
 		addText(self.Expand, objective, "ZC_MM_Tiny", color_text, 0)
