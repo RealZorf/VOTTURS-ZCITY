@@ -389,7 +389,7 @@ local hmcd_traitor_role_tips = {
 		"pin victims down so their rifle shots are easy.",
 		"let them hold open lanes while you work close corners.",
 		"give them room to use their flashbang.",
-		"their Final Stand bonus only applies to the De Lisle.",
+		"their Final Stand bonus works with both the De Lisle and the Karabiner 98k.",
 		"their brass knuckles cover close range; give them reload time.",
 		"their rifle controls distance; call movement before targets cross.",
 		"keep pressure off their reload and they can lock the map.",

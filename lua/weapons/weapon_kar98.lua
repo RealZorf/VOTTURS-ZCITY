@@ -179,6 +179,10 @@ function SWEP:GetAnimPos_Draw(time)
 	return 0
 end
 
+function SWEP:GetBoltDelay()
+	return (self.AnimDraw + self.Primary.Wait) * self:GetLMSFinalStandMultiplier()
+end
+
 local function cock(self,time)
 	if SERVER then
 		self:Draw(true, true)
@@ -196,7 +200,7 @@ local function cock(self,time)
 		net.WriteFloat(CurTime())
 	net.Broadcast()
 
-	self.Primary.Next = CurTime() + self.AnimDraw + self.Primary.Wait
+	self.Primary.Next = CurTime() + self:GetBoltDelay()
 	
 
 	local ply = self:GetOwner()
@@ -213,13 +217,14 @@ local vector_full = Vector(1,1,1)
 local function reloadFunc(self)
 	if CLIENT then return end
 
-	self:SetNetVar("shootgunReload",CurTime() + 1.1)
+	local duration = self:GetLMSFinalStandMultiplier()
+	self:SetNetVar("shootgunReload", CurTime() + duration + 0.1)
 
 	if self.MagIndex then
 		self:GetWM():ManipulateBoneScale(self.MagIndex, vector_full)
 	end
 
-	self:PlayAnim(self.AnimList["insert"] or "Reload_Insert", 1, false, function() 
+	self:PlayAnim(self.AnimList["insert"] or "Reload_Insert", duration, false, function()
 		self:InsertAmmo(1) 
 		if self.MagIndex then
 			self:GetWM():ManipulateBoneScale(self.MagIndex, vector_origin)
@@ -234,10 +239,10 @@ local function reloadFunc(self)
 		end
 
 		if !self.drawBullet then
-			cock(self,1)
-			self:PlayAnim(self.AnimList["finish_empty"] or "base_Fire_end", 1, false, function(self) self:SetNetVar("shootgunReload", 0) end, false, true) 
+			cock(self, duration)
+			self:PlayAnim(self.AnimList["finish_empty"] or "base_Fire_end", duration, false, function(self) self:SetNetVar("shootgunReload", 0) end, false, true)
 		else
-			self:PlayAnim(self.AnimList["finish"] or "reload_end", 1, false, function(self) self:SetNetVar("shootgunReload", 0) end, false, true) 
+			self:PlayAnim(self.AnimList["finish"] or "reload_end", duration, false, function(self) self:SetNetVar("shootgunReload", 0) end, false, true)
 		end
 	end, false, true)
 end
@@ -248,24 +253,26 @@ function SWEP:Reload(time)
 	--print(self:GetNetVar("shootgunReload",0))
 	local ply = self:GetOwner()
 	--if ply.organism and (ply.organism.larmamputated or ply.organism.rarmamputated) then return end
-	if self.AnimStart_Draw > CurTime() - 0.5 then return end
+	local multiplier = self:GetLMSFinalStandMultiplier()
+	if self.AnimStart_Draw > CurTime() - 0.5 * multiplier then return end
 	if not self:CanUse() then return end
 	if self.reloadCoolDown > CurTime() then return end
 	if self.Primary.Next > CurTime() then return end
 	if self:GetNetVar("shootgunReload",0) > CurTime() then return end
 
 	if self.drawBullet == false and SERVER then
-		cock(self,1.5)
-		self:SetNetVar("shootgunReload",CurTime() + 1.3)
-		self:PlayAnim(self.AnimList["cycle"] or "cycle", 1.5, false, nil, false, true)
+		local cycleTime = 1.5 * multiplier
+		cock(self, cycleTime)
+		self:SetNetVar("shootgunReload", CurTime() + 1.3 * multiplier)
+		self:PlayAnim(self.AnimList["cycle"] or "cycle", cycleTime, false, nil, false, true)
 		return
 	end
 
 	if not self:CanReload() then return end
 
 	if SERVER then
-		self:SetNetVar("shootgunReload",CurTime() + 1.1)
-		self:PlayAnim(self.AnimList["start"] or "Reload_Start",1,false,function() 
+		self:SetNetVar("shootgunReload", CurTime() + multiplier + 0.1)
+		self:PlayAnim(self.AnimList["start"] or "Reload_Start", multiplier, false, function()
 			reloadFunc(self)
 		end,
 		false,true)

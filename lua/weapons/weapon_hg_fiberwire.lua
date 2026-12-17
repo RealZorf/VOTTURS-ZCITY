@@ -77,6 +77,7 @@ local fiberwire_blackout_time = 12
 local fiberwire_choke_grace_time = 1.5
 local fiberwire_blackout_brainoxygen = 0.2
 local fiberwire_blackout_consciousness = 0.25
+local fiberwire_pull_speed = 145
 
 function SWEP:PlayAnim(anim, time, cycling, callback, reverse, sendtoclient)
     if CLIENT then
@@ -135,7 +136,7 @@ local function IsFiberwireStrangled(ply)
 end
 
 local function StartStrangle(self, victim)
-    if CLIENT then return end
+    if CLIENT or self:GetStrangling() then return end
     local owner = self:GetOwner()
     if not IsValid(owner) or not owner:IsPlayer() then return end
     if IsValid(owner.FakeRagdoll) then return end
@@ -166,8 +167,6 @@ local function StartStrangle(self, victim)
             local rag = FindModeNPCRagdoll(npcPos, npcModel, existing)
             if not IsValid(rag) then return end
 
-            rag._fiberwire_spawn_colgroup = rag:GetCollisionGroup()
-            rag:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
             for i = 0, rag:GetPhysicsObjectCount() - 1 do
                 local phys = rag:GetPhysicsObjectNum(i)
                 if IsValid(phys) then
@@ -188,6 +187,7 @@ local function StartStrangle(self, victim)
         rag = victim.FakeRagdoll
     end
     if not IsValid(rag) or not rag:IsRagdoll() then return end
+    if rag.StrangleLocked and IsValid(rag.Strangler) then return end
 
     local ragPly = hg.RagdollOwner and hg.RagdollOwner(rag)
     if ragPly == owner then return end
@@ -205,9 +205,8 @@ local function StartStrangle(self, victim)
 
     rag.Strangler = owner
     rag.StrangleLocked = true
-    rag._oldCollisionGroup = rag._fiberwire_spawn_colgroup or rag:GetCollisionGroup()
-    rag._fiberwire_spawn_colgroup = nil
-    rag:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
+    hg.BeginRagdollCollisionInteraction(rag, self, "fiberwire")
+    hg.SetRagdollCollisionState(rag, hg.RagdollCollisionState.INTERACTING, true)
 
     if IsValid(ragPly) and ragPly:IsPlayer() then
         ragPly:SetNetVar("fiberwireStrangled", true)
@@ -255,10 +254,10 @@ end
 local function StopStrangle(self)
     if CLIENT then return end
     local owner = self:GetOwner()
-    if not IsValid(owner) then return end
 
     local rag = self.StrangleRag
     if IsValid(rag) then
+        if not IsValid(owner) then owner = rag.Strangler end
         local ragPly = hg.RagdollOwner and hg.RagdollOwner(rag)
         if IsValid(ragPly) and ragPly:IsPlayer() then
             ragPly:SetNetVar("fiberwireStrangled", false)
@@ -269,10 +268,7 @@ local function StopStrangle(self)
 
         rag.Strangler = nil
         rag.StrangleLocked = nil
-        if rag._oldCollisionGroup then
-            rag:SetCollisionGroup(rag._oldCollisionGroup)
-            rag._oldCollisionGroup = nil
-        end
+        hg.EndRagdollCollisionInteraction(rag, self)
     end
 
     self:SetStrangling(false)
@@ -287,14 +283,14 @@ local function StopStrangle(self)
     self._fw_loop_at = nil
     self._fw_lock_until = nil
 
-    if owner:IsPlayer() then
-        self:PlayAnim("idle", 10, true, nil, false, true)
+    if IsValid(owner) and owner:IsPlayer() then
+        if owner == self:GetOwner() then self:PlayAnim("idle", 10, true, nil, false, true) end
         if self._fw_prev_run then
             owner:SetRunSpeed(self._fw_prev_run)
-            self._fw_prev_run = nil
         end
         if owner.SetNetVar then owner:SetNetVar("slowDown", 0) end
     end
+    self._fw_prev_run = nil
 end
 
 function SWEP:StopStrangling()
@@ -407,6 +403,15 @@ function SWEP:CustomAttack()
     return true
 end
 
+local function PullStrangleBone(rag, bone, target, ang)
+    local phys = rag:GetPhysicsObjectNum(hg.realPhysNum(rag, bone))
+    if not IsValid(phys) then return end
+
+    local arrival = math.max(0.2, phys:GetPos():Distance(target) / fiberwire_pull_speed)
+    hg.ShadowControl(rag, bone, arrival, ang, ang and 300, ang and 30, target, fiberwire_pull_speed, 120)
+    return phys
+end
+
 function SWEP:CustomThink()
     if self.ForceIdleAfterDeploy then
         self.ForceIdleAfterDeploy = false
@@ -491,16 +496,15 @@ function SWEP:CustomThink()
         neckAng:RotateAroundAxis(neckAng:Up(), sawPush * 2.5)
     end
 
-    hg.ShadowControl(rag, 10, 0.2, neckAng, 300, 30, targetPos, 800, 200)
+    local headPhys = PullStrangleBone(rag, 10, targetPos, neckAng)
 
     local spinePos = targetPos - fwd * 8
     if sawingHead then spinePos = spinePos - left * (sawWave * 2) end
-    hg.ShadowControl(rag, 1, 0.2, nil, nil, nil, spinePos, 500, 120)
-    hg.ShadowControl(rag, 2, 0.2, nil, nil, nil, spinePos, 500, 120)
+    PullStrangleBone(rag, 1, spinePos)
+    PullStrangleBone(rag, 2, spinePos)
 
     local org = ragPly and ragPly.organism
     if IsValid(ragPly) and ragPly:IsPlayer() and ragPly:Alive() and not (org and org.otrub) then
-        local headPhys = rag:GetPhysicsObjectNum(hg.realPhysNum(rag, 10))
         local lhandPhys = rag:GetPhysicsObjectNum(hg.realPhysNum(rag, 5))
         local rhandPhys = rag:GetPhysicsObjectNum(hg.realPhysNum(rag, 7))
         if IsValid(headPhys) and IsValid(lhandPhys) and IsValid(rhandPhys) then

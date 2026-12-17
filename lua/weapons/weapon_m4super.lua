@@ -191,7 +191,8 @@ else
 			self.AnimStart_Draw = time
 			self.drawBullet = drawBullet
 			--if self.Draw then self:Draw() end
-			self.Primary.Next = time + (self.AnimDraw or 0) + self.Primary.Wait
+			local delay = self.GetBoltDelay and self:GetBoltDelay() or ((self.AnimDraw or 0) + self.Primary.Wait)
+			self.Primary.Next = time + delay
 		end
 	end)
 end

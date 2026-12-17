@@ -96,8 +96,10 @@ function SWEP:OnReloaded()
 end
 
 function SWEP:GetLMSFinalStandMultiplier()
+	local class = self:GetClass()
+	if class ~= "weapon_delisle" and class ~= "weapon_kar98" then return 1 end
 	local owner = self:GetOwner()
-	if self:GetClass() ~= "weapon_delisle" or not IsValid(owner) or not owner:GetNWBool("HMCD_LMSFinalStand", false) then return 1 end
+	if not IsValid(owner) or not owner:GetNWBool("HMCD_LMSFinalStand", false) then return 1 end
 
 	return math.Clamp(owner:GetNWFloat("HMCD_LMSFinalStandMultiplier", 0.5), 0.1, 1)
 end

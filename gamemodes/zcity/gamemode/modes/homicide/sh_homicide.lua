@@ -1101,7 +1101,7 @@ Perfect for aggressive players who want to spread chaos and kill as many people 
 		Name = "Last Man Standing",
 		Description = [[Watch a long sightline with your suppressed De Lisle. Set the motion detector behind you and save your flashbang for a quick escape.
 You also carry brass knuckles, a sling, a flashlight and a radio.
-When your last traitor teammate falls, Final Stand reduces De Lisle recoil and speeds up follow-up shots and reloads.]],
+When your last traitor teammate falls, Final Stand gives you less recoil, faster follow-up shots and quicker reloads with the De Lisle or Karabiner 98k.]],
 		Objective = "You are the last man standing. Hunt everyone down and be the only survivor.",
 		SpawnFunction = function(ply)
 			ply.Ability_LMSHadLivingTeammate = false
@@ -1121,7 +1121,7 @@ When your last traitor teammate falls, Final Stand reduces De Lisle recoil and s
 		Name = "Last Man Standing",
 		Description = [[Choose the suppressed De Lisle or the Karabiner 98k. Cover your flank with a claymore and use your flashbang to change positions.
 You also carry a nail gun, brass knuckles, a sling, a flashlight and a radio.
-When your last traitor teammate falls, Final Stand reduces recoil and speeds up follow-up shots and reloads for the De Lisle only.]],
+When your last traitor teammate falls, Final Stand gives you less recoil, faster follow-up shots and quicker reloads with either rifle.]],
 		Objective = "You are the last man standing. Hunt everyone down and be the only survivor.",
 		SpawnFunction = function(ply)
 			ply.Ability_LMSHadLivingTeammate = false
