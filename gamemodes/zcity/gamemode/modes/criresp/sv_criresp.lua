@@ -1,6 +1,12 @@
 MODE.name = "criresp"
 MODE.PrintName = "Crisis Response"
 
+MODE.UseDynamicSpawning = true
+MODE.DynamicSpawnTeams = {
+	[0] = {enabled = true, enemyTeam = 1, pointGroup = "HMCD_CRI_CT", minDistance = 900},
+	[1] = true
+}
+
 MODE.ROUND_TIME = 480
 
 MODE.Chance = 0.05
@@ -44,15 +50,21 @@ util.AddNetworkString("criresp_start")
 function MODE:Intermission()
 	game.CleanUpMap()
     
-    self:AssignTeams()
+	self:AssignTeams()
 	
+	local opening = {}
 	for k, ply in player.Iterator() do
 		if ply:Team() == TEAM_SPECTATOR or ply:Team() == 0 then ply:KillSilent() continue end
-		ply:SetupTeam(ply:Team())
+		opening[#opening + 1] = ply
 	end
+	zb.DynamicSpawns.Start(self, opening, function(success, active)
+		if not success then
+			for _, ply in ipairs(active) do ply:SetupTeam(ply:Team()) end
+		end
 
-	net.Start("criresp_start")
-	net.Broadcast()
+		net.Start("criresp_start")
+		net.Broadcast()
+	end)
 
 end
 
@@ -152,55 +164,13 @@ end
 
 function MODE:GiveEquipment()
 	timer.Simple(0.5,function()
-		local swatPlayers = {} 
+		local swatPlayers, pending = {}, {}
 
 		for i, ply in player.Iterator() do
 			if ply:Team() == TEAM_SPECTATOR then continue end
 
 			if ply:Team() == 0 then
-				timer.Create("SWATSpawn" .. ply:EntIndex(), 90, 1, function()
-					if !IsValid(ply) or ply:Team() == TEAM_SPECTATOR then return end
-					ply:Spawn()
-					ply:SetSuppressPickupNotices(true)
-					ply.noSound = true
-
-					ply:SetupTeam(ply:Team())
-
-					ply:SetPlayerClass("swat")
-
-					local inv = ply:GetNetVar("Inventory")
-					inv["Weapons"]["hg_sling"] = true
-					ply:SetNetVar("Inventory",inv)
-
-					hg.AddArmor(ply, tblarmors[ply:Team()][math.random(#tblarmors[ply:Team()])]) 
-
-					zb.GiveRole(ply, "SWAT", Color(0,0,190))
-
-					table.insert(swatPlayers, ply) 
-
-					local wep = tblweps[ply:Team()][math.random(#tblweps[ply:Team()])]
-					local gun = ply:Give(wep[1])
-					if IsValid(gun) and gun.GetMaxClip1 then
-						hg.AddAttachmentForce(ply,gun,wep[2])
-						ply:GiveAmmo(gun:GetMaxClip1() * 3,gun:GetPrimaryAmmoType(),true)
-					else
-						print("WTH???")
-					end
-
-					local gun = ply:Give("weapon_glock17")
-					if IsValid(gun) and gun.GetMaxClip1 then
-						ply:GiveAmmo(gun:GetMaxClip1() * 3,gun:GetPrimaryAmmoType(),true)
-					end
-
-					for _, item in ipairs(tblotheritems[ply:Team()]) do
-						ply:Give(item)
-					end
-
-					local hands = ply:Give("weapon_hands_sh")
-
-					ply:SetSuppressPickupNotices(false)
-					ply.noSound = false
-				end)
+				pending[#pending + 1] = ply
 			else
 				ply:SetSuppressPickupNotices(true)
 				ply.noSound = true
@@ -233,6 +203,57 @@ function MODE:GiveEquipment()
 			ply:SetSuppressPickupNotices(false)
 		end
 
+		timer.Create("CrisisResponseSWATWave", 90, 1, function()
+			if CurrentRound() ~= self or zb.ROUND_STATE ~= 1 then return end
+			local wave = {}
+			for _, ply in ipairs(pending) do
+				if IsValid(ply) and ply:Team() == 0 then wave[#wave + 1] = ply end
+			end
+			local slots = zb.DynamicSpawns.Wave(self, 0, #wave)
+			for i, ply in ipairs(wave) do
+				ply:Spawn()
+				ply:SetSuppressPickupNotices(true)
+				ply.noSound = true
+
+				zb.DynamicSpawns.Place(ply, 0, slots[i])
+
+				ply:SetPlayerClass("swat")
+
+				local inv = ply:GetNetVar("Inventory")
+				inv["Weapons"]["hg_sling"] = true
+				ply:SetNetVar("Inventory",inv)
+
+				hg.AddArmor(ply, tblarmors[ply:Team()][math.random(#tblarmors[ply:Team()])])
+
+				zb.GiveRole(ply, "SWAT", Color(0,0,190))
+
+				table.insert(swatPlayers, ply)
+
+				local wep = tblweps[ply:Team()][math.random(#tblweps[ply:Team()])]
+				local gun = ply:Give(wep[1])
+				if IsValid(gun) and gun.GetMaxClip1 then
+					hg.AddAttachmentForce(ply,gun,wep[2])
+					ply:GiveAmmo(gun:GetMaxClip1() * 3,gun:GetPrimaryAmmoType(),true)
+				else
+					print("WTH???")
+				end
+
+				local gun = ply:Give("weapon_glock17")
+				if IsValid(gun) and gun.GetMaxClip1 then
+					ply:GiveAmmo(gun:GetMaxClip1() * 3,gun:GetPrimaryAmmoType(),true)
+				end
+
+				for _, item in ipairs(tblotheritems[ply:Team()]) do
+					ply:Give(item)
+				end
+
+				local hands = ply:Give("weapon_hands_sh")
+
+				ply:SetSuppressPickupNotices(false)
+				ply.noSound = false
+			end
+		end)
+
 		timer.Create("SWATSpawn",91,1,function()
 			if #swatPlayers > 0 then
 				local ramPlayer = swatPlayers[math.random(#swatPlayers)]
@@ -255,11 +276,7 @@ end
 
 util.AddNetworkString("cri_roundend")
 function MODE:EndRound()
-	for k,ply in player.Iterator() do
-		if timer.Exists("SWATSpawn"..ply:EntIndex()) then
-			timer.Remove("SWATSpawn"..ply:EntIndex())
-		end
-	end
+	timer.Remove("CrisisResponseSWATWave")
 	if timer.Exists("SWATSpawn") then
 		timer.Remove("SWATSpawn")
 	end

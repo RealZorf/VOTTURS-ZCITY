@@ -3,6 +3,13 @@ local MODE = MODE
 MODE.name = "overstimulated"
 MODE.PrintName = "Overstimulated"
 MODE.ForBigMaps = false
+MODE.UseDynamicSpawning = true
+MODE.DynamicSpawnTeams = {
+	[0] = {enabled = true, enemyTeam = 2, minDistance = 900},
+	[1] = true,
+	[2] = {enabled = true, enemyTeam = 1, pointGroup = "HMCD_OVERSTIM_SHOOTER", minDistance = 900}
+}
+
 MODE.ROUND_TIME = 900
 MODE.LootSpawn = true
 MODE.Chance = 0.02
@@ -171,14 +178,20 @@ function MODE:Intermission()
 	SetGlobalFloat("overstimulated_cops_arrival_at", self.CopsArrivalAt)
 	SetGlobalFloat("overstimulated_laststand_end_at", self.LastStandEndAt)
 
+	local opening = {}
 	for _, ply in player.Iterator() do
 		if ply:Team() == TEAM_SPECTATOR or ply:Team() == 2 then
 			ply:KillSilent()
 			continue
 		end
 
-		ply:SetupTeam(ply:Team())
+		opening[#opening + 1] = ply
 	end
+	zb.DynamicSpawns.Start(self, opening, function(success, active)
+		if not success then
+			for _, ply in ipairs(active) do ply:SetupTeam(ply:Team()) end
+		end
+	end)
 
 end
 
@@ -345,25 +358,25 @@ function MODE:GetShooterSpawnData(shooterIndex)
 	return points[idx]
 end
 
-function MODE:SpawnShooter(ply)
+function MODE:SpawnShooter(ply, pos)
 	if not IsValid(ply) or ply:Team() != 2 then return end
 
 	ply:Spawn()
 	ply:SetSuppressPickupNotices(true)
 	ply.noSound = true
 
-	ply:SetupTeam(2)
+	zb.DynamicSpawns.Place(ply, 2, pos)
 	ply:SetPlayerClass("default")
 
 	local shooterIndex = (self.ShooterIndex and self.ShooterIndex[ply]) or 1
 	local roleName = shooterRoleNames[shooterIndex] or shooterRoleNames[1]
 	zb.GiveRole(ply, roleName, Color(190,0,0))
 
-	local spawnData = self:GetShooterSpawnData(shooterIndex)
-	if spawnData and spawnData.pos then
-		ply:SetPos(spawnData.pos)
-		if spawnData.ang then
-			ply:SetEyeAngles(Angle(0, spawnData.ang.y, 0))
+	if not zb.DynamicSpawns.Enabled(self, 2) then
+		local spawnData = self:GetShooterSpawnData(shooterIndex)
+		if spawnData and spawnData.pos then
+			ply:SetPos(spawnData.pos)
+			if spawnData.ang then ply:SetEyeAngles(Angle(0, spawnData.ang.y, 0)) end
 		end
 	end
 
@@ -410,14 +423,14 @@ function MODE:SpawnShooter(ply)
 	ply.noSound = false
 end
 
-function MODE:SpawnCop(ply)
+function MODE:SpawnCop(ply, pos)
 	if not IsValid(ply) or ply:Team() != 0 then return end
 
 	ply:Spawn()
 	ply:SetSuppressPickupNotices(true)
 	ply.noSound = true
 
-	ply:SetupTeam(0)
+	zb.DynamicSpawns.Place(ply, 0, pos)
 	ply:SetPlayerClass("swat")
 
 	local inv = ply:GetNetVar("Inventory")
@@ -472,8 +485,10 @@ function MODE:GiveEquipment()
 		local shooterDelay = math.max((self.ShooterSpawnAt or CurTime()) - CurTime(), 0)
 		timer.Create("OverstimulatedShooterSpawnAll", shooterDelay, 1, function()
 			self.ShootersActivated = true
-			for _, ply in ipairs(team.GetPlayers(2)) do
-				self:SpawnShooter(ply)
+			local shooters = team.GetPlayers(2)
+			local slots = zb.DynamicSpawns.Wave(self, 2, #shooters)
+			for i, ply in ipairs(shooters) do
+				self:SpawnShooter(ply, slots[i])
 			end
 		end)
 
@@ -490,11 +505,12 @@ function MODE:GiveEquipment()
 			shuffle(candidates)
 
 			local copCount = math.min(self.PendingCopCount or 0, #candidates)
+			local slots = zb.DynamicSpawns.Wave(self, 0, copCount)
 			for i = 1, copCount do
 				local ply = candidates[i]
 				if not IsValid(ply) then continue end
 				ply:SetTeam(0)
-				self:SpawnCop(ply)
+				self:SpawnCop(ply, slots[i])
 			end
 
 			net.Start("overstimulated_audio_cue")

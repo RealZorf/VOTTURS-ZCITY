@@ -258,7 +258,9 @@ function zb:EndRoundThink()
 			CurrentRound().saved = {}
 
 			CurrentRound():Intermission()
-			CurrentRound():GiveEquipment()
+			if not zb.DynamicSpawns or not zb.DynamicSpawns.Pending(mode) then
+				CurrentRound():GiveEquipment()
+			end
 			self.MapJoinWindow.prepared = true
 		end
 	end
@@ -728,6 +730,7 @@ net.Receive("ZB_UpdateRoundList", function(len, ply)
 end)
 
 function zb:RoundStart()
+	if zb.DynamicSpawns and zb.DynamicSpawns.Pending(CurrentRound()) then return false end
 	if CurTime() < self:GetMapJoinWaitUntil() then return false end
 	if not self.MapJoinWindow.complete and not self.MapJoinWindow.prepared then return false end
 	self.MapJoinWindow.complete = true
