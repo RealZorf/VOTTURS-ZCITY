@@ -374,12 +374,28 @@ local function CreateRadialMenu(options_arg, bAutoClose)
 			end
 		end
 		if !paining then
+			local roleName = (lply.role and lply.role.name) or ""
+			local roleColor = (lply.role and lply.role.color) or incoentCol
+			local occupation
+			local profession = lply.Profession
+			if profession and profession ~= "" then
+				local round = CurrentRound and CurrentRound()
+				local info = round and round.Professions and round.Professions[profession]
+				occupation = (info and info.Name) or profession
+			end
+
 			draw.SimpleText(lply:GetPlayerName(),"HomigradFontGigantoNormous",scrW * 0.0215* viewLerp,scrH * 0.042, colBack, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-			draw.SimpleText( ( (lply.role and lply.role.name) or ""),"HomigradFontGigantoNormous" ,scrW * 0.0215 * viewLerp,scrH * 0.098, colBack, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			draw.SimpleText(roleName,"HomigradFontGigantoNormous" ,scrW * 0.0215 * viewLerp,scrH * 0.098, colBack, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			if occupation then
+				draw.SimpleText(occupation,"HomigradFontGigantoNormous" ,scrW * 0.0215 * viewLerp,scrH * 0.154, colBack, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			end
 
 			local col = lply:GetPlayerColor():ToColor()
 			draw.SimpleText(lply:GetPlayerName(),"HomigradFontGigantoNormous",scrW * 0.02 * viewLerp,scrH * 0.04, col, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-			draw.SimpleText( ( (lply.role and lply.role.name) or ""),"HomigradFontGigantoNormous" ,scrW * 0.02 * viewLerp,scrH * 0.095, lply.role and lply.role.color or incoentCol, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			draw.SimpleText(roleName,"HomigradFontGigantoNormous" ,scrW * 0.02 * viewLerp,scrH * 0.095, roleColor, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			if occupation then
+				draw.SimpleText(occupation,"HomigradFontGigantoNormous" ,scrW * 0.02 * viewLerp,scrH * 0.15, roleColor, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			end
 		end
 	end
 end
