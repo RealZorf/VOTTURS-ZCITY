@@ -211,7 +211,7 @@ net.Receive("tdm_buyitem",function(len,ply)
 	end
 
 	SyncRoundPurchases(ply)
-	local buyKey = category .. "\0" .. index
+	local buyKey = category .. "\31" .. index
 	local isAmmo = category == "Ammo" or item.Type == "Ammo"
 
 	if tItem[4] then

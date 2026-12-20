@@ -531,12 +531,14 @@ local function OpenBuyMenu()
 			BuyBtn.Paint = PaintPanel
 			BuyBtn.Item = {k,n}
 			BuyBtn.Class = Item.ItemClass
+			BuyBtn.BuyKey = k .. "\31" .. n
+			BuyBtn.IsAmmo = k == "Ammo" or Item.Type == "Ammo"
 			surface.SetFont("ZB_TDM_DESC")
 			BuyBtn:SetWide(surface.GetTextSize("Refund") + 14)
 
 			function BuyBtn:Think()
-				if k == "Ammo" then return end
-				local bought = LocalPlayer():GetLocalVar("TDM_Bought", {})[k .. "\0" .. n]
+				if self.IsAmmo then return end
+				local bought = LocalPlayer():GetLocalVar("TDM_Bought", {})[self.BuyKey]
 				local owns = false
 				if bought then
 					local ply = LocalPlayer()
@@ -552,7 +554,7 @@ local function OpenBuyMenu()
 				if self.Refund == owns then return end
 				self.Refund = owns
 				self:SetText(owns and "Refund" or "Buy")
-				self:SetTextColor(owns and Color(220, 170, 120) or Color(200, 200, 200))
+				self:SetTextColor(Color(200, 200, 200))
 			end
 
 			function BuyBtn:DoClick()
