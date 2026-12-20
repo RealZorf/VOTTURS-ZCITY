@@ -556,6 +556,30 @@ function SWEP:SecondaryAttack(override)
 		local target = Tr.Entity
 		local nailEntry, nailBone = FindNailEntry(Tr)
 		local isDoorNailed = target.LockedDoorNail
+		local function nailWorldPos(entry)
+			local visuals = entry and entry.NailVisuals
+			local visual = visuals and visuals[#visuals]
+			if IsValid(visual) then return visual:GetPos() end
+			return entry and entry.NailPos
+		end
+		local aimedPos = nailWorldPos(nailEntry)
+		if nailEntry and not isDoorNailed and (not isvector(aimedPos) or aimedPos:DistToSqr(Tr.HitPos) > 32 * 32) then
+			nailEntry, nailBone = nil, nil
+		end
+		if not nailEntry and not isDoorNailed then
+			local rag = IsValid(Owner.FakeRagdoll) and Owner.FakeRagdoll or Owner:GetNWEntity("FakeRagdoll", NULL)
+			if IsValid(rag) and rag.Nails then
+				local bestDist
+				for bone, entry in pairs(rag.Nails) do
+					local nailPos = istable(entry) and (entry[2] or 0) > 0 and nailWorldPos(entry)
+					local dist = isvector(nailPos) and nailPos:DistToSqr(Tr.HitPos)
+					if dist and dist <= 32 * 32 and (not bestDist or dist < bestDist) then
+						bestDist = dist
+						target, nailEntry, nailBone = rag, entry, bone
+					end
+				end
+			end
+		end
 		if (nailEntry or isDoorNailed) and not self.pulling then
 			Owner:EmitSound("nail_pull.mp3", 65, 100, 1, CHAN_AUTO)
 			self.pulling = true
@@ -736,8 +760,19 @@ if CLIENT then
 
 		if self:GetNetVar("AttackMode", 1) == 2 then
 			local Tr = hg.eyeTrace(Owner)
-			if Tr and IsValid(Tr.Entity) and Tr.Entity:GetNWBool("HasHammerNails", false) then
-				local toScreen = Tr.HitPos:ToScreen()
+			local pos, bestDist
+			if Tr then
+				for _, ent in ipairs(ents.FindInSphere(Tr.HitPos, 32)) do
+					if ent:GetModel() == "models/w_nail.mdl" then
+						local dist = ent:GetPos():DistToSqr(Tr.HitPos)
+						if not bestDist or dist < bestDist then
+							pos, bestDist = ent:GetPos(), dist
+						end
+					end
+				end
+			end
+			if pos then
+				local toScreen = pos:ToScreen()
 				draw.SimpleText("RMB to Unnail", "HomigradFont", toScreen.x + 3, toScreen.y + 27, color_black, TEXT_ALIGN_CENTER)
 				draw.SimpleText("RMB to Unnail", "HomigradFont", toScreen.x, toScreen.y + 25, color_white, TEXT_ALIGN_CENTER)
 			end
