@@ -530,10 +530,34 @@ local function OpenBuyMenu()
 			BuyBtn:SetHeight(ScrH()*0.025)
 			BuyBtn.Paint = PaintPanel
 			BuyBtn.Item = {k,n}
+			BuyBtn.Class = Item.ItemClass
+			surface.SetFont("ZB_TDM_DESC")
+			BuyBtn:SetWide(surface.GetTextSize("Refund") + 14)
+
+			function BuyBtn:Think()
+				if k == "Ammo" then return end
+				local bought = LocalPlayer():GetLocalVar("TDM_Bought", {})[k .. "\0" .. n]
+				local owns = false
+				if bought then
+					local ply = LocalPlayer()
+					local class = self.Class
+					if string.sub(class, 1, 10) == "ent_armor_" then
+						local armors = ply:GetNetVar("Armor")
+						owns = armors and table.HasValue(armors, string.sub(class, 11))
+					else
+						local inv = ply:GetNetVar("Inventory")
+						owns = ply:HasWeapon(class) or (inv and inv.Weapons and inv.Weapons[class] ~= nil)
+					end
+				end
+				if self.Refund == owns then return end
+				self.Refund = owns
+				self:SetText(owns and "Refund" or "Buy")
+				self:SetTextColor(owns and Color(220, 170, 120) or Color(200, 200, 200))
+			end
 
 			function BuyBtn:DoClick()
 				net.Start("tdm_buyitem")
-					net.WriteTable(self.Item)
+					net.WriteTable(self.Refund and {self.Item[1], self.Item[2], nil, true} or self.Item)
 				net.SendToServer()
 			end
 			

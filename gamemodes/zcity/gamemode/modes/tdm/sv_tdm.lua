@@ -172,9 +172,17 @@ end
 
 function MODE:PlayerDeath(ply)
 end
+local function SyncRoundPurchases(ply)
+	if ply.TDMBoughtRound == zb.ROUND_START then return end
+	ply.TDMBoughtRound = zb.ROUND_START
+	ply.TDMBought = {}
+	ply:SetLocalVar("TDM_Bought", ply.TDMBought)
+end
+
 util.AddNetworkString( "tdm_open_buymenu" )
 function MODE:ShowSpare2(ply ) -- OpenMenu
 	if not zb:CanActivelyParticipate(ply) then return end
+	SyncRoundPurchases(ply)
 	net.Start( "tdm_open_buymenu" )
 	net.Send( ply )
 end
@@ -202,6 +210,66 @@ net.Receive("tdm_buyitem",function(len,ply)
 		return
 	end
 
+	SyncRoundPurchases(ply)
+	local buyKey = category .. "\0" .. index
+	local isAmmo = category == "Ammo" or item.Type == "Ammo"
+
+	if tItem[4] then
+		if isAmmo then return end
+		local refund = ply.TDMBought[buyKey]
+		if not refund then ply:ChatPrint("You can only refund items bought this round.") return end
+
+		local class = item.ItemClass
+		if string.sub(class, 1, 10) == "ent_armor_" then
+			local name = string.sub(class, 11)
+			local placement = hg.GetArmorPlacement(name)
+			if not placement or not ply.armors or ply.armors[placement] ~= name then
+				ply.TDMBought[buyKey] = nil
+				ply:SetLocalVar("TDM_Bought", ply.TDMBought)
+				ply:ChatPrint("You don't have this item.")
+				return
+			end
+			local data = hg.armor[placement][name]
+			if data.voice_change and eightbit and eightbit.EnableEffect and ply.UserID then
+				eightbit.EnableEffect(ply:UserID(), ply.PlayerClassName == "furry" and eightbit.EFF_PROOT or 0)
+			end
+			ply.armors[placement] = nil
+			if ply.armors_health then ply.armors_health[placement] = nil end
+			ply:SyncArmor()
+		else
+			local inv = ply.inventory
+			local hasWep = ply:HasWeapon(class)
+			if not hasWep and not (inv and inv.Weapons and inv.Weapons[class] ~= nil) then
+				ply.TDMBought[buyKey] = nil
+				ply:SetLocalVar("TDM_Bought", ply.TDMBought)
+				ply:ChatPrint("You don't have this item.")
+				return
+			end
+			local wep = ply:GetWeapon(class)
+			if IsValid(wep) and wep.GetPrimaryAmmoType and wep.GetMaxClip1 then
+				local ammoType = wep:GetPrimaryAmmoType()
+				local clip = wep:GetMaxClip1()
+				if ammoType and ammoType >= 0 and clip and clip > 0 then
+					ply:SetAmmo(math.max(ply:GetAmmoCount(ammoType) - clip, 0), ammoType)
+				end
+			end
+			if hasWep then
+				if IsValid(wep) and ply:GetActiveWeapon() == wep then ply:SelectWeapon("weapon_hands_sh") end
+				ply:StripWeapon(class)
+			end
+			if inv and inv.Weapons and inv.Weapons[class] ~= nil then
+				inv.Weapons[class] = nil
+				ply:SetNetVar("Inventory", inv)
+			end
+		end
+
+		ply.TDMBought[buyKey] = nil
+		ply:SetLocalVar("TDM_Bought", ply.TDMBought)
+		ply:SetNWInt("TDM_Money", ply:GetNWInt("TDM_Money", 0) + refund)
+		ply:EmitSound("items/ammo_pickup.wav")
+		return
+	end
+
 	if tItem[3] then
 		if not ply:HasWeapon(item.ItemClass) then ply:ChatPrint("You can't buy this attachment without a weapon.") return end
 		if ((ply:GetNWInt("TDM_Money",0) - AttachmentPrice) < 0) then ply:ChatPrint("Not enough money.") return end
@@ -209,9 +277,26 @@ net.Receive("tdm_buyitem",function(len,ply)
 		local wep = ply:GetWeapon(item.ItemClass)
 		hg.AddAttachmentForce( ply,wep,tItem[3] )
 		ply:SetNWInt( "TDM_Money", ply:GetNWInt("TDM_Money",0) - AttachmentPrice )
+		if not isAmmo and ply.TDMBought[buyKey] then
+			ply.TDMBought[buyKey] = ply.TDMBought[buyKey] + AttachmentPrice
+		end
 		ply:EmitSound("items/itempickup.wav")
 
 		return
+	end
+
+	if not isAmmo and ply.TDMBought[buyKey] then
+		local class = item.ItemClass
+		local stillHas = false
+		if string.sub(class, 1, 10) == "ent_armor_" then
+			local name = string.sub(class, 11)
+			local placement = hg.GetArmorPlacement(name)
+			stillHas = placement and ply.armors and ply.armors[placement] == name
+		else
+			local inv = ply.inventory
+			stillHas = ply:HasWeapon(class) or (inv and inv.Weapons and inv.Weapons[class] ~= nil)
+		end
+		if stillHas then ply:ChatPrint("Refund it first.") return end
 	end
 
 	if ((ply:GetNWInt("TDM_Money",0) - item.Price) < 0) then ply:ChatPrint("Not enough money.") return end
@@ -235,5 +320,9 @@ net.Receive("tdm_buyitem",function(len,ply)
 	end
 
 	ply:SetNWInt( "TDM_Money", ply:GetNWInt("TDM_Money",0) - item.Price )
+	if not isAmmo then
+		ply.TDMBought[buyKey] = item.Price
+		ply:SetLocalVar("TDM_Bought", ply.TDMBought)
+	end
 	ply:EmitSound("items/itempickup.wav")
 end)
