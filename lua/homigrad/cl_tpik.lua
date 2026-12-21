@@ -929,9 +929,10 @@ local function validSegmentPos(segment)
     return segment and isvector(segment.Pos) and segment.Pos.x == segment.Pos.x and segment.Pos.y == segment.Pos.y and segment.Pos.z == segment.Pos.z
 end
 
-local function validSegmentChain(segments, maxSegmentLength)
-    if not segments then return true end
+local function validSegmentChain(segments, maxSegmentLength, shoulder)
+    if not segments then return false end
     if not validSegmentPos(segments[1]) or not validSegmentPos(segments[2]) or not validSegmentPos(segments[3]) then return false end
+    if shoulder and segments[1].Pos:DistToSqr(shoulder) > 12 * 12 then return false end
 
     local upperToForearm = segments[1].Pos:DistToSqr(segments[2].Pos)
     local forearmToHand = segments[2].Pos:DistToSqr(segments[3].Pos)
@@ -1376,6 +1377,14 @@ local function ensureArmSegments( segments, upperarmMatrix, forearmMatrix, handM
     segments[3].Len = segments[3].Len or 12
 end
 
+local function discardArmPose(ply, ent)
+    hg.ResetTPIKState(ply)
+    if ent:IsRagdoll() then
+        ent:InvalidateBoneCache()
+        ent:SetupBones()
+    end
+end
+
 function hg.DoTPIK(ply, ent)
     if ply.ZCTPIKSolverVersion ~= TPIK_SOLVER_VERSION then
         ply.segmentsl = nil
@@ -1449,16 +1458,18 @@ function hg.DoTPIK(ply, ent)
     if not ply_r_upperarm_matrix or not ply_r_forearm_matrix or not ply_r_hand_matrix then return end
     if not ply_l_upperarm_matrix or not ply_l_forearm_matrix or not ply_l_hand_matrix then return end
 
-    if not validMatrix(ply_r_upperarm_matrix, origin, 250000) or not validMatrix(ply_r_forearm_matrix, origin, 250000) or not validMatrix(ply_r_hand_matrix, origin, 250000) or
-        not validMatrix(ply_l_upperarm_matrix, origin, 250000) or not validMatrix(ply_l_forearm_matrix, origin, 250000) or not validMatrix(ply_l_hand_matrix, origin, 250000) then
-        hg.ResetTPIKState(ply)
+    local ragdoll = ent:IsRagdoll()
+    local maxReachSqr = ragdoll and 96 * 96 or 250000
+    if not validMatrix(ply_r_upperarm_matrix, origin, maxReachSqr) or not validMatrix(ply_r_forearm_matrix, origin, maxReachSqr) or not validMatrix(ply_r_hand_matrix, origin, maxReachSqr) or
+        not validMatrix(ply_l_upperarm_matrix, origin, maxReachSqr) or not validMatrix(ply_l_forearm_matrix, origin, maxReachSqr) or not validMatrix(ply_l_hand_matrix, origin, maxReachSqr) then
+        discardArmPose(ply, ent)
         return
     end
 
 	local self = ply:GetActiveWeapon()
 
     if hasBadArmSegments(ply, origin) then
-        hg.ResetTPIKState(ply)
+        discardArmPose(ply, ent)
         ply.ZCTPIKLastWeapon = self
         ply.ZCTPIKLastModel = ent:GetModel()
         ply.ZCTPIKLastEnt = ent
@@ -1518,6 +1529,7 @@ function hg.DoTPIK(ply, ent)
     local limblength = getCachedBoneLength(ply, ent, ply_l_forearm_index)
 
     if !limblength or limblength == 0 then limblength = 12 end
+    local maxArmSegment = ragdoll and math.Clamp(limblength * 1.6, 22, 32) or math.max(limblength * 3, 48)
 
     --local r_upperarm_length = limblength
     --local r_forearm_length = limblength
@@ -1609,8 +1621,8 @@ function hg.DoTPIK(ply, ent)
         end
 
         if solveInterval > 0 then segments = getInterpolatedSegments(ply, "ZCTPIKInterpolationR", segments, rootPos, rootAng, solveTime) end
-        if not validSegmentChain(segments, math.max(limblength * 3, 48)) then
-            hg.ResetTPIKState(ply)
+        if not validSegmentChain(segments, maxArmSegment, ragdoll and ply_r_upperarm_matrix:GetTranslation()) then
+            discardArmPose(ply, ent)
             return
         end
         local new = -(-segments[3].Pos)
@@ -1754,8 +1766,8 @@ function hg.DoTPIK(ply, ent)
         end
 
         if solveInterval > 0 then segments = getInterpolatedSegments(ply, "ZCTPIKInterpolationL", segments, rootPos, rootAng, solveTime) end
-        if not validSegmentChain(segments, math.max(limblength * 3, 48)) then
-            hg.ResetTPIKState(ply)
+        if not validSegmentChain(segments, maxArmSegment, ragdoll and ply_l_upperarm_matrix:GetTranslation()) then
+            discardArmPose(ply, ent)
             return
         end
         local new = -(-segments[3].Pos)

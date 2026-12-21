@@ -863,20 +863,33 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 	end
 	
 	local ownerDead = IsValid(ply) and ply:IsPlayer() and not ply:Alive()
+	local ragdollShot = ent:IsRagdoll() and dmgInfo:IsDamageType(DMG_BULLET + DMG_BUCKSHOT)
 	local organs, boxs, pos, sphere
 	if not ownerDead then
 		organs = hg.organism.GetHitBoxOrgans(ent:GetModel(), ent)
-		boxs, pos, sphere = hg.organism.ShootMatrix(ent, organs)
+		boxs, pos, sphere = hg.organism.ShootMatrix(ent, organs, ragdollShot)
 	end
 	local dmgPos = dmgInfo:GetDamagePosition()
-	local tr = util.QuickTrace(dmgPos, dir:GetNormalized() * 100)
-	if tr.Hit and tr.Entity == ent then
-		dmgPos = tr.HitPos
+	local tr
+	if ragdollShot then
+		local along = dir:GetNormalized() * 4
+		tr = util.TraceLine({
+			start = dmgPos - along,
+			endpos = dmgPos + along,
+			mask = MASK_SHOT,
+			ignoreworld = true,
+			filter = function(target) return target == ent end
+		})
 	else
-		tr = util.QuickTrace(dmgPos, -(dmgPos - (ent:GetPos() + ent:OBBCenter())))
+		tr = util.QuickTrace(dmgPos, dir:GetNormalized() * 100)
 		if tr.Hit and tr.Entity == ent then
-			dir = tr.Normal * pen
 			dmgPos = tr.HitPos
+		else
+			tr = util.QuickTrace(dmgPos, -(dmgPos - (ent:GetPos() + ent:OBBCenter())))
+			if tr.Hit and tr.Entity == ent then
+				dir = tr.Normal * pen
+				dmgPos = tr.HitPos
+			end
 		end
 	end
 
