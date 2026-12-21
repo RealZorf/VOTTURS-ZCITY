@@ -174,10 +174,11 @@ module[2] = function(owner, org, mulTime)
 			local rand = math.Rand(0, 2) * 2
 			--if wound[5] + beatsPerSecond * 2 < time then
 				wound[5] = time
+				local before = org.blood
 				org.blood = max(org.blood - bleed, 1)
 				
 				if (owner:IsPlayer() and owner:Alive()) or not owner:IsPlayer() then
-					hg.organism.BloodDroplet2(owner, org, wound, ent:GetVelocity() + VectorRand(-15, 15), false)
+					hg.organism.BloodDroplet2(owner, org, wound, ent:GetVelocity() + VectorRand(-15, 15), false, before - org.blood)
 					wound[1] = max(wound[1] - coagulate, 0)
 				end
 
@@ -210,13 +211,14 @@ module[2] = function(owner, org, mulTime)
 		if wound[5] + next_arterypump * 2 < time then
 			local pos, ang = ent:GetBonePosition(ent:LookupBone(wound[4]))
 			wound[5] = time
+			local before = org.blood
 			org.blood = max(org.blood - wound[1] * mulTime * 4.5 * math.max(org.pulse, 20) / 80 * bodyBleedMul, 1)
 			if (owner:IsPlayer() and owner:Alive()) or not owner:IsPlayer() then
 				local dir = wound[6]
 				local len = dir:Length()
 				local _, dir = LocalToWorld(vecZero, dir:Angle(), vecZero, ang)
 				dir = -dir:Forward() * len
-				hg.organism.BloodDroplet2(owner, org, wound, owner:GetVelocity() + VectorRand(-10, 10) + dir, true)
+				hg.organism.BloodDroplet2(owner, org, wound, owner:GetVelocity() + VectorRand(-10, 10) + dir, true, before - org.blood)
 			end
 
 			if wound[1] == 0 then
@@ -367,6 +369,6 @@ function hg.organism.CoughBlood(org)
 	end
 end
 
-function hg.organism.BloodDroplet2(owner, org, wound, dir, artery)
-	hook.Run("HG_BloodParticleStartedDropping", owner, org, wound, dir, artery)
+function hg.organism.BloodDroplet2(owner, org, wound, dir, artery, loss)
+	hook.Run("HG_BloodParticleStartedDropping", owner, org, wound, dir, artery, loss)
 end
