@@ -253,61 +253,157 @@ properties.Add( "givegun", {
 } )
 
 properties.Add( "strip", {
-	MenuLabel = "Strip", -- Name to display on the context menu
-	Order = 4, -- The order to display this property relative to other properties
-	MenuIcon = "icon16/basket_delete.png", -- The icon to display next to the property
+	MenuLabel = "Strip",
+	Order = 4,
+	MenuIcon = "icon16/basket_delete.png",
 
-	Filter = check("strip"),
-	Action = function( self, ent ) -- The action to perform upon using the property ( Clientside )
-        Derma_Query(
-            "The player will be stripped down to only their fists.",
-            "Are you sure?",
-            "Yes",
-            function()
-                self:MsgStart()
-                    net.WriteEntity( ent )
-                self:MsgEnd()
-            end,
-        	"No"
-        )
-
+	Filter = function(_, ent, ply)
+		return (allow(ply, "strip") or allow(ply, "full strip")) and IsValid(resolvePlayerTarget(ent))
 	end,
-	Receive = function( self, length, ply ) -- The action to perform upon using the property ( Serverside )
-		local target = readPlayerRequest(ply, "strip", length, true, 0.35, 512)
-		if not IsValid(target) then return end
-		target:StripWeapons()
-		target:Give("weapon_hands_sh")
-		auditLog(ply, "strip", target)
-	end 
+	Action = function(_, ent)
+		local target = resolvePlayerTarget(ent)
+		if IsValid(target) and hg.OpenStripMenu then hg.OpenStripMenu(target) end
+	end
 } )
 
-properties.Add( "fullstrip", {
-	MenuLabel = "Full Strip", -- Name to display on the context menu
-	Order = 5, -- The order to display this property relative to other properties
-	MenuIcon = "icon16/lorry_delete.png", -- The icon to display next to the property
+if SERVER then
+	util.AddNetworkString("hg_staff_strip")
 
-	Filter = check("full strip"),
-	Action = function( self, ent ) -- The action to perform upon using the property ( Clientside )
-        Derma_Query(
-            "All weapons, including fists, will be stripped.",
-            "Are you sure?",
-            "Yes",
-            function()
-                self:MsgStart()
-                    net.WriteEntity( ent )
-                self:MsgEnd()
-            end,
-        	"No"
-        )
+	local function stripAccess(ply)
+		if allow(ply, "strip") then return "strip" end
+		if allow(ply, "full strip") then return "full strip" end
+	end
 
-	end,
-	Receive = function( self, length, ply ) -- The action to perform upon using the property ( Serverside )
-		local target = readPlayerRequest(ply, "full strip", length, true, 0.35, 512)
-		if not IsValid(target) then return end
+	local function knownArmor(name)
+		for _, tbl in pairs(hg.armor or {}) do
+			if tbl[name] then return tbl[name] end
+		end
+	end
+
+	local function knownAtt(name)
+		for _, tbl in pairs(hg.attachments or {}) do
+			if tbl[name] then return true end
+		end
+	end
+
+	local function clearWeapons(target, fists)
 		target:StripWeapons()
-		auditLog(ply, "full strip", target)
-	end 
-} )
+		if target.inventory then
+			target.inventory.Weapons = {}
+			target:SetNetVar("Inventory", target.inventory)
+		end
+		if fists then target:Give("weapon_hands_sh") end
+	end
+
+	net.Receive("hg_staff_strip", function(len, ply)
+		local target = net.ReadEntity()
+		local op = net.ReadUInt(3)
+		if op < 1 or op > 4 then return end
+
+		local access = stripAccess(ply)
+		local action = op == 2 and "give weapon" or access
+		if not action then
+			securityLog(ply, "blocked strip without permission")
+			return
+		end
+		if not beginRequest(ply, action, len, op == 2 and 0.2 or 0.05, 2048) then return end
+		if not IsValid(target) or not target:IsPlayer() then
+			securityLog(ply, "blocked strip with an invalid target")
+			return
+		end
+		if not target:Alive() then return end
+
+		if op == 3 or op == 4 then
+			clearWeapons(target, op == 3)
+			auditLog(ply, op == 3 and "strip" or "full strip", target)
+			return
+		end
+
+		if op == 2 then
+			local text = string.Trim(string.sub(net.ReadString(), 1, 64))
+			local typed, amountText = string.match(text, "^([%w_]+)%s*(%d*)$")
+			if not typed then
+				securityLog(ply, "blocked invalid give")
+				return
+			end
+			local class = string.lower(typed)
+			local amount = math.Clamp(tonumber(amountText) or 0, 0, 9999)
+
+			if weapons.GetStored(class) then
+				local spawned = target:Give(class)
+				if not IsValid(spawned) then return end
+				spawned:Use(target)
+				auditLog(ply, "give weapon", target, class)
+				return
+			end
+
+			local armorKey = string.Replace(class, "ent_armor_", "")
+			if knownArmor(armorKey) then
+				if hg.AddArmor(target, armorKey) then auditLog(ply, "give weapon", target, armorKey) end
+				return
+			end
+
+			local attKey = string.Replace(class, "ent_att_", "")
+			if knownAtt(attKey) then
+				hg.GiveAttachment(target, attKey)
+				auditLog(ply, "give weapon", target, attKey)
+				return
+			end
+
+			local ammo = game.GetAmmoID(typed) ~= -1 and typed or (game.GetAmmoID(class) ~= -1 and class)
+			if ammo then
+				local count = amount > 0 and amount or 30
+				target:GiveAmmo(count, ammo, true)
+				auditLog(ply, "give weapon", target, ammo .. " x" .. count)
+				return
+			end
+
+			securityLog(ply, "blocked invalid give")
+			return
+		end
+
+		local tab = string.sub(net.ReadString(), 1, 16)
+		local key = string.sub(net.ReadString(), 1, 64)
+		local inv = target.inventory
+
+		if tab == "Weapons" then
+			if not string.match(key, "^[%w_]+$") then return end
+			if target:HasWeapon(key) then target:StripWeapon(key) end
+			local stored = inv and inv.Weapons and inv.Weapons[key]
+			if IsValid(stored) then stored:Remove() end
+			if inv and inv.Weapons then
+				inv.Weapons[key] = nil
+				target:SetNetVar("Inventory", inv)
+			end
+			auditLog(ply, "strip", target, key)
+		elseif tab == "Ammo" then
+			local id = tonumber(key)
+			local name = id and game.GetAmmoName(id)
+			if not name or name == "" then return end
+			target:SetAmmo(0, name)
+			auditLog(ply, "strip", target, name)
+		elseif tab == "Armor" then
+			local equipment = target.armors and target.armors[key]
+			local data = equipment and knownArmor(equipment)
+			if not data then return end
+			if data.voice_change and eightbit and eightbit.EnableEffect and target.UserID then
+				eightbit.EnableEffect(target:UserID(), target.PlayerClassName == "furry" and eightbit.EFF_PROOT or 0)
+			end
+			target.armors[key] = nil
+			if target.armors_health then target.armors_health[key] = nil end
+			target:SyncArmor()
+			auditLog(ply, "strip", target, equipment)
+		elseif tab == "Attachments" then
+			local idx = tonumber(key)
+			local atts = inv and inv.Attachments
+			if not idx or not atts or atts[idx] == nil then return end
+			local name = atts[idx]
+			table.remove(atts, idx)
+			target:SetNetVar("Inventory", inv)
+			auditLog(ply, "strip", target, tostring(name))
+		end
+	end)
+end
 
 properties.Add( "reset_org", {
 	MenuLabel = "Reset organism", -- Name to display on the context menu
