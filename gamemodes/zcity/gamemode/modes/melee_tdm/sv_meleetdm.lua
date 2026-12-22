@@ -34,11 +34,6 @@ local meleeWeapons = {
 	"weapon_hg_nunchuks",
 }
 
-local smokeWeapons = {
-	"weapon_hg_smokenade_tpik",
-	"weapon_hg_m18_tpik",
-}
-
 local extras = {
 	"weapon_brick",
 	"weapon_hg_bottle",
@@ -87,7 +82,7 @@ local function GiveSling(ply)
 	ply:SetNetVar("Inventory", inv)
 end
 
-local function GiveLoadout(ply, meleeClass, smokeClass, extraClass)
+local function GiveLoadout(ply, meleeClass, extraClass)
 	GiveSling(ply)
 
 	ply:SetSuppressPickupNotices(true)
@@ -105,8 +100,6 @@ local function GiveLoadout(ply, meleeClass, smokeClass, extraClass)
 	if IsValid(radio) then
 		radio.Frequency = ply:Team() == TEAM_ROADMEN and 91.2 or 105.4
 	end
-
-	ply:Give(smokeClass)
 
 	if extraClass then
 		ply:Give(extraClass)
@@ -151,12 +144,11 @@ function MODE:GiveEquipment()
 		local slots = math.max(#teams[TEAM_HOOLIGANS], #teams[TEAM_ROADMEN])
 		for i = 1, slots do
 			local meleeClass = meleeWeapons[math.random(#meleeWeapons)]
-			local smokeClass = smokeWeapons[math.random(#smokeWeapons)]
 			local extraClass = math.random() < 0.35 and extras[math.random(#extras)] or nil
 			local hooligan = teams[TEAM_HOOLIGANS][i]
 			local roadman = teams[TEAM_ROADMEN][i]
-			if IsValid(hooligan) then GiveLoadout(hooligan, meleeClass, smokeClass, extraClass) end
-			if IsValid(roadman) then GiveLoadout(roadman, meleeClass, smokeClass, extraClass) end
+			if IsValid(hooligan) then GiveLoadout(hooligan, meleeClass, extraClass) end
+			if IsValid(roadman) then GiveLoadout(roadman, meleeClass, extraClass) end
 		end
 	end)
 end
