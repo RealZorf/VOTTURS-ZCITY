@@ -1361,14 +1361,24 @@ MODE.Professions = {
 	},
 	["cook"] = {
 		Name = "Cook",
+		Loadout = {
+			"weapon_kitchenknife",
+		},
 		SpawnFunction = function(ply)
-			--; It's a bad practice to give professions any weapons or tools
+			for _, weapon_class in ipairs(MODE.Professions.cook.Loadout) do
+				ply:Give(weapon_class)
+			end
 		end,
 	},
 	["builder"] = {
 		Name = "Builder",
+		Loadout = {
+			"weapon_hammer",
+		},
 		SpawnFunction = function(ply)
-			--; It's a bad practice to give professions any weapons or tools
+			for _, weapon_class in ipairs(MODE.Professions.builder.Loadout) do
+				ply:Give(weapon_class)
+			end
 		end,
 	},
 }
