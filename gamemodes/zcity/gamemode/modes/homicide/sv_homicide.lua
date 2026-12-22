@@ -1088,6 +1088,35 @@ end)
 
 MODE.Type = MODE.Type or "standard"
 MODE.Types = MODE.Types or {}
+
+--; Sheriff (gunner) guns, every gun in a list has an equal chance
+local SHERIFF_PISTOLS = {
+	"weapon_browninghp",
+	"weapon_python",
+	"weapon_p220",
+}
+
+local SHERIFF_LONGGUNS = {
+	"weapon_moss500",
+	"weapon_pm63rak",
+	"weapon_m1garand", -- Mk2 Mod 1
+}
+
+--; Skips guns whose addon isn't installed, gives a Remington 870 if none of them are
+local function GiveRandomSheriffGun(ply, classes)
+	local installed = {}
+
+	for _, class in ipairs(classes) do
+		if weapons.GetStored(class) then
+			installed[#installed + 1] = class
+		else
+			print("[HMCD] Sheriff gun not installed, skipping: " .. class)
+		end
+	end
+
+	return ply:Give(installed[math.random(math.max(#installed, 1))] or "weapon_remington870")
+end
+
 MODE.Types.standard = {
 	Chance = 0.2,
 	LootTable = MODE.LootTableStandard,
@@ -1119,7 +1148,7 @@ MODE.Types.standard = {
 		ply:SetNetVar("Inventory",inv)
 	end,
 	GunManLoot = function(ply)
-		ply:Give("weapon_px4beretta")
+		GiveRandomSheriffGun(ply, SHERIFF_PISTOLS)
 		ply.organism.recoilmul = 1
 	end,
 	PoliceTime = 220,
@@ -1408,11 +1437,8 @@ MODE.Types.soe = {
 		ply:SetNetVar("Inventory",inv)
 	end,
 	GunManLoot = function(ply)
-		local gun = ply:Give( ( math.random(1,2) > 1 and "weapon_remington870" ) or "weapon_kar98" )
+		GiveRandomSheriffGun(ply, SHERIFF_LONGGUNS)
 		ply.organism.recoilmul = 1.0
-		if gun:GetClass() == "weapon_kar98" then
-			hg.AddAttachmentForce(ply,gun,"optic12")
-		end
 		local inv = ply:GetNetVar("Inventory")
 		inv["Weapons"]["hg_sling"] = true
 		ply:SetNetVar("Inventory",inv)
