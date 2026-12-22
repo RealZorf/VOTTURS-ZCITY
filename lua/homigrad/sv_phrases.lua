@@ -286,11 +286,65 @@ hook.Add("PlayerSpawn","GiveRandomPitch",function(ply)
 	ply.VoicePitch = mRandom(93, 107)
 end)
 
+local confusedThreshold, impairedThreshold, involuntaryThreshold = 0.1, 0.15, 0.3
+
+local function PlayBrainPhrase(ply, involuntary)
+	local org = ply.organism
+	if org.brain <= confusedThreshold then return false end
+	if org.brain >= involuntaryThreshold and not involuntary then return true end
+	local class = ply:GetPlayerClass()
+	if class and class.CanEmitRNDSound == false then return false end
+
+	local ent = hg.GetCurrentCharacter(ply)
+	if not IsValid(ent) or ent:WaterLevel() >= 3 then return true end
+
+	local voice = ThatPlyIsFemale(ply) and "female01/" or "male01/"
+	local impaired = org.brain >= impairedThreshold
+	local clip = impaired and "cit_behindyousfx0" or "cit_remarks0"
+	local phrase = "vo/episode_1/npc/" .. voice .. clip .. mRandom(1, 2) .. ".wav"
+	local duration = file.Exists("sound/" .. phrase, "GAME") and SoundDuration(phrase) or 0
+	if duration <= 0 then
+		local fallback = impaired and "moan0" .. mRandom(1, 5) or "startle0" .. mRandom(1, 2)
+		phrase = "vo/npc/" .. voice .. fallback .. ".wav"
+		duration = SoundDuration(phrase)
+	end
+	if duration <= 0 then return true end
+
+	local muffed = ply.armors and ply.armors.face == "mask2"
+	local pitch = ply.VoicePitch or 100
+	ent:EmitSound(phrase, muffed and 65 or 75, pitch, involuntary and 0.65 or 1, CHAN_AUTO, 0, muffed and 14 or 0)
+	ply.phrCld = CurTime() + duration * 100 / pitch
+	ply.lastPhr = phrase
+	return true
+end
+
+hook.Add("Org Think", "BrainInjuryVoice", function(ply, org)
+	if org.otrub or not org.alive or (org.brain or 0) < involuntaryThreshold then
+		org.nextBrainPhrase = nil
+		return
+	end
+	if not IsValid(ply) or not ply:IsPlayer() or not ply:Alive() or ply.organism ~= org then return end
+
+	local now = CurTime()
+	if org.nextBrainPhrase and now < org.nextBrainPhrase then return end
+	local due = org.nextBrainPhrase
+	org.nextBrainPhrase = now + math.Rand(12, 22)
+	if not due then return end
+	if org.heartstop or org.choking or org.vomitInThroat or not org.lungsfunction then return end
+	if hook.Run("HG_CanDoPhrase", ply) then return end
+	PlayBrainPhrase(ply, true)
+end)
+
+hook.Add("Org Clear", "BrainInjuryVoice", function(org)
+	org.nextBrainPhrase = nil
+end)
+
 util.AddNetworkString("hg_phrase")
 net.Receive("hg_phrase", function(len, ply)
 	if (ply.phrCld or 0) > CurTime() then return end
 	local result = hook.Run("HG_CanDoPhrase", ply, cmd, args) -- return here true to reject phrase 
 	if result then return end
+	if PlayBrainPhrase(ply) then return end
 
 	local playerClass = ply.PlayerClassName
 
@@ -303,10 +357,6 @@ net.Receive("hg_phrase", function(len, ply)
 	local gender = ThatPlyIsFemale(ply) and 2 or 1
 	local i = net.ReadInt(8)
 	local num = net.ReadInt(8)
-	if ply.organism.brain > 0.1 then
-		i = 5
-		num = mRandom(1, 2)
-	end
 
 	local phrases2 = phrases
 
@@ -451,6 +501,7 @@ concommand.Add("hg_phrase_context",function(ply, cmd, args)
 	if !IsValid(ply) then return end
 	local result = hook.Run("HG_CanDoPhrase", ply, cmd, args) -- return here true to reject phrase 
 	if result then return end
+	if PlayBrainPhrase(ply) then return end
 
 	result = hook.Run("HG_Phrase_Context", ply, cmd, args) -- return here true to reject phrase 
 	if result then return end
@@ -472,7 +523,7 @@ hook.Add("HG_CanDoPhrase", "Pharse_Check", function(ply, cmd, args)
 	local org = ply.organism
 	if !org then return true end
 	if org.otrub then return true end
-	if org.o2[1] < 15 then return true end
+	if not org.o2 or org.o2[1] < 15 or not org.losing_oxy then return true end
 	if org.holdingbreath then return true end
 	--if ply.PlayerClassName and ply:GetPlayerClass() and !ply:GetPlayerClass().CanUseDefaultPhrase then return true end
 
@@ -487,7 +538,7 @@ hook.Add("HG_Phrase_Context", "Pharse_Check", function(ply, cmd, args)
 	local org = ply.organism
 	if !org then return true end
 
-	if org.brain > 0.1 then
+	if org.brain > confusedThreshold then
 		return true
 	end
 

@@ -383,21 +383,6 @@ hook.Add("HG_PlayerCanHearPlayersVoice","BrainDamage", function(listener, speake
 	if organism and (tonumber(organism.brain) or 0) > 0.05 then return false, false end
 end, -1)
 
-local braindeadphrase_male = {
-	"vo/episode_1/npc/male01/cit_behindyousfx01.wav",
-	"vo/episode_1/npc/male01/cit_behindyousfx02.wav",
-}
-local braindeadphrase_female = {
-	"vo/episode_1/npc/female01/cit_behindyousfx01.wav",
-	"vo/episode_1/npc/female01/cit_behindyousfx02.wav",
-}
-hook.Add("HG_ReplacePhrase", "BraindeadPhrase", function(ply, phrase, muffed, pitch)
-	if IsValid(ply) and ply.organism and ply.organism.brain >= 0.5 then
-		local phr = ThatPlyIsFemale(ply) and braindeadphrase_female[math.random(#braindeadphrase_female)] or braindeadphrase_male[math.random(#braindeadphrase_male)]
-		return ply, phr, muffed, pitch
-	end
-end)
-
 hook.Add("PlayerCanHearPlayersVoice", "RealisticVoice", function(listener,speaker)
 	local speak = speaker:IsSpeaking()
 	speaker.IsSpeak = speak

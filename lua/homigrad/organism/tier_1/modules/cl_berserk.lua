@@ -29,6 +29,12 @@ local tab2 = {
 }
 
 local cc = Material( "effects/shaders/merc_chromaticaberration" )
+local fullCannibalFury = CreateClientConVar("hg_cannibal_full_fury", "0", true, false, "Use full Fury-13 effects at maximum Cannibal stacks", 0, 1)
+
+local function reducedCannibalFury(ply)
+	return ply:GetNWBool("HMCD_CannibalFury", false) and not fullCannibalFury:GetBool()
+end
+
 local cannibalTint = {
 	["$pp_colour_addr"] = 0.035, ["$pp_colour_addg"] = 0, ["$pp_colour_addb"] = 0,
 	["$pp_colour_brightness"] = -0.015, ["$pp_colour_contrast"] = 1.10,
@@ -74,7 +80,7 @@ end
 
 hook.Add("Post Post Pre Post Processing", "CannibalFuryVisuals", function()
 	local ply = LocalPlayer()
-	if not IsValid(ply) or not ply:Alive() then cannibalVisualStrength = 0 return end
+	if not IsValid(ply) or not ply:Alive() or fullCannibalFury:GetBool() then cannibalVisualStrength = 0 return end
 	local org = ply.organism
 	local active = org and ply:GetNWBool("HMCD_CannibalFury", false)
 		and (org.berserk or 0) > 0.0001 and (org.consciousness or 1) > 0.4
@@ -100,27 +106,19 @@ local offset = CreateClientConVar("berserk_offset", "0.85", true, false, "Set be
 local bpm = CreateClientConVar("berserk_bpm", "70", true, false, "Set berserk effect bpm", 1, 280)
 local path = CreateClientConVar("berserk_path", "sound/zbattle/pharmacia.mp3", true, false, "Set berserk effect music path")
 
+local activeRun
+local function stopIntro(run)
+	if run and IsValid(run.particle) then run.particle:StopEmission(false, true, false) end
+	if run then run.particle = nil end
+end
+
 hook.Add("RenderScreenspaceEffects", "berserkEffect", function()
-	local organism = lply:Alive() and lply.organism
-	
-	if !organism then
-		hg.underberserk = false
-		hg.underberserk2 = false
-
-		if IsValid(hg.berserkStation) then
-			hg.berserkStation:Stop()
-			hg.berserkStation = nil
-			-- atlaschat.font:SetString("atlaschat.theme.text")
-		end
-
-		hg.notificationFont = "HuyFont"
-		hg.berserkIntensity = 0
-
-		return
-	end
-
-	local berserk = (organism.berserk or 0)
-	if lply:GetNWBool("HMCD_CannibalFury", false) then
+	local ply = LocalPlayer()
+	local organism = IsValid(ply) and ply:Alive() and ply.organism
+	local berserk = organism and organism.berserk or 0
+	if berserk <= 0.0001 or reducedCannibalFury(ply) then
+		stopIntro(activeRun)
+		activeRun = nil
 		hg.underberserk = false
 		hg.underberserk2 = false
 		hg.berserkIntensity = 0
@@ -131,27 +129,30 @@ hook.Add("RenderScreenspaceEffects", "berserkEffect", function()
 	end
 	local berserkClamped = math.Clamp(berserk, 0, 3) * (organism.consciousness or 1)
 
-	if berserk > 0.0001 and (!hg.underberserk and !hg.underberserk2) then
+	if not hg.underberserk and not hg.underberserk2 then
 		hg.underberserk = true
 		surface.PlaySound("zbattle/deathsample.ogg")
 
 		hg.berserkStartTime = SysTime()
 
-		local part = CreateParticleSystem( LocalPlayer(), "[2]sparkle1", PATTACH_POINT_FOLLOW, 1)
+		local run = {particle = CreateParticleSystem(ply, "[2]sparkle1", PATTACH_POINT_FOLLOW, 1)}
+		activeRun = run
+		local function stillActive()
+			return activeRun == run and IsValid(ply) and ply:Alive() and ply.organism
+				and (ply.organism.berserk or 0) > 0.0001 and not reducedCannibalFury(ply)
+		end
 
 		hg.currentNotification = nil
 		hg.notifications = {}
 		hg.CreateNotificationBerserk("I feel...")
 
 		timer.Simple(3.95, function()
-			if IsValid(part) then
-				part:StopEmission( false, true, false )
-			end
-			if LocalPlayer():GetNWBool("HMCD_CannibalFury", false) then return end
+			stopIntro(run)
+			if not stillActive() then return end
 
 			for i = 1, 120 do
 				timer.Simple(i/90,function()
-					if LocalPlayer():GetNWBool("HMCD_CannibalFury", false) then return end
+					if not stillActive() then return end
 					ViewPunch(AngleRand(-1.5,1.5))
 				end)
 			end
@@ -160,7 +161,7 @@ hook.Add("RenderScreenspaceEffects", "berserkEffect", function()
 			hg.underberserk2 = true
 			sound.PlayFile(path:GetString(), "noblock", function(channel)
 				if not IsValid(channel) then return end
-				if LocalPlayer():GetNWBool("HMCD_CannibalFury", false) then channel:Stop() return end
+				if not stillActive() then channel:Stop() return end
 				hg.berserkStation = channel
 				channel:EnableLooping(true)
 				-- atlaschat.font:SetString("BerserkChatFont")
@@ -172,17 +173,6 @@ hook.Add("RenderScreenspaceEffects", "berserkEffect", function()
 
 			hg.berserkStartTime2 = SysTime()
 		end)
-	elseif berserk < 0.0001 then
-		hg.underberserk = false
-		hg.underberserk2 = false
-		if IsValid(hg.berserkStation) then
-			hg.berserkStation:Stop()
-			hg.berserkStation = nil
-			-- atlaschat.font:SetString("atlaschat.theme.text")
-		end
-
-		hg.notificationFont = "HuyFont"
-		hg.berserkIntensity = 0
 	end
 
 	if hg.underberserk then

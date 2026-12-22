@@ -4,6 +4,9 @@ local IsValid, math_Clamp = IsValid, math.Clamp
 --\\ Smooth UnRagdoll
 	local vecSmall = Vector(0.01, 0.01, 0.01)
 	function hg.SmoothUnfake(ent, ply)
+		if not IsValid(ply) or not IsValid(ent) or ent ~= ply.OldRagdoll or not ent:IsRagdoll() then return end
+		if ent:GetModel() ~= ply:GetModel() or ent:GetBoneCount() ~= ply:GetBoneCount() then return end
+		if ent:GetPos():DistToSqr(ply:GetPos()) > 128 * 128 then return end
 		if ply.gettingup and (ply.gettingup + 1 - CurTime()) > 0 and IsValid(ply) then
 			local model = ent.GetModel and ent:GetModel() or ""
 			if ent.ZCHeadBoneRenderModel ~= model then

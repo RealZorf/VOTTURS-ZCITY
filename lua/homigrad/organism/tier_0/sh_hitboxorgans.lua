@@ -4,7 +4,7 @@ local Vector = Vector --yyy
 local vecZero, angZero = Vector(0, 0, 0), Angle(0, 0, 0)
 local box, _mins = Vector(0, 0, 0), Vector(0, 0, 0)
 local center
-local function getTransform(pos, ang, mins, maxs, obbCenter)
+local function getTransform(pos, ang, mins, maxs, obbCenter, ragdollShot)
 	box:Set(mins)
 	box:Sub(maxs)
 	box:Div(2) --holyshit...
@@ -13,11 +13,11 @@ local function getTransform(pos, ang, mins, maxs, obbCenter)
 	_mins:Rotate(ang)
 	_mins:Sub(box)
 	center = pos + _mins
-	return center, (obbCenter - center):Length() + box:Length() / 2
+	return center, (obbCenter - center):Length() + box:Length() * (ragdollShot and 1 or 0.5)
 end
 
 local LocalToWorld = LocalToWorld
-function hg.organism.ShootMatrix(ent, organs)
+function hg.organism.ShootMatrix(ent, organs, ragdollShot)
 	if not organs or not istable(organs) or table.IsEmpty(organs) then return end
 	local boxs = {}
 	local mins, maxs, matrix, box
@@ -34,7 +34,7 @@ function hg.organism.ShootMatrix(ent, organs)
 		mins, maxs = ent:GetHitBoxBounds(i, 0)
 		pos = matrix:GetTranslation()
 		ang = matrix:GetAngles()
-		local center, disOfCenter = getTransform(pos, ang, mins, maxs, obbCenter)
+		local center, disOfCenter = getTransform(pos, ang, mins, maxs, obbCenter, ragdollShot)
 		if disOfCenter > sphereChunk then sphereChunk = disOfCenter end
 		boxs[#boxs + 1] = {pos, ang, mins, maxs, center}
 	end
@@ -58,10 +58,16 @@ function hg.organism.ShootMatrix(ent, organs)
 			end
 			mins = -organ[5]
 			maxs = -mins
-			local center, disOfCenter, boxLen = getTransform(pos, ang, mins, maxs, obbCenter)
+			local worldPos, worldAng = LocalToWorld(organ[3], organ[4], pos, ang)
+			local center, disOfCenter
+			if ragdollShot then
+				center = worldPos
+				disOfCenter = obbCenter:Distance(worldPos) + maxs:Length()
+			else
+				center, disOfCenter = getTransform(pos, ang, mins, maxs, obbCenter)
+			end
 			if disOfCenter > sphereChunk then sphereChunk = disOfCenter end
-			local pos, ang = LocalToWorld(organ[3], organ[4], pos, ang)
-			boxs[#boxs + 1] = {pos, ang, mins, maxs, center, nameBone, key}
+			boxs[#boxs + 1] = {worldPos, worldAng, mins, maxs, center, nameBone, key}
 		end
 	end
 
