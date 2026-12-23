@@ -13,6 +13,39 @@ local function IsManiacFuryKick(ply)
     return mode and mode.IsManiacRole and mode.IsManiacRole(subrole) or false
 end
 
+function hg.TryBlockKick(attacker, defender, hands, hitPos)
+    if not IsValid(defender) or not defender:IsPlayer() or defender == attacker or not defender:Alive() then return false end
+    if IsValid(defender.FakeRagdoll) then return false end
+    local weapon = defender:GetActiveWeapon()
+    if not IsValid(weapon) or not weapon.GetBlocking or not weapon:GetBlocking() or (weapon.BlockTier or 1) < 1 then return false end
+
+    local org = defender.organism
+    if org and (org.otrub or org.canmove == false) then return false end
+    local incoming = attacker:GetPos() - defender:GetPos()
+    incoming.z = 0
+    incoming:Normalize()
+    if Angle(0, defender:EyeAngles().y, 0):Forward():Dot(incoming) < 0.5 then return false end
+
+    local started = weapon.GetStartedBlocking and weapon:GetStartedBlocking() or 0
+    if started > 0 and CurTime() - started < 0.5 then
+        defender:EmitSound("parry.ogg", 75)
+    elseif org and org.stamina then
+        org.stamina.subadd = (org.stamina.subadd or 0) + 15
+    end
+    if zb and zb.RecordGuiltBlockedMelee and IsValid(hands) then
+        zb.RecordGuiltBlockedMelee(attacker, defender, hands)
+    end
+    if weapon.BlockImpactSound then defender:EmitSound(weapon.BlockImpactSound, 60) end
+    net.Start("MeleeBlockEffect")
+    net.WriteVector(hitPos)
+    net.WriteString(weapon.MeleeMaterial or "none")
+    net.Broadcast()
+    net.Start("MeleeBlockPush")
+    net.WriteVector(-incoming)
+    net.Send(defender)
+    return true
+end
+
 function PLAYER:LegAttack()
     if not self:Alive() or hg.GetCurrentCharacter(self):IsRagdoll() or self:GetNWFloat("InLegKick",0) > CurTime() or not self:IsOnGround() or self:IsSprinting() then return end
     if self.InLegKick and self.InLegKick > CurTime() then return end
@@ -43,7 +76,7 @@ function PLAYER:LegAttack()
     local animstopAdjust = 0.3 * speedmul
     local dmg = anim == "curbstomp_base" and 22 or 10 * (2 - speedmul)
     dmg = dmg * (self:IsBerserk() and org.berserk * 5 or 1)
-    dmg = dmg * (org.legstrength or 1)
+    dmg = dmg * (org.legstrength or 1) * (org.spinalMobility or 1)
     --print(dmg)
     --print(speedmul)
     self:PlayCustomAnims(anim, true, speed, true, animstopAdjust, {
@@ -126,6 +159,8 @@ function PLAYER:LegAttack()
                 end
                 self:EmitSound("weapons/melee/blunt_light" .. math.random(1,8) .. ".wav")
             end
+
+            if anim ~= "curbstomp_base" and tr.Hit and hg.TryBlockKick(self, tr.Entity, hands, tr.HitPos) then return end
 
             if tr.Entity.fires then
             local key, fire = next(tr.Entity.fires)

@@ -25,7 +25,7 @@ local function damageBone(org, bone, dmg, dmgInfo, key, boneindex, dir, hit, ric
 	
 	if !nodmgchange then dmgInfo:ScaleDamage(1 - (crush and 1 * crush * math.max((1 - org[key]) ^ 0.1, 0.5) or (1 - org[key]) * (bone))) end
 
-	return (crush and 1 * crush * math.max((1 - org[key]) ^ 0.1, 0.5) or (1 - org[key]) * (bone)), VectorRand(-0.2,0.2) / math.Clamp(dmg,0.4,0.8)
+	return (crush and 1 * crush * math.max((1 - org[key]) ^ 0.1, 0.5) or (1 - org[key]) * (bone)), VectorRand(-0.2,0.2) / math.Clamp(dmg,0.4,0.8), dmg
 end
 
 local huyasd = {
@@ -206,6 +206,7 @@ local function arms(org, bone, dmg, dmgInfo, key, boneindex, dir, hit, ricochet)
 end
 
 local function spine(org, bone, dmg, dmgInfo, number, boneindex, dir, hit, ricochet)
+	if dmg <= 0 then return 0 end
 	if dmgInfo:IsDamageType(DMG_BLAST) then dmg = dmg / 3 end
 
 	local name = "spine" .. number
@@ -213,7 +214,22 @@ local function spine(org, bone, dmg, dmgInfo, number, boneindex, dir, hit, ricoc
 	if org[name] >= hg.organism[name2] then return 0 end
 	local oldDmg = org[name]
 
-	local result, vecrand = damageBone(org, 0.1, isCrush(dmgInfo) and dmg * 2 or dmg * 2, dmgInfo, name, boneindex, dir, hit, ricochet)
+	org.spineImpact = org.spineImpact or {}
+	local impact = org.spineImpact[number] or {damage = oldDmg, injury = oldDmg}
+	org.spineImpact[number] = impact
+	local healed = math.max(impact.injury - oldDmg, 0)
+	local previous = oldDmg > 0 and math.max(oldDmg, impact.damage - healed) or 0
+	impact.damage = previous
+	local bypass = previous >= (number == 3 and 0.5 or 1)
+	local result, vecrand, applied = damageBone(impact, 0.1, dmg * 2, dmgInfo, "damage", boneindex, dir, hit, ricochet, bypass)
+	if bypass then
+		impact.damage = previous
+		result, vecrand = 0, nil
+	end
+	local injuryScale = dmgInfo:IsDamageType(DMG_BULLET + DMG_BUCKSHOT) and not isCrush(dmgInfo) and 0.25 or 0.5
+	org[name] = math.min(oldDmg + applied * injuryScale, 1)
+	impact.injury = org[name]
+	if org[name] <= oldDmg then return result, vecrand end
 	
 	hg.AddHarmToAttacker(dmgInfo, (org[name] - oldDmg) * 5, "Spine bone damage harm")
 	
@@ -227,14 +243,19 @@ local function spine(org, bone, dmg, dmgInfo, number, boneindex, dir, hit, ricoc
 			org.owner:Notify(huyasd[name], true, name, 2)
 		end
 		org.painadd = org.painadd + 25
-	end
-	
-	if dmg > 0.2 then
-		--org.owner:Notify("Your spinal cord is damaged.",true,"spinalcord",4)
+	elseif org.isPly and IsValid(org.owner) and org.owner:IsPlayer() then
+		local duration
+		if oldDmg < 0.75 and org[name] >= 0.75 then
+			duration = 3
+		elseif oldDmg < 0.5 and org[name] >= 0.5 then
+			duration = 1
+		end
+		if duration and (not org.owner.PlayerClassEvent or org.owner:PlayerClassEvent("CanStun", duration, true) ~= false) then
+			org.spinalShockUntil = math.max(org.spinalShockUntil or 0, CurTime() + duration)
+		end
 	end
 
 	org.painadd = org.painadd + dmg * 2
-	timer.Simple(0, function() hg.LightStunPlayer(org.owner) end)
 	org.shock = org.shock + dmg * 5
 	return result,vecrand
 end

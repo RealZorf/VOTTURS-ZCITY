@@ -357,7 +357,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 49,
+			Damage = 54,
 			Force = 44,
 			Penetration = 9.2,
 			Shell = "556x45",
@@ -390,7 +390,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 38,
+			Damage = 42,
 			Force = 44,
 			Penetration = 13.5,
 			Shell = "556x45",
@@ -423,7 +423,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 34,
+			Damage = 37,
 			Force = 44,
 			Penetration = 20.4,
 			Shell = "556x45",
@@ -456,7 +456,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 29,
+			Damage = 32,
 			Force = 29,
 			Penetration = 21.9,
 			Shell = "556x45",
@@ -489,7 +489,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 57,
+			Damage = 63,
 			Force = 45,
 			Penetration = 8.2,
 			Shell = "762x39",
@@ -523,7 +523,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 48,
+			Damage = 53,
 			Force = 50,
 			Penetration = 12.9,
 			Shell = "762x39",
@@ -557,7 +557,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 47,
+			Damage = 52,
 			Force = 66,
 			Penetration = 18.2,
 			Shell = "762x39",
@@ -591,7 +591,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 50,
+			Damage = 55,
 			Force = 50,
 			Penetration = 11.5,
 			Shell = "366tkm",
@@ -625,7 +625,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 84,
+			Damage = 92,
 			Force = 50,
 			Penetration = 7.9,
 			Shell = "366tkm",
@@ -659,7 +659,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 37,
+			Damage = 41,
 			Force = 35,
 			Penetration = 10.2,
 			Shell = "545x39",
@@ -692,7 +692,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 33,
+			Damage = 36,
 			Force = 33,
 			Penetration = 17.8,
 			Shell = "545x39",
@@ -725,7 +725,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 26,
+			Damage = 29,
 			Force = 26,
 			Penetration = 21.9,
 			Shell = "545x39",
@@ -1277,7 +1277,7 @@ hg.ammotypes = {
 			TracerSpeed = 15000
 		},
 		BulletSettings = {
-			Damage = 23,
+			Damage = 28,
 			Force = 24,
 			Penetration = 7.9,
 			Shell = "9x18",
@@ -1310,7 +1310,7 @@ hg.ammotypes = {
 			TracerSpeed = 15000
 		},
 		BulletSettings = {
-			Damage = 23,
+			Damage = 28,
 			Force = 24,
 			Penetration = 8.1,
 			Shell = "9x18",
@@ -1343,7 +1343,7 @@ hg.ammotypes = {
 			TracerSpeed = 15000
 		},
 		BulletSettings = {
-			Damage = 24,
+			Damage = 29,
 			Force = 24,
 			Penetration = 3.1,
 			Shell = "9x18",
@@ -1376,7 +1376,7 @@ hg.ammotypes = {
 			TracerSpeed = 15000
 		},
 		BulletSettings = {
-			Damage = 25,
+			Damage = 30,
 			Force = 25,
 			Penetration = 3.8,
 			Shell = "9x19",
@@ -1409,7 +1409,7 @@ hg.ammotypes = {
 			TracerSpeed = 15000
 		},
 		BulletSettings = {
-			Damage = 22,
+			Damage = 26,
 			Force = 22,
 			Penetration = 11.8,
 			Shell = "9x19",
@@ -1442,7 +1442,7 @@ hg.ammotypes = {
 			TracerSpeed = 15000
 		},
 		BulletSettings = {
-			Damage = 48,
+			Damage = 58,
 			Force = 27,
 			Penetration = 3.6,
 			Shell = "9x19",
@@ -1475,7 +1475,7 @@ hg.ammotypes = {
 			TracerSpeed = 15000
 		},
 		BulletSettings = {
-			Damage = 21,
+			Damage = 25,
 			Force = 25,
 			Penetration = 3.2,
 			Shell = "45acp",
@@ -1508,7 +1508,7 @@ hg.ammotypes = {
 			TracerSpeed = 15000
 		},
 		BulletSettings = {
-			Damage = 28,
+			Damage = 34,
 			Force = 45,
 			Penetration = 4.3,
 			Shell = "45acp",
@@ -1541,7 +1541,7 @@ hg.ammotypes = {
 			TracerSpeed = 15000
 		},
 		BulletSettings = {
-			Damage = 30,
+			Damage = 36,
 			Force = 35,
 			Penetration = 3.9,
 			Shell = "45acp",
@@ -1574,7 +1574,7 @@ hg.ammotypes = {
 			TracerSpeed = 15000
 		},
 		BulletSettings = {
-			Damage = 30,
+			Damage = 36,
 			Force = 35,
 			Penetration = 7.8,
 			Shell = "45acp",
@@ -1607,7 +1607,7 @@ hg.ammotypes = {
 			TracerSpeed = 15000
 		},
 		BulletSettings = {
-			Damage = 52,
+			Damage = 62,
 			Force = 50,
 			Penetration = 3.3,
 			Shell = "45acp",
@@ -1640,7 +1640,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 35,
+			Damage = 42,
 			Force = 35,
 			Penetration = 9,
 			Shell = "10mm",
@@ -1673,7 +1673,7 @@ hg.ammotypes = {
 			TracerSpeed = 15000
 		},
 		BulletSettings = {
-			Damage = 25,
+			Damage = 30,
 			Force = 25,
 			Penetration = 3.7,
 			Shell = "9x19",
@@ -1891,7 +1891,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 23,
+			Damage = 28,
 			Force = 23,
 			Penetration = 8.7,
 			Shell = "556x45",
@@ -1924,7 +1924,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 22,
+			Damage = 26,
 			Force = 22,
 			Penetration = 11.8,
 			Shell = "556x45",
@@ -1957,7 +1957,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 26,
+			Damage = 31,
 			Force = 26,
 			Penetration = 9.1,
 			Shell = "556x45",
@@ -1990,7 +1990,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 23,
+			Damage = 28,
 			Force = 23,
 			Penetration = 11.7,
 			Shell = "556x45",
@@ -2022,7 +2022,7 @@ hg.ammotypes = {
 			TracerSpeed = 20000
 		},
 		BulletSettings = {
-			Damage = 40,
+			Damage = 44,
 			Force = 40,
 			Penetration = 9.5,
 			Shell = "10mm",
@@ -2055,7 +2055,7 @@ hg.ammotypes = {
 			TracerSpeed = 20000
 		},
 		BulletSettings = {
-			Damage = 40,
+			Damage = 44,
 			Force = 40,
 			Penetration = 5.8,
 			Shell = "10mm",
@@ -2088,7 +2088,7 @@ hg.ammotypes = {
 			TracerSpeed = 20000
 		},
 		BulletSettings = {
-			Damage = 27,
+			Damage = 32,
 			Force = 27,
 			Penetration = 3.5,
 			Shell = "10mm",
@@ -2173,7 +2173,7 @@ hg.ammotypes = {
 			TracerSpeed = 15000
 		},
 		BulletSettings = {
-			Damage = 52,
+			Damage = 57,
 			Force = 42,
 			Penetration = 10.9,
 			Shell = "762x39",
@@ -2205,7 +2205,7 @@ hg.ammotypes = {
 			TracerSpeed = 15000
 		},
 		BulletSettings = {
-			Damage = 50,
+			Damage = 55,
 			Force = 42,
 			Penetration = 16.8,
 			Shell = "762x39",
@@ -2238,7 +2238,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 52,
+			Damage = 57,
 			Force = 40,
 			Penetration = 9.2,
 			Shell = "50ae",
@@ -2271,7 +2271,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 65,
+			Damage = 72,
 			Force = 40,
 			Penetration = 11.2,
 			Shell = "50ae",
@@ -2304,7 +2304,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 95,
+			Damage = 105,
 			Force = 110,
 			Penetration = 5.4,
 			Shell = "50ae",
@@ -2337,7 +2337,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 65,
+			Damage = 72,
 			Force = 65,
 			Penetration = 14.1,
 			Shell = "762x51",
@@ -2370,7 +2370,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 74.7,
+			Damage = 82,
 			Force = 69,
 			Penetration = 22.4,
 			Shell = "762x51",
@@ -2403,7 +2403,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 70,
+			Damage = 77,
 			Force = 70,
 			Penetration = 12.3,
 			Shell = "762x54",
@@ -2436,7 +2436,7 @@ hg.ammotypes = {
 			TracerSpeed = 25000
 		},
 		BulletSettings = {
-			Damage = 68,
+			Damage = 75,
 			Force = 68,
 			Penetration = 19.3,
 			Shell = "762x54",
@@ -2501,7 +2501,7 @@ hg.ammotypes = {
 			TracerSpeed = 10000
 		},
 		BulletSettings = {
-			Damage = 16,
+			Damage = 20,
 			Force = 20,
 			Penetration = 2.4,
 			Shell = ".22lr",

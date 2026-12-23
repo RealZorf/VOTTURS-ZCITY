@@ -2,7 +2,7 @@ hg = hg or {}
 hg.organism = hg.organism or {}
 hg.organism.fake_spine1 = 1
 hg.organism.fake_spine2 = 1
-hg.organism.fake_spine3 = 0.5
+hg.organism.fake_spine3 = 1
 hg.organism.fake_legs = 1
 hg.organism.input_list = hg.organism.input_list or {}
 
@@ -1890,17 +1890,16 @@ local function velocityDamage(ent, data)
 			
 			org.consciousness = math.Approach(org.consciousness, 0, dmg * 20 * (hadhelmet and 0.2 or 1))
 			
-			local neck_not_broken = org.spine3 < 0.8
-			
-			--if dmg > 0.5 then
-				hg.organism.input_list.spine3(org, bone, dmg * (math.random(4) == 1 and 1 or 0) * 3 * (hadhelmet and 0.5 or 1), dmgInfo)
-			--end
+			local neckIntact = org.spine3 < hg.organism.fake_spine3
+			if neckIntact and math.random(4) == 1 then
+				hg.organism.input_list.spine3(org, bone, dmg * 3 * (hadhelmet and 0.5 or 1), dmgInfo)
+			end
 			if dmg * 10 > 0.5 and !hadhelmet then
 				org.otrub = true
 				org.shock = org.shock + 10
 			end
 
-			if neck_not_broken and org.spine3 >= 0.8 then
+			if neckIntact and org.spine3 >= hg.organism.fake_spine3 and IsValid(ply) and ply:IsPlayer() and ply:Alive() then
 				hg.BreakNeck(ent)
 			end
 		end

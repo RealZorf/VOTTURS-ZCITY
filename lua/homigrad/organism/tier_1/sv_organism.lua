@@ -34,6 +34,9 @@ hook.Add("Org Clear", "Main", function(org)
 	org.spine1 = 0
 	org.spine2 = 0
 	org.spine3 = 0
+	org.spineImpact = nil
+	org.spinalMobility = 1
+	org.spinalShockUntil = 0
 	org.chest = 0
 	org.pelvis = 0
 	org.skull = 0
@@ -444,6 +447,7 @@ local function send_organism(org, ply)
 	sendtable.owner = org.owner
 	sendtable.stamina = org.stamina
 	sendtable.immobilization = org.immobilization
+	sendtable.spinalMobility = org.spinalMobility
 	sendtable.adrenaline = org.adrenaline
 	sendtable.adrenalineAdd = org.adrenalineAdd
 	sendtable.analgesia = org.analgesia
@@ -1012,7 +1016,12 @@ hook.Add("Org Think", "Main", function(owner, org, timeValue)
 	if isPly and just_went_uncon then hook.Run("HG_OnOtrub", owner); hook.Run("PlayerDropWeapon", owner) end
 	if isPly and just_woke_up then hook.Run("HG_OnWakeOtrub", owner) end
 
-	org.canmove = (org.spine2 < hg.organism.fake_spine2 and org.spine3 < hg.organism.fake_spine3) and not org.otrub
+	local spinalDamage = math.max(org.spine1, org.spine2, org.spine3)
+	org.spinalMobility = 1 - math.Clamp((spinalDamage - 0.25) * 0.8, 0, 0.6)
+	local spinalShock = (org.spinalShockUntil or 0) > CurTime() and spinalDamage >= 0.5
+	if isPly and (spinalShock or org.spine1 >= hg.organism.fake_spine1) then org.needfake = true end
+	local upperShock = spinalShock and math.max(org.spine2, org.spine3) >= 0.5
+	org.canmove = org.spine2 < hg.organism.fake_spine2 and org.spine3 < hg.organism.fake_spine3 and not org.otrub and not upperShock
 	org.canmovehead = (org.spine3 < hg.organism.fake_spine3) and not org.otrub
 	
 	if not (org.canmove and org.canmovehead and (org.stun - CurTime()) < 0) then org.needfake = true end

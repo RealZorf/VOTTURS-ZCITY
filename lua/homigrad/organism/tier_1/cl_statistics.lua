@@ -116,6 +116,7 @@ local list = {
 	{"painadd", 90, true},
 	{"avgpain", 90, true},
 	{"immobilization", true},
+	{"spinalMobility", true},
 	{"painkiller", 3, true},
 	{"analgesia",0,true},
 	{"naloxone",0,true},
