@@ -2,6 +2,7 @@
 hg = hg or {}
 hg.WeaponSelector = hg.WeaponSelector or {}
 local WS = hg.WeaponSelector
+local HideSelector = CreateClientConVar("hg_hide_weaponselector", "0", true, false, "Hide the custom weapon selector", 0, 1)
 
 WS.Show = 0
 WS.Transparent = 0
@@ -172,6 +173,7 @@ end
 local hiddenReset = false
 
 function WS.WeaponSelectorDraw(ply)
+	if HideSelector:GetBool() then return end
 	if not IsValid(ply) or not ply:Alive() or GetGlobalBool("RadialInventory", false) then return end
 
 	local now = CurTime()
@@ -370,6 +372,7 @@ function WS.ConfirmSelection(ply)
 end
 
 function WS.ChangeSelectionWep(ply, key, pressed)
+	if HideSelector:GetBool() then return end
 	if not IsValid(ply) or not ply:Alive() or GetGlobalBool("RadialInventory", false) then return end
 
 	local attack = key == "+attack" and 1 or key == "+attack2" and 2 or nil
@@ -432,6 +435,7 @@ function WS.ChangeSelectionWep(ply, key, pressed)
 end
 
 function WS.SetActuallyWeapon(ply, cmd)
+	if HideSelector:GetBool() then return end
 	local attack1 = cmd:KeyDown(IN_ATTACK)
 	local attack2 = cmd:KeyDown(IN_ATTACK2)
 
@@ -464,5 +468,5 @@ hook.Add("HUDPaint", "WeaponSelector_Draw", function()
 end)
 hook.Add("StartCommand", "WeaponSelector_StartCommand", WS.SetActuallyWeapon)
 hook.Add("HUDShouldDraw", "WeaponSelector_HUDShouldDraw", function(name)
-	if name == "CHudWeaponSelection" then return false end
+	if name == "CHudWeaponSelection" and not HideSelector:GetBool() then return false end
 end)
