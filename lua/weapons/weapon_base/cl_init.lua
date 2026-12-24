@@ -121,8 +121,10 @@ local function WrapText(text, maxW)
 	return lines
 end
 
+local HideWeaponInfo = CreateClientConVar("hg_hide_weaponinfo", "0", true, false, "Hide the weapon information panel", 0, 1)
+
 function SWEP:PrintWeaponInfo(x, y, alpha)
-	if self.DrawWeaponInfoBox == false then return end
+	if HideWeaponInfo:GetBool() or self.DrawWeaponInfoBox == false then return end
 
 	local manufacturer = self.Author or ""
 	local information = hg.ResolveKeybindText and hg.ResolveKeybindText(self.Instructions or "") or (self.Instructions or "")
