@@ -589,7 +589,7 @@ net.Receive("ZB_SpecMode",function(len,ply)
 	local enable = !hook.Run("ZB_JoinSpectators", ply)
 
 	if enable and bool and ply:Team() != TEAM_SPECTATOR then if ply:Alive() then ply:Kill() end ply:SetTeam(TEAM_SPECTATOR) PrintMessage(HUD_PRINTTALK,ply:Name().." joined the spectators.") 
-	elseif ply:Team() != 1 then
+	elseif !bool and ply:Team() == TEAM_SPECTATOR then
 		ply:SetTeam(1) PrintMessage(HUD_PRINTTALK,ply:Name().." joined the players.")  
 	end
 end)

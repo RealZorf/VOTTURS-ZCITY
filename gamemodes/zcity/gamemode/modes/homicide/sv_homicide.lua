@@ -1129,12 +1129,12 @@ MODE.Types.standard = {
 		ply:SetPlayerClass("police")
 		local glock = ply:Give("weapon_glock17")
 		ply:GiveAmmo(glock:GetMaxClip1() * 3,glock:GetPrimaryAmmoType(),true)
-		if math.random(0,1) then
-			hg.AddAttachmentForce(ply,gun,"holo16")
+		if math.random(0,1) == 1 then
+			hg.AddAttachmentForce(ply,glock,"holo16")
 		end
 
-		if math.random(0,1) then
-			hg.AddAttachmentForce(ply,gun,"laser3")
+		if math.random(0,1) == 1 then
+			hg.AddAttachmentForce(ply,glock,"laser3")
 		end
 
 		ply:Give("weapon_medkit_sh")
@@ -1270,12 +1270,12 @@ MODE.Types.wildwest = {
 		ply:SetPlayerClass("police")
 		local glock = ply:Give("weapon_glock17")
 		ply:GiveAmmo(glock:GetMaxClip1() * 3,glock:GetPrimaryAmmoType(),true)
-		if math.random(0,1) then
-			hg.AddAttachmentForce(ply,gun,"holo16")
+		if math.random(0,1) == 1 then
+			hg.AddAttachmentForce(ply,glock,"holo16")
 		end
 
-		if math.random(0,1) then
-			hg.AddAttachmentForce(ply,gun,"laser3")
+		if math.random(0,1) == 1 then
+			hg.AddAttachmentForce(ply,glock,"laser3")
 		end
 
 		ply:Give("weapon_medkit_sh")
@@ -1344,11 +1344,11 @@ MODE.Types.gunfreezone = {
 		ply:SetPlayerClass("police")
 		local glock = ply:Give("weapon_glock17")
 		ply:GiveAmmo(glock:GetMaxClip1() * 3,glock:GetPrimaryAmmoType(),true)
-		if math.random(0,1) then
+		if math.random(0,1) == 1 then
 			hg.AddAttachmentForce(ply,glock,"holo16")
 		end
 
-		if math.random(0,1) then
+		if math.random(0,1) == 1 then
 			hg.AddAttachmentForce(ply,glock,"laser3")
 		end
 

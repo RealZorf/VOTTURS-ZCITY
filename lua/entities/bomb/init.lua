@@ -56,8 +56,10 @@ net.Receive("bomb_enter",function(len, ply)
 	--ply:ChatPrint(txt)
 	local ent = ply.bomb
 	
-	if ent.isbomb then
+	if IsValid(ent) and ent.isbomb then
 		if not ent.active then
+			-- the keypad only has digits, anything else would be impossible to defuse
+			if not string.match(txt, "^%d%d%d%d%d%d$") then return end
 			local isSandbox = engine.ActiveGamemode() == "sandbox"
 			if isSandbox or BombInSite(ent:GetPos(), 1) or BombInSite(ent:GetPos(), 2) then
 				ent.code = txt
@@ -181,7 +183,7 @@ function ENT:Think()
 	if self.active then
 		if self:GetNetVar("timer") < CurTime() then
 			zb.bombexploded = true
-			util.ScreenShake( selfPos, 95, 500, 4, 1000 )
+			util.ScreenShake( self:GetPos(), 95, 500, 4, 1000 )
 			hg.PropExplosion(self, "Fire", 300, 100)
 			zb.bomb:SetNWBool("active",false)
 		end

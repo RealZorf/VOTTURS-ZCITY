@@ -161,7 +161,7 @@ if SERVER then
         if tr.HitSky then
             wep:AddNotificate("Your order is being assembled, please wait.")
             timer.Create(ply:EntIndex().."_Deliver",Time,1,function()
-                wep:AddNotificate("Your package arrived. You have 5 minutes to pick up your stuff.")
+                if IsValid(wep) then wep:AddNotificate("Your package arrived. You have 5 minutes to pick up your stuff.") end
                 --ply:ChatPrint("Weapon was called, estimated time of delivery 5-7 seconds.")
                 if not IsValid(ply) then return end
                 local ent = ents.Create("zbox_lootbox")
@@ -257,6 +257,11 @@ function SWEP:CreateMenu()
             gui.EnableScreenClicker(false)
             self:Remove()
         end
+    end
+
+    function self.menu:OnClose()
+        gui.EnableScreenClicker(false)
+        if IsValid(tablet) then tablet.MouseHasControl = false end
     end
 
     hook.Add("OnShowZCityPause","CloseDerma",function()
@@ -538,8 +543,10 @@ function SWEP:AddDrawModel(ent)
     if not IsValid(self.menu) then self:CreateMenu() end
     if IsValid(self:GetOwner()) and not self:GetOwner() == LocalPlayer() then return end
     local pos, ang = ent:GetRenderOrigin(), ent:GetRenderAngles()
-    pos = pos + ang:Up() * 1.2 + ang:Forward() * -14.82 + ang:Right() * -12.7
     local scale = 0.0151
+    -- The panel is painted at its 2D position, which depends on the resolution, so cancel it out
+    local menuX, menuY = self.menu:GetPos()
+    pos = pos + ang:Up() * 1.2 + ang:Forward() * (-5.04 - menuX * scale) + ang:Right() * (-3.49 - menuY * scale)
     vgui.Start3D2D(pos,ang,scale)
         self.menu:Paint3D2D()
         --local posx, posy = vgui.getCursorPos3D2D()

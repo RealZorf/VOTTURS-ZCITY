@@ -1370,6 +1370,10 @@ players : 1 humans, 0 bots (20 max)
 		local lply = LocalPlayer()
 		local function AddTinnitus(time, needSound)
 			lply = LocalPlayer()
+			if time <= 0 then
+				lply.tinnitus = 0
+				return
+			end
 			lply.tinnitus = CurTime() + time * 4
 			lply:SetDSP(32)
 		end

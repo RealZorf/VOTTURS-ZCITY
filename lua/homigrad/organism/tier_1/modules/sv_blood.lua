@@ -357,6 +357,12 @@ function hg.organism.CoughBlood(org)
 	if math.random(5) == 1 then
 		org.vomitInThroat = nil
 
+		local ent = hg.GetCurrentCharacter(ply)
+		local bon = "ValveBiped.Bip01_Head1"
+		local bone = ent:LookupBone(bon)
+		local mat = bone and ent:GetBoneMatrix(bone)
+		if not mat then return end
+
 		net.Start("bloodsquirt2", true)
 		net.WriteEntity(ent)
 		net.WriteString(bon)

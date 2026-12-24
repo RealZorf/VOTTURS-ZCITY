@@ -60,8 +60,7 @@ function MODE:HUDPaint()
 		surface.DrawRect(-1, -1, ScrW() + 1, ScrH() + 1)
 	end
 
-	if zb.ROUND_START + 8.5 > CurTime() then
-		if not lply:Alive() and not lply:Team() == 0 then return end
+	if zb.ROUND_START + 8.5 > CurTime() and teams[lply:Team()] then
 		local fade = math.Clamp(zb.ROUND_START + 8 - CurTime(), 0, 1)
 		local team_ = lply:Team()
 		draw.SimpleText("Crisis Response", "ZB_HomicideMediumLarge", sw * 0.5, sh * 0.1, Color(0, 162, 255, 255 * fade), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
