@@ -159,12 +159,18 @@ local prick_thoughts = {
     "Something sharp just poked me...",
 }
 
--- thought for being stuck with a needle by someone else, the delay keeps items that inject over time from repeating it
+local prick_pain = 20 -- the pain effect shows above 15, over 20 it starts to weaken grip and aim
+local prick_thought_delay = 3
+
+-- for being stuck with a needle by someone else: a sting right away and a thought a bit later
+-- the 10 seconds keep items that inject over time from repeating it
 function hg.NotifyPrick(org, injector)
     local ply = org and org.owner
     if !IsValid(ply) or !ply:IsPlayer() or ply == injector then return end
+    if !ply:Notify(prick_thoughts[math.random(#prick_thoughts)], 10, "needleprick", prick_thought_delay) then return end
 
-    ply:Notify(prick_thoughts[math.random(#prick_thoughts)], 10, "needleprick")
+    org.avgpain = math.max(org.avgpain, prick_pain)
+    org.sendPlyTime = 0 -- the client only gets an update every second, send this one right away
 end
 
 function PLAYER:NotifyBerserk(...)
