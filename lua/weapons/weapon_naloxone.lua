@@ -109,6 +109,7 @@ if SERVER then
 
 		local entOwner = IsValid(owner.FakeRagdoll) and owner.FakeRagdoll or owner
 		entOwner:EmitSound("snd_jack_hmcd_needleprick.wav", 60, math.random(95, 105))
+		hg.NotifyPrick(org, owner)
 
 		org.naloxoneadd = math.min(org.naloxoneadd + self.modeValues[1], 1)
 		self:RefreshPerfusionTreatment(ent, 0.18)

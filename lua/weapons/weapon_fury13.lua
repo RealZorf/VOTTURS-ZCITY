@@ -177,6 +177,7 @@ if SERVER then
 
 		local entOwner = IsValid(owner.FakeRagdoll) and owner.FakeRagdoll or owner
 		entOwner:EmitSound("snd_jack_hmcd_needleprick.wav", 80, math.random(75, 90))
+		hg.NotifyPrick(org, owner)
 
 		if org.noradrenaline >= 0.4 then
 			hg.ExplodeHead(ent)

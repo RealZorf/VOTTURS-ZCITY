@@ -146,6 +146,7 @@ if SERVER then
 						local old = -(-self.modeValues[1])
 						self.modeValues[1] = math.min(self.modeValues[1] + FrameTime() * (math.max(ent.organism.pulse / 70,0.3)) * 0.5,1)
 						self.bloodtype = ent.organism.bloodtype
+						hg.NotifyPrick(ent.organism, owner)
 
 						if ent.organism.furryinfected then
 							self.furryinfected = true
@@ -178,6 +179,7 @@ if SERVER then
 					local ent = hg.GetCurrentCharacter(ent)
 					if ent:GetVelocity():LengthSqr() < 1000 then
 						local old = -(-ent.organism.blood)
+						hg.NotifyPrick(ent.organism, owner)
 						local good_type = hg.organism.bloodtypes[self.bloodtype or "o-"][ent.organism.bloodtype or "o-"]
 
 						if self.poisoned2 then

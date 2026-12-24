@@ -93,6 +93,7 @@ if SERVER then
 		local injected = math.min(FrameTime() * 1, self.modeValues[1])
 		org.analgesiaAdd = math.min(org.analgesiaAdd + injected * 2, 4)
 		self.modeValues[1] = math.max(self.modeValues[1] - injected, 0)
+		hg.NotifyPrick(org, owner)
 
 		owner.ZCFentanylInjectedInto = owner.ZCFentanylInjectedInto or setmetatable({}, {__mode = "k"})
 		local previousDose = math.max(0, tonumber(owner.ZCFentanylInjectedInto[org]) or 0)

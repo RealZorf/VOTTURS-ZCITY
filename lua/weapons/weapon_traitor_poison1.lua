@@ -130,6 +130,7 @@ function SWEP:DoPoison(ply)
     local Owner = self:GetOwner()
 
 	org.poison1 = CurTime()
+	hg.NotifyPrick(org, Owner)
 
     Owner:EmitSound("snd_jack_hmcd_needleprick.wav",30)
 

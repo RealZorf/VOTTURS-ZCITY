@@ -105,6 +105,7 @@ if SERVER then
 		local owner = self:GetOwner()
 		local entOwner = IsValid(owner.FakeRagdoll) and owner.FakeRagdoll or owner
 		entOwner:EmitSound("snd_jack_hmcd_needleprick.wav", 80, math.random(115, 120))
+		hg.NotifyPrick(org, owner)
 
 		if org.berserk >= 0.4 then
 			hg.ExplodeHead(ent)
