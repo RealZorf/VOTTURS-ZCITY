@@ -318,7 +318,7 @@ function DrawAccesories(ply, ent, accessories,accessData, islply, force, setup)
 
 	local model = ply.modelAccess[accessories]
 	--print(ent:GetModel(),ent)
-	local mdl = string.Split(string.sub(ent:GetModel(),1,-5),"/")[#string.Split(string.sub(ent:GetModel(),1,-5),"/")]
+	local mdl = hg.GetModelFileName(ent:GetModel())
 	if mdl and model:GetFlexIDByName(mdl) then
 		model:SetFlexWeight(model:GetFlexIDByName(mdl),1)
 	end

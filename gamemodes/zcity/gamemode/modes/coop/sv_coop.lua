@@ -98,9 +98,9 @@ MODE.LootTable = {
         {4,"weapon_akm"},
         {3,"weapon_rpk"},
         {1,"weapon_ptrd"},
-        {6,"ent_ammo_14.5x114mm"},
+        {6,"ent_ammo_14.5x114mmb32"},
         {2,"weapon_hg_rpg"},
-        {6,"ent_ammo_rpg7"},
+        {6,"ent_ammo_rpg-7projectile"},
         
         
 

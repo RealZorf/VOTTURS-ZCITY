@@ -612,7 +612,7 @@ elseif SERVER then
         if not ply:IsPlayer() or not ply:Alive() then return end
 
         if ply.PlayerClassName == "Gordon" and ply:GetNetVar("HEVSuit") then
-            ply:SetNetVar("HEVMedicine", ply.HEV.Medicine)
+            if ply:GetNetVar("HEVMedicine") ~= ply.HEV.Medicine then ply:SetNetVar("HEVMedicine", ply.HEV.Medicine) end
             if org.brain > 0.1 then
                 org.mannitol = org.brain * 2
                 --ply, msg, delay, msgKey, showTime, func, clr)

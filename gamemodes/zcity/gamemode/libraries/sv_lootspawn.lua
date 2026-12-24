@@ -483,10 +483,9 @@ local functions = {
 
 local functions_break = {
     ["Weapons"] = function(ent, wep)
-        local weapon = weapons.Get(wep)
-        if not weapon then return end
-
         local weapon = ents.Create(wep)
+        if not IsValid(weapon) then return end
+
         weapon:Spawn()
         weapon:SetPos(ent:GetPos())
         weapon:SetAngles(ent:GetAngles())
@@ -496,11 +495,10 @@ local functions_break = {
         if weapon.SetInfo then weapon:SetInfo(ent.inventory.Weapons[wep]) end
     end,
     ["Ammo"] = function(ent, ammo)
-		local ammo = isnumber(ammo) and ammo or game.GetAmmoID(hg.ammotypes[ammo].name)
-		local tp = hg.ammotypes[game.GetAmmoName(ammo)]
-		if !tp then return end
-		local ammo = tp.name
-		local ent2 = ents.Create("ent_ammo_" .. ammo)
+		local tp = hg.ammotypeshuy[game.GetAmmoName(ammo) or ""]
+		if !tp or ent.inventory.Ammo[ammo] < 1 then return end
+		local ent2 = ents.Create("ent_ammo_" .. tp.name)
+		if !IsValid(ent2) then return end
         ent2:Spawn()
         ent2:SetPos(ent:GetPos())
         ent2:SetAngles(ent:GetAngles())
@@ -508,6 +506,7 @@ local functions_break = {
     end,
     ["Armor"] = function(ent, armor)
         local ent2 = ents.Create("ent_armor_" .. armor)
+        if !IsValid(ent2) then return end
         ent2:Spawn()
         ent2:SetPos(ent:GetPos())
         ent2:SetAngles(ent:GetAngles())
@@ -579,8 +578,12 @@ hook.Add("PropBreak", "LootSpawn", function(ply,ent)
 
 	for tab, tbl in pairs(ent.inventory) do
 		for k,v in pairs(tbl) do
-			functions_break[tab](ent, k)
+			functions_break[tab](ent, tab == "Attachments" and v or k)
 		end
+	end
+
+	for _, armor in pairs(ent.armors or {}) do
+		functions_break["Armor"](ent, armor)
 	end
 end)
 

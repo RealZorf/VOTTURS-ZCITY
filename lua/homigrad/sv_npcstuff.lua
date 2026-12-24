@@ -362,7 +362,13 @@ local math_random, math_Rand = math.random, math.Rand
 	local vecforce = Vector(5000, 5000, -30000)
 	hook.Add("Think", "NPCFallDamageTracker", function()
 		if hg_noorganismnpcs:GetBool() then return end
-		for _, npc in ipairs(ents.GetAll()) do
+
+		local npcs = {}
+		for class in pairs(lootNPCs) do
+			table.Add(npcs, ents.FindByClass(class))
+		end
+
+		for _, npc in ipairs(npcs) do
 			if not IsValid(npc) then continue end
 			if not npc:IsNPC() or not lootNPCs[npc:GetClass()] then continue end
 

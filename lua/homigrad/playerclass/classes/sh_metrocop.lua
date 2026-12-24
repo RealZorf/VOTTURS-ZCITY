@@ -207,7 +207,7 @@ function CLASS.On(self, data)
         end
     end )
 
-    self.CurAppearance = appearance
+    self.CurAppearance = Appearance
 end
 
 function CLASS.Guilt(self, victim)

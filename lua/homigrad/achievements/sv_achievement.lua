@@ -196,13 +196,14 @@ hook.Add("ZB_StartRound","hg_killemall_Acchivment",function()
     roundply = 0
     for k,v in player.Iterator() do
         roundply = roundply + 1
+        v.TraitorKills = 0
     end
 end)
 
 hook.Add("ZB_TraitorWinOrNot","hg_killemall_Acchivment",function(ply,winner)
     --if gmod.GetGamemode() ~= "zcity" then return end
 
-    if winner == 1 and (ply.TraitorKills or 0 >= roundply - 1) and roundply >= 10 then
+    if winner == 1 and (ply.TraitorKills or 0) >= roundply - 1 and roundply >= 10 then
         hg.achievements.SetPlayerAchievement(ply,"killemall",1)
     end
 end)
@@ -234,7 +235,7 @@ hook.Add("PlayerDeath", "hg_killemall_Acchivment", function(ply)
     end
 end)
 
-hook.Add("PlayerSilentDeath","hg_illbeback_Acchivment",function(ply)
+hook.Add("PlayerSilentDeath","hg_killemall_Acchivment",function(ply)
     if ply.isTraitor then ply.TraitorKills = 0 return end
 end)
 

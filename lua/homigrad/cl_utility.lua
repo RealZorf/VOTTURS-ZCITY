@@ -1,5 +1,21 @@
 local plymeta = FindMetaTable("Player")
 hg.ConVars = hg.ConVars or {}
+
+--\\ "models/zcity/m/male_01.mdl" -> "male_01", remembered because it is needed for every worn item every frame
+	local modelFileNames = {}
+
+	function hg.GetModelFileName(model)
+		local name = modelFileNames[model]
+		if not name then
+			local parts = string.Split(string.sub(model, 1, -5), "/")
+			name = parts[#parts]
+			modelFileNames[model] = name
+		end
+
+		return name
+	end
+--
+
 --\\ AimVector fix
 	hg.GetAimVector = hg.GetAimVector or plymeta.GetAimVector
 

@@ -49,7 +49,7 @@ function CLASS.FallDmgFunc(self, speed, tr)
         if tr.Entity:IsPlayer() then
             hg.drop(tr.Entity)
 		    hg.LightStunPlayer(tr.Entity,2)
-		    tr.Entity:TakeDamage(speed / 5 * (self.scug == "gourm" and 100 or 1),ply,ply)
+		    tr.Entity:TakeDamage(speed / 5 * (self.scug == "gourm" and 100 or 1),self,self)
         end
     end
 end

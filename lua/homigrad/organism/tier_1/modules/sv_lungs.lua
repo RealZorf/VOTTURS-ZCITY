@@ -217,6 +217,7 @@ module[2] = function(owner, org, timeValue)
 	end
 
 	org.CO = max(org.CO - timeValue, 0)
+	local mask_blevota = owner:GetNetVar("zableval_masku", false)
 	if success then
 		local oxygenate = hg.organism.OxygenateBlood(org) * 0.5
 		local lerp = min(max(org.pulse - 20, 0) / 20, 1)
@@ -225,8 +226,6 @@ module[2] = function(owner, org, timeValue)
 		org.CO = min(org.CO + (org.COregen > 0 and timeValue * 1.5 or 0), 30)
 
 		org.consciousness = math.min(org.consciousness, (30 - org.CO) / 30)
-
-		local mask_blevota = owner:GetNetVar("zableval_masku", false)
 
 		local sprayed = org.is_sprayed_at
 		org.is_sprayed_at = nil

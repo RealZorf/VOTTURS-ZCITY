@@ -279,14 +279,14 @@ for i = 2, 5 do
 end
 
 local female05facemap = "models/humans/female/group01/naomi_facemap"
-AddFacemap(female05facemap, "Default", "", "models/zcity/f/female_07.mdl") -- female 05 -- why it's female 07... idk dude
+AddFacemap(female05facemap, "Default", "", "models/zcity/f/female_06.mdl") -- female 06
 AddFacemap(female05facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/naomi_facemap")
 for i = 2, 6 do
 	AddFacemap(female05facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/naomi_facemap" .. i)
 end
 
 local female06facemap = "models/humans/female/group01/lakeetra_facemap"
-AddFacemap(female06facemap, "Default", "", "models/zcity/f/female_06.mdl") -- female 06
+AddFacemap(female06facemap, "Default", "", "models/zcity/f/female_07.mdl") -- female 05 -- why it's female 07... idk dude
 AddFacemap(female06facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/lakeetra_facemap")
 for i = 2, 5 do
 	AddFacemap(female06facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/lakeetra_facemap" .. i)

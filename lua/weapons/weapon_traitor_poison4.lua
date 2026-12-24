@@ -232,7 +232,8 @@ if SERVER then
 			plywep:Remove()
 			ply:SelectWeapon(wep)
 		else -- prank
-			if (not org.poison4notificate) and ((org.poison4 + 20) < CurTime()) then
+			local org = ply.organism
+			if org.poison4 and (not org.poison4notificate) and ((org.poison4 + 20) < CurTime()) then
 				org.poison4notificate = true
 				org.owner:Notify("I'm doing.. Something.. Wrong...", true, "poison4", 3)
 				org.owner:EmitSound( ( ThatPlyIsFemale(org.owner) and "vo/npc/female01/moan0"..math.random(5)..".wav" ) or "vo/npc/male01/moan0"..math.random(5)..".wav")

@@ -170,13 +170,13 @@ hook.Add("PlayerPostThink", "Abnormalties_Invisibility", function(ply)
 end)
 
 hook.Add("HomigradDamage", "Abnormalties_Invisibility", function(ply, dmg, hitgroup, ent, harm)
+	local attacker = dmg:GetAttacker()
+
 	if(ply:IsPlayer() and dmg:GetDamage() > 5 and ply != attacker)then
 		if(ply.Abnormalties_Invisible)then
 			PLUGIN.Invisibility.SetInvisible(ply, false)
 			PLUGIN.ShowMessage(ply, "Your invisibility fades")
 		end
-		
-		local attacker = dmg:GetAttacker()
 		
 		if(IsValid(attacker))then
 			if(attacker.Abnormalties_Invisible)then

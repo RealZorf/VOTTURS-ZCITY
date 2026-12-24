@@ -261,7 +261,7 @@ end
 
         local model = self.renderModel
 
-        local mdl = string.Split(string.sub(entDrawOn:GetModel(),1,-5),"/")[#string.Split(string.sub(entDrawOn:GetModel(),1,-5),"/")]
+        local mdl = hg.GetModelFileName(entDrawOn:GetModel())
         if mdl and model:GetFlexIDByName(mdl) then
             model:SetFlexWeight(model:GetFlexIDByName(mdl),1)
         end
