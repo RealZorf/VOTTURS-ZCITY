@@ -184,6 +184,7 @@ if SERVER then
 				self.modeValues[5] = 0
 				self:RefreshPerfusionTreatment(ent, 0.2)
 				entOwner:EmitSound("snd_jack_hmcd_needleprick.wav", 60, math.random(95, 105))
+				hg.NotifyPrick(org, owner)
 			--end
 		elseif self.mode == 6 then
 			local naloxoneDose = self.modeValues[6] or 0
@@ -199,6 +200,7 @@ if SERVER then
 			self.modeValues[6] = 0
 			self:RefreshPerfusionTreatment(ent, 0.18)
 			entOwner:EmitSound("snd_jack_hmcd_needleprick.wav", 60, math.random(95, 105))
+			hg.NotifyPrick(org, owner)
 		end
 
 		if self.modeValues[1] == 0 and self.modeValues[2] == 0 and self.modeValues[3] == 0 and self.modeValues[4] == 0 and self.modeValues[5] == 0 and (self.modeValues[6] or 0) == 0 and self.ShouldDeleteOnFullUse then

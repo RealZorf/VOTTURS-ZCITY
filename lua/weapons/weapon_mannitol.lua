@@ -85,6 +85,7 @@ if SERVER then
 
 		local entOwner = IsValid(owner.FakeRagdoll) and owner.FakeRagdoll or owner
 		entOwner:EmitSound("snd_jack_hmcd_needleprick.wav", 60, math.random(95, 105))
+		hg.NotifyPrick(org, owner)
 
 		org.mannitol = math.Approach(org.mannitol, 4, self.modeValues[1] * 2)
 		self.modeValues[1] = 0

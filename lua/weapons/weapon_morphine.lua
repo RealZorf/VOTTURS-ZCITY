@@ -99,6 +99,7 @@ if SERVER then
 		local injected = math.min(FrameTime() * 0.5, self.modeValues[1])
 		org.analgesiaAdd = math.min(org.analgesiaAdd + injected, 4)
 		self.modeValues[1] = math.max(self.modeValues[1] - injected, 0)
+		hg.NotifyPrick(org, owner)
 
 		owner.injectedinto = owner.injectedinto or {}
 		owner.injectedinto[org.owner] = owner.injectedinto[org.owner] or 0

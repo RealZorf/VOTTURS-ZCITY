@@ -88,6 +88,7 @@ if SERVER then
 		--if ent != owner and !org.otrub then return end -- meh??
 		local entOwner = IsValid(owner.FakeRagdoll) and owner.FakeRagdoll or owner
 		entOwner:EmitSound("snd_jack_hmcd_needleprick.wav", 60, math.random(95, 105))
+		hg.NotifyPrick(org, owner)
 		--org.lungsR[2] = 0
 		--org.lungsL[2] = 0
 		org.needle = 1

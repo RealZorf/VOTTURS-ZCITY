@@ -154,6 +154,19 @@ function PLAYER:Notify(...)
     return CreateNotification(self, ...)
 end
 
+local prick_thoughts = {
+    "I just felt something prick me...",
+    "Something sharp just poked me...",
+}
+
+-- thought for being stuck with a needle by someone else, the delay keeps items that inject over time from repeating it
+function hg.NotifyPrick(org, injector)
+    local ply = org and org.owner
+    if !IsValid(ply) or !ply:IsPlayer() or ply == injector then return end
+
+    ply:Notify(prick_thoughts[math.random(#prick_thoughts)], 10, "needleprick")
+end
+
 function PLAYER:NotifyBerserk(...)
     return CreateNotificationBerserk(self, ...)
 end
