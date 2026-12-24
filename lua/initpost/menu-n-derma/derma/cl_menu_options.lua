@@ -48,7 +48,7 @@ hg.settings:AddOpt("UI", "zb_esp_show_outlines", "Player outlines", nil, nil, "b
 hg.settings:AddOpt("UI", "zb_esp_outline_limit", "Max outlines (0 = all)", true, nil, "int", "How many player outlines can draw at once")
 hg.settings:AddOpt("UI", "zb_esp_range_limit", "Outline range (0 = all)", true, nil, "int", "How far away outlines still draw, in meters")
 
-hg.settings:AddOpt("HUD", "mzb_MoodleHud_enabled", "Status icons", nil, nil, "bool", "Show status icons like pain and bleeding")
+hg.settings:AddOpt("HUD", "mzb_MoodleHud_enabled", "Moodle HUD", nil, nil, "bool", "Show status icons like pain and bleeding")
 hg.settings:AddOpt("HUD", "zchat_hidepopups", "Disable chat popups", nil, nil, "bool", "Hide new messages until you open chat")
 hg.settings:AddOpt("HUD", "hg_hide_weaponselector", "Disable weapon selector", nil, nil, "bool", "Hide the slot weapon menu")
 hg.settings:AddOpt("HUD", "hg_hide_weaponinfo", "Disable weapon info", nil, nil, "bool", "Hide the weapon information panel")
