@@ -4,6 +4,7 @@ local maxLength = GetConVar("zchat_maxmessagelength")
 
 local NoDrop = CreateClientConVar("zchat_dropcharacters", 1, true, false, "Play the character dropping animation when erasing text", 0, 1)
 local ShowTextBoxInactive = CreateClientConVar("zchat_showtextboxinactive", 1, true, false, "Showing your text in textbox while chat is turned off", 0, 1)
+local HidePopups = CreateClientConVar("zchat_hidepopups", "0", true, false, "Hide chat messages until you open chat", 0, 1)
 
 local CRT_R, CRT_G, CRT_B = 35, 225, 110
 local FRAME_R, FRAME_G, FRAME_B = 86, 94, 90
@@ -101,12 +102,15 @@ function PANEL:PerformLayout(width, height)
 end
 
 function PANEL:Paint(width, height)
+	local active = hg.chat:GetActive()
 	local newAlpha
 
-	if (hg.chat:GetActive()) then
+	if active then
 		newAlpha = math.max(hg.chat.alpha, self.alpha)
-	else
+	elseif not HidePopups:GetBool() then
 		newAlpha = self.alpha - (255 - hg.chat.realAlpha)
+	else
+		return
 	end
 
 	DisableClipping(true)
@@ -183,7 +187,7 @@ end
 
 function PANEL:Paint(w, h)
 	local active = hg.chat and hg.chat:GetActive()
-	local showInactiveDraft = ShowTextBoxInactive:GetBool() and not active and self.prevText != ""
+	local showInactiveDraft = ShowTextBoxInactive:GetBool() and not HidePopups:GetBool() and not active and self.prevText != ""
 
 	if not active and not showInactiveDraft then return end
 
@@ -320,7 +324,7 @@ end
 function PANEL:ApplyChatBounds(force)
 	local sw, sh = ScrW(), ScrH()
 	local active = self:GetActive()
-	local showDraft = IsValid(self.entry) and ShowTextBoxInactive:GetBool() and self.entry.prevText != ""
+	local showDraft = IsValid(self.entry) and ShowTextBoxInactive:GetBool() and not HidePopups:GetBool() and self.entry.prevText != ""
 	local expanded = active or showDraft
 
 	if not force and self.lastScreenW == sw and self.lastScreenH == sh and self.lastActiveState == active and self.lastDraftState == showDraft then return end
@@ -566,7 +570,9 @@ end
 function PANEL:AddMessage(...)
 	self:AddLine({...})
 
-	chat.PlaySound()
+	if self:GetActive() or not HidePopups:GetBool() then
+		chat.PlaySound()
+	end
 end
 
 vgui.Register("zChatbox", PANEL, "EditablePanel")

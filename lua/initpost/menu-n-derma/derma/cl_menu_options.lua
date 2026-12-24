@@ -43,11 +43,13 @@ hg.settings:AddOpt("Weapons", "hg_weaponshotblur_enable", "Shot blur", nil, nil,
 hg.settings:AddOpt("Weapons", "hg_highpitchgunfire", "Indoor gunshots", nil, nil, nil, "Add extra indoor echo when shooting inside")
 
 hg.settings:AddOpt("UI", "hg_font", "HUD font", false, true, nil, "Font name used by HUD text")
-hg.settings:AddOpt("UI", "mzb_MoodleHud_enabled", "Status icons", nil, nil, "bool", "Show status icons like pain and bleeding")
 hg.settings:AddOpt("UI", "zb_spectator_esp", "Spectator names", nil, nil, "bool", "Show player names through walls only while you are dead")
 hg.settings:AddOpt("UI", "zb_esp_show_outlines", "Player outlines", nil, nil, "bool", "Draw a colored outline around players")
 hg.settings:AddOpt("UI", "zb_esp_outline_limit", "Max outlines (0 = all)", true, nil, "int", "How many player outlines can draw at once")
 hg.settings:AddOpt("UI", "zb_esp_range_limit", "Outline range (0 = all)", true, nil, "int", "How far away outlines still draw, in meters")
+
+hg.settings:AddOpt("HUD", "mzb_MoodleHud_enabled", "Status icons", nil, nil, "bool", "Show status icons like pain and bleeding")
+hg.settings:AddOpt("HUD", "zchat_hidepopups", "Disable chat popups", nil, nil, "bool", "Hide new messages until you open chat")
 
 hg.settings:AddOpt("Sound", "hg_dmusic", "Dynamic music", nil, nil, nil, "Play mood music. GMod music volume must be on")
 hg.settings:AddOpt("Sound", "hg_quietshots", "Quieter gunshots", nil, nil, nil, "Play each gunshot once instead of stacking extra copies")
