@@ -809,10 +809,9 @@ local function playCannibalStackedSound(cannibal)
 	net.Send(recipients)
 end
 
-local function stopCannibalEatingSound(ply, fade)
-	local data = IsValid(ply) and ply.Ability_CannibalConsume or nil
+local function stopCannibalEatingSound(data, fade)
 	local snd = data and data.EatingSound
-	if not snd then return end
+	if not snd or not IsValid(data.Corpse) then return end
 
 	if fade then
 		snd:FadeOut(0.2)
@@ -1693,7 +1692,8 @@ end
 
 function MODE.StartCannibalConsume(ply, corpse, victim)
 	if not IsValid(ply) or not MODE.IsCannibalRole or not MODE.IsCannibalRole(ply.SubRole) then return end
-	if ply.Ability_CannibalConsume then return end
+	-- only called on a fresh key press, so anything still here is left over from an interrupted meal
+	if ply.Ability_CannibalConsume then MODE.StopCannibalConsume(ply) end
 	if MODE.GetCannibalStacks(ply) >= (MODE.CannibalMaxConsumedBodies or 6) then
 		if isfunction(ply.Notify) then
 			ply:Notify("I can't stomach any more.", true, "cannibal_full", 2, nil, Color(170, 45, 45))
@@ -1829,12 +1829,14 @@ end
 function MODE.StopCannibalConsume(ply)
 	if not IsValid(ply) then return end
 
-	stopCannibalEatingSound(ply, true)
-
+	-- clear the state before touching the sound, an error there must not leave the player stuck
+	local data = ply.Ability_CannibalConsume
 	ply.Ability_CannibalConsume = nil
 	ply:SetNWEntity("HMCD_CannibalConsumeCorpse", NULL)
 	ply:SetNWFloat("HMCD_CannibalConsumeStart", 0)
 	ply:SetNWFloat("HMCD_CannibalConsumeReadyAt", 0)
+
+	stopCannibalEatingSound(data, true)
 end
 
 function MODE.FinishCannibalConsume(ply, corpse, victim)
@@ -2121,6 +2123,8 @@ function MODE.EndRevenantPossession(ply, reason, originalDead, skipShell)
 		hg.send_organism(ply.organism, ply)
 	end
 	setRevenantState(ply, nil)
+	-- the shell's ears were ringing, not the original body's
+	ply:AddTinnitus(0)
 	ply.HMCD_RevenantShellDeathReturn = nil
 	ply.Ability_RevenantCooldownUntil = CurTime() + (MODE.RevenantPossessionCooldown or 20)
 	clearRevenantNW(ply)

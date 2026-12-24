@@ -213,6 +213,7 @@ if CLIENT then
             self.worldModel = ClientsideModel(self.WorldModel)
             self.worldModel:SetNoDraw(true)
             self.worldModel:SetupBones()
+            local model = self.worldModel
             self:CallOnRemove("remove_worldmodel1",function()
                 if IsValid(model) then
                     model:Remove()

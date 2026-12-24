@@ -441,6 +441,8 @@ hook.Add("Think", "Fake", function()
 
 		ragdoll.dtime = (SysTime() - (ragdoll.lastCallTime or SysTime())) * game.GetTimeScale()
 		ragdoll.lastCallTime = SysTime()
+		-- capped so a server hitch doesn't turn into one huge pull that rips the grip off the wall
+		local pullTime = math.min(ragdoll.dtime, engine.TickInterval() * 2)
 
 		local velocityPhys = getRagdollControlPhysics(ragdoll)
 		local ragdollVelocity = IsValid(velocityPhys) and velocityPhys:GetVelocity() or vector_zero
@@ -689,7 +691,7 @@ hook.Add("Think", "Fake", function()
 					local force = angles2:Forward()
 					force:Normalize()
 					local climbPullMul = ragdoll.ConsRH.ZCClimbGrip and (ply.ClimbPullMul or 1) or 1
-					force = force * 2000 * math.max((hand:GetPos() - torso:GetPos()):GetNormalized():Dot(angles2:Forward()) + 0.1, 0) * ragdoll.dtime / 0.015 * ragdoll.power * climbPullMul
+					force = force * 2000 * math.max((hand:GetPos() - torso:GetPos()):GetNormalized():Dot(angles2:Forward()) + 0.1, 0) * pullTime / 0.015 * ragdoll.power * climbPullMul
 					
 					force = force * 1 / math.max(torso:GetVelocity():Dot(angles2:Forward()) / 25, 1)
 
@@ -712,7 +714,7 @@ hook.Add("Think", "Fake", function()
 					local force = angles2:Forward()
 					force:Normalize()
 					local climbPullMul = ragdoll.ConsLH.ZCClimbGrip and (ply.ClimbPullMul or 1) or 1
-					force = force * 2000 * math.max((hand:GetPos() - torso:GetPos()):GetNormalized():Dot(angles2:Forward()) + 0.1, 0) * ragdoll.dtime / 0.015 * ragdoll.power * climbPullMul
+					force = force * 2000 * math.max((hand:GetPos() - torso:GetPos()):GetNormalized():Dot(angles2:Forward()) + 0.1, 0) * pullTime / 0.015 * ragdoll.power * climbPullMul
 					
 					force = force * 1 / math.max(torso:GetVelocity():Dot(angles2:Forward()) / 25, 1)
 
@@ -736,7 +738,7 @@ hook.Add("Think", "Fake", function()
 
 					local force = angles2:Forward()
 					force:Normalize()
-					force = -force * 1200 * math.min(10 / (hand:GetPos() - torso:GetPos()):Length(), 1) * ragdoll.dtime / 0.015 * ragdoll.power
+					force = -force * 1200 * math.min(10 / (hand:GetPos() - torso:GetPos()):Length(), 1) * pullTime / 0.015 * ragdoll.power
 
 					hand:ApplyForceCenter(-force)
 					torso:ApplyForceCenter(force)
@@ -752,7 +754,7 @@ hook.Add("Think", "Fake", function()
 
 					local force = angles2:Forward()
 					force:Normalize()
-					force = -force * 1200 * math.min(10 / (hand:GetPos() - torso:GetPos()):Length(), 1) * ragdoll.dtime / 0.015 * ragdoll.power
+					force = -force * 1200 * math.min(10 / (hand:GetPos() - torso:GetPos()):Length(), 1) * pullTime / 0.015 * ragdoll.power
 					
 					hand:ApplyForceCenter(-force)
 					torso:ApplyForceCenter(force)

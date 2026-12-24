@@ -271,6 +271,7 @@ net.Receive("tdm_buyitem",function(len,ply)
 	end
 
 	if tItem[3] then
+		if not istable(item.Attachments) or not table.HasValue(item.Attachments, tItem[3]) then return end
 		if not ply:HasWeapon(item.ItemClass) then ply:ChatPrint("You can't buy this attachment without a weapon.") return end
 		if ((ply:GetNWInt("TDM_Money",0) - AttachmentPrice) < 0) then ply:ChatPrint("Not enough money.") return end
 
