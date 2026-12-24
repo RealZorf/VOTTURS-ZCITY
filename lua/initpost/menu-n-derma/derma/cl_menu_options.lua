@@ -52,6 +52,8 @@ hg.settings:AddOpt("HUD", "mzb_MoodleHud_enabled", "Status icons", nil, nil, "bo
 hg.settings:AddOpt("HUD", "zchat_hidepopups", "Disable chat popups", nil, nil, "bool", "Hide new messages until you open chat")
 hg.settings:AddOpt("HUD", "hg_hide_weaponselector", "Disable weapon selector", nil, nil, "bool", "Hide the slot weapon menu")
 hg.settings:AddOpt("HUD", "hg_hide_weaponinfo", "Disable weapon info", nil, nil, "bool", "Hide the weapon information panel")
+hg.settings:AddOpt("HUD", "hg_hide_specbar", "Disable spectator bar", nil, nil, "bool", "Hide the spectator controls at the bottom")
+hg.settings:AddOpt("HUD", "hg_hide_killfeed", "Disable killfeed", nil, nil, "bool", "Hide the death feed while spectating")
 
 hg.settings:AddOpt("Sound", "hg_dmusic", "Dynamic music", nil, nil, nil, "Play mood music. GMod music volume must be on")
 hg.settings:AddOpt("Sound", "hg_quietshots", "Quieter gunshots", nil, nil, nil, "Play each gunshot once instead of stacking extra copies")
