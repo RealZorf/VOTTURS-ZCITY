@@ -48,6 +48,38 @@ hg.settings:AddOpt("UI", "zb_esp_show_outlines", "Player outlines", nil, nil, "b
 hg.settings:AddOpt("UI", "zb_esp_outline_limit", "Max outlines (0 = all)", true, nil, "int", "How many player outlines can draw at once")
 hg.settings:AddOpt("UI", "zb_esp_range_limit", "Outline range (0 = all)", true, nil, "int", "How far away outlines still draw, in meters")
 
+local Cinematic = CreateClientConVar("hg_cinematic", "0", true, false, "Removes a bunch of hud stuff", 0, 1)
+local CinematicTargets = {
+	{"mzb_MoodleHud_enabled", "0"},
+	{"zchat_hidepopups", "1"},
+	{"hg_hide_weaponselector", "1"},
+	{"hg_hide_weaponinfo", "1"},
+	{"hg_hide_specbar", "1"},
+	{"hg_hide_killfeed", "1"},
+}
+local function ApplyCinematic(on)
+	for i = 1, #CinematicTargets do
+		local name, hidden = CinematicTargets[i][1], CinematicTargets[i][2]
+		local cv = GetConVar(name)
+		if not cv then continue end
+		local snap = GetConVar("hg_cinematic_snap" .. i) or CreateClientConVar("hg_cinematic_snap" .. i, "", true, false)
+		if on then
+			if snap:GetString() == "" then RunConsoleCommand(snap:GetName(), cv:GetString()) end
+			RunConsoleCommand(name, hidden)
+		elseif snap:GetString() ~= "" then
+			RunConsoleCommand(name, snap:GetString())
+			RunConsoleCommand(snap:GetName(), "")
+		end
+	end
+end
+cvars.AddChangeCallback("hg_cinematic", function(_, _, new)
+	ApplyCinematic(new == "1")
+end, "hg_cinematic_apply")
+hook.Add("InitPostEntity", "hg_cinematic_apply", function()
+	if Cinematic:GetBool() then ApplyCinematic(true) end
+end)
+if Cinematic:GetBool() then ApplyCinematic(true) end
+hg.settings:AddOpt("HUD", "hg_cinematic", "Cinematic mode", nil, nil, "bool", "Removes a bunch of hud stuff")
 hg.settings:AddOpt("HUD", "mzb_MoodleHud_enabled", "Moodle HUD", nil, nil, "bool", "Show status icons like pain and bleeding")
 hg.settings:AddOpt("HUD", "zchat_hidepopups", "Disable chat popups", nil, nil, "bool", "Hide new messages until you open chat")
 hg.settings:AddOpt("HUD", "hg_hide_weaponselector", "Disable weapon selector", nil, nil, "bool", "Hide the slot weapon menu")
