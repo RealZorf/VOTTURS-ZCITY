@@ -468,5 +468,5 @@ hook.Add("HUDPaint", "WeaponSelector_Draw", function()
 end)
 hook.Add("StartCommand", "WeaponSelector_StartCommand", WS.SetActuallyWeapon)
 hook.Add("HUDShouldDraw", "WeaponSelector_HUDShouldDraw", function(name)
-	if name == "CHudWeaponSelection" and not HideSelector:GetBool() then return false end
+	if name == "CHudWeaponSelection" then return false end
 end)
