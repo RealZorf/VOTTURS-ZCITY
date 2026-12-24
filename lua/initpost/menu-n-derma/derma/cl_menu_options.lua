@@ -335,6 +335,8 @@ local function AddSettingRow(parent, opt)
 		self:DockMargin(dirty and S(6) or 0, side, dirty and S(6) or 0, side)
 		row:InvalidateLayout()
 	end
+
+	return row
 end
 
 function hg.DrawSettings(parent)
@@ -382,9 +384,52 @@ function hg.DrawSettings(parent)
 		draw.SimpleText("SETTINGS", "ZC_MM_Header", S(12), h * 0.5, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 	end
 
+	local search = vgui.Create("DPanel", parent)
+	search:Dock(TOP)
+	search:SetTall(S(32))
+	search:DockMargin(INSET, S(8), INSET, 0)
+	search:SetPaintBackground(false)
+
+	local clear = vgui.Create("DButton", search)
+	clear:SetText("")
+	clear:Dock(RIGHT)
+	clear:SetWide(0)
+	clear:SetPaintBackground(false)
+
+	local entry = vgui.Create("DTextEntry", search)
+	entry:Dock(FILL)
+	entry:SetFont("ZC_MM_Tiny")
+	entry:SetUpdateOnType(true)
+	entry:SetTextInset(S(10), 0)
+	entry:SetPaintBackground(false)
+	entry.Paint = function(self, w, h)
+		local focus = self:HasFocus()
+		surface.SetDrawColor(color_bezel)
+		surface.DrawRect(0, 0, w, h)
+		surface.SetDrawColor(focus and CRT_R or FRAME_R, focus and CRT_G or FRAME_G, focus and CRT_B or FRAME_B, focus and 200 or 140)
+		surface.DrawOutlinedRect(0, 0, w, h, 1)
+		self:DrawTextEntryText(color_text, Color(CRT_R, CRT_G, CRT_B, 80), color_text)
+		if self:GetText() == "" and not focus then
+			draw.SimpleText("Search settings", "ZC_MM_Tiny", S(10), h * 0.5, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		end
+	end
+
+	clear.Paint = function(self, w, h)
+		if w < 2 then return end
+		local hover = self:IsHovered()
+		surface.SetDrawColor(color_bezel)
+		surface.DrawRect(0, 0, w, h)
+		surface.SetDrawColor(hover and TRAITOR_R or FRAME_R, hover and TRAITOR_G or FRAME_G, hover and TRAITOR_B or FRAME_B, hover and 200 or 140)
+		surface.DrawOutlinedRect(0, 0, w, h, 1)
+		draw.SimpleText("X", "ZC_MM_Tiny", w * 0.5, h * 0.5, hover and color_text or color_idle_dim, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	end
+	clear.OnCursorEntered = function(self)
+		if self:GetWide() > 2 then ClickSound(SND_HOVER) end
+	end
+
 	local scroll = vgui.Create("DScrollPanel", parent)
 	scroll:Dock(FILL)
-	scroll:DockMargin(INSET, 0, INSET, INSET)
+	scroll:DockMargin(INSET, S(8), INSET, INSET)
 	local bar = scroll:GetVBar()
 	bar:SetWide(S(8))
 	bar:SetHideButtons(true)
@@ -397,6 +442,16 @@ function hg.DrawSettings(parent)
 		surface.DrawRect(1, 0, w - 2, h)
 	end
 
+	local empty = vgui.Create("DPanel", scroll)
+	empty:Dock(TOP)
+	empty:SetTall(S(40))
+	empty:SetVisible(false)
+	empty:SetPaintBackground(false)
+	empty.Paint = function(_, _, h)
+		draw.SimpleText("No matching settings", "ZC_MM_Tiny", S(12), h * 0.5, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	end
+
+	local blocks = {}
 	for i, category in ipairs(hg.settings.categoryOrder) do
 		local heading = vgui.Create("DPanel", scroll)
 		heading:Dock(TOP)
@@ -406,9 +461,70 @@ function hg.DrawSettings(parent)
 		heading.Paint = function()
 			draw.SimpleText(string.upper(category), "ZC_MM_Header", S(12), S(4), color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
 		end
+
+		local rows = {}
+		local cat = string.lower(category)
 		for _, opt in ipairs(hg.settings.tbl[category]) do
-			AddSettingRow(scroll, opt)
+			local row = AddSettingRow(scroll, opt)
+			if IsValid(row) then
+				local acro = {}
+				for word in string.gmatch(string.lower(opt.title), "%a+") do
+					acro[#acro + 1] = word:sub(1, 1)
+				end
+				row.hay = cat .. " " .. string.lower(opt.title) .. " " .. string.lower(opt.help or "") .. " " .. string.lower(opt.cvar)
+				row.acro = table.concat(acro)
+				rows[#rows + 1] = row
+			end
 		end
+		blocks[#blocks + 1] = {heading = heading, rows = rows}
+	end
+
+	local function ApplySearch(raw)
+		local words = {}
+		for word in string.gmatch(string.lower(string.Trim(raw or "")), "%S+") do
+			words[#words + 1] = word
+		end
+
+		local any = false
+		for i = 1, #blocks do
+			local block = blocks[i]
+			local shown = 0
+			for j = 1, #block.rows do
+				local row = block.rows[j]
+				local ok = true
+				for k = 1, #words do
+					local word = words[k]
+					if not string.find(row.hay, word, 1, true) and (#word < 2 or not string.find(row.acro, word, 1, true)) then
+						ok = false
+						break
+					end
+				end
+				row:SetVisible(ok)
+				if ok then shown = shown + 1 end
+			end
+			block.heading:SetVisible(#words == 0 or shown > 0)
+			if shown > 0 then any = true end
+		end
+
+		empty:SetVisible(#words > 0 and not any)
+		scroll:GetCanvas():InvalidateLayout(true)
+		if #words > 0 then scroll:GetVBar():SetScroll(0) end
+	end
+
+	entry.OnValueChange = function(_, val)
+		local has = val ~= ""
+		local w = has and S(32) or 0
+		if clear:GetWide() ~= w then
+			clear:SetWide(w)
+			clear:DockMargin(has and S(6) or 0, 0, 0, 0)
+		end
+		ApplySearch(val)
+	end
+	clear.DoClick = function()
+		ClickSound(SND_CLICK)
+		entry:SetText("")
+		entry:RequestFocus()
+		entry:OnValueChange("")
 	end
 end
 
