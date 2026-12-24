@@ -1,21 +1,37 @@
 local CHANNEL = "zc_floor_blood"
-util.AddNetworkString(CHANNEL)
+local MESSAGE = CHANNEL .. "_v2"
+util.AddNetworkString(MESSAGE)
 
 local marks, sources, sent = {}, {}, {}
 local poolLimit, trailLimit = 64, 160
-local nextPool, nextTrail = 0, 0
+local printLimit = 96
+local markLimit = poolLimit + trailLimit + printLimit
+local nextPool, nextTrail, nextPrint = 0, 0, 0
+local shoes = {}
 
 local function reset()
     marks, sources, sent = {}, {}, {}
-    nextPool, nextTrail = 0, 0
-    net.Start(CHANNEL)
+    nextPool, nextTrail, nextPrint = 0, 0, 0
+    shoes = {}
+    net.Start(MESSAGE)
     net.WriteUInt(0, 8)
     net.Broadcast()
 end
 
 hook.Add("PostCleanupMap", CHANNEL, reset)
 hook.Add("ZB_PreRoundStart", CHANNEL, reset)
-hook.Add("PlayerDisconnected", CHANNEL, function(ply) sent[ply] = nil end)
+local function wash(ply)
+    shoes[ply] = nil
+end
+hook.Add("PlayerDisconnected", CHANNEL, function(ply)
+    sent[ply] = nil
+    wash(ply)
+end)
+hook.Add("PlayerDeath", CHANNEL, wash)
+hook.Add("PlayerSpawn", CHANNEL, wash)
+hook.Add("OnEntityWaterLevelChanged", CHANNEL, function(ent, old, level)
+    if level > 0 and shoes[ent] then wash(ent) end
+end)
 hook.Add("Org Clear", CHANNEL, function(org) sources[org] = nil end)
 hook.Add("RagdollDeath", CHANNEL, function(ply, rag)
     if IsValid(rag) and rag.organism and ply.organism then
@@ -70,6 +86,94 @@ local function deposit(pos, normal, amount, now)
     end
     pool.expires = pool.expires or now + 15
 end
+
+local function pickup(pair, foot, start, delta, length2, now)
+    local strength = 0
+    local inside = false
+    for i = 1, poolLimit do
+        local pool = marks[i]
+        if pool and pool.size > 0 and pool.expires > now + 168 then
+            local radius = pool.size * 0.9 + 2
+            local dist = start:DistToSqr(pool.pos)
+            if dist <= 2 * (radius * radius + length2) + 16 then
+                local offset = pool.pos - start
+                local t = length2 > 0 and math.Clamp(offset:Dot(delta) / length2, 0, 1) or 0
+                local gap = offset - delta * t
+                local height = gap:Dot(pool.normal)
+                if math.abs(height) < 3 and gap:Dot(gap) - height * height <= radius * radius then
+                    if (offset - delta):LengthSqr() <= radius * radius then inside = true end
+                    local wet = math.min(1, (pool.expires - now - 168) / 36)
+                    strength = math.max(strength, math.min(1, pool.size / 7) * wet)
+                end
+            end
+        end
+    end
+    local shoe = pair[foot]
+    if shoe and shoe.untilTime <= now then pair[foot], shoe = nil, nil end
+    if strength < 0.06 then return false end
+    if not shoe or strength >= shoe.strength * shoe.steps / 4 then
+        pair[foot] = {untilTime = now + 9, strength = strength, steps = 4}
+    end
+    return inside
+end
+
+local function leavePrint(shoe, foot, step, yaw, now)
+    local strength = shoe.strength * shoe.steps / 4 * math.min(1, (shoe.untilTime - now) / 4)
+    if strength < 0.06 then return end
+    local tr = util.TraceLine({start = step + vector_up * 8, endpos = step - vector_up * 12,
+        mask = MASK_SOLID_BRUSHONLY})
+    if not tr.HitWorld or tr.StartSolid or tr.HitSky or tr.HitNoDraw or tr.HitNormal.z < 0.8 then return end
+    shoe.steps = shoe.steps - 1
+    nextPrint = nextPrint % printLimit + 1
+    marks[poolLimit + trailLimit + nextPrint] = {
+        pos = tr.HitPos, normal = tr.HitNormal, yaw = yaw, left = foot == 0,
+        size = strength, expires = now + 45, version = {pos = tr.HitPos}
+    }
+end
+
+local function trackSteps(ply, now)
+    if not ply:Alive() or ply:WaterLevel() > 0 then wash(ply) return end
+    local pair = shoes[ply]
+    if not ply:OnGround() or IsValid(ply.FakeRagdoll) or ply:InVehicle() or ply:GetMoveType() ~= MOVETYPE_WALK then
+        if pair then pair.last, pair.distance = nil, 0 end
+        return
+    end
+    local pos = ply:GetPos()
+    if not pair then
+        pair = {foot = 0, distance = 0}
+        shoes[ply] = pair
+    end
+    local last = pair.last or pos
+    pair.last = pos
+    local delta = pos - last
+    local length2 = delta:Dot(delta)
+    if length2 > 80 * 80 then
+        wash(ply)
+        return
+    end
+    if length2 < 0.01 and now < (pair.nextCheck or 0) then return end
+    pair.nextCheck = now + 0.5
+    local yaw = ply:EyeAngles().y
+    local side = Angle(0, yaw, 0):Right() * 4
+    local leftWet = pickup(pair, 0, last - side, delta, length2, now)
+    local rightWet = pickup(pair, 1, last + side, delta, length2, now)
+    if not pair[0] and not pair[1] then pair.distance = 0 return end
+    pair.distance = pair.distance + math.sqrt(delta.x * delta.x + delta.y * delta.y)
+    if pair.distance < 22 then return end
+    pair.distance = pair.distance % 22
+    local foot = pair.foot
+    pair.foot = 1 - foot
+    local shoe = pair[foot]
+    if not shoe or (foot == 0 and leftWet) or (foot == 1 and rightWet) then return end
+    leavePrint(shoe, foot, foot == 0 and pos - side or pos + side, yaw, now)
+    if shoe.steps == 0 then pair[foot] = nil end
+end
+
+timer.Create(CHANNEL .. "_steps", 0.1, 0, function()
+    if not next(marks) then return end
+    local now = CurTime()
+    for _, ply in player.Iterator() do trackSteps(ply, now) end
+end)
 
 local function smear(a, b, normal, wet, now)
     local center = (a + b) * 0.5
@@ -173,8 +277,8 @@ timer.Create(CHANNEL .. "_sync", 0.3, 0, function()
             local eye = viewer:EyePos()
             local batch = {}
             local cursor = known.cursor or 0
-            for offset = 1, poolLimit + trailLimit do
-                local i = (cursor + offset - 1) % (poolLimit + trailLimit) + 1
+            for offset = 1, markLimit do
+                local i = (cursor + offset - 1) % markLimit + 1
                 local m = marks[i]
                 if m and m.version ~= known[i] then
                     if m.version and eye:DistToSqr(m.pos) < 4200 * 4200 and viewer:TestPVS(m.pos + vector_up) then
@@ -189,20 +293,25 @@ timer.Create(CHANNEL .. "_sync", 0.3, 0, function()
                 end
             end
             if #batch > 0 then
-                net.Start(CHANNEL)
+                net.Start(MESSAGE)
                 net.WriteUInt(#batch, 8)
                 for _, slot in ipairs(batch) do
                     local i = math.abs(slot)
-                    net.WriteUInt(i, 8)
+                    net.WriteUInt(i, 9)
                     net.WriteBool(slot > 0)
                     if slot > 0 then
                         local m = marks[i]
                         net.WriteVector(m.pos)
                         net.WriteNormal(m.normal)
-                        net.WriteUInt(math.Round(m.size * 8), 8)
+                        net.WriteUInt(m.yaw and 2 or m.tail and 1 or 0, 2)
+                        net.WriteUInt(math.Round(m.size * (m.yaw and 255 or 8)), 8)
                         net.WriteFloat(m.expires)
-                        net.WriteBool(m.tail ~= nil)
-                        if m.tail then net.WriteVector(m.tail) end
+                        if m.yaw then
+                            net.WriteUInt(math.Round(m.yaw * 256 / 360) % 256, 8)
+                            net.WriteBool(m.left)
+                        elseif m.tail then
+                            net.WriteVector(m.tail)
+                        end
                         known[i] = m.version
                     else
                         known[i] = nil

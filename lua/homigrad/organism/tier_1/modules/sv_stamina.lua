@@ -83,14 +83,18 @@ module[2] = function(owner, org, timeValue)
 	local perfusionRegenMul = math.Clamp(org.perfusion or 1, 0.18, 1)
 	local cigaretteRegenMul = math.Clamp(org.cigaretteStaminaRegenMul or 1, 0, 1)
 	local ragdoll = owner.FakeRagdoll
-	local climbing = IsValid(ragdoll) and (
-		(IsValid(ragdoll.ConsLH) and ragdoll.ConsLH.ZCClimbGrip)
-		or (IsValid(ragdoll.ConsRH) and ragdoll.ConsRH.ZCClimbGrip)
-	)
-
-	-- the cost of holding on is already added per hand in sv_control.lua, this is only the Climber bonus
-	if climbing then
-		stamina.sub = stamina.sub * math.Clamp(tonumber(owner.ClimbStaminaMul) or 1, 0.1, 2)
+	local hangLimit
+	if IsValid(ragdoll) then
+		local left = IsValid(ragdoll.ConsLH) and ragdoll.ConsLH.ZCClimbGrip
+		local right = IsValid(ragdoll.ConsRH) and ragdoll.ConsRH.ZCClimbGrip
+		if left or right then
+			stamina.sub = stamina.sub * math.Clamp(tonumber(owner.ClimbStaminaMul) or 1, 0.1, 2)
+			if ragdoll.ZCUnsupportedGrip then
+				local seconds = (left and right and 45 or 20) * (owner.ClimbHangDurationMul or 1)
+				local load = 1 + stamina.weight * (muffed and 2 or 1)
+				hangLimit = max(0, stamina[1] - stamina.range * load * timeValue / seconds)
+			end
+		end
 	end
 
 	stamina.max = (org.superfighter and 2 or 1) * ((stamina.range * (1 - (org.pneumothorax) / 2) + org.adrenaline * 20 ) * math.max(1 - org.hemotransfusionshock,0.2)) * math.max(1 - (org.hungry/100),0.65) * math.Clamp(0.55 + perfusionMoveMul * 0.45, 0.55, 1)
@@ -99,6 +103,8 @@ module[2] = function(owner, org, timeValue)
 	
 	--local old = stamina[1]
 	stamina[1] = min(stamina[1] + stamina.regen * timeValue * 8 * 1.5 * math.max(org.stamina[1] / org.stamina.max, 0.2) ^ 0.5 * (org.noradrenaline / 2 + 1) * (org.o2[1] / org.o2.range) * (org.adrenaline / 16 + 1) * (org.satiety/700 + 1) * ((owner:IsPlayer() and owner:Crouching() and velLen < 0.1) and 1.1 or 1) * (org.holdingbreath and 0 or 1) * (org.lungsfunction and 1 or 0) * perfusionRegenMul * cigaretteRegenMul, stamina.max)
+
+	if hangLimit then stamina[1] = min(stamina[1], hangLimit) end
 
 	-- local painfrommoving = (stamina[1] < 150 and 1 or 0) * (stamina[1] - old) * (org.chest)
 	-- org.painadd = org.painadd + painfrommoving * timeValue * 5

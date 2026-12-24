@@ -733,6 +733,7 @@ function MODE.ResetProfessionStats(ply)
 	ply.StaminaExhaustMul = nil
 	ply.JumpPowerMul = nil
 	ply.ClimbStaminaMul = nil
+	ply.ClimbHangDurationMul = nil
 	ply.ClimbPullMul = nil
 	ply.ClimbArmDamageMul = nil
 	ply.ClimbArmDislocationThreshold = nil
@@ -820,6 +821,7 @@ function MODE.ApplyProfessionLoadout(ply)
 		end
 
 		ply.ClimbStaminaMul = profession_info.ClimbStaminaMultiplier
+		ply.ClimbHangDurationMul = profession_info.ClimbHangDurationMultiplier
 		ply.ClimbPullMul = profession_info.ClimbPullMultiplier
 		ply.ClimbArmDamageMul = profession_info.ClimbArmDamageMultiplier
 		ply.ClimbArmDislocationThreshold = profession_info.ClimbArmDislocationThreshold

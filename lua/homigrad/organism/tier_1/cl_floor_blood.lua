@@ -5,16 +5,12 @@ local material = CreateMaterial("zc_floor_blood_film", "UnlitGeneric", {
     ["$vertexcolor"] = 1, ["$vertexalpha"] = 1, ["$translucent"] = 1
 })
 
-local stainMaterial = CreateMaterial("zc_floor_blood_seep", "UnlitGeneric", {
-    ["$basetexture"] = "decals/blood1", ["$model"] = 1, ["$nocull"] = 1,
+local poolMaterial = CreateMaterial("zc_floor_blood_pool", "UnlitGeneric", {
+    ["$basetexture"] = "vgui/white", ["$model"] = 1, ["$nocull"] = 1,
     ["$vertexcolor"] = 1, ["$vertexalpha"] = 1, ["$translucent"] = 1
 })
 
 local function release(m)
-    if m.stain then
-        m.stain:Destroy()
-        m.stain = nil
-    end
     if m.mesh then
         m.mesh:Destroy()
         m.mesh = nil
@@ -29,22 +25,32 @@ end
 hook.Add("PostCleanupMap", CHANNEL, clear)
 hook.Add("ShutDown", CHANNEL, clear)
 
-net.Receive(CHANNEL, function()
+net.Receive(CHANNEL .. "_v2", function()
     local count = net.ReadUInt(8)
     if count == 0 then clear() return end
     for i = 1, count do
-        local id = net.ReadUInt(8)
+        local id = net.ReadUInt(9)
         if not net.ReadBool() then
             if marks[id] then release(marks[id]) end
             marks[id] = nil
         else
             local pos, normal = net.ReadVector(), net.ReadNormal()
-            local size, expires = net.ReadUInt(8) / 8, net.ReadFloat()
-            local tail = net.ReadBool() and net.ReadVector()
+            local kind = net.ReadUInt(2)
+            local size, expires = net.ReadUInt(8), net.ReadFloat()
+            local yaw, left, tail
+            if kind == 2 then
+                size = size / 255
+                yaw = net.ReadUInt(8) * 360 / 256
+                left = net.ReadBool()
+            else
+                size = size / 8
+                tail = kind == 1 and net.ReadVector()
+            end
             local m = marks[id]
-            if not m or tail or m.pos:DistToSqr(pos) > 0.01 or size < m.target then
+            if not m or yaw or tail or m.pos:DistToSqr(pos) > 0.01 or size < m.target then
                 if m then release(m) end
-                m = {pos = pos, normal = normal, tail = tail, size = tail and size or size * 0.75,
+                m = {pos = pos, normal = normal, tail = tail, yaw = yaw, left = left,
+                    size = (tail or yaw) and size or size * 0.75,
                     seed = id * 1.73, nextBuild = 0}
                 marks[id] = m
             end
@@ -72,7 +78,8 @@ local function poolOutline(m)
     local y = normal:Cross(x)
     local floor = util.TraceLine({start = m.pos + normal * 2, endpos = m.pos - normal * 2, mask = MASK_SOLID_BRUSHONLY})
     local mat = floor.MatType
-    m.absorb = (mat == MAT_SAND or mat == MAT_DIRT) and 0.94 or mat == MAT_WOOD and 0.7
+    m.absorb = (mat == MAT_SAND or mat == MAT_DIRT or mat == MAT_SNOW or mat == MAT_GRASS) and 0.94
+        or mat == MAT_WOOD and 0.7 or (mat == MAT_CONCRETE or mat == MAT_TILE) and 0.55
         or mat == MAT_METAL and 0.12 or 0.42
     local outline = {}
     local phase = seed * 2.7
@@ -157,27 +164,10 @@ local function bead(center, along, across, color, alpha)
     end
 end
 
-local function stain(m, center, tint)
-    m.stain = Mesh()
-    local core = point(center, tint, 185, 0.5, 0.5)
-    local rim = {}
-    for i, ray in ipairs(m.outline) do
-        local radius = ray.smooth * 0.88 + 0.26 + ray.seep + 0.10 * m.absorb
-        local dist = min(m.limits[i], m.size * radius)
-        local uv = min(dist / 44, 0.49)
-        local u, v = ray.u * uv, ray.v * uv
-        rim[i] = {
-            point(center + ray.dir * (dist * 0.81), tint, 165, 0.5 + u * 0.81, 0.5 + v * 0.81),
-            point(center + ray.dir * dist, tint, 0, 0.5 + u, 0.5 + v)
-        }
-    end
-    mesh.Begin(m.stain, MATERIAL_TRIANGLES, segments * 3)
-    for i = 1, segments do
-        local a, b = rim[i], rim[i % segments + 1]
-        vertex(core) vertex(a[1]) vertex(b[1])
-        quad(a[1], b[1], b[2], a[2])
-    end
-    mesh.End()
+local function density(ray, distance, seed)
+    local x, y = ray.u * distance, ray.v * distance
+    local n = sin(x * 0.53 + seed + sin(y * 0.72)) + cos(y * 0.61 - seed + sin(x * 0.38))
+    return math.Clamp((n - 0.35) * 0.8, 0, 1)
 end
 
 local function pool(m, center, brightness, wet)
@@ -187,29 +177,36 @@ local function pool(m, center, brightness, wet)
     local function tint(r, g, b)
         return Color(min(255, r * brightness), min(255, g * brightness), min(255, b * brightness))
     end
-    local red = tint(135 + wet * 40, 17 - wet * 10, 8)
-    local dark = tint(74 - wet * 17, 12 - wet * 6, 9)
-    local core = point(center, dark, 243)
+    local red = tint(52 + wet * 24, 7 - wet * 5, 5)
+    local function film(ray, distance)
+        local shade = 1 - 0.9 * density(ray, distance, seed)
+        return tint((20 + 9 * wet) * shade, (3 - wet * 2) * shade, 2 * shade)
+    end
+    local core = point(center, film(m.outline[1], 0), 255)
     local rim, drops = {}, {}
     local spread = math.Clamp((size - 2) / 13, 0, 1)
-    local shine = wet * (1 - m.absorb * 0.42)
-    if size > 3 then stain(m, center - m.normal * 0.025, tint(156 + wet * 62, 23 - wet * 12, 12)) end
+    local shine = wet * (1 - m.absorb) ^ 2
+    local rings = min(3, math.floor(size / 6))
     for i, ray in ipairs(m.outline) do
         local grain, dir = ray.grain, ray.dir
-        local reach = min(size * (0.79 + (ray.smooth - 0.79) * (0.66 + 0.34 * spread)), m.limits[i])
-        local sheen = shine * (0.06 + ray.light) * (0.48 + 0.52 * cos(i * 0.59 + seed))
-        local gleam = shine * (0.11 + ray.light) * (0.15 + max(0, sin(seed + i * 0.3927))) * (0.38 + grain)
-        local film = tint(68 + 71 * sheen, 6 + 81 * sheen, 8 + 95 * sheen)
-        local glint = tint(84 + gleam * 210, 6 + gleam * 215, 8 + gleam * 223)
+        local edge = ray.smooth + m.absorb * ((grain - 0.5) * 0.14 - 0.08)
+        local reach = min(size * (0.79 + (edge - 0.79) * (0.66 + 0.34 * spread)), m.limits[i])
+        local gleam = shine * ray.light * max(0, sin(seed + i * 0.3927)) * grain
+        local glint = tint(43 + wet * 13 + gleam * 68, 3 + gleam * 61, 5 + gleam * 64)
         local deep = reach * (0.71 + 0.12 * sin(seed + i * 0.2945) + 0.03 * grain)
         local band = min((reach - deep) * 0.42, 0.28 + grain * 0.89)
-        local opacity = 210 - 72 * m.absorb + 45 * wet
-        rim[i] = {
-            point(center + dir * deep, film, 223 + grain * 27),
-            point(center + dir * (reach - band * 2), tint(114 + 34 * sin(i * 0.39 + seed), 7, 9), opacity),
-            point(center + dir * (reach - band), glint, min(255, opacity + 9)),
-            point(center + dir * reach, red, 0)
-        }
+        local row = {}
+        for j = 1, rings do
+            local dist = min(deep, j * 6 - 2 + grain)
+            row[j] = point(center + dir * dist, film(ray, dist), 255)
+        end
+        row[rings + 1] = point(center + dir * deep, film(ray, deep), 255)
+        row[rings + 2] = point(center + dir * (reach - band * 2), tint(40 + wet * 12 + 8 * sin(i * 0.39 + seed), 3, 4), 255)
+        local seep = min(m.limits[i], reach + size * ray.seep * m.absorb)
+        local fade = min(band + seep - reach, 0.35 + grain * 0.35)
+        row[rings + 3] = point(center + dir * (seep - fade), glint, 255)
+        row[rings + 4] = point(center + dir * seep, red, 0)
+        rim[i] = row
         if grain > 0.26 then
             local radius = 0.27 + 1.26 * noise(seed - i) ^ 3
             local dist = 2 + 36 * noise(seed + i * 2)
@@ -224,11 +221,11 @@ local function pool(m, center, brightness, wet)
             end
         end
     end
-    mesh.Begin(m.mesh, MATERIAL_TRIANGLES, segments * 7 + #drops * 7)
+    mesh.Begin(m.mesh, MATERIAL_TRIANGLES, segments * (7 + 2 * rings) + #drops * 7)
     for i = 1, segments do
         local a, b = rim[i], rim[i % segments + 1]
         vertex(core) vertex(a[1]) vertex(b[1])
-        for k = 1, 3 do quad(a[k], b[k], b[k + 1], a[k + 1]) end
+        for k = 1, rings + 3 do quad(a[k], b[k], b[k + 1], a[k + 1]) end
     end
     for _, d in ipairs(drops) do bead(d[1], d[2], d[3], red, 244) end
     mesh.End()
@@ -295,6 +292,63 @@ local function trail(m, center, dark, red)
     mesh.End()
 end
 
+local tread = {
+    {-5.6, 1.35}, {-4.6, 1.85}, {-3.6, 1.95}, {-2.6, 1.75},
+    {-0.6, 1.55}, {0.4, 2.05}, {1.4, 2.25}, {2.4, 2.35},
+    {3.4, 2.25}, {4.4, 2.05}, {5.4, 1.65}, {6.3, 1.05}
+}
+
+local function footprint(m, center, brightness)
+    local sign = m.left and -1 or 1
+    local dir = Angle(0, m.yaw - sign * 6, 0):Forward()
+    local outer = dir:Cross(m.normal):GetNormalized() * sign
+    local forward = m.normal:Cross(outer) * sign
+    local floor = util.TraceLine({start = m.pos + m.normal * 3, endpos = m.pos - m.normal * 3,
+        mask = MASK_SOLID_BRUSHONLY})
+    if not floor.HitWorld or floor.StartSolid or floor.HitNormal:Dot(m.normal) < 0.98 then
+        release(m)
+        m.expires = 0
+        return
+    end
+    center = floor.HitPos + m.normal * 0.15
+    local toe = supported(floor.HitPos + forward * 5, m.normal)
+    local heel = supported(floor.HitPos - forward * 4, m.normal)
+    local color = Color(74 * brightness, 5 * brightness, 6 * brightness)
+    local dark = Color(46 * brightness, 2 * brightness, 4 * brightness)
+    local alpha = 195 * math.sqrt(m.size)
+    mesh.Begin(m.mesh, MATERIAL_TRIANGLES, #tread * 20)
+    for i, row in ipairs(tread) do
+        local base = center + forward * row[1] + outer * (i <= 4 and 0.15 or 0.22 - row[1] * 0.09)
+        for side = -1, 1, 2 do
+            local grain = noise(m.seed + i * 3 + side)
+            local contact = (i <= 4 and heel) or (i > 4 and toe)
+            local opacity = contact and alpha * (0.65 + 0.35 * grain) or 0
+            local width = row[2] * (0.87 + grain * 0.13)
+            local inner = base + outer * (side * 0.1)
+            local edge = base + outer * (side * width) - forward * 0.42
+            local ink = grain > 0.68 and dark or color
+            local pad = outer * (side * (0.12 + grain * 0.08))
+            local feather = forward * (0.16 + grain * 0.06)
+            local tip = edge + forward * (0.5 + grain * 0.4)
+            local top = inner + forward * 0.72
+            local a = point(inner + pad + feather, ink, opacity * 0.8)
+            local b = point(edge - pad + feather, ink, opacity)
+            local c = point(tip - pad - feather, ink, opacity * 0.65)
+            local d = point(top + pad - feather, color, opacity)
+            local ea = point(inner - pad - feather, ink, 0)
+            local eb = point(edge + pad - feather, ink, 0)
+            local ec = point(tip + pad + feather, ink, 0)
+            local ed = point(top - pad + feather, color, 0)
+            quad(a, b, c, d)
+            quad(ea, eb, b, a)
+            quad(eb, ec, c, b)
+            quad(ec, ed, d, c)
+            quad(ed, ea, a, d)
+        end
+    end
+    mesh.End()
+end
+
 local function build(m, now, stage)
     release(m)
     m.mesh = Mesh()
@@ -305,7 +359,9 @@ local function build(m, now, stage)
     local light = render.GetLightColor(center + m.normal)
     local brightness = math.Clamp(math.sqrt(max(light.x, light.y, light.z, 0)) * 1.3, 0.14, 1.08)
     local wet = 1 - stage / 8
-    if m.tail then
+    if m.yaw then
+        footprint(m, center, brightness)
+    elseif m.tail then
         local dark = Color((73 + 15 * wet) * brightness, (12 - 9 * wet) * brightness, 6 * brightness)
         local red = Color((125 + 76 * wet) * brightness, (21 - 14 * wet) * brightness, 8 * brightness)
         trail(m, center, dark, red)
@@ -314,7 +370,7 @@ local function build(m, now, stage)
     end
 end
 
-local visible = {}
+local visible, trails = {}, {}
 local distance
 hook.Add("PostDrawOpaqueRenderables", CHANNEL, function(depth, sky, sky3d)
     if depth or sky or sky3d then return end
@@ -323,29 +379,35 @@ hook.Add("PostDrawOpaqueRenderables", CHANNEL, function(depth, sky, sky3d)
     local eye, now = EyePos(), CurTime()
     local budget = 3
     local deadline = SysTime() + 0.0015
-    local count = 0
-    render.SetMaterial(stainMaterial)
+    local count, trailCount = 0, 0
     for id, m in pairs(marks) do
         if now >= m.expires then
             release(m)
             marks[id] = nil
         elseif range > 0 and m.pos:DistToSqr(eye) <= range * range and (eye - m.pos):Dot(m.normal) > 0 then
             local age = now + (m.tail and 180 or 240) - m.expires
-            local stage = math.Clamp(math.floor(age / (m.tail and 5 or 9)), 0, 8)
+            local stage = m.yaw and 0 or math.Clamp(math.floor(age / (m.tail and 5 or 9)), 0, 8)
             if budget > 0 and now >= m.nextBuild and (not m.mesh or m.size < m.target or stage ~= m.stage) then
                 build(m, now, stage)
                 budget = SysTime() >= deadline and 0 or budget - 1
             end
-            if m.stain then m.stain:Draw() end
-            if m.mesh then
+            if m.mesh and m.tail then
+                trailCount = trailCount + 1
+                trails[trailCount] = m.mesh
+            elseif m.mesh then
                 count = count + 1
                 visible[count] = m.mesh
             end
         end
     end
-    render.SetMaterial(material)
+    render.SetMaterial(poolMaterial)
     for i = 1, count do
         visible[i]:Draw()
         visible[i] = nil
+    end
+    render.SetMaterial(material)
+    for i = 1, trailCount do
+        trails[i]:Draw()
+        trails[i] = nil
     end
 end)

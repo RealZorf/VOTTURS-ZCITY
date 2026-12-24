@@ -1285,6 +1285,7 @@ MODE.Professions = {
 		Name = "Climber",
 		Objective = "You are the Climber. Your grip is stronger, lasts longer and protects your arms while climbing.",
 		ClimbStaminaMultiplier = 0.7,
+		ClimbHangDurationMultiplier = 2,
 		ClimbPullMultiplier = 1.5,
 		ClimbArmDamageMultiplier = 0.2,
 		ClimbArmDislocationThreshold = 0.92,

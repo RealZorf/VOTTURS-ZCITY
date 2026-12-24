@@ -682,6 +682,7 @@ hook.Add("Think", "Fake", function()
 					filter = {ply, ragdoll},
 					mask = MASK_SOLID,
 				}).Hit
+			ragdoll.ZCUnsupportedGrip = not on_ground and hg_fake_stamina:GetBool()
 			
 			if forward then
 				if IsValid(ragdoll.ConsRH) then
