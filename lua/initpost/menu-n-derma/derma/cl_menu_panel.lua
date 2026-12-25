@@ -28,10 +28,13 @@ local OtherServers = {
 	{Name = "EU2", Address = "91.207.248.51:27016"},
 	{Name = "EU3", Address = "91.207.248.51:27017"},
 	{Name = "EU4", Address = "91.207.248.51:27018"},
-	{Name = "EU5", Address = "91.207.248.51:27019"},
+	{Name = "EU5", Address = "91.207.248.51:27019", Mode = "TDM/DM ONLY"},
 }
 
 local Pluv = Material("pluv/pluvkid.jpg")
+local gradient_l = Material("vgui/gradient-l")
+local gradient_r = Material("vgui/gradient-r")
+local gradient_d = Material("vgui/gradient-d")
 
 local function S(n)
 	return math.max(1, math.Round(n * ScrH() / 1080))
@@ -297,12 +300,22 @@ function PANEL:SetupHome(pp)
 		draw.SimpleText("OUR OTHER SERVERS", "ZC_MM_Header", textPad, S(4), color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
 	end
 
+	if util.NetworkStringToID("ZC_ServerStatus_Req") ~= 0 then
+		net.Start("ZC_ServerStatus_Req")
+		net.SendToServer()
+	end
+
 	local here = string.lower(game.GetIPAddress() or "")
 	local menu = self
-	local rowH, btnH = S(78), S(36)
+	local shown = {}
 	for _, srv in ipairs(OtherServers) do
-		if string.lower(srv.Address) == here then continue end
+		if string.lower(srv.Address) ~= here then
+			shown[#shown + 1] = srv
+		end
+	end
 
+	local rowH, btnH = S(78), S(36)
+	for i, srv in ipairs(shown) do
 		local row = vgui.Create("DPanel", list)
 		row:Dock(TOP)
 		row:SetTall(rowH)
@@ -313,8 +326,6 @@ function PANEL:SetupHome(pp)
 			surface.DrawRect(0, 0, w, h)
 			surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, 70)
 			surface.DrawOutlinedRect(0, 0, w, h, 1)
-			draw.SimpleText(srv.Name, "ZC_MM_Title", S(16), h * 0.5 - S(10), color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-			draw.SimpleText(srv.Address, "ZC_MM_Header", S(16), h * 0.5 + S(18), color_idle, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 		end
 
 		local go = vgui.Create("DButton", row)
@@ -338,6 +349,64 @@ function PANEL:SetupHome(pp)
 			surface.SetDrawColor(CRT_R, CRT_G, CRT_B, hover and 210 or 150)
 			surface.DrawOutlinedRect(0, 0, w, h, 1)
 			draw.SimpleText("CONNECT", "ZC_MM_Button", w * 0.5, h * 0.5, hover and color_text or color_live, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		end
+
+		local label = vgui.Create("DPanel", row)
+		label:Dock(LEFT)
+		label:SetWide(S(340))
+		label:DockMargin(1, 1, 0, 1)
+		label:SetPaintBackground(false)
+		label:SetMouseInputEnabled(false)
+		label.Paint = function(_, _, h)
+			surface.SetFont("ZC_MM_Title")
+			local nameW = surface.GetTextSize(srv.Name)
+			draw.SimpleText(srv.Name, "ZC_MM_Title", S(16), h * 0.5 - S(10), color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			if srv.Mode then
+				draw.SimpleText(srv.Mode, "ZC_MM_Tiny", S(16) + nameW + S(10), h * 0.5 - S(10), color_gold, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			end
+			draw.SimpleText(srv.Address, "ZC_MM_Header", S(16), h * 0.5 + S(18), color_idle, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			surface.SetFont("ZC_MM_Header")
+			local addrW = surface.GetTextSize(srv.Address)
+			local live = ZCityServerStatus and ZCityServerStatus[srv.Address]
+			draw.SimpleText(live and (live.players .. " / " .. live.max) or "-- / --", "ZC_MM_Header", S(16) + addrW + S(12), h * 0.5 + S(18), live and color_live or color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		end
+
+		local speed = S(36)
+		local pic = vgui.Create("DPanel", row)
+		pic:Dock(FILL)
+		pic:DockMargin(0, S(4), S(4), S(4))
+		pic:SetPaintBackground(false)
+		pic:SetMouseInputEnabled(false)
+		pic.Paint = function(self, w, h)
+			if w < 4 or h < 4 then return end
+			local live = ZCityServerStatus and ZCityServerStatus[srv.Address]
+			local mapName = live and live.map
+			local mapData = (mapName and mapName ~= "" and SolidMapVote and SolidMapVote.GetMapConfigInfo) and SolidMapVote.GetMapConfigInfo(mapName) or nil
+			local url = mapData and mapData.image or ""
+			local sx, sy = self:LocalToScreen(0, 0)
+			render.SetScissorRect(sx, sy, sx + w, sy + h, true)
+			if url ~= "" and (mapData.width or 0) > 0 and (mapData.height or 0) > 0 then
+				local tileH = math.max(w * (mapData.height / mapData.width), h + 1)
+				local y = ((CurTime() * speed) + (i - 1) * tileH * 0.35) % tileH - tileH
+				local guard = 0
+				while y < h and guard < 3 do
+					draw.WebImage(url, 0, y, w, tileH, color_white)
+					y = y + tileH
+					guard = guard + 1
+				end
+				surface.SetDrawColor(32, 34, 33, 255)
+				surface.SetMaterial(gradient_l)
+				surface.DrawTexturedRect(0, 0, S(48), h)
+				surface.SetMaterial(gradient_r)
+				surface.DrawTexturedRect(w - S(48), 0, S(48), h)
+				surface.SetMaterial(gradient_d)
+				surface.SetDrawColor(8, 11, 10, 210)
+				surface.DrawTexturedRect(0, h - S(26), w, S(26))
+				draw.SimpleText(string.upper(mapData.displayname or mapName), "ZC_MM_Tiny", S(8), h - S(5), color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
+			elseif mapName and mapName ~= "" then
+				draw.SimpleText(string.upper(mapName), "ZC_MM_Tiny", w * 0.5, h * 0.5, color_idle_dim, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+			end
+			render.SetScissorRect(0, 0, 0, 0, false)
 		end
 	end
 end
