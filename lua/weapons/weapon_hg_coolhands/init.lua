@@ -296,7 +296,7 @@ function SWEP:ApplyForce()
 
 					self.Checking = math.min(self.Checking + FrameTime() * 2, 10)
 				else
-					ply:Notify("I dont think I need to check their vitals.", 10)
+					ply:Notify("I don't think I need to check their vitals.", 10)
 				end
 			end
 		end
@@ -323,7 +323,7 @@ function SWEP:ApplyForce()
 						if not ply2.noHead then
 							ply:ChatPrint("You are beginning to perform CPR.")
 						else
-							ply:Notify("I dont think CPR would help here...", 10)
+							ply:Notify("I don't think CPR would help here...", 10)
 						end
 					end
 

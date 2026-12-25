@@ -1439,8 +1439,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 				org.HGHeadSeverDamage = nil
 				org.HGHeadSeverHits = nil
 				org.HGHeadSeverUntil = nil
-				org.dmgstack[hitgroup][1] = nil
-				org.dmgstack[hitgroup][2] = nil
+				org.dmgstack[hitgroup] = nil -- already empty if the player just died from this
 				return
 			end
 

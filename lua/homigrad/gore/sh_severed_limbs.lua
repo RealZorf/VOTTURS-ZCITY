@@ -15,7 +15,7 @@ hg.SeveredLimbStumps = {
 	rarm = {"ValveBiped.Bip01_R_UpperArm", Vector(11, 0, 0)},
 	lleg = {"ValveBiped.Bip01_L_Thigh", Vector(16, 0, 0)},
 	rleg = {"ValveBiped.Bip01_R_Thigh", Vector(16, 0, 0)},
-	head = {"ValveBiped.Bip01_Neck1", Vector(5, 0, 0)},
+	head = {"ValveBiped.Bip01_Neck1", Vector(2.5, -1.8, 0)},
 	lower_torso = {"ValveBiped.Bip01_Spine1", Vector(1, 1.7, 0)}
 }
 
@@ -668,7 +668,10 @@ if SERVER then
 		owner:SetNWBool("HGDecapitated", true)
 		source.HGDecapitated = true
 		source:SetNWBool("HGDecapitated", true)
-		if source:IsRagdoll() then source:SetNWString("PlayerName", "Beheaded body") end
+		if source:IsRagdoll() then
+			source.noHead = true
+			source:SetNWString("PlayerName", "Beheaded body")
+		end
 
 		local headBone = source:LookupBone(hg.SeveredLimbBones.head)
 		if headBone then source:ManipulateBoneScale(headBone, severedScale) end
@@ -819,6 +822,7 @@ if SERVER then
 	local function applyDecapitatedBodyState(ragdoll)
 		if not IsValid(ragdoll) then return end
 		ragdoll.HGDecapitated = true
+		ragdoll.noHead = true
 		ragdoll:SetNWBool("HGDecapitated", true)
 		ragdoll:SetNWString("PlayerName", "Beheaded body")
 		local headBone = ragdoll:LookupBone(hg.SeveredLimbBones.head)
