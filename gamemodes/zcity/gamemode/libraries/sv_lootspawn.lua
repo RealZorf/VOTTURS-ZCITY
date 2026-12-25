@@ -570,6 +570,8 @@ hg.loot_amount = {
 hook.Add("PropBreak", "LootSpawn", function(ply,ent)
 	if not IsValid(ent) or ent:GetClass() ~= "prop_physics" then return end
 	if not getLootBoxData(ent) then return end
+	-- can be an NPC, a fire or a prop, the loot code only wants players
+	if not IsValid(ply) or not ply:IsPlayer() then ply = NULL end
 
 	ent.inventory = ent.inventory or {}
 	ent:SetNetVar("Inventory", ent.inventory)
