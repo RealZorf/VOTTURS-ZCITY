@@ -241,13 +241,23 @@ if SERVER then
 		end
 
 		if tbl.takeent then
+			local wep
 			if ply:HasWeapon(tbl.takeent) then
 				local ent = ents.Create(tbl.takeent)
 				ent:SetPos(ply:EyePos())
 				ent.IsSpawned = true
 				ent:Spawn()
+				wep = ent
 			else
-				ply:Give(tbl.takeent)
+				wep = ply:Give(tbl.takeent)
+			end
+
+			-- an IED hidden in the item comes out with it, unless it is already going off
+			for _, item in ipairs(ents.FindByClass("ent_throwable")) do
+				if item.lodged == tbl and IsValid(item.bombowner) and not item.bombowner.KABOOM then
+					item:MoveBombTo(wep)
+					item:Remove()
+				end
 			end
 		else
 			ply:GiveAmmo(1, "Arrow", true)

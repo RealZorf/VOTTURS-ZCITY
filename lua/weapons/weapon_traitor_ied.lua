@@ -242,6 +242,7 @@ local function ExplodeTheItem(self,ent)
 	if not IsValid(ent) then self:Remove() return end
 
 	local ent = ent
+	if ent.lodged then ent:FollowBody() end -- hidden in a thrown item that is stuck in someone
 
 	local EntPos = ent:GetPos() + ent:OBBCenter()
 	self.KABOOM = true
@@ -249,7 +250,8 @@ local function ExplodeTheItem(self,ent)
 	local BlastDis = self.BlastDis
 	local owner = self:GetOwner()
 	local nearbyPlayers = 0
-	ent:EmitSound("nokia.mp3",55,100,1,CHAN_AUTO)
+	local ringer = IsValid(ent.lodgedBody) and ent.lodgedBody or ent
+	ringer:EmitSound("nokia.mp3",55,100,1,CHAN_AUTO)
 
 	for _, ply in ipairs(player.GetHumans()) do
 		if IsValid(ply) and ply:GetPos():DistToSqr(EntPos) <= (600 * 600) then
@@ -270,6 +272,7 @@ local function ExplodeTheItem(self,ent)
 
 	timer.Simple(0.4,function()
 		if not IsValid(ent) then return end
+		if ent.lodged then EntPos = ent:GetPos() end
 		timer.Simple(0.1,function()
 			sendIEDFarSound(self, ent, EntPos)
 
@@ -295,6 +298,10 @@ local function ExplodeTheItem(self,ent)
 
 		timer.Simple(0.2,function()
 			if not IsValid(ent) then self:Remove() return end
+			if ent.lodged then
+				ent:FollowBody()
+				EntPos = ent:GetPos()
+			end
 			util.BlastDamage(self, IsValid(self:GetOwner()) and self:GetOwner() or self, EntPos, BlastDis / 0.01905, BlastDamage * 0.1) --This function is complete crap by the way. hits through any props...
 			
 			local dis = BlastDis / 0.01905
@@ -304,7 +311,8 @@ local function ExplodeTheItem(self,ent)
 				processedNearby = processedNearby + 1
 				if processedNearby > nearbyEntityCap then break end
 				local tracePos = enta:IsPlayer() and (enta:GetPos() + enta:OBBCenter()) or enta:GetPos()
-				local tr = hg.ExplosionTrace(EntPos, tracePos, {ent})
+				local body = ent.lodgedBody
+				local tr = hg.ExplosionTrace(EntPos, tracePos, {ent, enta ~= body and body or nil})
 
 				local phys = enta:GetPhysicsObject()
 				local force = (enta:GetPos() - EntPos)
@@ -315,7 +323,7 @@ local function ExplodeTheItem(self,ent)
 				local forceadd = force * physics_frac * 50000  
 
 				if enta.organism then
-					local behindwall = tr.Entity != enta and tr.MatType != MAT_GLASS
+					local behindwall = tr.Entity != enta and tr.MatType != MAT_GLASS and enta != body
 					if IsValid(enta.organism.owner) and enta.organism.owner:IsPlayer() and not behindwall then
 						hg.ExplosionDisorientation(enta, 5 * frac * 1.5, 6 * frac * 1.5)
 						hg.RunZManipAnim(enta.organism.owner, "shieldexplosion")
@@ -323,7 +331,7 @@ local function ExplodeTheItem(self,ent)
 				end
 
 				if len > dis then continue end
-				if tr.Entity != enta then 					
+				if tr.Entity != enta and enta != body then
 					if IsValid(phys) then
 						phys:ApplyForceCenter((forceadd/20) + vector_up * math.random(500,550))
 					end
