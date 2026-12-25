@@ -2297,10 +2297,14 @@ end
 local meta = FindMetaTable("Entity")
 function meta:PullLHTowards(towards, timetopull, mdl, offsets, callback)
 
+    if !callback or !IsValid(self) then return end
+
     local ply = hg.RagdollOwner(self) or self
+    local wep = ply:GetActiveWeapon()
 
     timer.Simple(timetopull, function()
-        if !IsValid(ply) or !IsValid(ply:GetActiveWeapon()) or !callback then return end
+        -- the callback changes the model of the gun, which is gone if it was put away or dropped
+        if !IsValid(ply) or !IsValid(wep) or ply:GetActiveWeapon() != wep or !wep.GetWM or !IsValid(wep:GetWM()) then return end
         callback()
     end)
 
