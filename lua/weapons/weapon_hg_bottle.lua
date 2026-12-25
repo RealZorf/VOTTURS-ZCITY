@@ -75,6 +75,7 @@ function SWEP:CustomAttack2()
     ent.localshit = Vector(0,0,0)
     ent.wep = self:GetClass()
     ent.owner = ply
+    ent:TakeBombFrom(self)
     ent.damage = 15
     ent.MaxSpeed = 1300
     ent.DamageType = DMG_CLUB
