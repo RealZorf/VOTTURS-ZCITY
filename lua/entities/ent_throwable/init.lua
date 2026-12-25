@@ -60,104 +60,7 @@ function ENT:Initialize()
 	end)
 end
 
--- An IED can be hidden in a thrown item. When the item sticks into someone it is only drawn on the body,
--- so the entity with the bomb stays hidden at that spot and moves with the body until it is taken out or blown up.
-local function moveBomb(from, to)
-	if not IsValid(from.bombowner) or not IsValid(to) then return end
-
-	to.bombowner = from.bombowner
-	from.bombowner.HaveTheBomb = to
-	from.bombowner = nil
-end
-
-function ENT:MoveBombTo(ent)
-	moveBomb(self, ent)
-end
-
-function ENT:TakeBombFrom(wep) -- call this when the weapon is thrown
-	moveBomb(wep, self)
-end
-
-function ENT:HideInBody(lodged)
-	self.lodged = lodged
-
-	timer.Simple(0, function() -- not allowed while the collision is still being handled
-		if not IsValid(self) or not self.lodged then return end
-
-		self:SetNoDraw(true)
-		self:SetNotSolid(true)
-		self:SetMoveType(MOVETYPE_NONE)
-
-		local phys = self:GetPhysicsObject()
-		if IsValid(phys) then phys:EnableMotion(false) end
-
-		self:FollowBody()
-	end)
-end
-
-local function holdsLodged(org, lodged)
-	return org and IsValid(org.owner) and org.LodgedEntities and table.HasValue(org.LodgedEntities, lodged)
-end
-
-function ENT:FollowBody()
-	if not holdsLodged(self.lodgedOrg, self.lodged) then -- moves to another table when the victim dies
-		self.lodgedOrg = nil
-
-		for _, org in pairs(hg.organism.list) do
-			if holdsLodged(org, self.lodged) then
-				self.lodgedOrg = org
-				break
-			end
-		end
-	end
-
-	local body = self.lodgedOrg and hg.GetCurrentCharacter(self.lodgedOrg.owner)
-	if not IsValid(body) then
-		if IsValid(self.bombowner) and self.bombowner.KABOOM then return end
-
-		-- the body is gone, the item drops out
-		self.lodged, self.lodgedBody, self.removed = nil, nil, nil
-		self:SetNoDraw(false)
-		self:SetNotSolid(false)
-		self:SetMoveType(MOVETYPE_VPHYSICS)
-
-		local phys = self:GetPhysicsObject()
-		if IsValid(phys) then
-			phys:EnableMotion(true)
-			phys:Wake()
-		end
-
-		return
-	end
-
-	self.lodgedBody = body
-
-	local bone = body:TranslatePhysBoneToBone(self.lodged.PhysBoneID or 0)
-	local mat = bone and body:GetBoneMatrix(bone)
-	if mat then
-		local pos, ang = LocalToWorld(self.lodged.OffsetPos, self.lodged.OffsetAng, mat:GetTranslation(), mat:GetAngles())
-		self:SetPos(pos)
-		self:SetAngles(ang)
-	else
-		self:SetPos(body:WorldSpaceCenter())
-	end
-end
-
-function ENT:OnRemove()
-	local org = self.lodged and self.lodgedOrg
-	if not org or not org.LodgedEntities then return end
-
-	table.RemoveByValue(org.LodgedEntities, self.lodged)
-	if IsValid(org.owner) then org.owner.fullsend = true end
-end
-
 function ENT:Think()
-	if self.lodged then
-		self:FollowBody()
-		self:NextThink(CurTime() + 0.05)
-		return true
-	end
-
 	local phys = self:GetPhysicsObject()
 	if not IsValid(phys) then return end
 	local speed = phys:GetVelocity():LengthSqr()
@@ -252,11 +155,7 @@ function ENT:PhysicsCollide(data, phys)
 		net.WriteBool(true)
 		net.Send(rf)
 
-		if IsValid(self.bombowner) then
-			self:HideInBody(org.LodgedEntities[#org.LodgedEntities])
-		else
-			self:Remove()
-		end
+		self:Remove()
 		self.removed = true
 	end
 end
@@ -264,14 +163,12 @@ end
 function ENT:Use(ply)
 	if self.created + 0.5 > CurTime() then return end
 	if self.removed then return end
-	if IsValid(self.bombowner) and self.bombowner.KABOOM then return end
 	if self.wep then
 		local wep = ents.Create(self.wep)
 		wep:Spawn()
 		wep:SetPos(self:GetPos())
 		wep:SetAngles(self:GetAngles())
 		wep.poisoned2 = self.poisoned2
-		self:MoveBombTo(wep)
 		self:Remove()
 
 		if constraint.FindConstraint( self, "Weld" ) then

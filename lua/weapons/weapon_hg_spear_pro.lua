@@ -97,7 +97,6 @@ if SERVER then
         ent.localshit = Vector(50,0,0)
         ent.wep = self:GetClass()
         ent.owner = ply
-        ent:TakeBombFrom(self)
         ent.damage = 50
         ent.uglublenie = 35
         ent.returndamage = 35

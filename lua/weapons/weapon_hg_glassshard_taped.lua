@@ -91,7 +91,6 @@ function SWEP:CustomAttack2()
     ent.localshit = Vector(0,0,0)
     ent.wep = self:GetClass()
     ent.owner = ply
-    ent:TakeBombFrom(self)
     ent.damage = self.DamagePrimary * 0.7
     ent.MaxSpeed = 1200
     ent.DamageType = self.DamageType

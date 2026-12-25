@@ -102,7 +102,6 @@ if SERVER then
         ent:Spawn()
         ent.wep = self:GetClass()
         ent.owner = ply
-        ent:TakeBombFrom(self)
         ent.localshit = Vector(4,6,0)
         ent.damage = 30
         local phys = ent:GetPhysicsObject()
