@@ -53,6 +53,7 @@ SWEP.weaponAng = Angle(0, -90, 0)
 SWEP.DamageType = DMG_CLUB
 SWEP.DamagePrimary = 55
 SWEP.DamageSecondary = 18
+SWEP.ThroatCutChance = 0.1
 
 SWEP.PenetrationPrimary = 4
 SWEP.PenetrationSecondary = 6

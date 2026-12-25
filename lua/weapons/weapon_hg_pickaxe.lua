@@ -51,6 +51,7 @@ SWEP.modelscale = 0.75 -- Scale of the WorldModelExchange (pickaxe model)
 SWEP.DamageType = DMG_SLASH
 SWEP.DamagePrimary = 35
 SWEP.DamageSecondary = 20
+SWEP.ThroatCutChance = 0.05
 
 SWEP.PenetrationPrimary = 10
 SWEP.PenetrationSecondary = 7

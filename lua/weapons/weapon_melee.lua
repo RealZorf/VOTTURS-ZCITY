@@ -64,6 +64,7 @@ SWEP.DamageSecondary = 8
 
 SWEP.ArteryChance = 4
 SWEP.DismembermentChance = 0
+SWEP.ThroatCutChance = 0.4 -- Chance to slit the throat on a strong enough slash to the head or neck
 SWEP.SwingSoundPitch = nil
 
 SWEP.PenetrationPrimary = 8

@@ -93,6 +93,30 @@ local SHOTGUN_TORSO_SEVER_CONTACT_RADIUS = 24
 local BLAST_TORSO_SEVER_DAMAGE_THRESHOLD = 25
 local BLAST_TORSO_SEVER_RADIUS = 85
 
+-- Chance to actually lose the body part once a hit is strong enough.
+local SLASH_LIMB_SEVER_CHANCE = 0.5
+local FIREARM_LIMB_SEVER_CHANCE = 0.5
+local BLAST_LIMB_SEVER_CHANCE = 0.35 -- for each limb
+local SLASH_TORSO_SEVER_CHANCE = 0.2
+local SHOTGUN_TORSO_SEVER_CHANCE = 0.25
+local BLAST_TORSO_SEVER_CHANCE = 0.35
+local SEVER_ROLL_TIME = 0.4
+
+-- One roll per swing or shot: blades deal damage on many ticks of a swing and shotguns with every pellet.
+local function rollSever(org, part, chance, inf)
+	if IsValid(inf) and inf.AlwaysDismember then return true end
+
+	local now = CurTime()
+	org.HGSeverRolls = org.HGSeverRolls or {}
+	local roll = org.HGSeverRolls[part]
+	if not roll or roll.expires < now then
+		roll = {expires = now + SEVER_ROLL_TIME, success = math.random() < chance}
+		org.HGSeverRolls[part] = roll
+	end
+
+	return roll.success
+end
+
 local RagdollForceBoneMul = {
 	[HITGROUP_LEFTLEG] = 0.5,
 	[HITGROUP_RIGHTLEG] = 0.5,
@@ -449,9 +473,21 @@ local function isNeckSlash(ent, dmgInfo, hitgroup)
 	return hitPos:DistToSqr(neckPos) <= THROAT_CUT_NECK_DIST_SQR
 end
 
+function hg.organism.RollThroatCut(org, dmgInfo)
+	local inflictor = dmgInfo:GetInflictor()
+	-- a thrown weapon is a different entity, it only knows the class of the weapon
+	local wep = IsValid(inflictor) and (isstring(inflictor.wep) and weapons.Get(inflictor.wep) or inflictor)
+	local chance = wep and tonumber(wep.ThroatCutChance) or 1
+
+	return rollSever(org, "throat", chance, inflictor)
+end
+
 hook.Remove("HomigradDamage", "ZCity_SlashThroatCut")
 local function applySlashThroatCut(ent, dmgInfo, hitgroup, harm)
 	if not isNeckSlash(ent, dmgInfo, hitgroup) then return end
+
+	local owner = hg.RagdollOwner and hg.RagdollOwner(ent) or ent
+	if not hg.organism.RollThroatCut(owner.organism, dmgInfo) then return end
 
 	local force = dmgInfo:GetDamageForce()
 	local dir = isvector(force) and force:LengthSqr() > 1 and force:GetNormalized() or nil
@@ -1312,6 +1348,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 			torsoSeverReady = (severDamage >= SLASH_TORSO_SEVER_SINGLE_HIT_THRESHOLD
 				or org.HGTorsoSeverHits >= SLASH_TORSO_SEVER_MIN_HITS and org.HGTorsoSeverDamage >= SLASH_TORSO_SEVER_DAMAGE_THRESHOLD)
 				and meleeCanDismember(inf)
+				and rollSever(org, "torso_slash", SLASH_TORSO_SEVER_CHANCE, inf)
 		elseif torsoShotgunHit then
 			local now = CurTime()
 			local shotgunAttacker = dmgInfo:GetAttacker()
@@ -1324,8 +1361,9 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 			org.HGShotgunTorsoSeverHits = (org.HGShotgunTorsoSeverHits or 0) + 1
 			org.HGShotgunTorsoSeverUntil = now + SHOTGUN_TORSO_SEVER_WINDOW
 			org.HGShotgunTorsoAttacker = shotgunAttacker
-			torsoSeverReady = severDamage >= SHOTGUN_TORSO_SEVER_SINGLE_HIT_THRESHOLD
-				or org.HGShotgunTorsoSeverHits >= SHOTGUN_TORSO_SEVER_MIN_PELLETS and org.HGShotgunTorsoSeverDamage >= SHOTGUN_TORSO_SEVER_DAMAGE_THRESHOLD
+			torsoSeverReady = (severDamage >= SHOTGUN_TORSO_SEVER_SINGLE_HIT_THRESHOLD
+				or org.HGShotgunTorsoSeverHits >= SHOTGUN_TORSO_SEVER_MIN_PELLETS and org.HGShotgunTorsoSeverDamage >= SHOTGUN_TORSO_SEVER_DAMAGE_THRESHOLD)
+				and rollSever(org, "torso_shotgun", SHOTGUN_TORSO_SEVER_CHANCE)
 		elseif blastDamage and (not IsValid(inf) or not inf:IsNPC()) then
 			local explosionCenter = dmgInfo:GetDamagePosition()
 			local blastRadius = BLAST_TORSO_SEVER_RADIUS * modelScale
@@ -1333,7 +1371,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 			torsoSeverReady = isvector(explosionCenter)
 				and explosionCenter:DistToSqr(waistPosition) <= blastRadius * blastRadius
 				and postArmorBlastDamage >= BLAST_TORSO_SEVER_DAMAGE_THRESHOLD
-				and math.random() < 0.5
+				and math.random() < BLAST_TORSO_SEVER_CHANCE
 		end
 	end
 
@@ -1384,11 +1422,12 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 			if should and limbName then
 				if blastDamage then
 					for _, limb in ipairs({"lleg", "rleg", "larm", "rarm"}) do
-						if not org[limb .. "amputated"] and math.random() < 0.5 then
+						if not org[limb .. "amputated"] and math.random() < BLAST_LIMB_SEVER_CHANCE then
 							hg.organism.AmputateLimb(org, limb, amputationAttacker, amputationContext)
 						end
 					end
-				elseif not org[limbName .. "amputated"] and (not slashLimbHit or meleeCanDismember(inf)) then
+				elseif not org[limbName .. "amputated"] and (not slashLimbHit or meleeCanDismember(inf))
+					and rollSever(org, limbName, slashLimbHit and SLASH_LIMB_SEVER_CHANCE or FIREARM_LIMB_SEVER_CHANCE, inf) then
 					hg.organism.AmputateLimb(org, limbName, amputationAttacker, amputationContext)
 				end
 			end

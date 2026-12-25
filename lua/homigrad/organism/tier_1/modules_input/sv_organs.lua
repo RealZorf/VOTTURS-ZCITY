@@ -261,7 +261,7 @@ local function hitArtery(artery, org, dmg, dmgInfo, boneindex, dir, hit)
 	local localPos, localAng, dir2 = getlocalshit(owner, bonea, dmgInfo, dir, hit)
 	table.insert(org.arterialwounds, {arterySize[artery], localPos, localAng, boneindex, CurTime(), dir2 * 100, artery})
 	owner:SetNetVar("arterialwounds", org.arterialwounds)
-	if artery == "arteria" and dmgInfo:IsDamageType(DMG_SLASH) and applyThroatCutEffects then
+	if artery == "arteria" and dmgInfo:IsDamageType(DMG_SLASH) and applyThroatCutEffects and hg.organism.RollThroatCut(org, dmgInfo) then
 		applyThroatCutEffects(owner, org, dmgInfo, math.Clamp(dmg / 4, 0.65, 1.15))
 	end
 	--if IsValid(owner:GetNWEntity("RagdollDeath")) then owner:GetNWEntity("RagdollDeath"):SetNetVar("wounds",org.arterialwounds) end

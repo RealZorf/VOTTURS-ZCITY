@@ -15,6 +15,7 @@ SWEP.Secondary.DefaultClip = -1
 SWEP.Secondary.Automatic = false
 SWEP.Secondary.Ammo = "none"
 SWEP.HoldType = "grenade"
+SWEP.ThroatCutChance = 0.1 -- when thrown
 SWEP.ViewModel = ""
 SWEP.WorldModel = "models/jaanus/shuriken_small.mdl"
 
