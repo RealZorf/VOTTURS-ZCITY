@@ -666,7 +666,10 @@ if SERVER then
 		owner:SetNWBool("HGDecapitated", true)
 		source.HGDecapitated = true
 		source:SetNWBool("HGDecapitated", true)
-		if source:IsRagdoll() then source:SetNWString("PlayerName", "Beheaded body") end
+		if source:IsRagdoll() then
+			source.noHead = true
+			source:SetNWString("PlayerName", "Beheaded body")
+		end
 
 		local headBone = source:LookupBone(hg.SeveredLimbBones.head)
 		if headBone then source:ManipulateBoneScale(headBone, severedScale) end
@@ -817,6 +820,7 @@ if SERVER then
 	local function applyDecapitatedBodyState(ragdoll)
 		if not IsValid(ragdoll) then return end
 		ragdoll.HGDecapitated = true
+		ragdoll.noHead = true
 		ragdoll:SetNWBool("HGDecapitated", true)
 		ragdoll:SetNWString("PlayerName", "Beheaded body")
 		local headBone = ragdoll:LookupBone(hg.SeveredLimbBones.head)

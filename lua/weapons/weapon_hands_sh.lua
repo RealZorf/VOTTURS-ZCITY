@@ -1677,6 +1677,9 @@ function SWEP:SetCarrying(ent, bone, pos, dist)
 				bone = rootPhysNum
 				severedCarry = true
 			end
+		elseif ent.gibRemove and ent.gibRemove[bone] or ent.HGTorsoHiddenPhysLookup and ent.HGTorsoHiddenPhysLookup[bone] then
+			-- This part is gone and can't move the body, hold the chest instead
+			bone = ent:TranslateBoneToPhysBone(ent:LookupBone("ValveBiped.Bip01_Spine2") or 0)
 		end
 
 		self.CarryEnt = ent
