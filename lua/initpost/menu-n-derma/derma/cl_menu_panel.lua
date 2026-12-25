@@ -314,7 +314,42 @@ function PANEL:SetupHome(pp)
 		end
 	end
 
-	local rowH, btnH = S(78), S(36)
+	local pad = S(16)
+	local gap = S(24)
+	local nameGap = S(2)
+	local btnH = S(36)
+
+	surface.SetFont("ZC_MM_Title")
+	local nameW, nameH = 0, 0
+	local nameWidths = {}
+	for _, srv in ipairs(shown) do
+		local w, h = surface.GetTextSize(srv.Name)
+		nameWidths[srv] = w
+		if w > nameW then nameW = w end
+		if h > nameH then nameH = h end
+	end
+
+	surface.SetFont("ZC_MM_Header")
+	local _, lineH = surface.GetTextSize("PLAYERS")
+	local widest, widestW = "0", surface.GetTextSize("0")
+	for d = 1, 9 do
+		local ch = tostring(d)
+		local w = surface.GetTextSize(ch)
+		if w > widestW then widest, widestW = ch, w end
+	end
+	local wideNum = string.rep(widest, 3)
+	local playersNumW = math.max(surface.GetTextSize("-- / --"), surface.GetTextSize(wideNum .. " / " .. wideNum))
+	local playersW = playersNumW + surface.GetTextSize(" PLAYERS")
+	local textW, ipW = nameW, 0
+	for _, srv in ipairs(shown) do
+		ipW = math.max(ipW, surface.GetTextSize(srv.Address))
+		if srv.Mode then
+			textW = math.max(textW, nameW - nameWidths[srv] + surface.GetTextSize(srv.Mode))
+		end
+	end
+	local labelW = pad + textW + gap + playersW
+	local rowH = math.max(S(78), nameH + (nameGap + lineH) * 2 + S(8), btnH + S(16))
+
 	for i, srv in ipairs(shown) do
 		local row = vgui.Create("DPanel", list)
 		row:Dock(TOP)
@@ -351,8 +386,6 @@ function PANEL:SetupHome(pp)
 			draw.SimpleText("CONNECT", "ZC_MM_Button", w * 0.5, h * 0.5, hover and color_text or color_live, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 		end
 
-		surface.SetFont("ZC_MM_Header")
-		local ipW = surface.GetTextSize(srv.Address)
 		local ip = vgui.Create("DPanel", row)
 		ip:Dock(RIGHT)
 		ip:SetWide(ipW + S(4))
@@ -362,36 +395,30 @@ function PANEL:SetupHome(pp)
 			draw.SimpleText(srv.Address, "ZC_MM_Header", w, h * 0.5, color_idle, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
 		end
 
-		surface.SetFont("ZC_MM_Title")
-		local nameW, nameH = surface.GetTextSize(srv.Name)
-		surface.SetFont("ZC_MM_Header")
-		local modeW = srv.Mode and surface.GetTextSize(srv.Mode) or 0
-		local _, lineH = surface.GetTextSize("PLAYERS")
-		local playersW = surface.GetTextSize("128 / 128 PLAYERS")
-		local gap = S(24)
 		local label = vgui.Create("DPanel", row)
 		label:Dock(LEFT)
-		label:SetWide(S(16) + nameW + (srv.Mode and (gap + modeW) or 0) + gap + playersW)
+		label:SetWide(labelW)
 		label:SetPaintBackground(false)
 		label:SetMouseInputEnabled(false)
 		label.Paint = function(_, _, h)
-			local cy = h * 0.5
-			local x = S(16)
-			draw.SimpleText(srv.Name, "ZC_MM_Title", x, cy - nameH * 0.5, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
-			x = x + nameW + gap
-			local lineY = cy - lineH * 0.5
+			local nameY = math.floor((h - nameH) * 0.5)
+			local lineY = nameY + math.floor((nameH - lineH) * 0.5)
+			local nameX = pad + nameW - nameWidths[srv]
+			draw.SimpleText(srv.Name, "ZC_MM_Title", nameX, nameY, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
 			if srv.Mode then
-				draw.SimpleText(srv.Mode, "ZC_MM_Header", x, lineY, color_gold, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
-				x = x + modeW + gap
+				draw.SimpleText(srv.Mode, "ZC_MM_Tiny", nameX, nameY + nameH + nameGap, color_gold, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
 			end
+
 			local live = ZCityServerStatus and ZCityServerStatus[srv.Address]
-			draw.SimpleText(live and (live.players .. " / " .. live.max .. " PLAYERS") or "-- / -- PLAYERS", "ZC_MM_Header", x, lineY, color_idle, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+			local countX = pad + textW + gap
+			draw.SimpleText(live and (live.players .. " / " .. live.max) or "-- / --", "ZC_MM_Header", countX, lineY, color_idle, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+			draw.SimpleText(" PLAYERS", "ZC_MM_Header", countX + playersNumW, lineY, color_idle, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
 		end
 
 		local speed = S(36)
 		local pic = vgui.Create("DPanel", row)
 		pic:Dock(FILL)
-		pic:DockMargin(S(10), S(4), S(16), S(4))
+		pic:DockMargin(gap, S(4), S(16), S(4))
 		pic:SetPaintBackground(false)
 		pic:SetMouseInputEnabled(false)
 		pic.Paint = function(self, w, h)
@@ -400,7 +427,7 @@ function PANEL:SetupHome(pp)
 			local mapName = live and live.map
 			local mapData = (mapName and mapName ~= "" and SolidMapVote and SolidMapVote.GetMapConfigInfo) and SolidMapVote.GetMapConfigInfo(mapName) or nil
 			local url = mapData and mapData.image or ""
-			local tileW = math.min(w, mapData and mapData.width or w)
+			local tileW = w
 			local x = 0
 			local sx, sy = self:LocalToScreen(x, 0)
 			render.SetScissorRect(sx, sy, sx + tileW, sy + h, true)
