@@ -651,7 +651,7 @@ function hg.AddHarm(ply, harm, reason)
 	ply.harm = ply.harm + harm
 end
 
-function hg.ExplodeHead(ent)
+function hg.ExplodeHead(ent, gibForce)
 	if !IsValid(ent) then return end
 	if ent.headexploded or ent.IsSeveredPart or ent:GetNWBool("IsSeveredPart", false) then return end
 
@@ -674,7 +674,7 @@ function hg.ExplodeHead(ent)
 			hook.Run("OnHeadExplode", ply, ent)
 		end]]
 
-		Gib_Input(ent, ent:LookupBone("ValveBiped.Bip01_Head1"))
+		Gib_Input(ent, ent:LookupBone("ValveBiped.Bip01_Head1"), nil, gibForce)
 		
 		ent.organism.headamputated = true
 		ent.headexploded = true
@@ -1354,6 +1354,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 		torsoPosition = isvector(waistPosition) and Vector(waistPosition.x, waistPosition.y, waistPosition.z) or nil,
 		postArmorBlastDamage = postArmorBlastDamage
 	}
+	local gibForce = hg.GetGibForce(dmgInfo)
 	local instant = torsoSeverReady or headSeverReady or org.dmgstack[hitgroup][1] >= hitgroup_max
 	if torsoSeverReady then
 		dmgInfo:SetDamage(math.min(dmgInfo:GetDamage(), 1))
@@ -1421,7 +1422,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 			should = org.dmgstack[hitgroup][1] >= hitgroup_max
 			--print(rag, should, hitgroup == HITGROUP_HEAD, bonename, hitgroup, HITGROUP_HEAD)
 			if should and hitgroup == HITGROUP_HEAD and not headAlreadySevered then
-				hg.ExplodeHead(ent)
+				hg.ExplodeHead(ent, gibForce)
 
 				org.dmgstack[hitgroup][1] = nil
 				org.dmgstack[hitgroup][2] = nil
