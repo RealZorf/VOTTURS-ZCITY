@@ -202,7 +202,7 @@ end)
 hook.Add("ZB_TraitorWinOrNot","hg_killemall_Acchivment",function(ply,winner)
     --if gmod.GetGamemode() ~= "zcity" then return end
 
-    if winner == 1 and (ply.TraitorKills or 0 >= roundply - 1) and roundply >= 10 then
+    if winner == 1 and (ply.HMCDRoundKillCount or 0) >= roundply - 1 and roundply >= 10 then
         hg.achievements.SetPlayerAchievement(ply,"killemall",1)
     end
 end)

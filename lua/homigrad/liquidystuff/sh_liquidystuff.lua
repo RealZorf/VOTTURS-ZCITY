@@ -71,6 +71,23 @@ if SERVER then
 
 	local time2 = CurTime()
 	local ents_FindInSphere = ents.FindInSphere
+
+	-- only resend the puddles when one was added or its fire state changed, plus every 5 seconds for late joiners
+	local sentPath, sentStates, nextResend = nil, {}, 0
+	local function pathChanged(path)
+		local changed = sentPath ~= path or #sentStates ~= #path
+		if changed then sentPath, sentStates = path, {} end
+
+		for i, tbl in ipairs(path) do
+			if sentStates[i] ~= tbl[2] then
+				sentStates[i] = tbl[2]
+				changed = true
+			end
+		end
+
+		return changed
+	end
+
 	hook.Add("Think", "path_think", function()
 		if time2 > CurTime() then return end
 		time2 = time2 + 1
@@ -102,6 +119,9 @@ if SERVER then
 				end
 			end
 		end
+
+		if not pathChanged(hg.gasolinePath) and (not hg.gasolinePath[1] or nextResend > CurTime()) then return end
+		nextResend = CurTime() + 5
 
 		net.Start("gasoline_path")
 		net.WriteTable(hg.gasolinePath)

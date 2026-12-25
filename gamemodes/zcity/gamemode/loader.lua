@@ -1,6 +1,8 @@
 local function IncluderFunc(fileName)
 	if (fileName:find("sv_")) then
-		include(fileName)
+		if (SERVER) then
+			include(fileName)
+		end
 	elseif (fileName:find("shared.lua") or fileName:find("sh_")) then
 		if (SERVER) then
 			AddCSLuaFile(fileName)

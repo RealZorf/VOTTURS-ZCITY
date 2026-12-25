@@ -117,7 +117,7 @@ SWEP.PenetrationSizePrimary = 1
 SWEP.StaminaPrimary = 25
 function SWEP:ThinkAdd()
 	local ply = self:GetOwner()
-	if SERVER and ply.suiciding then
+	if SERVER and ply.suiciding and self:GetNetVar("AttackMode", 1) ~= 1 then
 		self:SetNetVar("AttackMode", 1)
 	end
 	

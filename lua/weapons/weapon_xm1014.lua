@@ -283,23 +283,23 @@ SWEP.AnimsEvents = {
 	["sgreload_start_empty"] = {
 		[0.2] = function(self)
 			self:EmitSound("weapons/arccw_ud/m1014/breechload.ogg")
-			self:GetWM():ManipulateBoneScale(47, vector_full)
+			self:SafeBoneScale(self:GetWM(), 47, vector_full)
 		end,
 		[0.8] = function(self)
 			self:EmitSound("weapons/arccw_ud/m1014/breechclose.ogg")
 		end,
 		[0.9] = function(self)
-			self:GetWM():ManipulateBoneScale(47, vector_origin)
+			self:SafeBoneScale(self:GetWM(), 47, vector_origin)
 		end,
 	},
 	["sgreload_insert"] = {
 		[0.0] = function(self)
 			self:EmitSound("weapons/arccw_ud/m1014/shell-insert-0"..math.random(1,3)..".ogg")
 			--
-			self:GetWM():ManipulateBoneScale(47, vector_full)
+			self:SafeBoneScale(self:GetWM(), 47, vector_full)
 		end,
 		[0.8] = function(self)
-			self:GetWM():ManipulateBoneScale(47, vector_origin)
+			self:SafeBoneScale(self:GetWM(), 47, vector_origin)
 		end,
 	}
 }

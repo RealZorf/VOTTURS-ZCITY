@@ -540,8 +540,8 @@ function SWEP:PrimaryAttack()
 end
 
 function SWEP:AddDrawModel(ent)
+    if IsValid(self:GetOwner()) and self:GetOwner() ~= LocalPlayer() then return end
     if not IsValid(self.menu) then self:CreateMenu() end
-    if IsValid(self:GetOwner()) and not self:GetOwner() == LocalPlayer() then return end
     local pos, ang = ent:GetRenderOrigin(), ent:GetRenderAngles()
     local scale = 0.0151
     -- The panel is painted at its 2D position, which depends on the resolution, so cancel it out

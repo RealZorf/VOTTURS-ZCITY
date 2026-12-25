@@ -491,7 +491,7 @@ hg.vehicles = hg.vehicles or {}
 
 local armsbones = {
 	["ValveBiped.Bip01_L_Clavicle"] = true,
-	["ValveBiped.Bip01_L_Clavicle"] = true,
+	["ValveBiped.Bip01_R_Clavicle"] = true,
 	["ValveBiped.Bip01_L_UpperArm"] = true,
 	["ValveBiped.Bip01_R_UpperArm"] = true,
 	["ValveBiped.Bip01_L_Forearm"] = true,

@@ -227,8 +227,13 @@ if SERVER then
 		end
 
 		if self.net_cooldown < CurTime() then
-			self:SetNetVar("modeValues",self.modeValues)
-			self:SetNetVar("type",self.bloodtype)
+			if self.sentBlood ~= self.modeValues[1] then
+				self.sentBlood = self.modeValues[1]
+				self:SetNetVar("modeValues",self.modeValues)
+			end
+			if self:GetNetVar("type") ~= self.bloodtype then
+				self:SetNetVar("type",self.bloodtype)
+			end
 			self.net_cooldown = CurTime() + 0.1
 		end
 	end

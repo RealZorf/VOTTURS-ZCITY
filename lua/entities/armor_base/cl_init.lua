@@ -7,6 +7,13 @@ function ENT:Draw()
 		return
 	end
 
+	-- Removed when the client reloads its entities, Initialize doesn't run again after that
+	if not IsValid(self.model) then
+		self.model = ClientsideModel(self.Model, RENDERGROUP_OPAQUE)
+		if not IsValid(self.model) then return end
+		self.model:SetNoDraw(true)
+	end
+
 	local model = self.model
 	local pos, ang = LocalToWorld(self.PhysPos, self.PhysAng, self:GetPos(), self:GetAngles())
 	model:SetRenderOrigin(pos)
@@ -19,9 +26,6 @@ end
 
 function ENT:Initialize()
 	self.HudHintMarkup = markup.Parse("<font=ZCity_Tiny>".. self.PrintName .."</font>\n<font=ZCity_SuperTiny><colour=125,125,125>".. self.HowToUseInstructions .."</colour></font>",450)
-	self.model = ClientsideModel(self.Model, RENDERGROUP_OPAQUE)
-	if !IsValid(self.model) then return end
-	self.model:SetNoDraw(true)
 end
 
 function ENT:OnRemove()

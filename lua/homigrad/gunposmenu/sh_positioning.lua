@@ -46,6 +46,8 @@ if SERVER then
             end
         end
 
+        if not next(NetworkingTable) then return end
+
         net.Start("send_positioning",true)
             net.WriteTable(NetworkingTable)
         net.Broadcast()

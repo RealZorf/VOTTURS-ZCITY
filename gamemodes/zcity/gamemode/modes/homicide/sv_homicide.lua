@@ -2683,6 +2683,8 @@ function MODE:EndRound()
 					traitor:GiveExp( math.random(25,40) )
 					traitor:GiveSkill( math.Rand(0.1,0.3) )
 					traitor:SetPData("zb_hmcd_t_wins",traitor:GetPData("zb_hmcd_t_wins",0) + 1)
+
+					hook.Run("ZB_TraitorWinOrNot", traitor, winner)
 				end
 				PrintMessage(HUD_PRINTTALK, "Every innocent was murdered.")
 			end

@@ -340,7 +340,7 @@ if SERVER then
 			end
 			if co then
 				local ok, err = coroutine.resume(co)
-				if not ok then
+				if not ok and not self.ShrapnelDone then
 					ErrorNoHalt(string.format("[projectile_base] shrapnel timer failed: %s\n", tostring(err)))
 					if IsValid(self) then
 						self:StopSound("weapons/ins2rpg7/rpg_rocket_loop.wav")

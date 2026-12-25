@@ -130,7 +130,7 @@ SWEP.MultiDmg2 = true
 function SWEP:Think()
     if SERVER then
         local owner = self:GetOwner()
-        if IsValid(owner) and owner:IsPlayer() then
+        if IsValid(owner) and owner:IsPlayer() and owner:GetNetVar("slowDown", 0) ~= 0 then
             owner:SetNetVar("slowDown", 0)
         end
     end
