@@ -340,10 +340,12 @@ if SERVER then
 	hook.Add("OnAmputateLimb", "HGTorsoMissingLimbState", function(org, ent, limb)
 		local netKey = torsoMissingNetKeys[limb]
 		if not netKey or not istable(org) or not org.torsoamputated then return end
-		local owner = org.owner
-		if not IsValid(owner) or not owner:IsPlayer() then return end
-		owner.HGTorsoMissingLimbs = owner.HGTorsoMissingLimbs or {}
-		owner.HGTorsoMissingLimbs[limb] = true
+		local owner = org.owner -- the ragdoll itself once the player is dead
+		if not IsValid(owner) then return end
+		if owner:IsPlayer() then
+			owner.HGTorsoMissingLimbs = owner.HGTorsoMissingLimbs or {}
+			owner.HGTorsoMissingLimbs[limb] = true
+		end
 		local ragdoll = getCharacter(owner)
 		if not IsValid(ragdoll) or not ragdoll:IsRagdoll() then return end
 		ragdoll:SetNWBool(netKey, true)
@@ -938,18 +940,23 @@ local function getUpperTorsoMaskCache(ent)
 	if not root then return end
 	local keep = {}
 	collectClientBones(ent, root, keep)
-	local hiddenLookup = {}
+	-- The lower body is hidden inside the chest, a missing limb at the end of the bone it was attached to.
+	-- Its own position can't be used, because the loose physics of missing parts are moved into the chest.
+	local hidden = {}
 	for bone = 0, ent:GetBoneCount() - 1 do
-		if not keep[bone] then hiddenLookup[bone] = true end
+		if not keep[bone] then hidden[#hidden + 1] = {bone = bone, anchor = root} end
 	end
 	for index = 1, #torsoUpperLimbs do
 		if bit.band(missingLimbMask, 2 ^ (index - 1)) == 0 then continue end
 		local missingRoot = ent:LookupBone(hg.SeveredLimbBones[torsoUpperLimbs[index]])
-		if missingRoot then collectClientBones(ent, missingRoot, hiddenLookup) end
+		if not missingRoot then continue end
+		local limbBones = {}
+		collectClientBones(ent, missingRoot, limbBones)
+		local anchor = ent:GetBoneParent(missingRoot)
+		local offset = Vector(ent:BoneLength(missingRoot) or 0, 0, 0)
+		for bone in pairs(limbBones) do hidden[#hidden + 1] = {bone = bone, anchor = anchor, offset = offset} end
 	end
-	local hidden = {}
-	for bone in pairs(hiddenLookup) do hidden[#hidden + 1] = bone end
-	cache = {model = model, root = root, hidden = hidden, missingLimbMask = missingLimbMask}
+	cache = {model = model, hidden = hidden, missingLimbMask = missingLimbMask}
 	ent.HGTorsoMaskCache = cache
 	return cache
 end
@@ -1020,7 +1027,7 @@ local function drawClientTorsoCap(ent, lower)
 	cap:DrawModel()
 end
 
-function hg.ApplyTorsoSeparationRender(ent, ply)
+function hg.ApplyTorsoSeparationRender(ent, ply, bonesReady)
 	if not IsValid(ent) then return end
 	if not isTorsoSeparated(ent, ply) then
 		removeClientTorsoCap(ent)
@@ -1028,18 +1035,17 @@ function hg.ApplyTorsoSeparationRender(ent, ply)
 	end
 	local cache = getUpperTorsoMaskCache(ent)
 	if not cache then return end
-	ent:SetupBones()
-	local rootMatrix = ent:GetBoneMatrix(cache.root)
-	if not rootMatrix then return end
-	local rootPosition = rootMatrix:GetTranslation()
-	local rootAngles = rootMatrix:GetAngles()
+	if not bonesReady then ent:SetupBones() end -- would undo the changes that were already made to the bones
 	for index = 1, #cache.hidden do
-		local matrix = ent:GetBoneMatrix(cache.hidden[index])
-		if not matrix then continue end
-		matrix:SetTranslation(rootPosition)
-		matrix:SetAngles(rootAngles)
+		local hidden = cache.hidden[index]
+		local matrix = ent:GetBoneMatrix(hidden.bone)
+		local anchor = ent:GetBoneMatrix(hidden.anchor)
+		if not matrix or not anchor then continue end
+		if hidden.offset then anchor:Translate(hidden.offset) end
+		matrix:SetTranslation(anchor:GetTranslation())
+		matrix:SetAngles(anchor:GetAngles())
 		matrix:SetScale(zeroScale)
-		ent:SetBoneMatrix(cache.hidden[index], matrix)
+		ent:SetBoneMatrix(hidden.bone, matrix)
 	end
 end
 
