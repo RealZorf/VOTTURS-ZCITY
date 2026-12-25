@@ -1749,6 +1749,7 @@ function hg.GoreCalc(ent, ply)
 	local fem = ent.ZCGoreFemale or 0
 
 	for bone, nam in pairs(limbs) do
+		if org.torsoamputated and (bone == "lleg" or bone == "rleg") then continue end -- they went with the lower half
 		local bon = boneCache[nam]
 		if bon == nil then
 			bon = ent:LookupBone(nam)

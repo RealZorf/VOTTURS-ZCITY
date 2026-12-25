@@ -192,6 +192,7 @@ local ents_Create = ents.Create
 function hg.organism.AmputateLimb(org, limb, attacker, damageContext)
 	if CurrentRound and CurrentRound() and CurrentRound().DisableDismemberment then return end
 	if org[limb.."amputated"] == nil or org[limb.."amputated"] then return end
+	if org.torsoamputated and (limb == "lleg" or limb == "rleg") then return end -- they went with the lower half
 	if istable(damageContext) then
 		local damageType = tonumber(damageContext.damageType) or 0
 		if bit.band(damageType, DMG_CLUB + DMG_CRUSH) ~= 0 and bit.band(damageType, DMG_SLASH + DMG_BLAST + DMG_BULLET + DMG_BUCKSHOT + DMG_SNIPER) == 0 then return end
@@ -1360,10 +1361,10 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 	end
 
 	timer.Create("dmgstack"..org.entindex, instant and 0 or 1, 1, function()
-		local rag = IsValid(ply) and (IsValid(ply:GetNWEntity("RagdollDeath", ply.FakeRagdoll)) and ply:GetNWEntity("RagdollDeath", ply.FakeRagdoll)) or ent:IsRagdoll() and ent or ent:IsNPC() and ent
-		local org = rag and rag.organism or ent.organism
-
 		timer.Simple(0.01, function()
+			-- Looked up here, because dying moves the organism to the corpse and resets the player's
+			local rag = IsValid(ply) and (IsValid(ply:GetNWEntity("RagdollDeath", ply.FakeRagdoll)) and ply:GetNWEntity("RagdollDeath", ply.FakeRagdoll)) or IsValid(ent) and (ent:IsRagdoll() or ent:IsNPC()) and ent
+			local org = rag and rag.organism or ent.organism
 			if not org then return end
 
 			if torsoSeverReady and hg.organism.SeparateTorso and hg.organism.SeparateTorso(org, amputationAttacker, amputationContext) then
