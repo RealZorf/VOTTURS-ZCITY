@@ -64,6 +64,7 @@ SWEP.AttackPos = Vector(0,0,0)
 SWEP.DamageType = DMG_SLASH
 SWEP.DamagePrimary = 35
 SWEP.DamageSecondary = 12
+SWEP.ThroatCutChance = 0.05
 
 SWEP.PenetrationPrimary = 20
 SWEP.PenetrationSecondary = 3

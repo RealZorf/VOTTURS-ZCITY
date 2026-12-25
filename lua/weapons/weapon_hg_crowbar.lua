@@ -55,6 +55,7 @@ SWEP.DamageType = DMG_CLUB
 SWEP.DamagePrimary = 30
 SWEP.NeckBreakChance = 0.02
 SWEP.DamageSecondary = 11
+SWEP.ThroatCutChance = 0.05
 
 SWEP.PenetrationPrimary = 4
 SWEP.PenetrationSecondary = 3

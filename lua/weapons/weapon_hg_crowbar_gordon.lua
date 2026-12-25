@@ -39,6 +39,7 @@ SWEP.sprint_ang = Angle(15, 0, 0)
 SWEP.DamageType = DMG_CLUB
 SWEP.DamagePrimary = 35
 SWEP.DamageSecondary = 45
+SWEP.ThroatCutChance = 0.05
 
 SWEP.PenetrationPrimary = 3
 SWEP.PenetrationSecondary = 5

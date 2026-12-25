@@ -61,6 +61,7 @@ SWEP.DamageType = DMG_SLASH
 SWEP.DamagePrimary = 35
 SWEP.NeckBreakChance = 0.01
 SWEP.DamageSecondary = 14
+SWEP.ThroatCutChance = 0.2
 
 SWEP.PenetrationPrimary = 10
 SWEP.PenetrationSecondary = 3

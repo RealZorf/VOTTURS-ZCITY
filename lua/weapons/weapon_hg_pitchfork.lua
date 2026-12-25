@@ -40,6 +40,7 @@ SWEP.weaponAng = Angle(180,200,0)
 SWEP.DamageType = DMG_SLASH
 SWEP.DamagePrimary = 35
 SWEP.DamageSecondary = 15
+SWEP.ThroatCutChance = 0.05
 
 SWEP.BreakBoneMul = 1.4
 

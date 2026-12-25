@@ -93,11 +93,13 @@ local SHOTGUN_TORSO_SEVER_CONTACT_RADIUS = 24
 local BLAST_TORSO_SEVER_DAMAGE_THRESHOLD = 25
 local BLAST_TORSO_SEVER_RADIUS = 85
 
--- Chance to actually lose the body part once a hit is strong enough. Explosions use 0.5 for each limb and for the torso.
-local SLASH_LIMB_SEVER_CHANCE = 0.6
-local FIREARM_LIMB_SEVER_CHANCE = 0.8
+-- Chance to actually lose the body part once a hit is strong enough.
+local SLASH_LIMB_SEVER_CHANCE = 0.5
+local FIREARM_LIMB_SEVER_CHANCE = 0.5
+local BLAST_LIMB_SEVER_CHANCE = 0.35 -- for each limb
 local SLASH_TORSO_SEVER_CHANCE = 0.2
-local SHOTGUN_TORSO_SEVER_CHANCE = 0.7
+local SHOTGUN_TORSO_SEVER_CHANCE = 0.25
+local BLAST_TORSO_SEVER_CHANCE = 0.35
 local SEVER_ROLL_TIME = 0.4
 
 -- One roll per swing or shot: blades deal damage on many ticks of a swing and shotguns with every pellet.
@@ -471,9 +473,19 @@ local function isNeckSlash(ent, dmgInfo, hitgroup)
 	return hitPos:DistToSqr(neckPos) <= THROAT_CUT_NECK_DIST_SQR
 end
 
+function hg.organism.RollThroatCut(org, dmgInfo)
+	local inflictor = dmgInfo:GetInflictor()
+	local chance = IsValid(inflictor) and tonumber(inflictor.ThroatCutChance) or 1
+
+	return rollSever(org, "throat", chance, inflictor)
+end
+
 hook.Remove("HomigradDamage", "ZCity_SlashThroatCut")
 local function applySlashThroatCut(ent, dmgInfo, hitgroup, harm)
 	if not isNeckSlash(ent, dmgInfo, hitgroup) then return end
+
+	local owner = hg.RagdollOwner and hg.RagdollOwner(ent) or ent
+	if not hg.organism.RollThroatCut(owner.organism, dmgInfo) then return end
 
 	local force = dmgInfo:GetDamageForce()
 	local dir = isvector(force) and force:LengthSqr() > 1 and force:GetNormalized() or nil
@@ -1357,7 +1369,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 			torsoSeverReady = isvector(explosionCenter)
 				and explosionCenter:DistToSqr(waistPosition) <= blastRadius * blastRadius
 				and postArmorBlastDamage >= BLAST_TORSO_SEVER_DAMAGE_THRESHOLD
-				and math.random() < 0.5
+				and math.random() < BLAST_TORSO_SEVER_CHANCE
 		end
 	end
 
@@ -1408,7 +1420,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 			if should and limbName then
 				if blastDamage then
 					for _, limb in ipairs({"lleg", "rleg", "larm", "rarm"}) do
-						if not org[limb .. "amputated"] and math.random() < 0.5 then
+						if not org[limb .. "amputated"] and math.random() < BLAST_LIMB_SEVER_CHANCE then
 							hg.organism.AmputateLimb(org, limb, amputationAttacker, amputationContext)
 						end
 					end
