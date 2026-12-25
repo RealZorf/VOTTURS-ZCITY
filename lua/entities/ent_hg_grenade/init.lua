@@ -120,7 +120,7 @@ function ENT:Think()
 			local tr = {}
 			tr.start = self:GetPos()
 			tr.endpos = wpos
-			tr.filter = {self,self.ent2,self.ent}
+			tr.filter = {self, self.ent}
 			local trace = util.TraceLine(tr)
 			if IsValid(trace.Entity) then
 				self:Arm(CurTime() - self.timeToBoom + 1,trace.Entity:GetVelocity())
@@ -180,9 +180,6 @@ function ENT:Arm(time,vel)
 
 		if IsValid(self.cons) then
 			self.cons:Remove()
-		end
-		if IsValid(self.ent2) then
-			self.ent2:Remove()
 		end
 		self.ent = nil
 		self.lpos = nil

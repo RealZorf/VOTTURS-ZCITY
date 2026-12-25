@@ -1,586 +1,211 @@
 hg.Appearance = hg.Appearance or {}
 hg.PointShop = hg.PointShop or {}
-local PLUGIN = hg.PointShop
-PLUGIN.Items = PLUGIN.Items or {}
--- Validate function for custom name
-local allowed = {
-	' ',
-	'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
-	'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
-}
+hg.PointShop.Items = hg.PointShop.Items or {}
+
+local APmodule = hg.Appearance
+
+-- Names
 local function IsInvalidName(name)
-	local trimmedName = string.Trim(name)
-	if trimmedName == "" then return true end
-	if #trimmedName < 2 then return true end
-	if utf8.len(name) > 25 then return true end
-	local symblos = utf8.len(name)
-	for k = 1, symblos do
-		if not table.HasValue(allowed, utf8.GetChar(name, k)) then return true end
-	end
+	if not isstring(name) or #string.Trim(name) < 2 or #name > 25 then return true end
+	if string.find(name, "[^a-zA-Z ]") then return true end
 
-	local ret = hook.Run("ZB_IsInvalidName", name)
-	if ret ~= nil then return ret end
-
-	return false
+	return hook.Run("ZB_IsInvalidName", name) or false
 end
 
-hg.Appearance.IsInvalidName = IsInvalidName
--- Random name generator
--- in misc/sh_names.lua
-local function GenerateRandomName(iSex)
-	local sex = iSex or math.random(1, 2)
-	local randomName = hg.Appearance.RandomNames[sex][math.random(1, #hg.Appearance.RandomNames[sex])]
-	return randomName
+function APmodule.GenerateRandomName(iSex)
+	local strName = table.Random(APmodule.RandomNames[iSex or math.random(2)])
+	return strName
 end
 
-hg.Appearance.GenerateRandomName = GenerateRandomName
--- Check access to all
-local access = {}
---["STEAM_0:1:163575696"] = true -- distac our custom model creator
-local hg_appearance_access_for_all = ConVarExists("hg_appearance_access_for_all") and GetConVar("hg_appearance_access_for_all") or CreateConVar("hg_appearance_access_for_all", 1, {FCVAR_REPLICATED, FCVAR_NEVER_AS_STRING, FCVAR_ARCHIVE}, "Toggle free items in appearance for everyone", 0, 1)
+-- Access to the paid items
+local hg_appearance_access_for_all = CreateConVar("hg_appearance_access_for_all", 1, {FCVAR_REPLICATED, FCVAR_NEVER_AS_STRING, FCVAR_ARCHIVE}, "Toggle free items in appearance for everyone", 0, 1)
 if SERVER then
-	cvars.AddChangeCallback("hg_appearance_access_for_all", function(convar_name, value_old, value_new) SetGlobalBool("hg_appearance_access_for_all", hg_appearance_access_for_all:GetBool()) end)
-	SetGlobalBool("hg_appearance_access_for_all", hg_appearance_access_for_all:GetBool())
+	local function Update() SetGlobalBool("hg_appearance_access_for_all", hg_appearance_access_for_all:GetBool()) end
+	cvars.AddChangeCallback("hg_appearance_access_for_all", Update, "hg_appearance")
+	Update()
 end
 
-local function GetAccessToAll(ply)
-	return GetGlobalBool("hg_appearance_access_for_all") or ply:IsSuperAdmin() or ply:IsAdmin() or access[ply:SteamID()]
+function APmodule.GetAccessToAll(ply)
+	return GetGlobalBool("hg_appearance_access_for_all") or ply:IsAdmin()
 end
 
-hg.Appearance.GetAccessToAll = GetAccessToAll
--- Appearance models
-local PlayerModels = {
-	[1] = {},
-	[2] = {}
-}
-
-local function AppAddModel(strName, strMdl, bFemale, tSubmaterialSlots)
-	PlayerModels[bFemale and 2 or 1][strName] = {
-		mdl = strMdl,
-		submatSlots = tSubmaterialSlots,
-		sex = bFemale
-	}
+-- Models and faces
+function APmodule.GetModelData(strName)
+	return APmodule.PlayerModels[1][strName] or APmodule.PlayerModels[2][strName]
 end
 
-AppAddModel("Male 01", "models/zcity/m/male_01.mdl", false, {
-	main = "models/humans/male/group01/players_sheet", --I would have done it automatically if the slots weren’t different...
-	pants = "distac/gloves/pants",
-	boots = "distac/gloves/cross",
-	hands = "distac/gloves/hands"
-})
-
-AppAddModel("Male 02", "models/zcity/m/male_02.mdl", false, {
-	main = "models/humans/male/group01/players_sheet", --Forget it, I'm just crazy, I made a more convenient thing
-	pants = "distac/gloves/pants",
-	boots = "distac/gloves/cross",
-	hands = "distac/gloves/hands"
-})
-
-AppAddModel("Male 03", "models/zcity/m/male_03.mdl", false, {
-	main = "models/humans/male/group01/players_sheet",
-	pants = "distac/gloves/pants",
-	boots = "distac/gloves/cross",
-	hands = "distac/gloves/hands"
-})
-
-AppAddModel("Male 04", "models/zcity/m/male_04.mdl", false, {
-	main = "models/humans/male/group01/players_sheet",
-	pants = "distac/gloves/pants",
-	boots = "distac/gloves/cross",
-	hands = "distac/gloves/hands"
-})
-
-AppAddModel("Male 05", "models/zcity/m/male_05.mdl", false, {
-	main = "models/humans/male/group01/players_sheet",
-	pants = "distac/gloves/pants",
-	boots = "distac/gloves/cross",
-	hands = "distac/gloves/hands"
-})
-
-AppAddModel("Male 06", "models/zcity/m/male_06.mdl", false, {
-	main = "models/humans/male/group01/players_sheet",
-	pants = "distac/gloves/pants",
-	boots = "distac/gloves/cross",
-	hands = "distac/gloves/hands"
-})
-
-AppAddModel("Male 07", "models/zcity/m/male_07.mdl", false, {
-	main = "models/humans/male/group01/players_sheet",
-	pants = "distac/gloves/pants",
-	boots = "distac/gloves/cross",
-	hands = "distac/gloves/hands"
-})
-
-AppAddModel("Male 08", "models/zcity/m/male_08.mdl", false, {
-	main = "models/humans/male/group01/players_sheet",
-	pants = "distac/gloves/pants",
-	boots = "distac/gloves/cross",
-	hands = "distac/gloves/hands"
-})
-
-AppAddModel("Male 09", "models/zcity/m/male_09.mdl", false, {
-	main = "models/humans/male/group01/players_sheet",
-	pants = "distac/gloves/pants",
-	boots = "distac/gloves/cross",
-	hands = "distac/gloves/hands"
-})
-
-AppAddModel("Female 01", "models/zcity/f/female_01.mdl", true, {
-	main = "models/humans/female/group01/players_sheet",
-	pants = "distac/gloves/pants",
-	boots = "distac/gloves/cross",
-	hands = "distac/gloves/hands"
-})
-
-AppAddModel("Female 02", "models/zcity/f/female_02.mdl", true, {
-	main = "models/humans/female/group01/players_sheet",
-	pants = "distac/gloves/pants",
-	boots = "distac/gloves/cross",
-	hands = "distac/gloves/hands"
-})
-
-AppAddModel("Female 03", "models/zcity/f/female_03.mdl", true, {
-	main = "models/humans/female/group01/players_sheet",
-	pants = "distac/gloves/pants",
-	boots = "distac/gloves/cross",
-	hands = "distac/gloves/hands"
-})
-
-AppAddModel("Female 04", "models/zcity/f/female_04.mdl", true, {
-	main = "models/humans/female/group01/players_sheet",
-	pants = "distac/gloves/pants",
-	boots = "distac/gloves/cross",
-	hands = "distac/gloves/hands"
-})
-
-AppAddModel("Female 05", "models/zcity/f/female_07.mdl", true, {
-	main = "models/humans/female/group01/players_sheet",
-	pants = "distac/gloves/pants",
-	boots = "distac/gloves/cross",
-	hands = "distac/gloves/hands"
-})
-
-AppAddModel("Female 06", "models/zcity/f/female_06.mdl", true, {
-	main = "models/humans/female/group01/players_sheet",
-	pants = "distac/gloves/pants",
-	boots = "distac/gloves/cross",
-	hands = "distac/gloves/hands"
-})
-
-hg.Appearance.PlayerModels = PlayerModels
-hg.Appearance.FuckYouModels = {{}, {}}
-for name, tbl in pairs(hg.Appearance.PlayerModels[1]) do
-	hg.Appearance.FuckYouModels[1][tbl.mdl] = tbl
-end
-
-for name, tbl in pairs(hg.Appearance.PlayerModels[2]) do
-	hg.Appearance.FuckYouModels[2][tbl.mdl] = tbl
-end
-
---fuck you
-hg.Appearance.Clothes = {}
-hg.Appearance.Clothes[1] = {
-	normal = "models/humans/male/group01/normal",
-	formal = "models/humans/male/group01/formal",
-	plaid = "models/humans/male/group01/plaid",
-	striped = "models/humans/male/group01/striped",
-	young = "models/humans/male/group01/young",
-	cold = "models/humans/male/group01/cold",
-	casual = "models/humans/male/group01/casual",
-	sweater_xmas = "models/humans/male/group01/sweater",
-	worker = "models/humans/male/group01/worker",
-}
-
-hg.Appearance.Clothes[2] = {
-	normal = "models/humans/female/group01/normal",
-	formal = "models/humans/female/group01/formal",
-	plaid = "models/humans/female/group01/plaid",
-	striped = "models/humans/female/group01/striped",
-	young = "models/humans/female/group01/young",
-	cold = "models/humans/female/group01/cold",
-	casual = "models/humans/female/group01/casual",
-	sweater_xmas = "models/humans/female/group01/sweater",
-}
-
-hg.Appearance.ClothesDesc = {
-	normal = {
-		desc = "Garry's Mod default citizen outfit"
-	},
-	formal = {
-		desc = "from orignial Jack's Homicide gamemode.\nForever."
-	},
-	plaid = {
-		desc = "from orignial Jack's Homicide gamemode.\nForever."
-	},
-	striped = {
-		desc = "from orignial Jack's Homicide gamemode.\nForever."
-	},
-	young = {
-		desc = "from orignial Jack's Homicide gamemode.\nForever."
-	},
-	cold = {
-		desc = "from orignial Jack's Homicide gamemode.\nForever."
-	},
-	casual = {
-		desc = "from orignial Jack's Homicide gamemode.\nForever."
-	},
-	sweater_xmas = {
-		desc = "by Wontairr from steam workshop\nRMB to open link",
-		link = "https://steamcommunity.com/sharedfiles/filedetails/?id=3621630161"
-	},
-	worker = {
-		desc = "by Chervo93 from steam workshop\nRMB to open link",
-		link = "https://steamcommunity.com/sharedfiles/filedetails/?id=3540506879"
-	},
-}
-
--- Facemaps
-hg.Appearance.FacemapsSlots = hg.Appearance.FacemapsSlots or {}
---["matname"] = {
---     ["facemapname"] = "facemap-material"
---     ["facemapname2"] = "facemap-material2"
---}
-hg.Appearance.FacemapsModels = hg.Appearance.FacemapsModels or {}
-local function AddFacemap(matOverride, strName, matMaterial, model)
-	hg.Appearance.FacemapsSlots[matOverride] = hg.Appearance.FacemapsSlots[matOverride] or {}
-	local tbl = hg.Appearance.FacemapsSlots[matOverride]
-	tbl[strName] = matMaterial
-	if model then hg.Appearance.FacemapsModels[model] = matOverride end
-end
-
------------------------------------Female------------------------------------------------
-local female01facemap = "models/humans/female/group01/joey_facemap"
-AddFacemap(female01facemap, "Default", "", "models/zcity/f/female_01.mdl") -- female 01
-AddFacemap(female01facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/joey_facemap")
-for i = 2, 6 do
-	AddFacemap(female01facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/joey_facemap" .. i)
-end
-
-local female02facemap = "models/humans/female/group01/kanisha_cylmap"
-AddFacemap(female02facemap, "Default", "", "models/zcity/f/female_02.mdl") -- female 02
-AddFacemap(female02facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/kanisha_cylmap")
-for i = 2, 6 do
-	AddFacemap(female02facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/kanisha_cylmap" .. i)
-end
-
-local female03facemap = "models/humans/female/group01/kim_facemap"
-AddFacemap(female03facemap, "Default", "", "models/zcity/f/female_03.mdl") -- female 03
-AddFacemap(female03facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/kim_facemap")
-AddFacemap(female03facemap, "Face " .. 5, "models/bloo_ltcom_zel/citizens/facemaps/kim_facemap" .. 6)
-for i = 2, 4 do
-	AddFacemap(female03facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/kim_facemap" .. i)
-end
-
-local female04facemap = "models/humans/female/group01/chau_facemap"
-AddFacemap(female04facemap, "Default", "", "models/zcity/f/female_04.mdl") -- female 04
-AddFacemap(female04facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/chau_facemap")
-for i = 2, 5 do
-	AddFacemap(female04facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/chau_facemap" .. i)
-end
-
-local female05facemap = "models/humans/female/group01/naomi_facemap"
-AddFacemap(female05facemap, "Default", "", "models/zcity/f/female_06.mdl") -- female 06
-AddFacemap(female05facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/naomi_facemap")
-for i = 2, 6 do
-	AddFacemap(female05facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/naomi_facemap" .. i)
-end
-
-local female06facemap = "models/humans/female/group01/lakeetra_facemap"
-AddFacemap(female06facemap, "Default", "", "models/zcity/f/female_07.mdl") -- female 05 -- why it's female 07... idk dude
-AddFacemap(female06facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/lakeetra_facemap")
-for i = 2, 5 do
-	AddFacemap(female06facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/lakeetra_facemap" .. i)
-end
-
------------------------------------Male--------------------------------------------------
-local male01facemap = "models/humans/male/group01/van_facemap"
-AddFacemap(male01facemap, "Default", "", "models/zcity/m/male_01.mdl") -- male 01
-AddFacemap(male01facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/van_facemap")
-for i = 2, 8 do
-	AddFacemap(male01facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/van_facemap" .. i)
-end
-
-local male02facemap = "models/humans/male/group01/ted_facemap"
-AddFacemap(male02facemap, "Default", "", "models/zcity/m/male_02.mdl") -- male 02
-AddFacemap(male02facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/ted_facemap")
-for i = 2, 10 do
-	AddFacemap(male02facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/ted_facemap" .. i)
-end
-
-local male03facemap = "models/humans/male/group01/joe_facemap"
-AddFacemap(male03facemap, "Default", "", "models/zcity/m/male_03.mdl") -- male 03
-AddFacemap(male03facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/joe_facemap")
-for i = 2, 9 do
-	AddFacemap(male03facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/joe_facemap" .. i)
-end
-
-local male04facemap = "models/humans/male/group01/eric_facemap"
-AddFacemap(male04facemap, "Default", "", "models/zcity/m/male_04.mdl") -- male 04
-AddFacemap(male04facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/eric_facemap")
-for i = 2, 9 do
-	AddFacemap(male04facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/eric_facemap" .. i)
-end
-
-local male05facemap = "models/humans/male/group01/art_facemap"
-AddFacemap(male05facemap, "Default", "", "models/zcity/m/male_05.mdl") -- male 05
-AddFacemap(male05facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/art_facemap")
-for i = 2, 9 do
-	AddFacemap(male05facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/art_facemap" .. i)
-end
-
-local male06facemap = "models/humans/male/group01/sandro_facemap"
-AddFacemap(male06facemap, "Default", "", "models/zcity/m/male_06.mdl") -- male 06
-AddFacemap(male06facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/sandro_facemap")
-for i = 2, 10 do
-	AddFacemap(male06facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/sandro_facemap" .. i)
-end
-
-local male07facemap = "models/humans/male/group01/mike_facemap"
-AddFacemap(male07facemap, "Default", "", "models/zcity/m/male_07.mdl") -- male 07
-AddFacemap(male07facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/mike_facemap")
-for i = 2, 8 do
-	AddFacemap(male07facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/mike_facemap" .. i)
-end
-
-local male08facemap = "models/humans/male/group01/vance_facemap"
-AddFacemap(male08facemap, "Default", "", "models/zcity/m/male_08.mdl") -- male 08
-AddFacemap(male08facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/vance_facemap")
-for i = 2, 9 do
-	AddFacemap(male08facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/vance_facemap" .. i)
-end
-
-local male09facemap = "models/humans/male/group01/erdim_cylmap"
-AddFacemap(male09facemap, "Default", "", "models/zcity/m/male_09.mdl") -- male 09
-AddFacemap(male09facemap, "Face 1", "models/bloo_ltcom_zel/citizens/facemaps/erdim_facemap")
-for i = 2, 11 do
-	AddFacemap(male09facemap, "Face " .. i, "models/bloo_ltcom_zel/citizens/facemaps/erdim_facemap" .. i)
-end
-
--- Bodygroups
-hg.Appearance.Bodygroups = hg.Appearance.Bodygroups or {
-	HANDS = {
-		[1] = {
-			["None"] = {"hands", false},
-		},
-		[2] = {
-			["None"] = {"hands", false},
-		},
-	}
-}
-
---lua_run Player(682):PS_AddItem("Standard_BodyGroups_Wool fingerless")
-local function AppAddBodygroup(strBodyGroup, strName, strStringID, bFemale, bPointShop, bDonateOnly, fCost, psModel, psBodygroups, psSubmats, psStrNameOveride)
-	local pointShopID = "Standard_BodyGroups_" .. (psStrNameOveride or strName)
-	hg.Appearance.Bodygroups[strBodyGroup] = hg.Appearance.Bodygroups[strBodyGroup] or {}
-	hg.Appearance.Bodygroups[strBodyGroup][bFemale and 2 or 1] = hg.Appearance.Bodygroups[strBodyGroup][bFemale and 2 or 1] or {}
-	hg.Appearance.Bodygroups[strBodyGroup][bFemale and 2 or 1][strName] = {
-		strStringID,
-		bPointShop,
-		ID = pointShopID
-	}
-
-	PLUGIN:CreateItem(pointShopID, string.NiceName(strName), psModel or "models/zcity/gloves/degloves.mdl", psBodygroups, 0, Vector(0, 0, 0), fCost, bDonateOnly, psSubmats or {})
-end
-
-local function AddBodygroupsFunc()
-	AppAddBodygroup("HANDS", "Gloves", "reggloves_FIN_M", false, true, true, 300, "models/zcity/gloves/degloves.mdl", 0)
-	AppAddBodygroup("HANDS", "Gloves", "reggloves_FIN_F", true, true, true, 300, "models/zcity/gloves/degloves.mdl", 0)
-	AppAddBodygroup("HANDS", "Gloves fingerless", "reggloves_outFIN_M", false, true, true, 300, "models/zcity/gloves/degloves.mdl", 1)
-	AppAddBodygroup("HANDS", "Gloves fingerless", "reggloves_outFIN_F", true, true, true, 300, "models/zcity/gloves/degloves.mdl", 1)
-	AppAddBodygroup("HANDS", "Skilet", "sceletgloves_FIN_M", false, true, true, 399, "models/zcity/gloves/degloves.mdl", 0, {
-		[0] = "distac/gloves/sceletgloves"
-	})
-
-	AppAddBodygroup("HANDS", "Skilet", "sceletgloves_FIN_F", true, true, true, 399, "models/zcity/gloves/degloves.mdl", 0, {
-		[0] = "distac/gloves/sceletgloves"
-	})
-
-	AppAddBodygroup("HANDS", "Skilet fingerless", "sceletgloves_outFIN_M", false, true, true, 399, "models/zcity/gloves/degloves.mdl", 1, {
-		[0] = "distac/gloves/sceletgloves"
-	})
-
-	AppAddBodygroup("HANDS", "Skilet fingerless", "sceletgloves_outFIN_F", true, true, true, 399, "models/zcity/gloves/degloves.mdl", 1, {
-		[0] = "distac/gloves/sceletgloves"
-	})
-
-	AppAddBodygroup("HANDS", "Winter", "wingloves_FIN_M", false, true, true, 300, "models/zcity/gloves/degloves.mdl", 2, nil, "Bikers")
-	AppAddBodygroup("HANDS", "Winter", "wingloves_FIN_F", true, true, true, 300, "models/zcity/gloves/degloves.mdl", 2, nil, "Bikers")
-	AppAddBodygroup("HANDS", "Winter fingerless", "wingloves_outFIN_M", false, true, true, 300, "models/zcity/gloves/degloves.mdl", 3, nil, "Bikers fingerless")
-	AppAddBodygroup("HANDS", "Winter fingerless", "wingloves_outFIN_F", true, true, true, 300, "models/zcity/gloves/degloves.mdl", 3, nil, "Bikers fingerless")
-	AppAddBodygroup("HANDS", "Bikers gloves", "biker_gloves_M", false, true, true, 300, "models/zcity/gloves/degloves.mdl", 5)
-	AppAddBodygroup("HANDS", "Bikers gloves", "biker_gloves_F", true, true, true, 300, "models/zcity/gloves/degloves.mdl", 5)
-	AppAddBodygroup("HANDS", "Bikers wool", "bikerwool_gloves_M", false, true, true, 399, "models/zcity/gloves/degloves.mdl", 6, nil)
-	AppAddBodygroup("HANDS", "Bikers wool", "bikerwool_gloves_F", true, true, true, 399, "models/zcity/gloves/degloves.mdl", 6, nil)
-	AppAddBodygroup("HANDS", "Wool fingerless", "wool_glove_M", false, true, true, 300, "models/zcity/gloves/degloves.mdl", 7, nil)
-	AppAddBodygroup("HANDS", "Wool fingerless", "wool_gloves_F", true, true, true, 300, "models/zcity/gloves/degloves.mdl", 7, nil)
-	AppAddBodygroup("HANDS", "Mitten wool", "mittenwool_M", false, true, true, 300, "models/zcity/gloves/degloves.mdl", 8, nil)
-	AppAddBodygroup("HANDS", "Mitten wool", "mittenwool_F", true, true, true, 300, "models/zcity/gloves/degloves.mdl", 8, nil)
-end
-
-hook.Add("ZPointshopLoaded", "AddBodygroups", AddBodygroupsFunc)
--- SkeletonTable
-hg.Appearance.SkeletonAppearanceTable = {
-	AModel = "Male 07",
-	AClothes = {
-		main = "normal"
-	},
-	AName = "John Z-City", -- JOHN GMOD
-	AColor = Color(180, 0, 0),
-	AAttachments = {},
-	ABodygroups = {},
-	AFacemap = "Default"
-}
-
--- GetRandomAppearance
-function hg.Appearance.GetRandomAppearance()
-	local randomAppearance = table.Copy(hg.Appearance.SkeletonAppearanceTable)
-	local iSex = math.random(1, 2)
-	local tMdl, str = table.Random(PlayerModels[iSex])
-	randomAppearance.AModel = str
-	_, str = table.Random(hg.Appearance.Clothes[iSex])
-	randomAppearance.AClothes = {
-		main = str,
-		pants = str,
-		boots = str
-	}
-
-	randomAppearance.AName = GenerateRandomName(iSex)
-	randomAppearance.AColor = ColorRand(false)
-	for i = 1, 1 do
-		local data, k = table.Random(hg.Accessories)
-		for ii, name in ipairs(randomAppearance.AAttachments) do
-			if hg.Accessories[name].placement == data.placement then k = "none" end
-		end
-
-		if data.disallowinappearance then k = "none" end
-		randomAppearance.AAttachments[i] = k
+-- Returns {[face name] = true}
+function APmodule.GetFaces(tMdl)
+	local faces = {}
+	-- characters from other addons can share one of our models
+	local slots = tMdl.faceSlots or (APmodule.FuckYouModels[tMdl.sex and 2 or 1][tMdl.mdl] or {}).faceSlots or {}
+	for _, strSlot in ipairs(slots) do
+		for strFace in pairs(APmodule.FacemapsSlots[strSlot]) do faces[strFace] = true end
 	end
 
-	local _, facemap = table.Random(hg.Appearance.FacemapsSlots[hg.Appearance.FacemapsModels[tMdl.mdl]])
-	randomAppearance.AFacemap = facemap
-	return randomAppearance
+	return faces
 end
 
--- Validator
-hg.Appearance.ValidateFunctions = {
-	AModel = function(str)
-		if not isstring(str) then return false end
-		if not PlayerModels[1][str] and not PlayerModels[2][str] then return false end
-		return true
-	end,
-	AClothes = function(tbl)
-		if not istable(tbl) then return false end
-		if table.Count(tbl) > 3 then return false end
-		--for k, v in ipairs(tbl) do
-		--    if !hg.Appearance.Clothes[1][v] and !hg.Appearance.Clothes[2][v] then return false end
-		--end
-		return true
-	end,
-	AName = function(str)
-		if not isstring(str) then return false end
-		return not IsInvalidName(str)
-	end,
-	AColor = function(clr)
-		--if !IsColor(clr) then return false end
-		return true
-	end,
-	AAttachments = function(tbl)
-		if not istable(tbl) then return false end
-		if table.Count(tbl) > 3 then return false, "Too many" end
-		local occupatedSlots = {}
-		--local removeReasons = ""
-		for k, v in ipairs(tbl) do
-			if not hg.Accessories[v] then
-				--removeReasons = removeReasons + v + " - invalid accsesory\n" or "\n"  tbl[k] = ""
-				continue
-			end
+function APmodule.GetRandomFace(tMdl)
+	local _, strFace = table.Random(APmodule.GetFaces(tMdl))
+	return strFace or "Default"
+end
 
-			if occupatedSlots[hg.Accessories[v].placement] then
-				tbl[k] = ""
-				--removeReasons = removeReasons + v + " - removed occupeated slot accsesory\n" or "\n"
-				continue
-			end
+-- Some tops only fit certain hands
+local HANDS_FOR_TOP = {["Robotic Arm"] = "Robotic Hands", ["T-Shirt (Collar)"] = "Bare Arms"}
 
-			if hg.Accessories[v].placement then occupatedSlots[hg.Accessories[v].placement] = true end
+function APmodule.HandsAllowed(strTop, strHands)
+	if strTop == "Robotic Arm" or strHands == "Robotic Hands" then return strTop == "Robotic Arm" and strHands == "Robotic Hands" end
+	if strTop == "T-Shirt (Collar)" then return strHands ~= nil and strHands ~= "None" end
+
+	return strHands ~= "Bare Arms"
+end
+
+local function FixHands(bodygroups)
+	local hands = bodygroups.HANDS
+	-- the torn gloves go over bare hands
+	if bodygroups.gloves2 == "Torn Gloves" and bodygroups.sheet ~= "Robotic Arm" and (not hands or hands == "None" or hands == "Bare Arms" or hands == "Robotic Hands") then
+		bodygroups.HANDS = "None"
+		return
+	end
+
+	bodygroups.gloves2 = nil
+	if not APmodule.HandsAllowed(bodygroups.sheet, hands) then bodygroups.HANDS = HANDS_FOR_TOP[bodygroups.sheet] end
+end
+
+-- Replaces everything that is missing, broken or does not fit the character
+function APmodule.NormalizeAppearance(tbl)
+	local tMdl = APmodule.GetModelData(tbl.AModel)
+	local sex = tMdl and tMdl.sex and 2 or 1
+
+	local clothes = APmodule.Clothes[sex]
+	local worn = istable(tbl.AClothes) and tbl.AClothes or {}
+	local main = clothes[worn.main] and worn.main or "normal"
+	tbl.AClothes = {
+		main = main,
+		pants = clothes[worn.pants] and worn.pants or worn.pants and "normal" or main,
+		boots = clothes[worn.boots] and worn.boots or worn.boots and "normal" or main
+	}
+
+	local clr = tbl.AColor
+	if not istable(clr) or not isnumber(clr.r) or not isnumber(clr.g) or not isnumber(clr.b) then tbl.AColor = Color(180, 0, 0) end
+
+	local attachments = istable(tbl.AAttachments) and tbl.AAttachments or {}
+	local taken = {}
+	tbl.AAttachments = {}
+	for i = 1, 3 do
+		local id = attachments[i]
+		local placement = hg.Accessories[id] and hg.Accessories[id].placement
+		if not isstring(id) or id == "" or placement and taken[placement] then id = "none" end
+		if placement then taken[placement] = true end
+		tbl.AAttachments[i] = id
+	end
+
+	if not istable(tbl.ABodygroups) then tbl.ABodygroups = {} end
+	FixHands(tbl.ABodygroups)
+	for strGroup, strName in pairs(tbl.ABodygroups) do
+		local group = APmodule.Bodygroups[strGroup]
+		if not group or not group[sex][strName] then tbl.ABodygroups[strGroup] = nil end
+	end
+
+	if not tMdl or not APmodule.GetFaces(tMdl)[tbl.AFacemap] then tbl.AFacemap = "Default" end
+end
+
+-- Returns nil if there is nothing wrong
+function APmodule.InvalidReason(tbl)
+	if not APmodule.GetModelData(tbl.AModel) then return "unknown model \"" .. tostring(tbl.AModel) .. "\"" end
+	if IsInvalidName(tbl.AName) then return "name must be 2-25 letters, no numbers or symbols" end
+end
+
+function APmodule.AppearanceValidater(tbl)
+	if not istable(tbl) then return false end
+	APmodule.NormalizeAppearance(tbl)
+
+	return APmodule.InvalidReason(tbl) == nil
+end
+
+function APmodule.GetRandomAppearance()
+	local iSex = math.random(2)
+	local tMdl, strModel = table.Random(APmodule.PlayerModels[iSex])
+	local _, strClothes = table.Random(APmodule.Clothes[iSex])
+	local accessory, strAccessory = table.Random(hg.Accessories)
+	local tbl = {
+		AModel = strModel,
+		AClothes = {main = strClothes},
+		AName = APmodule.GenerateRandomName(iSex),
+		AColor = ColorRand(false),
+		AAttachments = {not accessory.disallowinappearance and strAccessory or nil},
+		AFacemap = APmodule.GetRandomFace(tMdl)
+	}
+	APmodule.NormalizeAppearance(tbl)
+
+	return tbl
+end
+
+-- Puts the clothes, face and body parts on an entity: players on the server, previews in the menu
+function APmodule.DressEntity(ent, tbl)
+	local tMdl = APmodule.GetModelData(tbl.AModel)
+	local sex = tMdl and tMdl.sex and 2 or 1
+
+	ent:SetSubMaterial()
+	if tMdl then
+		local clothes = APmodule.Clothes[sex]
+		for strSlot, strMat in pairs(tMdl.submatSlots) do
+			local id = ent:GetSubMaterialIdByName(strMat)
+			if id then ent:SetSubMaterial(id, clothes[tbl.AClothes[strSlot]] or clothes.normal) end
 		end
-		return true --, removeReasons
-	end,
-	ABodygroups = function(tbl)
-		if not istable(tbl) then return false end
-		if table.Count(tbl) > 3 then return false end
-		return true
-	end,
-	AFacemap = function(str) if not isstring(str) then return false end end
-}
+	end
 
-local function AppearanceValidater(tblAppearance)
-	local VaildFuncs = hg.Appearance.ValidateFunctions
-	local bValidAModel = VaildFuncs.AModel(tblAppearance.AModel)
-	local bValidAClothes = VaildFuncs.AClothes(tblAppearance.AClothes)
-	local bValidAName = VaildFuncs.AName(tblAppearance.AName)
-	local bValidAColor = VaildFuncs.AColor(tblAppearance.AColor)
-	local bValidAAttachments = VaildFuncs.AAttachments(tblAppearance.AAttachments)
-	--print(bValidAModel,bValidAClothes,bValidAName,bValidAColor,bValidAAttachments)
-	if bValidAModel and bValidAClothes and bValidAName and bValidAColor and bValidAAttachments then return true end
-	return false
+	for i, strMat in ipairs(ent:GetMaterials()) do
+		local faces = APmodule.FacemapsSlots[strMat]
+		if faces and faces[tbl.AFacemap] then ent:SetSubMaterial(i - 1, faces[tbl.AFacemap]) end
+	end
+
+	for _, group in ipairs(ent:GetBodyGroups()) do
+		local options = APmodule.Bodygroups[group.name]
+		local chosen = options and options[sex][tbl.ABodygroups[group.name]]
+		ent:SetBodygroup(group.id, chosen and table.KeyFromValue(group.submodels, chosen[1]) or 0)
+	end
 end
 
-hg.Appearance.AppearanceValidater = AppearanceValidater
 function ThatPlyIsFemale(ply)
-	ply.CahceModel = ply.CahceModel or ""
-	if ply.CahceModel == ply:GetModel() then return ply.bSex end
-	local tSubModels = ply:GetSubModels()
-	if not tSubModels then return false end
-	ply.CahceModel = ply:GetModel()
-	for i = 1, #tSubModels do
-		local name = tSubModels[i]["name"]
-		if name == "models/m_anm.mdl" then
-			ply.bSex = false
-			return false
-		end
+	if not IsValid(ply) or not ply.GetModel then return false end
+	local mdl = ply:GetModel()
+	if ply.CahceModel == mdl then return ply.bSex end
 
-		if name == "models/f_anm.mdl" then
+	local subModels = ply:GetSubModels()
+	if not subModels then return false end
+
+	ply.CahceModel = mdl
+	ply.bSex = false
+	for _, sub in ipairs(subModels) do
+		if sub.name == "models/m_anm.mdl" then break end
+		if sub.name == "models/f_anm.mdl" then
 			ply.bSex = true
-			return true
+			break
 		end
 	end
+
+	return ply.bSex
+end
+
+local entmeta = FindMetaTable("Entity")
+function entmeta:GetSubMaterialIdByName(strName)
+	for i, strMat in ipairs(self:GetMaterials()) do
+		if strMat == strName then return i - 1 end
+	end
+
 	return false
 end
 
 local plymeta = FindMetaTable("Player")
 function plymeta:GetSubMaterialSlots()
-	local tMdl = hg.Appearance.FuckYouModels[1][self:GetModel()] or hg.Appearance.FuckYouModels[2][self:GetModel()]
-	local mats = self:GetMaterials()
+	local mdl = self:GetModel()
+	local tMdl = APmodule.FuckYouModels[1][mdl] or APmodule.FuckYouModels[2][mdl]
 	local slots = {}
-	if istable(tMdl) then
-		for k, v in pairs(tMdl.submatSlots) do
-			local slot = 1
-			for i = 1, #mats do
-				if mats[i] == v then
-					slot = i - 1
-					break
-				end
-			end
-
-			slots[#slots + 1] = slot
-		end
+	for _, strMat in pairs(tMdl and tMdl.submatSlots or {}) do
+		slots[#slots + 1] = self:GetSubMaterialIdByName(strMat) or nil
 	end
+
 	return slots
 end
-
-local entmeta = FindMetaTable("Entity")
-
-function entmeta:GetSubMaterialIdByName(strName)
-	local mats = self:GetMaterials()
-	local id = false
-	for i = 1, #mats do
-		if mats[i] == strName then
-			id = i - 1
-			break
-		end
-	end
-	return id
-end
-
--- function plymeta:GetFacemapSlot()
--- end

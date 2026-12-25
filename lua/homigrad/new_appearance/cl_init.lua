@@ -257,8 +257,6 @@ function RenderAccessories(ply, accessories, setup)
 	end
 end
 
-local huy_addvec = Vector(0.4,0,0.4)
-
 local function ShouldHideAccessoryInFirstPerson(accessData, islply)
 	if not islply or not istable(accessData) then return false end
 
@@ -283,7 +281,6 @@ function DrawAccesories(ply, ent, accessories,accessData, islply, force, setup)
 
 		local model = ply.modelAccess[accessories]
 		model:SetNoDraw(true)
-		model:SetModelScale( accessData[fem and "fempos" or "malepos"][3] )
 		model:SetSkin( isfunction(accessData["skin"]) and accessData["skin"](ent) or accessData["skin"] )
 		model:SetBodyGroups( accessData["bodygroups"] or "" )
 		model:SetParent(ent, ent:LookupBone(accessData["bone"]))
@@ -317,14 +314,34 @@ function DrawAccesories(ply, ent, accessories,accessData, islply, force, setup)
 	end
 
 	local model = ply.modelAccess[accessories]
-	--print(ent:GetModel(),ent)
-	local mdl = hg.GetModelFileName(ent:GetModel())
-	if mdl and model:GetFlexIDByName(mdl) then
-		model:SetFlexWeight(model:GetFlexIDByName(mdl),1)
+
+	-- some accessories have a builtin shape for every standard head
+	local fit = hg.Appearance.AccessoryFit[ent:GetModel()] or {}
+	local flex = model:GetFlexIDByName(fit.shape or string.StripExtension(string.GetFileFromFilename(ent:GetModel())))
+	if model.shapeFlex and model.shapeFlex != flex then model:SetFlexWeight(model.shapeFlex, 0) end
+	model.shapeFlex = flex
+	if flex then model:SetFlexWeight(flex, 1) end
+
+	if accessData.bone != "ValveBiped.Bip01_Head1" then
+		fit = nil
+	elseif fit[accessData.model] then
+		fit = fit[accessData.model]
+	else
+		local onFace = accessData.placement == "face" or accessData.placement == "spine"
+		if model:GetFlexIDByName(fem and "female_01" or "male_01") then
+			fit = onFace and fit.shapedFace or not onFace and fit.shapedHead
+		else
+			fit = onFace and fit.face or not onFace and fit.head
+		end
 	end
-	--if model:GetFlexIDByName(ThatPlyIsFemale(ply) and "F" or "M") then
-	--	model:SetFlexWeight(model:GetFlexIDByName(ThatPlyIsFemale(ply) and "F" or "M"),1)
-	--end
+
+	local accessPos = accessData[fem and "fempos" or "malepos"]
+	local scale = accessPos[3] * (fit and fit[3] or 1)
+	if model.fitScale != scale then
+		model.fitScale = scale
+		model:SetModelScale(scale)
+	end
+
 	model:SetSkin( isfunction(accessData["skin"]) and accessData["skin"](ent) or accessData["skin"] )
 
 	if not IsValid(model) then ply.modelAccess[accessories] = nil return end
@@ -350,11 +367,12 @@ function DrawAccesories(ply, ent, accessories,accessData, islply, force, setup)
 
 		local bonePos, boneAng = matrix:GetTranslation(), matrix:GetAngles()
 
-		local addvec = ((ent:GetModel() == "models/player/group01/male_06.mdl") and ((accessData.placement == "head") or (accessData.placement == "face"))) and huy_addvec or vector_origin
+		local pos, ang = accessPos[1], accessPos[2]
+		if fit then
+			pos, ang = LocalToWorld(pos * fit[3], ang, fit[1], fit[2])
+		end
+		pos, ang = LocalToWorld(pos, ang, bonePos, boneAng)
 
-		local pos, ang = LocalToWorld(accessData[fem and "fempos" or "malepos"][1], accessData[fem and "fempos" or "malepos"][2], bonePos, boneAng)
-		local pos = LocalToWorld(addvec, angle_zero, pos, ang)
-		
 		--model:SetupBones()
 		model:SetRenderOrigin(pos)
 		model:SetRenderAngles(ang)

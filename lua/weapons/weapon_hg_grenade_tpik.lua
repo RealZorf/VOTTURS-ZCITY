@@ -707,50 +707,7 @@ function SWEP:PlaceTrap()
 				}
 			)
 
-			local ent2 = ents.Create("prop_physics")
-			ent2:SetModel("models/hunter/plates/plate.mdl")
-			
-			ent2:SetMoveType(MOVETYPE_NONE)
-			ent2:SetSolid(SOLID_VPHYSICS)
-			ent2:Spawn()
-			local size = 1
-			local pos = self.Trap:GetPos()
-			--local dir = (tr.HitPos - pos):GetNormalized() * 1
-			ent2:PhysicsInitConvex({
-				Vector( tr.HitPos[1], tr.HitPos[2], tr.HitPos[3] ),
-				Vector( tr.HitPos[1], tr.HitPos[2], tr.HitPos[3] + size ),
-				Vector( tr.HitPos[1] + size, tr.HitPos[2], tr.HitPos[3] ),
-				Vector( tr.HitPos[1] + size, tr.HitPos[2], tr.HitPos[3] + size ),
-				Vector( pos[1], pos[2], pos[3] ),
-				Vector( pos[1], pos[2], pos[3] + size ),
-				Vector( pos[1] + size, pos[2], pos[3] ),
-				Vector( pos[1] + size, pos[2], pos[3] + size ),
-			})			
-			ent2:EnableCustomCollisions(true)
-
-			local phys = ent2:GetPhysicsObject()
-			if IsValid(phys) then
-				phys:SetMass(1)
-			end
-
-			ent2.Trap = self.Trap
-			ent2:SetNoDraw(true)
-			ent2:AddCallback("PhysicsCollide",function()
-				if IsValid(ent2.Trap) and ent2.Trap.Arm then
-					ent2.Trap:Arm(CurTime() - ent2.Trap.timeToBoom + 1, vector_origin)
-				end
-			end)
-
-			--[[ broken
-			constraint.NoCollide(self.Trap, ent2, 0, 0, false)
-			constraint.NoCollide(self.Trap.ent, ent2, 0, 0, false)
-			constraint.NoCollide(self.Trap, self.Trap.ent, 0, 0, false)
-
-			constraint.Weld(self.Trap, ent2, 0, 0, 0, true, false)
-			constraint.Weld(self.Trap.ent, ent2, 0, 0, 0, true, false)
-			]]
-
-			self.Trap.ent2 = ent2
+			-- The grenade itself checks every tick if something crosses the wire
 			self.Trap.cons = cons
 
 			--ply:SelectWeapon("weapon_hands_sh")

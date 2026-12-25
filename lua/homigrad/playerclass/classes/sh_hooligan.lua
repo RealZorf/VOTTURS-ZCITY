@@ -15,7 +15,7 @@ local maleModels = {
 }
 
 local clothesMain = {"dbgclothes_40m", "dbgclothes_57m", "shirtmale"}
-local clothesPants = {"Hawaiian_Shirt", "dbgclothes_57m", "dbgclothes_54m"}
+local clothesPants = {"yellow_hawaiian_shirt", "dbgclothes_57m", "dbgclothes_54m"}
 local clothesBoots = {"autumn_3m", "coolskeleton"}
 local sheets = {"Closed", "Standard", "T-Shirt"}
 local pantsFits = {"Standard", "Wide"}
@@ -35,17 +35,6 @@ local function Pick(pool)
 	return pool[math.random(#pool)]
 end
 
-local function RandomFacemap(modelName)
-	local models = hg.Appearance and hg.Appearance.PlayerModels and hg.Appearance.PlayerModels[1]
-	local tMdl = models and models[modelName]
-	local slot = tMdl and hg.Appearance.FacemapsModels and hg.Appearance.FacemapsModels[tMdl.mdl]
-	local faceslots = slot and hg.Appearance.FacemapsSlots and hg.Appearance.FacemapsSlots[slot]
-	if not istable(faceslots) then return "Default" end
-
-	local _, facemap = table.Random(faceslots)
-	return facemap or "Default"
-end
-
 local function ApplyHooliganLook(ply)
 	local modelName = Pick(maleModels)
 	local baseName
@@ -59,7 +48,7 @@ local function ApplyHooliganLook(ply)
 
 	local appearance = {
 		AModel = modelName,
-		AFacemap = RandomFacemap(modelName),
+		AFacemap = hg.Appearance.GetRandomFace(hg.Appearance.GetModelData(modelName)),
 		AAttachments = {
 			Pick(hats),
 			Pick(faces),
