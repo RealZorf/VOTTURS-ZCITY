@@ -475,7 +475,9 @@ end
 
 function hg.organism.RollThroatCut(org, dmgInfo)
 	local inflictor = dmgInfo:GetInflictor()
-	local chance = IsValid(inflictor) and tonumber(inflictor.ThroatCutChance) or 1
+	-- a thrown weapon is a different entity, it only knows the class of the weapon
+	local wep = IsValid(inflictor) and (isstring(inflictor.wep) and weapons.Get(inflictor.wep) or inflictor)
+	local chance = wep and tonumber(wep.ThroatCutChance) or 1
 
 	return rollSever(org, "throat", chance, inflictor)
 end
