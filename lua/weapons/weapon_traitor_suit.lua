@@ -241,11 +241,11 @@ if CLIENT then
         grid:Dock(TOP)
         grid:SetCols(2)
         grid:SetColWide(280)
-        grid:SetRowHeight(350)
+        grid:SetRowHeight(380)
         
         for i, costume in ipairs(self.AvailableCostumes) do
             local costumePanel = vgui.Create("DPanel")
-            costumePanel:SetSize(270, 340) 
+            costumePanel:SetSize(270, 370) 
             
             costumePanel.Paint = function(self, w, h)
                 draw.RoundedBox(4, 0, 0, w, h, Color(60, 0, 0, 180))
@@ -259,28 +259,17 @@ if CLIENT then
             end
             
 
-            local modelPanel = vgui.Create("DModelPanel", costumePanel)
-            modelPanel:SetSize(220, 220)
-            modelPanel:SetPos(25, 40)
-            modelPanel:SetModel(costume.Model)
-            
-            local mn, mx = modelPanel.Entity:GetRenderBounds()
-            local size = 0
-            size = math.max(size, math.abs(mn.x) + math.abs(mx.x))
-            size = math.max(size, math.abs(mn.y) + math.abs(mx.y))
-            size = math.max(size, math.abs(mn.z) + math.abs(mx.z))
-            modelPanel:SetFOV(45)
-            modelPanel:SetCamPos(Vector(size * 1.2, size * 1.2, size * 0.8))
-            modelPanel:SetLookAt((mn + mx) * 0.5)
-            
+            -- A saved image of the model. Live 3D previews had to load all models at once, which froze the game.
+            local preview = vgui.Create("SpawnIcon", costumePanel)
+            preview:SetMouseInputEnabled(false)
+            preview:SetSize(256, 256)
+            preview:InvalidateLayout(true) -- the size decides which image is used
+            preview:SetModel(costume.Model)
+            preview:SetPos(7, 32)
 
-            function modelPanel:LayoutEntity(ent)
-                ent:SetAngles(Angle(0, RealTime() * 30 % 360, 0))
-            end
-            
             local selectButton = vgui.Create("DButton", costumePanel)
             selectButton:SetSize(100, 30) 
-            selectButton:SetPos(85, 295) 
+            selectButton:SetPos(85, 325) 
             selectButton:SetText("Select")
             selectButton:SetFont(font)
             
