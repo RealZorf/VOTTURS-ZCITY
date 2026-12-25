@@ -417,7 +417,7 @@ local function ExplodeTheItem(self,ent)
 
 				timer.Create("IEDCheck_" .. index, 0.01, 0, function()
 					local ok, err = coroutine.resume(co)
-					if not ok then
+					if not ok and not ent.ShrapnelDone then
 						ErrorNoHalt(string.format("[weapon_traitor_ied] shrapnel timer failed: %s\n", tostring(err)))
 						if IsValid(ent) then
 							ent:Remove()
