@@ -1690,7 +1690,70 @@ SolidMapVote["Config"]["Specific Maps"] = {
         width = 268,
         height = 268
     },
-        {
+    {
+        filename = "gm_brutalist_mcdonalds_xmas",
+        displayname = "Mcdonalds XMAS",
+        image = "https://images.steamusercontent.com/ugc/10907935591615384616/8356231BEEA6D27670F3BE58EB0C63F30F9337D8/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
+        width = 268,
+        height = 268
+    },
+    {
+        filename = "gm_cozysnowdwelling",
+        displayname = "Cozy Snow Dwelling",
+        image = "https://images.steamusercontent.com/ugc/16153353873291349416/7090899B8F9636CF08918DE36994B4D8221D777F/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
+        width = 268,
+        height = 268
+    },
+    {
+        filename = "gm_eliden_old_hmcd",
+        displayname = "Old Eliden",
+        image = "https://images.steamusercontent.com/ugc/2098172801136579394/EA8A68D3B3AC61A02A96C6C9E5A1CE5EC6CE98A2/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
+        width = 268,
+        height = 268
+    },
+    {
+        filename = "mu_smallotown_v2_miami",
+        displayname = "Smallotown Miami",
+        image = "https://images.steamusercontent.com/ugc/13537115644966637724/6A42AA3DF7F5C4A963FE535008FC0CC564C32C4B/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
+        width = 268,
+        height = 268
+    },
+    {
+        filename = "mu_smallotown_v2_waste",
+        displayname = "Smallotown Waste",
+        image = "https://images.steamusercontent.com/ugc/16020045341041389679/1AE4EFB9553932A547861CC8210BBE743DE9C078/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
+        width = 268,
+        height = 268
+    },
+    {
+        filename = "67th_way_snow",
+        displayname = "67th Way Snow",
+        image = "https://images.steamusercontent.com/ugc/14204847699692423934/F50D93019253671EFA2EC3A8B9017AF15BDC4AA4/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
+        width = 268,
+        height = 268
+    },
+    {
+        filename = "ttt_clue_xmas",
+        displayname = "Clue XMAS",
+        image = "https://images.steamusercontent.com/ugc/1862800643585559203/B687CF9B45B3892472819D7C38B7EAF2FFE73E32/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
+        width = 268,
+        height = 268
+    },
+    {
+        filename = "ttt_diescraper_xmas",
+        displayname = "Diescraper Xmas",
+        image = "https://images.steamusercontent.com/ugc/13230207834718375129/1B93D88B0E4E21D4FDA4EF773E95B7E841C87BB0/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
+        width = 268,
+        height = 268
+    },
+    {
+        filename = "hmcd_metropolis_extended_vottur",
+        displayname = "Metropolis VOTTUR",
+        image = "https://images.steamusercontent.com/ugc/17614155737265378129/E828C671E941B7760205F6EDCAB368F71A5EEE1D/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
+        width = 268,
+        height = 268
+    },
+    {
         filename = "example",
         displayname = "yes",
         image = "",
