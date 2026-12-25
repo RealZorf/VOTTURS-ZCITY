@@ -62,12 +62,20 @@ end
 
 -- An IED can be hidden in a thrown item. When the item sticks into someone it is only drawn on the body,
 -- so the entity with the bomb stays hidden at that spot and moves with the body until it is taken out or blown up.
-function ENT:MoveBombTo(ent)
-	if not IsValid(self.bombowner) or not IsValid(ent) then return end
+local function moveBomb(from, to)
+	if not IsValid(from.bombowner) or not IsValid(to) then return end
 
-	ent.bombowner = self.bombowner
-	self.bombowner.HaveTheBomb = ent
-	self.bombowner = nil
+	to.bombowner = from.bombowner
+	from.bombowner.HaveTheBomb = to
+	from.bombowner = nil
+end
+
+function ENT:MoveBombTo(ent)
+	moveBomb(self, ent)
+end
+
+function ENT:TakeBombFrom(wep) -- call this when the weapon is thrown
+	moveBomb(wep, self)
 end
 
 function ENT:HideInBody(lodged)

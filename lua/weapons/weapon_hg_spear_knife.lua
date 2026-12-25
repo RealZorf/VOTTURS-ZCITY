@@ -105,6 +105,7 @@ function SWEP:CustomAttack2()
     ent.localshit = Vector(50,0,0)
     ent.wep = self:GetClass()
     ent.owner = ply
+    ent:TakeBombFrom(self)
     ent.damage = 45
     ent.uglublenie = 30
     ent.returndamage = 30

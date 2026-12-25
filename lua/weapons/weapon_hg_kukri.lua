@@ -135,6 +135,7 @@ if SERVER then
         ent.localshit = Vector(4,6,0)
         ent.wep = self:GetClass()
         ent.owner = ply
+        ent:TakeBombFrom(self)
         ent.damage = 25 
         local phys = ent:GetPhysicsObject()
         if IsValid(phys) then
