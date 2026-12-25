@@ -94,10 +94,10 @@ local BLAST_TORSO_SEVER_DAMAGE_THRESHOLD = 25
 local BLAST_TORSO_SEVER_RADIUS = 85
 
 -- Chance to actually lose the body part once a hit is strong enough. Explosions use 0.5 for each limb and for the torso.
-local SLASH_LIMB_SEVER_CHANCE = 0.3
-local FIREARM_LIMB_SEVER_CHANCE = 0.4
-local SLASH_TORSO_SEVER_CHANCE = 0.1
-local SHOTGUN_TORSO_SEVER_CHANCE = 0.35
+local SLASH_LIMB_SEVER_CHANCE = 0.6
+local FIREARM_LIMB_SEVER_CHANCE = 0.8
+local SLASH_TORSO_SEVER_CHANCE = 0.2
+local SHOTGUN_TORSO_SEVER_CHANCE = 0.7
 local SEVER_ROLL_TIME = 0.4
 
 -- One roll per swing or shot: blades deal damage on many ticks of a swing and shotguns with every pellet.
