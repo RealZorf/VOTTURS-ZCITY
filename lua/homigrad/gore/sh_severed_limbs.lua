@@ -15,7 +15,7 @@ hg.SeveredLimbStumps = {
 	rarm = {"ValveBiped.Bip01_R_UpperArm", Vector(11, 0, 0)},
 	lleg = {"ValveBiped.Bip01_L_Thigh", Vector(16, 0, 0)},
 	rleg = {"ValveBiped.Bip01_R_Thigh", Vector(16, 0, 0)},
-	head = {"ValveBiped.Bip01_Neck1", Vector(5, 0, 0)},
+	head = {"ValveBiped.Bip01_Neck1", Vector(2.5, -1.8, 0)},
 	lower_torso = {"ValveBiped.Bip01_Spine1", Vector(1, 1.7, 0)}
 }
 

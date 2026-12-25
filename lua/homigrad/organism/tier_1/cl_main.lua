@@ -1690,6 +1690,8 @@ hook.Add("Player-Ragdoll think", "organism-think-client-blood", function(ply, en
 end)
 
 local grub = Model("models/grub_nugget_small.mdl")
+local neckStump = Model("models/zcity/neck_stump.mdl")
+local neckstump_mdl
 local vecalmostzero = Vector(0.01, 0.01, 0.01)
 
 local modelPlacements = {
@@ -1698,15 +1700,19 @@ local modelPlacements = {
 		["ValveBiped.Bip01_R_Calf"] = {Vector(15.5, 0, 0), Angle(0, 90, 0)},
 		["ValveBiped.Bip01_R_Forearm"] = {Vector(11, 0.5, 0.5), Angle(0, 90, 0)},
 		["ValveBiped.Bip01_L_Forearm"] = {Vector(11, 0.5, -0.5), Angle(0, 90, 0)},
-		["ValveBiped.Bip01_Head1"] = {Vector(4, 0, 0), Angle(0, 90, 0)},
 	},
 	[0] = {
 		["ValveBiped.Bip01_L_Calf"] = {Vector(17.5, 0, 0), Angle(0, 90, 0)},
 		["ValveBiped.Bip01_R_Calf"] = {Vector(17.5, 0, 0), Angle(0, 90, 0)},
 		["ValveBiped.Bip01_R_Forearm"] = {Vector(11, 0.5, 0.5), Angle(0, 90, 0)},
 		["ValveBiped.Bip01_L_Forearm"] = {Vector(11, 0, -1), Angle(0, 90, 0)},
-		["ValveBiped.Bip01_Head1"] = {Vector(5, 0, 0), Angle(0, 90, 0)},
 	}
+}
+
+-- {offset from the head bone, scale}
+local neckStumpPlacements = {
+	[1] = {Vector(-2.87, -1.6, 0), 0.83},
+	[0] = {Vector(-2.49, -1.85, 0), 1},
 }
 
 local limbs = {
@@ -1771,6 +1777,15 @@ function hg.GoreCalc(ent, ply)
 		local mat2 = ent:GetBoneMatrix(parentBone and parentBone >= 0 and parentBone or bon - 1)
 		if not mat or not mat2 then continue end
 		mat:SetScale(vecalmostzero)
+
+		local sliced = bone == "head" and ent:GetNWBool("HGDecapitated", false)
+		local pos, ang, scale
+		if sliced then
+			local placement = neckStumpPlacements[fem]
+			scale = placement[2]
+			pos, ang = LocalToWorld(placement[1] + Vector(ent:BoneLength(bon), 0, 0), angle_zero, mat2:GetTranslation(), mat2:GetAngles())
+			mat:SetTranslation(pos - ang:Forward() * 2.5 * scale) -- pulls the skin of the neck inside, below the stump
+		end
 		
 		hg.bone_apply_matrix(ent, bon, mat)
 		
@@ -1778,10 +1793,22 @@ function hg.GoreCalc(ent, ply)
 			hg.bone_apply_matrix(ply, bon, mat)
 		end
 
-		if bone == "head" and not ent:GetNWBool("HGDecapitated", false) then continue end
+		if sliced then
+			if !IsValid(neckstump_mdl) then
+				neckstump_mdl = ClientsideModel(neckStump)
+				neckstump_mdl:SetNoDraw(true)
+			end
+
+			neckstump_mdl:SetModelScale(scale)
+			neckstump_mdl:SetRenderOrigin(pos)
+			neckstump_mdl:SetRenderAngles(ang)
+			neckstump_mdl:SetupBones()
+			neckstump_mdl:DrawModel()
+			continue
+		end
 		if !modelPlacements[fem][nam] then continue end
 
-		local pos, ang = LocalToWorld(modelPlacements[fem][nam][1], modelPlacements[fem][nam][2], mat2:GetTranslation(), mat2:GetAngles())
+		pos, ang = LocalToWorld(modelPlacements[fem][nam][1], modelPlacements[fem][nam][2], mat2:GetTranslation(), mat2:GetAngles())
 		
 		if !IsValid(headboom_mdl) then
 			headboom_mdl = ClientsideModel(grub)
