@@ -27,8 +27,8 @@ local colors = {
 -- Where the previews look from. The ones without an angle turn around
 local cams = {
     All = {pos = Vector(80, 0, 48), look = Vector(0, 0, 36), fov = 42},
-    Torso = {pos = Vector(25.38, 20, 52), look = Vector(0, 0, 49), fov = 39.3},
-    Legs = {pos = Vector(-100, -55.84, 25.38), look = Vector(0, 0, 18.27), fov = 20.75},
+    Torso = {pos = Vector(36, 30, 40), look = Vector(0, 0, 46), fov = 39.3, angle = 40},
+    Legs = {pos = Vector(-100, -55.84, 25.38), look = Vector(0, 0, 16.27), fov = 20.75, angle = -160},
     Boots = {pos = Vector(-100, -18.27, 49.75), look = Vector(0, 0, 0), fov = 7.37, angle = -180, bStanding = true},
     Face = {pos = Vector(24.37, -5.08, 61.93), look = Vector(0, 0, 66), fov = 34.56, angle = -29.24},
     Hands = {pos = Vector(25.38, 12.18, 22.34), look = Vector(5.08, 1.02, 33.5), fov = 34.99, angle = 104.16},
