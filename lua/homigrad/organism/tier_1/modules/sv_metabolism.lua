@@ -51,5 +51,8 @@ module[2] = function(owner, org, timeValue)
     org.satiety = min(max(org.satiety - timeValue * 0.5, 0), 100)
     org.blood = min(org.blood + timeValue * (org.satiety/10) , 5000)
     org.regeneratehp = (!((org.regeneratehp or 0) >= 1) and min( (org.regeneratehp or 0) + timeValue * (org.satiety/100), 1)) or 0
-    owner:SetHealth(min(owner:Health() + org.regeneratehp,100))
+    local maxHealth = max(owner:GetMaxHealth(), 100)
+    if owner:Health() < maxHealth then
+        owner:SetHealth(min(owner:Health() + org.regeneratehp, maxHealth))
+    end
 end

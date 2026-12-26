@@ -360,8 +360,10 @@ local math_random, math_Rand = math.random, math.Rand
 
 --\\ Fall damage for NPCs
 	local vecforce = Vector(5000, 5000, -30000)
+	local nextFallCheck = 0
 	hook.Add("Think", "NPCFallDamageTracker", function()
-		if hg_noorganismnpcs:GetBool() then return end
+		if nextFallCheck > CurTime() or hg_noorganismnpcs:GetBool() then return end
+		nextFallCheck = CurTime() + 0.1
 
 		local npcs = {}
 		for class in pairs(lootNPCs) do
@@ -391,11 +393,11 @@ local math_random, math_Rand = math.random, math.Rand
 							if fallVel >= 30 then
 								npc:EmitSound("player/pl_pain"..math_random(5, 7)..".wav", 75, math_random(95, 105))
 							end
-							npc:EmitSound(math_random() == 2 and "player/pl_fallpain1.wav" or "player/pl_fallpain3.wav", 75, math_random(95, 105))
+							npc:EmitSound(math_random(2) == 2 and "player/pl_fallpain1.wav" or "player/pl_fallpain3.wav", 75, math_random(95, 105))
 						end
-
-						npc.falling = false
 					end
+
+					npc.falling = false
 				end
 			else
 				if not npc.falling then

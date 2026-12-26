@@ -183,7 +183,7 @@ hook.Add("HUDPaint", "HMCD_SubRoles_Abilities", function()
 
 	if MODE.IsCannibalRole and MODE.IsCannibalRole(ply.SubRole) then
 		local active_corpse = ply:GetNWEntity("HMCD_CannibalConsumeCorpse")
-		local corpse, _, consume_trace = MODE.GetCannibalConsumeTarget and MODE.GetCannibalConsumeTarget(ply)
+		local corpse, _, consume_trace = MODE.GetCannibalConsumeTarget(ply)
 		local draw_corpse = IsValid(active_corpse) and active_corpse or corpse
 		if IsValid(draw_corpse) then
 			local stacks = ply:GetNWInt("HMCD_CannibalStacks", 0)
