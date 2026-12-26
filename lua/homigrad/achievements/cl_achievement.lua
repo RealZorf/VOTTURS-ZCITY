@@ -14,6 +14,8 @@ end)
 BlurBackground = BlurBackground or hg.DrawBlur
 local gradient_u = Material("vgui/gradient-u")
 gradient_r = Material("vgui/gradient-r")
+local gradient_l = Material("vgui/gradient-l")
+local xbars, ybars = 17, 30
 
 local function PaintButton(self,w,h)
     surface.SetDrawColor( 35, 255, 110, 108 )

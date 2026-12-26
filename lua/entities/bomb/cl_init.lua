@@ -42,6 +42,7 @@ end
 modelHuybombb = ClientsideModel(ENT.Model)
 modelHuybombb:SetNoDraw(true)
 
+local colRed = Color(255, 0, 0)
 function ENT:Draw()
 	local view = render.GetViewSetup(true)
 	
@@ -113,7 +114,7 @@ function ENT:Draw()
 				mask = MASK_VISIBLE
 			})
 			if not tr.Hit then
-				render.DrawSprite(pos,10,10,color_red)
+				render.DrawSprite(pos,10,10,colRed)
 			end
 		end
 	end

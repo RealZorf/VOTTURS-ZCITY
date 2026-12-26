@@ -169,7 +169,7 @@ if CLIENT then
 		elseif self:GetPlanted() then		
 			local xrand,yrand = math.random(-1,1),math.random(-1,1)
 			draw.SimpleText( "LMB to explode.", "HomigradFontMedium", toScreen.x + 2 + xrand, toScreen.y + 26 + yrand, color_black, TEXT_ALIGN_CENTER )
-			draw.SimpleText( "LMB to explode.", "HomigradFontMedium", toScreen.x + xrand, toScreen.y + 25 + yrand, color_red, TEXT_ALIGN_CENTER )
+			draw.SimpleText( "LMB to explode.", "HomigradFontMedium", toScreen.x + xrand, toScreen.y + 25 + yrand, colred, TEXT_ALIGN_CENTER )
 		end
 	end
 end
@@ -561,7 +561,7 @@ if SERVER then
 				local size = minmaxs[1] + minmaxs[2] + minmaxs[3]
 				if size <= 15 then return end
 
-				bomb = Tr.Entity
+				local bomb = Tr.Entity
 				--bomb:GetPhysicsObject():SetMass(bomb:GetPhysicsObject():GetMass()+20)
 
 				self.Planted = true
