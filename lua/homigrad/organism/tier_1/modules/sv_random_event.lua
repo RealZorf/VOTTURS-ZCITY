@@ -9,8 +9,10 @@ local RandomEvents = {
     ["Sneeze"] = function( owner, org )
         owner:EmitSound(ThatPlyIsFemale(owner) and "zcitysnd/female/sneez_"..math.random(1,4)..".mp3" or "zcitysnd/male/sneez_"..math.random(1,4)..".mp3", nil, 100 + (owner.PlayerClassName == "furry" and 20 or 0))
         timer.Simple(.5,function()
+            if not IsValid(owner) then return end
             owner:ViewPunch(Angle(-2,0,0))
             timer.Simple(.3,function()
+                if not IsValid(owner) then return end
                 owner:ViewPunch(Angle(5,0,0))
             end)
         end)
@@ -22,6 +24,7 @@ local RandomEvents = {
         owner:EmitSound("snd_jack_hmcd_burp.wav", nil, 100 + (owner.PlayerClassName == "furry" and 20 or 0))
         for i = 1, 10 do
             timer.Simple(i/20,function()
+                if not IsValid(owner) then return end
                 owner:ViewPunch(AngleRand(-.3,.3))
             end)
         end
@@ -38,8 +41,10 @@ local RandomEvents = {
     ["Cough"] = function( owner, org )
         owner:EmitSound(ThatPlyIsFemale(owner) and "zcitysnd/female/cough_"..math.random(1,6)..".mp3" or "zcitysnd/male/cough_"..math.random(1,6)..".mp3",75,100 + (owner.PlayerClassName == "furry" and 20 or 0),1)
         timer.Simple(.3,function()
+            if not IsValid(owner) then return end
             owner:ViewPunch(Angle(3,0,0))
             timer.Simple(.3,function()
+                if not IsValid(owner) then return end
                 owner:ViewPunch(Angle(2,0,0))
             end)
         end) --It's a pity that it broke, but for the sake of this there is no way to do this... | update doesn't matter anymore

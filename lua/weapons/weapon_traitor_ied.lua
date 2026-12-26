@@ -278,6 +278,7 @@ local function ExplodeTheItem(self,ent)
 		if not IsValid(ent) then return end
 		if body then EntPos = ent:GetPos() end
 		timer.Simple(0.1,function()
+			if not IsValid(self) or not IsValid(ent) then return end
 			sendIEDFarSound(self, ent, EntPos)
 
 			if self:WaterLevel() == 0 then
@@ -301,6 +302,7 @@ local function ExplodeTheItem(self,ent)
 		end)
 
 		timer.Simple(0.2,function()
+			if not IsValid(self) then return end
 			if not IsValid(ent) then self:Remove() return end
 			util.BlastDamage(self, IsValid(self:GetOwner()) and self:GetOwner() or self, EntPos, BlastDis / 0.01905, BlastDamage * 0.1) --This function is complete crap by the way. hits through any props...
 			

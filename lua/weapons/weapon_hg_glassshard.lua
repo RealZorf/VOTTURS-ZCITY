@@ -102,6 +102,7 @@ function SWEP:CustomAttack2()
         if ent.removed then return end
         ent.removed = true
         timer.Simple(0, function()
+            if not IsValid(ent) then return end
             ent:GibBreakServer(vector_origin)
             ent:EmitSound("physics/glass/glass_pottery_break"..math.random(1,4)..".wav")
             ent:Remove()

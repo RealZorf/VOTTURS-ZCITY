@@ -855,10 +855,11 @@ function hg.Fake(ply, huyragdoll, no_freemove, force)
 	ply:AllowFlashlight(false)
 	if ply:IsOnFire() then
 		timer.Simple(0.1,function()
+			if not IsValid(ply) then return end
 			--ragdoll:Ignite(30 * ((ragdoll.shouldburn or 0) + 1),16)
 			ply:Extinguish()
 			--ragdoll.fires = ply.fires
-			if ply.fires then
+			if ply.fires and IsValid(ragdoll) then
 				for fire, pos in pairs(ply.fires) do
 					fire:Remove()
 					local fire = CreateVFire(ragdoll, ragdoll:GetPos(), vector_up, 50, ragdoll)
@@ -1059,6 +1060,7 @@ function hg.FakeUp(ply, forced, instant, preferredPos, preferredVelocity, usePre
 	
 	if IsValid(ragdoll) and ragdoll:IsOnFire() then
 		timer.Simple(0.1,function()
+			if not IsValid(ply) then return end
 			--ply.fires = ragdoll.fires
 			--ply:Ignite(30 * ((ply.shouldburn or 0) + 1),16)
 			if ragdoll.fires then

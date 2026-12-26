@@ -1279,6 +1279,7 @@ local IsValid = IsValid
 		ply.CurrentActivity = act
 
 		timer.Create("TauntHG" .. ply:EntIndex(), length - 0.3, 1, function()
+			if not IsValid(ply) then return end
 			if not ply:GetNWBool("IsTaunting", false) then return end
 
 			stop_taunt(ply)
@@ -1742,9 +1743,10 @@ local IsValid = IsValid
 		--if not wep.init then return end
 		timer.Simple(0,function()
 			if wep.DontEquipInstantly then wep.DontEquipInstantly = nil return end
-			if not ply.noSound and IsValid(wep) then
+			if IsValid(ply) and not ply.noSound and IsValid(wep) then
 				local oldwep = ply:GetActiveWeapon()
 				timer.Simple(0,function()
+					if not IsValid(ply) or not IsValid(wep) then return end
 					hook.Run("PlayerSwitchWeapon",ply,oldwep,wep)
 					ply:SelectWeapon(wep:GetClass())
 					ply:SetActiveWeapon(wep)

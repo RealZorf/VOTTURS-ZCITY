@@ -69,6 +69,7 @@ function SlipWeapon(self, bullet)
 	if (owner.posture == 7 or owner.posture == 8) then
 		if math.random(5) == 1 then
 			timer.Simple(0.05,function()
+				if not IsValid(self) or not IsValid(owner) then return end
 				owner:DropWeapon(self, nil, force)
 				self:SetPos(pos)
 				owner:SelectWeapon(owner:GetWeapon("weapon_hands_sh"))

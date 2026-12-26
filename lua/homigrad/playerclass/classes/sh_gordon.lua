@@ -167,7 +167,7 @@ if SERVER then
                     end
         
                     timer.Simple(0.1,function()
-                        ent:Remove()
+                        SafeRemoveEntity(ent)
                     end)
                 end
         
@@ -186,7 +186,7 @@ if SERVER then
                     end
         
                     timer.Simple(0.1,function()
-                        ent:Remove()
+                        SafeRemoveEntity(ent)
                     end)
                 end
             end

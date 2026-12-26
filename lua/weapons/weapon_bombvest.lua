@@ -96,6 +96,7 @@ local function ExplodeBombVest(self, ent)
 		if not IsValid(ent) then return end
 
 		timer.Simple(0.1, function()
+			if not IsValid(self) or not IsValid(ent) then return end
 			net.Start("projectileFarSound")
 				net.WriteString(table.Random(self.Sound))
 				net.WriteString(table.Random(self.SoundFar))

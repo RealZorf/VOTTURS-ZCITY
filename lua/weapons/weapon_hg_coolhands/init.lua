@@ -98,6 +98,7 @@ function SWEP:SecondaryAttack()
 				if self:GetOwner().organism.superfighter or self:GetOwner().PlayerClassName == "sc_infiltrator" or (self:GetOwner().PlayerClassName == "furry" and tr.Entity.PlayerClassName ~= "furry") or self:GetOwner():IsBerserk() then
 					hg.LightStunPlayer(tr.Entity, 3)
 					timer.Simple(0,function()
+						if not IsValid(self) then return end
 						local rag = hg.GetCurrentCharacter(tr.Entity)
 						if IsValid(rag) and rag ~= tr.Entity then
 							self:SetCarrying(rag, tr.PhysicsBone, tr.HitPos, Dist)

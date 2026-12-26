@@ -344,7 +344,7 @@ function SWEP:PrimaryAttack()
 
 		self:PlayAnim("attach")
 		timer.Simple(0.4, function()
-			if IsValid(self) and IsValid(ply:GetActiveWeapon()) and ply:GetActiveWeapon() == self then
+			if IsValid(self) and IsValid(ply) and ply:GetActiveWeapon() == self then
 				self:PlaceSLAM(pos, ang, tr)
 			end
 		end)

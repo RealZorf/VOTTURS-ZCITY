@@ -36,6 +36,7 @@ function PLAYER:MBPosition(bone, pos)
 	--if self:GetManipulateBonePosition(bone):IsEqualTol(pos, 0.01) then return end
 
 	timer.Simple(0, function()
+		if not IsValid(self) then return end
 		self:ManipulateBonePosition(bone, pos)
 	end)
 end
@@ -44,6 +45,7 @@ function PLAYER:MBAngles(bone, ang)
 	--if self:GetManipulateBoneAngles(bone):IsEqualTol(ang, 0.01) then return end
 
 	timer.Simple(0, function()
+		if not IsValid(self) then return end
 		self:ManipulateBoneAngles(bone, ang)
 	end)
 end
