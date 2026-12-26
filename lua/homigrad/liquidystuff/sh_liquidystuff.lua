@@ -251,9 +251,6 @@ if SERVER then
 		end
 	end)
 else
-	net.Receive("drums_debug", function()
-		hg.drums = net.ReadTable()
-	end)
 
 	hg.effparticles = hg.effparticles or {}
 
@@ -306,65 +303,4 @@ else
 		end
 	end)
 
-	hook.Add("HUDPaint","drum_client",function()
-		if true then return end
-		
-        for i, drum in pairs(hg.drums) do
-            local ent = drum.Entity
-			
-            if not IsValid(ent) then
-                hg.drums[i] = nil
-                continue
-            end
-            
-            local pos = ent:GetPos()
-            local maxs, mins, center = ent:OBBMaxs(),ent:OBBMins(),ent:OBBCenter()
-
-            local leaking = false
-            for i, point in pairs(drum.high_point) do
-                local high_point = vecZero
-
-                high_point:Set(point[1])
-                high_point:Rotate(ent:GetAngles())
-
-                --surface.DrawRect(pos:ToScreen().x,pos:ToScreen().y,10,10)
-
-                local center = ent:OBBCenter()
-                center:Rotate(ent:GetAngles())
-
-                local dot = math.max(math.abs(vector_up:Dot(ent:GetUp())),0.99)
-                
-                local volumePos = center + Vector(0,0,(drum.Volume / (dot) - ent:OBBCenter()[3]))
-                volumePos:Add(ent:GetVelocity() / 8)
-                /*
-                local center = ent:OBBCenter()
-                center:Rotate(ent:GetAngles())
-
-                local aa,ab = ent:OBBMaxs(),ent:OBBMins()
-                local min,max = ent:GetRotatedAABB(aa, ab)
-
-                center[3] = max[3]
-                local volumePos = center - Vector(0,0,45 - drum.Volume)
-
-                --too difficult
-                */
-                
-
-                surface.DrawRect((pos + volumePos):ToScreen().x,(pos + volumePos):ToScreen().y,10,10)
-                surface.DrawRect((pos + high_point):ToScreen().x,(pos + high_point):ToScreen().y,10,10)
-                
-                /*
-                local aa,ab = ent:OBBMaxs(),ent:OBBMins()
-                local _,max = ent:GetRotatedAABB(aa, ab)
-                surface.DrawRect((pos + a):ToScreen().x,(pos + b):ToScreen().y,10,10)
-				*/
-            end
-        end
-
-		for i,tbl in pairs(hg.gasolinePath) do
-			local pos, ignited = tbl[1], tbl[2]
-			surface.SetDrawColor(255,255,255,255)
-			surface.DrawRect(pos:ToScreen().x,pos:ToScreen().y,10,10)
-		end
-    end)
 end

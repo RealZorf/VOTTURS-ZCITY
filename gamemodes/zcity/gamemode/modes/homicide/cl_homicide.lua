@@ -1865,16 +1865,6 @@ function hg.SelectPlayerRole(role, mode, parent)
 	VGUI_HMCD_TraitorTileMenu = vgui.Create("HMCD_TraitorTileMenu")
 end
 
-net.Receive("HMCD(EndPlayersRoleSelection)", function()
-	if IsValid(VGUI_HMCD_TraitorTileMenu) then
-		VGUI_HMCD_TraitorTileMenu:Remove()
-	end
-end)
-
-net.Receive("HMCD(SetSubRole)", function(len, ply)
-	lply.SubRole = net.ReadString()
-end)
-
 net.Receive("HMCD(SetProfession)", function()
 	lply.Profession = net.ReadString()
 end)

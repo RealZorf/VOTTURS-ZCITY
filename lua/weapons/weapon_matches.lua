@@ -80,31 +80,6 @@ function SWEP:Think()
 	self:SetHolding(math.max(self:GetHolding() - 4,0))
 end
 
-if CLIENT then
-    hg_firematch = hg_firematch or {}
-    net.Receive("Mathces",function()
-        local ent = net.ReadEntity()
-        if not IsValid(ent) then return end
-        local eff = ent:CreateParticleEffect("Lighter_flame",1,{PATTACH_CUSTOMORIGIN,ent,ent:GetPos()})
-        table.insert(hg_firematch,eff)
-        eff:SetControlPoint(0, ent:GetPos()+ ent:GetForward() * 15)
-        eff:StartEmission()
-        timer.Simple(5,function()
-            if IsValid(eff) then
-                eff:StopEmission()
-            end
-        end)
-        timer.Simple(6.5,function()
-            if IsValid(eff) then
-                eff:StopEmissionAndDestroyImmediately()
-                table.RemoveByValue(hg_firematch,eff)
-            end
-        end)
-    end)
-else
-    util.AddNetworkString("Mathces")
-end
-
 function SWEP:PrimaryAttack()
     if self:Clip1() <= 0 then return end
 

@@ -12,27 +12,6 @@ ENT.Spawnable = false
 ENT.AdminOnly = true
 ENT.AutomaticFrameAdvance = true -- Must be set on client
 
-if SERVER then
-    hook.Add("PostCleanupMap", "fuckthoseladders", function()
-        --[[for i, ent in pairs(ents.FindByClass("func_useableladder")) do        
-            local ent2 = ents.Create("func_useableladder2")
-            
-            ent2:SetPos(ent:GetPos())
-            ent2:SetNWVector("p1", ent:GetInternalVariable("point0"))
-            ent2:SetNWVector("p2", ent:GetInternalVariable("point1"))
-            ent2:Spawn()
-
-            ent:Remove()
-        end--]]
-    end)
-
-    hook.Add("PlayerUse", "daFuqIsThisShit", function(ply, ent)
-        --if ent:GetClass() == "reserved_spot" then
-            --ply:SetMaxSpeed(99999999999999)
-        --end
-    end)
-end
-
 function ENT:Initialize()
     print(self:GetNWVector("p1"))
     print(self:GetNWVector("p2"), 2)

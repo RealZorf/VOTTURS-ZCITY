@@ -133,28 +133,10 @@ SWEP.availableAttachments = {
 }
 
 function SWEP:ModelCreated(model)
-	/*if SERVER then
-		if math.random(100) <= 5 then
-			net.Start("gdraco")
-			net.WriteEntity(self)
-			net.Broadcast()
-			self.WorldModel = "models/draco/w_gdraco.mdl"
-			self.ViewModel = "models/draco/w_gdraco.mdl"
-		end
-	end*/
 
 	model:SetBodyGroups("01")
 end
 
-if SERVER then
-	util.AddNetworkString("gdraco")
-else
-	net.Receive("gdraco", function(len)
-		local self = net.ReadEntity()
-		self.WorldModel = "models/draco/w_gdraco.mdl"
-		self.ViewModel = "models/draco/w_gdraco.mdl"
-	end)
-end
 SWEP.bigNoDrop = true
 SWEP.punchmul = 3
 SWEP.punchspeed = 1

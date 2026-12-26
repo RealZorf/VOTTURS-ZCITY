@@ -20,14 +20,6 @@ net.Receive("SWARM(Knockout)",function(len, plycaller)
 	SWARM:Knockout(net.ReadFloat(),net.ReadUInt(4))
 end)
 
-function SWARM:ApplyBleed(time)
-	SWARM_Bleed = (SWARM_Bleed or 0) + time
-	SWARM_NextBleed = CurTime()+SWARM_CV_BleedCD:GetFloat()
-end
-net.Receive("SWARM(ApplyBleed)",function(len, plycaller)
-	SWARM:ApplyBleed(net.ReadFloat())
-end)
-
 hook.Add("Think","SWARM",function()
 	if(SWARM_PsychEnd)then
 		_SWARM_IGNOREDSP = true
@@ -80,19 +72,3 @@ end)
 local SWARM_tex_flora = Material("vgui/swarm/flora")
 local SWARM_tex_blackout = Material("vgui/swarm/blackout")
 SWARM_Lerp_Perc = 0
-hook.Add("PostDrawHUD", "Swarm", function()
-	-- local perc = LocalPlayer():GetNWInt("SwarmPercent")
-	-- SWARM_Lerp_Perc = Lerp(FrameTime()*0.5,SWARM_Lerp_Perc,perc)
-	
-	-- if(SWARM_Lerp_Perc>1)then
-		-- surface.SetDrawColor(255,255,255,SWARM_Lerp_Perc)
-		-- surface.SetMaterial(SWARM_tex_flora)
-		-- surface.DrawTexturedRect(0,0,ScrW(),ScrH())
-
-		-- if(SWARM_Lerp_Perc>170)then
-			-- surface.SetDrawColor(255,255,255,math.min((SWARM_Lerp_Perc-170)/20,1)*255)
-			-- surface.SetMaterial(SWARM_tex_blackout)
-			-- surface.DrawTexturedRect(0,0,ScrW(),ScrH())			
-		-- end
-	-- end
-end )

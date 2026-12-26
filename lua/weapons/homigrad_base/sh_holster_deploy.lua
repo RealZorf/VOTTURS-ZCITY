@@ -43,21 +43,6 @@ function SWEP:Holster(wep)
 
 	if self.WorldModelFake then self:PlayAnim("idle", 1, not self.NoIdleLoop) end
 
-	do return true end --!!
-
-	self:AttachAnim()
-
-	local time = CurTime()
-	if self.holster and self.holster - CurTime() < 0 then self:Holster_End() end
-
-	wep = IsValid(wep) and wep or self:GetOwner():GetWeapon("weapon_hands_sh")
-	self:SetHolsterWep(wep)
-
-	self.holster = time + self.CooldownHolster / self.Ergonomics
-	self:SetHolster(self.holster)
-
-	--self.endedholster = true
-
 	return true
 end
 

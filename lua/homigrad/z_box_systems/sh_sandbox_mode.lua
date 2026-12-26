@@ -388,11 +388,6 @@ function HG_SANDBOX.GetWeaponCategory(class)
     return istable(data) and data.Category or nil
 end
 
-function HG_SANDBOX.GetVehicleCategory(class)
-    local data = getVehicleData(class)
-    return istable(data) and data.Category or nil
-end
-
 local function getVehicleData(class)
     local vehicleList = list.Get("Vehicles") or {}
     local vehicle = vehicleList[class]
@@ -984,19 +979,6 @@ if CLIENT then
         local secs = seconds % 60
 
         return string.format("%02i:%02i", minutes, secs)
-    end
-
-    local function normalizeLabel(value)
-        if not isstring(value) then
-            value = tostring(value or "")
-        end
-
-        local translated = language.GetPhrase(value)
-        if isstring(translated) and translated ~= "" then
-            value = translated
-        end
-
-        return normalizeText(value)
     end
 
     local function forEachNode(node, callback)

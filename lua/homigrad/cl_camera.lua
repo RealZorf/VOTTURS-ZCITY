@@ -370,9 +370,6 @@ function HGAddView(ply, origin, angles, velLen)
 	return origin, angles
 end
 
-hook.Add("ShouldDrawLocalPlayer","drawlocalplayeralways",function(ply)
-	--return true
-end)
 local materialsWheelDirve = {
 	["dirt"] = true, ["sand"] = true, ["grass"] = true
 }

@@ -263,11 +263,6 @@ function SWARM:Knockout(ply,time,aftertime)
 end
 
 function SWARM:ApplyBleed(ply,time,attacker)
-	if(ply:IsPlayer())then
-		net.Start("SWARM(Bleed)")
-			net.WriteFloat(time)
-		net.Send(ply)
-	end
 	ply.SWARM_BleedAttacker = attacker
 	ply.SWARM_Bleed = (ply.SWARM_Bleed or 0)+time
 	ply.SWARM_NextBleed = CurTime()+SWARM_CV_BleedCD:GetFloat()

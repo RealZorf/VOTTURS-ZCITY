@@ -68,12 +68,6 @@ function AS:SetPlayerData(ply, module, data)
 	self.PlayerData[steamId][module] = data
 end
 
-if SERVER then
-	util.AddNetworkString("AdminSystem_Sync")
-	util.AddNetworkString("AdminSystem_ModuleAction")
-	util.AddNetworkString("AdminSystem_Notification")
-end
-
 function AS:Notify(ply, message, notifyType)
 end
 
@@ -90,10 +84,3 @@ hook.Add("InitPostEntity", "AdminSystem_Init", function()
 		hook.Run("AdminSystem_Loaded")
 	end)
 end)
-
-if CLIENT then
-	net.Receive("AdminSystem_Notification", function()
-		net.ReadString()
-		net.ReadUInt(4)
-	end)
-end

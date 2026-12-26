@@ -513,13 +513,6 @@ if CLIENT then
 	end)
 	
 	
-	concommand.Add("hg_add_equipment", function(ply, cmd, args)
-		local att = args[1]
-		net.Start("hg_add_equipment")
-		net.WriteString(att)
-		net.SendToServer()
-	end)
-	
 	concommand.Add("hg_drop_equipment", function(ply, cmd, args)
 		local att = args[1]
 		net.Start("hg_drop_equipment")

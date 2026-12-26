@@ -800,9 +800,6 @@ local yellow = Color(255, 255, 0)
 local vecZero = Vector(0, 0, 0)
 local angZero = Angle(0, 0, 0)
 local lerpAmmoCheck = 0
-local function LerpColor(lerp, source, set)
-	return Lerp(lerp, source.r, set.r), Lerp(lerp, source.g, set.g), Lerp(lerp, source.b, set.b)
-end
 
 local col = Color(0, 0, 0)
 local col2 = Color(0, 0, 0)
@@ -834,13 +831,6 @@ function SWEP:DrawHUDAdd()
 end
 
 local blur = Material( "pp/blurscreen" )
-local function DrawBlurRect(x, y, w, h, dens, alpha)
-
-	local lightness = alpha and 80*math.Clamp(alpha,0,255)/255 or 50
-
-	draw.RoundedBox(0,x,y,w,h,Color(0,0,0,lightness))
-   	surface.SetDrawColor(0,0,0)
-end
 
 	--local clipsize = (self:GetMaxClip1() + (self.OpenBolt and 0 or 1))
 	--local owner = self:GetOwner()
@@ -1405,7 +1395,6 @@ function SWEP:CoreStep()
 	if self:IsClient() then self:Step_Spray(time, dtime) end
 	if self:IsClient() then self:Step_SprayVel(dtime) end
 	self.dtimethink = SysTime()
-	--self:ThinkAtt()
 	if self.ThinkAdd then self:ThinkAdd() end
 
 	--self:Animation()
@@ -1682,9 +1671,6 @@ SWEP.vecSuicideRifle = Vector(2,-19,-1)
 SWEP.angSuicideRifle = Angle(15,100,90)
 SWEP.vecSuicideRifle2 = Vector(14, -22, 0)
 SWEP.angSuicideRifle2 = Angle(14,118,90)
-local function isCrouching(ply)
-	return (hg.KeyDown(ply,IN_DUCK)) and ply:OnGround()
-end
 
 local angle_huy = Angle(0, 0, 0)
 
@@ -1694,10 +1680,6 @@ SWEP.pitch = 0
 
 SWEP.CloseAnimAddVec = Vector()
 SWEP.CloseAnimAddAng = Angle()
-
-local function isSprinting(ply)
-	return ply:IsSprinting() and ply:GetVelocity():LengthSqr() > 30000 and ply:OnGround()
-end
 
 local bashvpang1, bashvpang2, bashvpang3, bashvpang4 = Angle(-4, -2, 0), Angle(6, 4, 4), Angle(-3, 10, 0), Angle(2, -2, 0)
 

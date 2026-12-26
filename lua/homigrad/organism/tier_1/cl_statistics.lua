@@ -62,7 +62,6 @@ hook.Add("Player_Death","removeorg",function(ply)
 end)
 
 --organism_otherply = organism_otherply or {}
---net.Receive("organism_sendply", function() organism_otherply = net.ReadTable() end)
 local white = Color(255, 255, 255)
 local black = Color(0, 0, 0, 200)
 local list = {

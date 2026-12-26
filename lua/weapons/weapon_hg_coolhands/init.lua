@@ -390,19 +390,6 @@ function SWEP:ApplyForce()
 			hg.ShadowControl(self.CarryEnt, self.CarryBone, 0.1, angle_zero, 0, 0, target, 60, 40)
 		end]]
 
-		if ply:KeyDown(IN_USE) then
-			SetAng = SetAng or ply:EyeAngles()
-			local commands = ply:GetCurrentCommand()
-			local x, y = commands:GetMouseX(), commands:GetMouseY()
-			if IsValid(self.CarryEnt) and self.CarryEnt:IsRagdoll() then
-				rotate = Vector(0, -x, -y) / 6
-			else
-				rotate = Vector(0, -x, -y) / 4
-			end
-
-			--phys:AddAngleVelocity(rotate * phys:GetMass() / 10)
-		end
-
 		phys:ApplyForceCenter(Vector(0, 0, mul))
 		phys:AddAngleVelocity(-phys:GetAngleVelocity() / 10)
 	end

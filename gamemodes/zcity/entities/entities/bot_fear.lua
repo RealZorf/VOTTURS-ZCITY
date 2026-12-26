@@ -70,14 +70,6 @@ if SERVER then
     tr.collisiongroup = COLLISION_GROUP_WEAPON -- world and static stuff
     tr.filter = {false, false, false}
 
-    hook.Add("PostCleanupMap", "filterAdd", function()
-        --[[local filta = ents.FindByClass("prop_*")
-        local filta2 = ents.FindByClass("func_*")
-
-        table.Add(tr.filter, filta)
-        table.Add(tr.filter, filta2)--]]
-    end)
-
     function ENT:FindHidingSpot()
         if (self.NextTimeFind or 0) > CurTime() then return end
 

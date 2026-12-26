@@ -117,19 +117,9 @@ function SWEP:GetAttachmentInfo(whereabouts, attachment)
 	return attdata
 end
 
-function SWEP:ThinkAtt()
-end
-
 local colBlackTransparent = Color(0, 0, 0, 125)
 local angZero = Angle(0, 0, 0)
 local vecZero = Vector(0, 0, 0)
-function SWEP:ThinkAtt()
-	if true then return end
-	if SERVER then return end
-	local att = self:GetMuzzleAtt()
-	local owner = self:GetOwner()
-	if not self:IsLocal() then return end
-end
 
 
 local angZero = Angle(0, 0, 0)

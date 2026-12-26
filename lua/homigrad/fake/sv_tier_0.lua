@@ -1312,17 +1312,6 @@ hook.Add("PlayerEnteredVehicle","allowweapons",function(ply,veh,role)
 
 end)
 
-hook.Add("HG_OnWakeOtrub", "enterveh", function(ply)
-	--if Glide and IsValid(ply.glideveh) then
-	--	Glide.ActivateInput(ply, ply.glideveh, ply.seat)
-	--	
-	--end
-	--if IsValid(ply.wasveh) then
-	--	ply:EnterVehicle(ply.wasveh)
-	--	ply.wasveh = nil
-	--end
-end)
-
 hook.Add("HG_OnOtrub", "leaveveh", function(ply)
 	if ply:InVehicle() then
 		local veh = ply:GetVehicle()
@@ -1655,20 +1644,6 @@ hook.Add("Move","PushAwayRagdolls",function(ply, mv)
 end)]]
 
 local mRandom = math.random
-local function PushManagedRagdollAway(rag, awayDir, speed)
-	if not IsValid(rag) then return end
-	if awayDir:LengthSqr() <= 0.0001 then return end
-
-	awayDir:Normalize()
-
-	local physCount = rag.ZCPhysicsObjectCount or rag:GetPhysicsObjectCount()
-	for i = 0, physCount - 1 do
-		local phys = rag:GetPhysicsObjectNum(i)
-		if IsValid(phys) then
-			phys:AddVelocity(awayDir * speed)
-		end
-	end
-end
 
 hook.Add("Ragdoll Collide", "FallSounds", function(rag, data)
 	if not IsValid(rag) then return end

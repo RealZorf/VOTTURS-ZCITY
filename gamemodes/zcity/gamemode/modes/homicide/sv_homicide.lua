@@ -346,10 +346,7 @@ MODE.TraitorActions = {
 
 SetGlobalBool("RolesPlus_Enable", true)
 
-util.AddNetworkString("HMCDPoliceRole")
 util.AddNetworkString("HMCD(StartPlayersRoleSelection)")
-util.AddNetworkString("HMCD(EndPlayersRoleSelection)")
-util.AddNetworkString("HMCD(SetSubRole)")
 util.AddNetworkString("HMCD(SyncTraitorRolePreferences)")
 util.AddNetworkString("HMCD(SyncTraitorGear)")
 util.AddNetworkString("HMCD(SetProfession)")
@@ -866,37 +863,6 @@ local function HMCDGetProfessionMaxPlayers(profession_id, round_type)
 	if(profession_info and profession_info.MaxPlayers)then
 		return profession_info.MaxPlayers
 	end
-end
-
-local function HMCDCountProfessionAssignments(profession_id, field_name, exclude_ply)
-	local profession_count = 0
-
-	for _, current_ply in player.Iterator() do
-		if(current_ply != exclude_ply and MODE.NormalizeProfessionId(current_ply[field_name]) == profession_id)then
-			profession_count = profession_count + 1
-		end
-	end
-
-	return profession_count
-end
-
-local function HMCDValidateProfessionCapacity(target_ply, profession_id, round_type)
-	local max_players = HMCDGetProfessionMaxPlayers(profession_id, round_type)
-
-	if(!max_players)then
-		return true
-	end
-
-	local counting_field = HMCDCanApplyProfessionNow(target_ply) and "Profession" or "HMCDPreferredProfession"
-	local current_count = HMCDCountProfessionAssignments(profession_id, counting_field, target_ply)
-
-	if(current_count >= max_players)then
-		local profession_name = (MODE.Professions[profession_id] and MODE.Professions[profession_id].Name) or profession_id
-
-		return false, "The innocent class '" .. profession_name .. "' is limited to " .. max_players .. " players."
-	end
-
-	return true
 end
 
 local function HMCDParseCommandArguments(text)
@@ -2215,8 +2181,7 @@ end)
 -- ...
 
 function MODE.ShouldStartRoleRound()
-	do return false end
-	return MODE.RoleChooseRoundTypes[MODE.Type] and GetGlobalBool("RolesPlus_Enable", false)
+	return false
 end
 --
 

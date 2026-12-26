@@ -788,7 +788,6 @@ end
 hg.TourniquetGuys = hg.TourniquetGuys or {}
 
 if SERVER then
-	util.AddNetworkString("send_tourniquets")
 	local tourniqet_bones = {
 		["ValveBiped.Bip01_L_UpperArm"] = {
 			["ValveBiped.Bip01_L_Forearm"] = true,

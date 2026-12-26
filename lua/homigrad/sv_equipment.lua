@@ -1,4 +1,3 @@
-util.AddNetworkString("hg_add_equipment")
 util.AddNetworkString("hg_drop_equipment")
 
 function hg.SetArmorRestrictions(ply, restrictions)

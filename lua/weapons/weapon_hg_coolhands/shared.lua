@@ -1,7 +1,4 @@
 SWEP.Base = "weapon_tpik_base"
-local function RagdollOwner(ent)
-	return hg.RagdollOwner(ent)
-end
 SWEP.Spawnable = true
 SWEP.AdminOnly = false
 SWEP.HoldType = "normal"

@@ -1,6 +1,5 @@
 if(SERVER)then
 	AddCSLuaFile()
-	util.AddNetworkString("hmcd_splodetype")
 elseif(CLIENT)then
 	SWEP.DrawAmmo = false
 	SWEP.DrawCrosshair = false
@@ -20,18 +19,6 @@ elseif(CLIENT)then
 		self:DrawModel()
 	end
 	
-	local function drawTextShadow(t,f,x,y,c,px,py)
-		color_black.a = c.a
-		draw.SimpleText(t,f,x + 1,y + 1,color_black,px,py)
-		draw.SimpleText(t,f,x,y,c,px,py)
-		color_black.a = 255
-	end
-	
-	net.Receive("hmcd_splodetype",function()
-		local Ent=net.ReadEntity()
-		Ent.SplodeType=net.ReadInt(32)
-	end)
-
 	function SWEP:DrawHUD()
 		--
 	end
@@ -88,23 +75,6 @@ SWEP.KABOOM = false
 SWEP.SoundFar = {"iedins/ied_detonate_dist_01.wav","ied/ied_detonate_dist_02.wav","ied/ied_detonate_dist_03.wav"}
 SWEP.Sound = {"ied/ied_detonate_01.wav", "ied/ied_detonate_02.wav", "ied/ied_detonate_03.wav"}
 SWEP.SoundWater = "iedins/water/ied_water_detonate_01.wav"
-
--- Explosion disorientation function
-function hg.ExplosionDisorientation(enta, tinnitus, disorientation)
-	enta.organism.owner:AddTinnitus(tinnitus)
-	enta.organism.disorientation = enta.organism.disorientation + (disorientation)
-
-	net.Start("organism_send")
-	local tbl = {}
-	tbl.disorientation = enta.organism.disorientation
-	tbl.owner = enta.organism.owner
-	net.WriteTable(tbl)
-	net.WriteBool(true)
-	net.WriteBool(false)
-	net.WriteBool(false)
-	net.WriteBool(true)
-	net.Send(enta.organism.owner)
-end
 
 -- Modern explosion function for bomb vest
 local function ExplodeBombVest(self, ent)

@@ -75,21 +75,6 @@ local addmat_r = Material("CA/add_r")
 local addmat_g = Material("CA/add_g")
 local addmat_b = Material("CA/add_b")
 local vgbm = Material("vgui/black")
-local function DrawCA(rx, gx, bx, ry, gy, by, mater)
-	render.UpdateScreenEffectTexture()
-	addmat_r:SetTexture("$basetexture", mater)
-	addmat_g:SetTexture("$basetexture", mater)
-	addmat_b:SetTexture("$basetexture", mater)
-	local w, h = ScrW(), ScrH()
-	render.SetMaterial(vgbm)
-	render.DrawScreenQuad()
-	render.SetMaterial(addmat_r)
-	render.DrawScreenQuadEx(-rx / 2, -ry / 2, w + rx, h + ry)
-	render.SetMaterial(addmat_g)
-	render.DrawScreenQuadEx(-gx / 2, -gy / 2, w + gx, h + gy)
-	render.SetMaterial(addmat_b)
-	render.DrawScreenQuadEx(-bx / 2, -by / 2, w + bx, h + by)
-end
 
 lodset = false
 
@@ -276,13 +261,6 @@ end
 
 --
 local vecZero = Vector(0, 0, 0)
-local function WorldToScreen(vWorldPos, vPos, vScale, aRot, verticalScale)
-	local vWorldPos = vWorldPos - vPos
-	vWorldPos:Rotate(Angle(0, -aRot.y, 0))
-	vWorldPos:Rotate(Angle(-aRot.p, 0, 0))
-	vWorldPos:Rotate(Angle(0, 0, -aRot.r))
-	return vWorldPos.x / vScale, (-vWorldPos.y) / (vScale * verticalScale)
-end
 
 SWEP.size = 0.0007
 SWEP.holo_pos = Vector(-0.82, 3.48, 25)
@@ -471,85 +449,5 @@ hook.Add("PostDrawTranslucentRenderables","stencil-test-holo2",function()
 		render.SetStencilEnable( false )
 
 	end
-
-end)
-
-hook.Add("RenderScreenspaceEffects","stencil-test-holo2",function()
-	--[[local ply = not LocalPlayer():Alive() and LocalPlayer():GetNWEntity("spect",LocalPlayer()) or LocalPlayer()
-	local self = ply.GetActiveWeapon and ply:GetActiveWeapon() or nil
-	if not IsValid(self) or not self.GetWeaponEntity or not IsValid(self:GetWeaponEntity()) then return end
-
-	local att = self:GetMuzzleAtt(nil,true,false)
-	local models = self.holomodels
-	if not models then return end
-	local view = render.GetViewSetup()
-	local eyePos = view.origin
-	local hitPos = eyePos + att.Ang:Forward() * 2624
-
-	if models then
-		render.SetStencilWriteMask( 0xFF )
-		render.SetStencilTestMask( 0xFF )
-		render.SetStencilReferenceValue( 0 )
-		render.SetStencilCompareFunction( STENCIL_ALWAYS )
-		render.SetStencilPassOperation( STENCIL_KEEP )
-		render.SetStencilFailOperation( STENCIL_KEEP )
-		render.SetStencilZFailOperation( STENCIL_KEEP )
-		render.ClearStencil()
-		
-		-- Enable stencils
-		render.SetStencilEnable( true )
-		-- Set everything up everything draws to the stencil buffer instead of the screen
-		render.SetStencilReferenceValue( 1 )
-		render.SetStencilCompareFunction( STENCIL_NOTEQUAL )
-		render.SetStencilPassOperation( STENCIL_REPLACE )
-		
-		for model in pairs(models) do
-			if not IsValid(model) then continue end
-			model:DrawModel()
-		end
-
-		render.SetStencilCompareFunction( STENCIL_EQUAL )
-
-		render.SetStencilEnable( false )
-
-	end--]]
-
-end)
-
-hook.Add("PostDrawOpaqueRenderables","stencil-test-holo",function()
-	--wtf teplak??!???
-	if true then return end
-	render.SetStencilWriteMask( 0xFF )
-	render.SetStencilTestMask( 0xFF )
-	render.SetStencilReferenceValue( 0 )
-	render.SetStencilCompareFunction( STENCIL_ALWAYS )
-	render.SetStencilPassOperation( STENCIL_KEEP )
-	render.SetStencilFailOperation( STENCIL_KEEP )
-	render.SetStencilZFailOperation( STENCIL_KEEP )
-	render.ClearStencil()
-
-	-- Enable stencils
-	render.SetStencilEnable( true )
-	-- Set the reference value to 1. This is what the compare function tests against
-	render.SetStencilReferenceValue( 1 )
-	-- Always draw everything
-	render.SetStencilCompareFunction( STENCIL_ALWAYS )
-	
-	render.SetStencilZFailOperation( STENCIL_KEEP )
-	render.SetStencilPassOperation( STENCIL_REPLACE )
-
-	-- Draw our entities. They will draw as normal
-	for _, ent in player.Iterator() do
-		ent:DrawModel()
-	end
-	
-	-- Now, only draw things that have their pixels set to 1. This is the hidden parts of the stencil tests.
-	render.SetStencilCompareFunction( STENCIL_EQUAL )
-	-- Flush the screen. This will draw teal over all hidden sections of the stencil tests
-	
-	render.ClearBuffersObeyStencil( 0, 148, 133, 255, false )
-
-	-- Let everything render normally again
-	render.SetStencilEnable( false )
 
 end)

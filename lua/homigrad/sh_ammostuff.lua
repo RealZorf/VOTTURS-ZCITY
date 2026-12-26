@@ -1,70 +1,3 @@
---\\Silk
-HGAmmo_MaxKeyBits = 13
-
-if(SERVER)then
-	util.AddNetworkString("HGAmmo(TranslateSilkToEntity)")
-else
-	HGAmmo_PhysSilkTranslationExpectedEntitiesTable = HGAmmo_PhysSilkTranslationExpectedEntitiesTable or {}
-	HGAmmo_PhysSilkTranslationTable = HGAmmo_PhysSilkTranslationTable or {}
-	
-	local function translate_silk_to_ent(ent, bullet_key)
-		local translation_info = HGAmmo_PhysSilkTranslationTable[bullet_key]
-		
-		if(translation_info)then
-			if(ent.Silks)then
-				for key, silk in pairs(ent.Silks) do
-					silk:Die()
-				end
-			end
-		
-			for key, silk in pairs(translation_info.Silks) do
-				silk.Entity = ent
-			end
-		
-			ent.Silks = translation_info.Silks
-			HGAmmo_PhysSilkTranslationTable[bullet_key] = nil
-		end
-	end
-	
-	hook.Add("Think", "HGAmmo_PhysSilkTranslationTable", function()
-		for bullet_key, translation_info in pairs(HGAmmo_PhysSilkTranslationTable) do
-			if(translation_info.DeathTime <= CurTime())then
-				for key, silk in pairs(translation_info.Silks) do
-					silk:Die()
-				end
-				
-				HGAmmo_PhysSilkTranslationTable[bullet_key] = nil
-			end
-		end
-	end)
-	
-	hook.Add("NotifyShouldTransmit", "HGAmmo_PhysSilkTranslationTable", function(ent, state)
-		if(state == true)then
-			local ent_id = ent:EntIndex()
-			
-			if(HGAmmo_PhysSilkTranslationExpectedEntitiesTable[ent_id])then
-				translate_silk_to_ent(ent, HGAmmo_PhysSilkTranslationExpectedEntitiesTable[ent_id])
-				
-				HGAmmo_PhysSilkTranslationExpectedEntitiesTable[ent_id] = nil
-			end
-		end
-	end)
-	
-	net.Receive("HGAmmo(TranslateSilkToEntity)", function(len, ply)
-		-- Entity(1):ChatPrint(12312)
-		local bullet_key = net.ReadUInt(hg.PhysBullet.MaxKeyBits)
-		local ent_id = net.ReadUInt(HGAmmo_MaxKeyBits)
-		local ent = Entity(ent_id)
-		
-		if(IsValid(ent))then
-			translate_silk_to_ent(ent, bullet_key)
-		else
-			HGAmmo_PhysSilkTranslationExpectedEntitiesTable[ent_id] = bullet_key
-		end
-	end)
-end
---//
-
 --\\Common Function Overrides
 local function scrape_blood(self, trace, len, len_before)
 	if(SERVER)then
@@ -109,53 +42,6 @@ local function postpenetration_blood(self, new_vel_normal, len, ricochet, ang_di
 	scrape_blood(self, trace, len, len_before)
 end
 
-local function draw_silk(self)
-	if(IsValid(self.Draw_Model))then
-		--
-	else
-		local model_ent = ClientsideModel(self.FunctionInfo.Model)
-		self.Draw_Model = model_ent
-	end
-	
-	local model_ent = self.Draw_Model
-	local vel_ang = self.Vel:Angle()
-	
-	model_ent:SetPos(self.Pos)
-	model_ent:SetAngles(vel_ang)
-	
-	--if(hg.PhysSilk)then
-	--	if(!self.DesiredSilks)then
-	--		self.DesiredSilks = self.FunctionInfo.DesiredSilks
-	--	end
-	--	
-	--	self.Silks = self.Silks or {}	--; TODO, Network translation to entity
---
-	--	for silk_desired_key, silk_desired in ipairs(self.DesiredSilks) do
-	--		local desired_pos, _ = LocalToWorld(silk_desired.EntityOffset, angle_zero, self.Pos, vel_ang)
-	--		
-	--		if(IsValid(self.Silks[silk_desired_key]))then
-	--			self.Silks[silk_desired_key].Pos = desired_pos
-	--		else
-	--			local silk = table.Copy(silk_desired)	--; WARNING POINTERS
-	--			silk.Pos = desired_pos
-	--			self.Silks[silk_desired_key] = hg.PhysSilk.CreateSilk(silk, true)
-	--		end
-	--	end
-	--end
-	-- if(self.PathPoints)then
-		-- local color = self.TracerSetings.TracerColor or color_white
-		
-		-- render.SetColorMaterial()
-		-- render.StartBeam(math.min(#self.PathPoints, self.TracerSetings.MaxPathPoints))
-		
-		-- for i = math.max(#self.PathPoints - self.TracerSetings.MaxPathPoints, 1), #self.PathPoints do
-			-- render.AddBeam(self.PathPoints[i], self.TracerSetings.TracerWidth or 0.4, 1, color)
-		-- end
-		
-		-- render.EndBeam()
-	-- end
-end
-
 local function onstopped_silk(self, last_unsure_penetration_pos, reason, trace)
 	if(SERVER)then
 		if(!trace or !trace.HitSky)then
@@ -186,31 +72,6 @@ local function arrow_hit(self, last_unsure_penetration_pos, reason, trace)
 			if(trace)then
 				projectile:Hit(trace.Entity, trace.HitPos + normal * -4, trace.PhysicsBone, normal)
 			end
-		end
-	end
-end
-
-local function preremove_silk(self)
-	if(IsValid(self.Draw_Model))then
-		self.Draw_Model:Remove()
-	end
-	
-	if(CLIENT and self.Silks)then
-		HGAmmo_PhysSilkTranslationTable[self.Key] = {	--; СЕЛФ КЕУ МОЖЕТ БЫТЬ ОДИН И ТОТ ЖЕ У 2 ПУЛЬ ЕСЛИ ПРОШЛАЯ УСПЕЛА УДАЛИТЬСЯ
-			Silks = self.Silks,
-			DeathTime = CurTime() + 1,
-		}
-	end
-end
-
-local function postremove_silk(self)
-	if(SERVER)then
-		if(IsValid(self.SpawnedEntity))then
-			net.Start("HGAmmo(TranslateSilkToEntity)")
-				net.WriteUInt(self.Key, hg.PhysBullet.MaxKeyBits)
-				net.WriteUInt(self.SpawnedEntity:EntIndex(), HGAmmo_MaxKeyBits)
-			net.SendPVS(self.SpawnedEntity:GetPos())
-			-- net.Broadcast()	--; PLUG
 		end
 	end
 end

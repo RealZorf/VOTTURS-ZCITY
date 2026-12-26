@@ -324,10 +324,6 @@ local function isMoving(ply)
 	return ply:GetVelocity():LengthSqr() > 30*30 and ply:OnGround()
 end
 
-local function isCrouching(ply)
-	return (hg.KeyDown(ply,IN_DUCK) or ply:Crouching()) and ply:OnGround()
-end
-
 local ang1 = Angle(0, -10, -20)
 local ang2 = Angle(-30,-20,10)
 local ang3 = Angle(0, 20, 0)
