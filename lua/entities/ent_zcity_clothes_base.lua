@@ -262,11 +262,9 @@ end
         local model = self.renderModel
 
         local mdl = hg.GetModelFileName(entDrawOn:GetModel())
-        if model.shapeName != mdl and model:GetBoneCount() > 0 then
-            model.shapeName = mdl
-            model.shapeFlex = model:GetFlexIDByName(mdl)
+        if mdl and model:GetFlexIDByName(mdl) then
+            model:SetFlexWeight(model:GetFlexIDByName(mdl),1)
         end
-        if model.shapeFlex then model:SetFlexWeight(model.shapeFlex, 1) end
 
         if model:GetParent() != entDrawOn then model:SetParent(entDrawOn) end
 

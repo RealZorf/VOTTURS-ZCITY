@@ -316,21 +316,17 @@ function DrawAccesories(ply, ent, accessories,accessData, islply, force, setup)
 	local model = ply.modelAccess[accessories]
 
 	-- some accessories have a builtin shape for every standard head
-	local entModel = ent:GetModel()
-	local fit = hg.Appearance.AccessoryFit[entModel] or {}
-	if (model.shapeModel != entModel or model.shapeFem != fem) and model:GetBoneCount() > 0 then
-		local flex = model:GetFlexIDByName(fit.shape or string.StripExtension(string.GetFileFromFilename(entModel)))
-		if model.shapeFlex and model.shapeFlex != flex then model:SetFlexWeight(model.shapeFlex, 0) end
-		model.shapeModel, model.shapeFem, model.shapeFlex = entModel, fem, flex
-		model.shaped = model:GetFlexIDByName(fem and "female_01" or "male_01") != nil
-	end
-	if model.shapeFlex then model:SetFlexWeight(model.shapeFlex, 1) end
+	local fit = hg.Appearance.AccessoryFit[ent:GetModel()] or {}
+	local flex = model:GetFlexIDByName(fit.shape or string.StripExtension(string.GetFileFromFilename(ent:GetModel())))
+	if model.shapeFlex and model.shapeFlex != flex then model:SetFlexWeight(model.shapeFlex, 0) end
+	model.shapeFlex = flex
+	if flex then model:SetFlexWeight(flex, 1) end
 
 	if accessData.bone != "ValveBiped.Bip01_Head1" then
 		fit = nil
 	else
 		local kind = accessData.fit or accessData.placement == "face" and "glasses" or "head"
-		if model.shaped then kind = "shaped_" .. kind end
+		if model:GetFlexIDByName(fem and "female_01" or "male_01") then kind = "shaped_" .. kind end
 		fit = fit[accessData.model] or fit[kind]
 	end
 

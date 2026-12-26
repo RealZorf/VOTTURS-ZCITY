@@ -39,21 +39,14 @@ if SERVER then
 end
 
 if CLIENT then
-	local flexIDs = {} -- {[model] = {[flex name] = id}}, searching them by name every frame is slow
-
 	local function applyFace(ply, ent)
 		if not IsValid(ent) or not ent.GetFlexIDByName then return end
 
-		local model = ent:GetModel()
-		local ids = flexIDs[model]
-		if not ids then
-			ids = {}
-			for flexName in pairs(allFlexes) do ids[flexName] = ent:GetFlexIDByName(flexName) end
-			if ent:GetBoneCount() > 0 then flexIDs[model] = ids end -- not while the model is still loading
-		end
-
 		local face = expressions[ply:GetNetVar("Face", "")]
-		for flexName, id in pairs(ids) do
+		for flexName in pairs(allFlexes) do
+			local id = ent:GetFlexIDByName(flexName)
+			if not id then continue end
+
 			local target = face and face[flexName]
 			if target then
 				if mouthFlex[flexName] then
