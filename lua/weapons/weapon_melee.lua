@@ -1053,6 +1053,7 @@ function SWEP:Attack(owner, ent, vellen, attacktype, inattackLength)
         tr.maxs = Vector(size, size, size)
 
         trace = util.TraceLine(tr)
+        if SERVER then trace = hg.TraceScaledRagdolls(trace, tr.start, tr.endpos, MASK_SOLID, tr.filter, owner) end
 
         --if SERVER then
         --    local vec = trace.Normal * math.min(self.DamagePrimary * 0.5, 20)

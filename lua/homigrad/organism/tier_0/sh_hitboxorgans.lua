@@ -23,6 +23,7 @@ function hg.organism.ShootMatrix(ent, organs, ragdollShot)
 	local sphereChunk = 0
 	local obbCenter = ent:GetPos() --what kind of bullshit is this))0
 	obbCenter:Add(ent:OBBCenter())
+	local scale = ent:GetModelScale()
 	for i = 0, ent:GetHitBoxCount(0) - 1 do
 		local bone = ent:GetHitBoxBone(i, 0)
 		if not isnumber(bone) or bone < 0 then continue end
@@ -30,6 +31,7 @@ function hg.organism.ShootMatrix(ent, organs, ragdollShot)
 		matrix = ent:GetBoneMatrix(bone)
 		if not matrix then continue end
 		mins, maxs = ent:GetHitBoxBounds(i, 0)
+		mins, maxs = mins * scale, maxs * scale
 		pos = matrix:GetTranslation()
 		ang = matrix:GetAngles()
 		local center, disOfCenter = getTransform(pos, ang, mins, maxs, obbCenter, ragdollShot)
@@ -54,9 +56,9 @@ function hg.organism.ShootMatrix(ent, organs, ragdollShot)
 					continue
 				end
 			end
-			mins = -organ[5]
+			mins = organ[5] * -scale
 			maxs = -mins
-			local worldPos, worldAng = LocalToWorld(organ[3], organ[4], pos, ang)
+			local worldPos, worldAng = LocalToWorld(organ[3] * scale, organ[4], pos, ang)
 			local center, disOfCenter
 			if ragdollShot then
 				center = worldPos

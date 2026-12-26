@@ -759,6 +759,8 @@ function ENTITY:FireLuaBullets(tInfo)
 				})
 			end
 
+			if SERVER then tr = hg.TraceScaledRagdolls(tr, vNewSrc, vEnd, iMask, Filter, owner) end
+
 			local data = {}
 			data.Trace = tr
 			data.AmmoType = tInfo.AmmoType
