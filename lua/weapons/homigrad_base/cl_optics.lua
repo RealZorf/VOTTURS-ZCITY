@@ -115,10 +115,6 @@ function SWEP:DoRT()
 		--cam.End3D()
 	end
 
-	local firstPerson = lply == GetViewEntity()
-
-	local localhuy = pos - view.origin
-	local anghuy = localhuy:Angle()
 	local dist = pos:Distance(view.origin)
 	--ang[3] = ang[3] - 90--lply:EyeAngles()[3] + self.AdditionalAng[3]
 	--ang[3] = ang--lply:EyeAngles()[3] --+ self.AdditionalAng[3]
@@ -188,15 +184,6 @@ function SWEP:DoRT()
 			end
 		cam.End3D()
 		
-		local cocking = self:GetNetVar("shootgunReload", 0) > CurTime()
-		
-		if cocking then
-			local val = (CurTime() - self:GetNetVar("shootgunReload", 0)) * 1024
-			--x = x + val
-			--diffa[1] = diffa[1] - val
-			--y = y - 0
-		end
-
 		local distMul = math.min(15, 1.2 * 2.5 * (15 / self.ZoomFOV))
 		
 		local dist = math.sqrt(((x - scrw / 2) * distMul)^2 + ((y - scrh / 2) * distMul)^2)

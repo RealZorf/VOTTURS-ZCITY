@@ -425,7 +425,6 @@ if CLIENT then
     local armor_txt, hp_txt, pulse_txt, stamina_txt, ammo_txt = 0,0,0,0,0
     local bloodlerp, ammolerp = 0,0
     local blood_old, old_hp_txt, old_ar_txt, old_ammo_txt = 5000,0,0,0
-    local pos_sight = Vector(ScrW(),ScrH(),0)
     local bg_color = Color(0,0,0,150)
 
     surface.CreateFont("CMBFontDefault",{
@@ -724,17 +723,14 @@ if SERVER then
 
     hook.Add("HGReloading","Combine_reloadalert",function(wep)
         local ply = wep:GetOwner()
-        if not IsValid(ply) then return end
-        local nearPlayers = ents.FindInSphere(ply:GetPos(),300)
-        for _,mate in ipairs(nearPlayers) do
+        if not IsValid(ply) or ply.PlayerClassName ~= "Combine" or not ply:Alive() or ply.organism.otrub or wep.ShellEject == "ShotgunShellEject" then return end
+        for _,mate in ipairs(ents.FindInSphere(ply:GetPos(),300)) do
             if mate:IsPlayer() and mate ~= ply and mate:Alive() and mate.PlayerClassName == "Combine" then
-                if ply:Alive() and not ply.organism.otrub and ply.PlayerClassName == "Combine" and wep.ShellEject ~= "ShotgunShellEject" then
-                    local phrase = (math.random(1,2) == 2) and "npc/combine_soldier/vo/coverme.wav" or "npc/combine_soldier/vo/coverhurt.wav"
-                    ply:EmitSound(phrase,75,ply.VoicePitch)
-                    ply.phrCld = CurTime() + (SoundDuration(phrase) or 0)
-                    ply.lastPhr = phrase
-                    return
-                end
+                local phrase = (math.random(1,2) == 2) and "npc/combine_soldier/vo/coverme.wav" or "npc/combine_soldier/vo/coverhurt.wav"
+                ply:EmitSound(phrase,75,ply.VoicePitch)
+                ply.phrCld = CurTime() + (SoundDuration(phrase) or 0)
+                ply.lastPhr = phrase
+                return
             end
         end
     end)

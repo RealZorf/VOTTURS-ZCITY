@@ -122,7 +122,6 @@ function SWEP:PrimarySpread()
 		end
 
 		local prank3 = math.Rand(-self.Primary.Force2,self.Primary.Force2) / (self.Primary.Force2 != 0 and self.Primary.Force2 or 1) * 2
-		local angleprikol = Angle(0,0,prank3)
 
 		--ViewPunch2(angleprikol)
 

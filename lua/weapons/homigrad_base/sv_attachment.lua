@@ -121,7 +121,6 @@ function hg.AddAttachmentForce(ply,wep,att)
 	end
 
 	if not wep.attachments[placement].noblock then
-		local restrictAtt = hg.attachments[placement][att].restrictatt
 		
 		for i,att in pairs(wep.attachments) do
 			if not att or not istable(att) or table.IsEmpty(att) or att[1] == "empty" then continue end

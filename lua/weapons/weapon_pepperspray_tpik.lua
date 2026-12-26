@@ -90,7 +90,6 @@ function SWEP:PrimaryAttack()
                 endpos = owner:GetShootPos() + owner:GetAimVector() * sprayRange:GetFloat(),
                 filter = owner
             })
-            local dist = tr.StartPos:Distance(tr.HitPos)
             if tr.Hit then
                 local ent = tr.Entity
                 local org = ent.organism or (ent:IsPlayer() and IsValid(ent.FakeRagdoll) and ent.FakeRagdoll.organism)
@@ -132,9 +131,15 @@ if CLIENT then
     local offY = CreateClientConVar("pepperspray_offset_y", "3", true, false, "Spray offset Right")
     local offZ = CreateClientConVar("pepperspray_offset_z", "-6", true, false, "Spray offset Up")
     local sndDelay = CreateClientConVar("pepperspray_sound_delay", "0.04", true, false, "Delay between spray sound loops")
+    local sprays, nextRefresh = {}, 0
     hook.Add("Think", "PepperSprayParticles", function()
-        for _, swep in ipairs(ents.FindByClass("weapon_pepperspray_tpik")) do
-            if swep:GetNWBool("IsSpraying", false) then
+        if nextRefresh <= CurTime() then
+            sprays = ents.FindByClass("weapon_pepperspray_tpik")
+            nextRefresh = CurTime() + 0.5
+        end
+
+        for _, swep in ipairs(sprays) do
+            if IsValid(swep) and swep:GetNWBool("IsSpraying", false) then
                 local owner = swep:GetOwner()
                 if not IsValid(owner) then continue end
                 if not emitter then 

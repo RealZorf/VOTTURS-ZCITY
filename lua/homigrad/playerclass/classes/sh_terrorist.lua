@@ -39,7 +39,6 @@ function CLASS.Guilt(self, victim)
 end
 
 hook.Add("HG_PlayerFootstep", "terrorist_footsteps", function(ply, pos, foot, sound, volume, rf)
-	local chr = hg.GetCurrentCharacter(ply)
 	if ply:Alive() and ply.PlayerClassName == "terrorist" then
 		local ent = hg.GetCurrentCharacter(ply)
 

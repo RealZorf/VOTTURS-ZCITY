@@ -121,7 +121,6 @@ function SWEP:Shoot(override)
 		primary.Automatic = false
 		return false
 	end
-	local gun = self:GetWeaponEntity()
 	
 	local tr,pos,ang = self:GetTrace(true)
 
@@ -191,7 +190,6 @@ function SWEP:Shoot(override)
 
             ent:EmitSound("tazer.wav")
             local ragdoll = (IsValid(ply) and ply:Alive()) and ply.FakeRagdoll or ent
-            local tasered =  CurTime() + time
 			local cons1, cons2
 			timer.Simple(0.1,function()
 				for i = 0, 1 do
@@ -246,8 +244,6 @@ function SWEP:Shoot(override)
 					local pelvis = ragdoll:GetPhysicsObjectNum(ragdoll:TranslateBoneToPhysBone(ragdoll:LookupBone("ValveBiped.Bip01_Pelvis")))
 					local spine2 = ragdoll:GetPhysicsObjectNum(ragdoll:TranslateBoneToPhysBone(ragdoll:LookupBone("ValveBiped.Bip01_Spine2")))
 					local spine = ragdoll:GetPhysicsObjectNum(ragdoll:TranslateBoneToPhysBone(ragdoll:LookupBone("ValveBiped.Bip01_Spine1")))
-
-					local pelvispos = pelvis:GetPos() - pelvis:GetAngles():Right() * -100
 
 					local ang = spine2:GetAngles()
 					ang:Add(AngleRand(-5, 5))

@@ -93,7 +93,6 @@ local caninjectbone = {
 function SWEP:CanInject(ent,bone) 
 
     local matrix = ent:GetBoneMatrix(ent:TranslatePhysBoneToBone(bone))
-    local pos = matrix:GetTranslation()
 
     local TrueVec = ( self:GetOwner():GetPos() - ent:GetPos() ):GetNormalized()
 	local LookVec = ent:GetAngles():Forward() * 1

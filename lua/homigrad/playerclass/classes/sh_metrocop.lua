@@ -252,7 +252,6 @@ if CLIENT then
     hook.Add("PostDrawHUD","Metrocop_helmet",function()
         local lply = LocalPlayer()
         if lply:Alive() and lply.PlayerClassName == "Metrocop" then
-            local role = lply:GetNWString("PlayerRole")
 
             surface.SetDrawColor(150,190,190,255)
 

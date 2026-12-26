@@ -348,7 +348,6 @@ players : 1 humans, 0 bots (20 max)
 			if not isVisible then return end
 
 			local dist = pos:Distance(eyePos)
-			local shooterdist = tr.StartPos:Distance(eyePos)
 			local mr = math.random(9)
 
 			if not IsLookingAt(self:GetOwner(),eyePos) then return end
@@ -568,7 +567,6 @@ players : 1 humans, 0 bots (20 max)
 		end
 		eyeAngles[1] = 0
 
-		local forwardMoving = math.max(vel:GetNormalized():Dot(eyeAngles:Forward()), 0.6)
 		local brainadjust = org.brain > 0.05 and math.Clamp(((org.brain - 0.05) * math.sin(CurTime()) * 20), -2, 2) or 0
 		local stunmul = math.max((1 - math.max(LocalPlayer():GetLocalVar("stun", CurTime()) - CurTime(), 0) / 3), 0)
 		if lply:KeyDown(IN_SPEED) and lply:KeyDown(IN_WALK) and vel:LengthSqr() >= 10000 and IsValid(self) and self:GetClass() == "weapon_hands_sh" then

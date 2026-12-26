@@ -1225,7 +1225,6 @@ function SWEP:SecondaryAttack()
         if g(w) then w:GetPhysicsObject():EnableMotion(true) end
         local B = w:GetPhysicsObject():GetMass()
         local C = self:GetPullForce() / (y * 0.002)
-        local D = self.HL2PullForceRagdoll / (y * 0.001)
         if not styleCvar then if B >= (self:GetMaxMass() + 1) and w:GetClass() ~= "prop_combine_ball" then return end end
         if y < x then
             A(w)

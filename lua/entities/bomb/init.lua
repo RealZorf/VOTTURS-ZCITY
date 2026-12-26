@@ -51,7 +51,6 @@ net.Receive("bomb_enter",function(len, ply)
 	if !org.canmove then return end
 
 	local txt = net.ReadString()
-	local num = tonumber(txt)
 	
 	--ply:ChatPrint(txt)
 	local ent = ply.bomb

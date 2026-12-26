@@ -30,7 +30,6 @@ net.Receive("flashbang",function()
 			hook.Remove("RenderScreenspaceEffects", "Flashed")
 			return
 		end
-		local flash = math.Clamp(lply.tinnitus - CurTime(), 0, 1)
 		--lply:SetDSP(32) -- 36
 	end)
 end)

@@ -329,8 +329,6 @@ local function cachedLookupBone(ent, boneName)
     return bone == false and nil or bone
 end
 
-local developer = GetConVar("developer")
-
 local vecUpX, vecUpZ, vecUpY, vecZero, angZero = Vector(1, 0, 0), Vector(0, 0, 1), Vector(0, 1, 0), Vector(0, 0, 0), Angle(0, 0, 0)
 
 --local hg_coolgloves = ConVarExists("hg_coolgloves") and GetConVar("hg_coolgloves") or CreateClientConVar("hg_coolgloves", 0, true, false, "Enable cool gloves (only firstperson) (laggy)", 0, 1)
@@ -966,8 +964,6 @@ function hg.DoTPIK(ply, ent)
     if !ply_pelvis_index then return end
     local ply_pelvis_matrix = ent:GetBoneMatrix(ply_pelvis_index)
 
-    local ply_l_clavicle_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_Clavicle")
-    local ply_r_clavicle_index = cachedLookupBone(ent, "ValveBiped.Bip01_R_Clavicle")
     local ply_l_upperarm_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_UpperArm")
     local ply_r_upperarm_index = cachedLookupBone(ent, "ValveBiped.Bip01_R_UpperArm")
     local ply_l_forearm_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_Forearm")
@@ -987,14 +983,12 @@ function hg.DoTPIK(ply, ent)
     if !ply_r_hand_index then return end
 
     local eyepos, eyeang = ply:EyePos(), ply:EyeAngles() + (IsValid(ply:GetVehicle()) and hg.IsLocal(ply) and ply:GetVehicle():GetAngles() or angle_zero)--ply:GetAimVector():Angle()
-    local headpos = ply_head_matrix:GetTranslation()
 
     local origin = ent:GetPos()
     local ply_r_upperarm_matrix = ent:GetBoneMatrix(ply_r_upperarm_index)
     local ply_r_forearm_matrix = ent:GetBoneMatrix(ply_r_forearm_index)
     local ply_r_hand_matrix = ent:GetBoneMatrix(ply_r_hand_index)
     local ply_r_hand_matrix_old = ply.rhold
-    local ply_r_clavicle_matrix = ent:GetBoneMatrix(ply_r_clavicle_index)
     local ply_r_ulna_matrix 
     local ply_r_wrist_matrix
     if ply_r_ulna_index and ply_r_wrist_index then
@@ -1006,7 +1000,6 @@ function hg.DoTPIK(ply, ent)
     local ply_l_forearm_matrix = ent:GetBoneMatrix(ply_l_forearm_index)
     local ply_l_hand_matrix = ent:GetBoneMatrix(ply_l_hand_index)
     local ply_l_hand_matrix_old = ply.lhold
-    local ply_l_clavicle_matrix = ent:GetBoneMatrix(ply_l_clavicle_index)
     local ply_l_ulna_matrix 
     local ply_l_wrist_matrix
     if ply_l_ulna_index and ply_l_wrist_index then
@@ -1104,20 +1097,15 @@ function hg.DoTPIK(ply, ent)
     ensureArmSegments( ply.segmentsl, ply_l_upperarm_matrix, ply_l_forearm_matrix, ply_l_hand_matrix, limblength )
     
     local spinepos = ply_spine_matrix:GetTranslation()
-    local spineang = ply_spine_matrix:GetAngles()
     local rootMatrix = ply_pelvis_matrix or ply_spine_matrix
     local rootPos = rootMatrix:GetTranslation()
     local rootAng = rootMatrix:GetAngles()
 
-    local up = spineang:Up()
-    local spinetan = -math.deg(math.atan2(up.x, up.y)) + 180
-    
     if lerp_rh != 0 then
         local segments = ply.segmentsr
 
         if shouldrebuild then
             if solveInterval > 0 then restoreSolverTarget(ply, "ZCTPIKInterpolationR", segments, rootPos, rootAng) end
-            local old = segments[2] and ((segments[2].Pos - segments[1].Pos):GetNormalized() * 2) or vector_origin
 
             local eyeang = -(-eyeang)
             eyeang.p = math.NormalizeAngle(eyeang.p) * 0.5
@@ -1195,10 +1183,8 @@ function hg.DoTPIK(ply, ent)
 
         local diff = (segments[2].Pos - segments[1].Pos):GetNormalized()
         local angrr = diff:Angle()
-        local angle2 = math.deg(math.atan2(-math.sqrt(diff.x * diff.x + diff.y * diff.y), diff.z)) - 90
         local angle3 = -math.deg(math.atan2(diff.x, diff.y)) - 90
         angle3 = math.NormalizeAngle(angle3)
-        local torsoright = eyeang.y + 120
     
         local q = Quaternion()
         q = q * Quaternion():SetAngleAxis(angrr.y, vecUpZ)
@@ -1211,10 +1197,8 @@ function hg.DoTPIK(ply, ent)
 
         local diff = (segments[3].Pos - segments[2].Pos):GetNormalized()
         local angrr = diff:Angle()
-        local angle2 = math.deg(math.atan2(-math.sqrt(diff.x * diff.x + diff.y * diff.y), diff.z)) - 90
         local angle3 = -math.deg(math.atan2(diff.x, diff.y)) - 90
         angle3 = math.NormalizeAngle(angle3)
-        local torsoright = eyeang.y + 120
     
         local q = Quaternion()
         q = q * Quaternion():SetAngleAxis(angrr.y, vecUpZ)
@@ -1264,7 +1248,6 @@ function hg.DoTPIK(ply, ent)
         
         if shouldrebuild then
             if solveInterval > 0 then restoreSolverTarget(ply, "ZCTPIKInterpolationL", segments, rootPos, rootAng) end
-            local old = segments[2] and ((segments[2].Pos - segments[1].Pos):GetNormalized() * 2) or vector_origin
             local eyeang = -(-eyeang)
             eyeang.p = math.NormalizeAngle(eyeang.p) * 0.5
             segments[1].Pos = ply_l_upperarm_matrix:GetTranslation()
@@ -1297,7 +1280,6 @@ function hg.DoTPIK(ply, ent)
             end
 
             local hand = ply_l_hand_matrix:GetTranslation()
-            local add = (hand - segments[1].Pos):GetNormalized() * 5 + eyeang:Right() * -5 + eyeang:Forward() * ((ply.lerp_hand or 0) - 0.5) * 10
 
             if ply.organism and ply.organism.larm and ply.organism.larm > 0.99 and ishgweapon(self) and !self.reload and ishgweapon(self) then
                 segments[3] = segments[3] or {Pos = hand, Len = limblength}
@@ -1339,10 +1321,8 @@ function hg.DoTPIK(ply, ent)
 
         local diff = (segments[2].Pos - segments[1].Pos):GetNormalized()
         local angrr = diff:Angle()
-        local angle2 = math.deg(math.atan2(-math.sqrt(diff.x * diff.x + diff.y * diff.y), diff.z)) - 90
         local angle3 = -math.deg(math.atan2(diff.x, diff.y)) - 90
         angle3 = math.NormalizeAngle(angle3)
-        local torsoright = eyeang.y + 90
     
         local q = Quaternion()
         q = q * Quaternion():SetAngleAxis(angrr.y, vecUpZ)
@@ -1354,10 +1334,8 @@ function hg.DoTPIK(ply, ent)
 
         local diff = (segments[3].Pos - segments[2].Pos):GetNormalized()
         local angrr = diff:Angle()
-        local angle2 = math.deg(math.atan2(-math.sqrt(diff.x * diff.x + diff.y * diff.y), diff.z)) - 90
         local angle3 = -math.deg(math.atan2(diff.x, diff.y)) - 90
         angle3 = math.NormalizeAngle(angle3)
-        local torsoright = eyeang.y + 180
     
         local q = Quaternion()
         q = q * Quaternion():SetAngleAxis(angrr.y, vecUpZ)
@@ -1415,15 +1393,8 @@ function hg.Solve2PartIK(start_p, end_p, length0, length1, mat0, mat1, sign, tor
         return start_p, end_p, mat0:GetAngles(), mat1:GetAngles()
     end
 
-    if length0 + length1 < length2 then
-        local add = length2 - length1 - length0
-        --length0 = length0 + add * length0 / (length2 - add)
-        --length1 = length1 + add * length1 / (length2 - add)
-    end
-
     local prev_ang0 = Quaternion():SetMatrix(mat0)
     local prev_ang1 = Quaternion():SetMatrix(mat1)
-    local angar = prev_ang1:Angle()
 
     local cosAngle0 = math_Clamp(((length2 * length2) + (length0 * length0) - (length1 * length1)) / (2 * length2 * length0), -1, 1)
     local angle0 = -math.deg(math.acos(cosAngle0))
@@ -1435,7 +1406,6 @@ function hg.Solve2PartIK(start_p, end_p, length0, length1, mat0, mat1, sign, tor
     local angle3 = -math.deg(math.atan2(diff.x, diff.y)) - 90
     angle3 = math.NormalizeAngle(angle3)
     
-    local diff2 = -torsomat:GetAngles():Forward()
     --debugoverlay.Line(start_p,start_p + diff2 * 10,0.1,color_white,true)
     --debugoverlay.Line(start_p,start_p + diff * 10,0.1,color_red,true)
     local axis = diff * 1
@@ -1445,8 +1415,6 @@ function hg.Solve2PartIK(start_p, end_p, length0, length1, mat0, mat1, sign, tor
 
     local Joint0 = Angle(angle0 + angle2, angle3, 0)
 
-    local asdot = math_Clamp(-vector_up:Dot(torsoang:Up()), -1, 1)
-    local diffa = math.deg(math.acos(asdot)) + (sign < 0 and -0 or 0)
     local diffa2 = 90 + (sign > 0 and -30 or 30)--math.deg(math.acos(asdot))
     
     local tors = torsoang:Up()

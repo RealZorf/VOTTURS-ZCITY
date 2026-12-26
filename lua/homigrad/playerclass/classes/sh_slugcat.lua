@@ -138,10 +138,7 @@ function CLASS.Move(self,mv)
             local licked = self:GetNetVar("licked")
 
             if licked then
-                local pos = licked[1].HitPos
                 local tr = hg.eyeTrace(self,1000)
-
-                local dist = math.min(licked[2] - pos:Distance(tr.StartPos),0)
 
                 if SERVER and (self.cooldownhuyhuyasd or 0) < CurTime() then
                     self.cooldownhuyhuyasd = CurTime() + 0.1

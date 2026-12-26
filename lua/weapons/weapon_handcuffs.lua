@@ -206,7 +206,6 @@ end )
 function SWEP:PrimaryAttack()
 	if SERVER then
 		if self.CoolDown > CurTime() then return end
-        local tr = self:GetEyeTrace()
 		--self:SetHolding(math.min(self:GetHolding() + 7, 100))
 		self:PlayAnim("attack")
 		timer.Simple(0.5,function()

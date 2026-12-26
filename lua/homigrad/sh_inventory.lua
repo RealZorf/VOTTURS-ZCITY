@@ -286,7 +286,6 @@ if CLIENT then
 			local keys = table.GetKeys(things)
 			table.sort(keys,function(a,b)
 				local atbl = weapons.Get(a)
-				local wep = atbl and atbl.holsteredBone and not atbl.shouldntDrawHolstered
 				return (ent.foundloot[a] and 1 or 0) > (ent.foundloot[b] and 1 or 0)--(hg.TraitorLoot[a] or 0) < (hg.TraitorLoot[b] or (wep and 1 or 0) or 0)
 			end)
 			

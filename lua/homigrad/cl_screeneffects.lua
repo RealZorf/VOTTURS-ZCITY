@@ -366,7 +366,6 @@ hook.Add("Post Post Processing", "ItHurts", function()
 
 	if (org.consciousness < 0.7) then
 		lerpblood = LerpFT(0.01, lerpblood or 0, math.Clamp((0.7 - org.consciousness) * 5, 0, 1) * 255)
-		local lowblood = (3600 - (org.blood or 5000)) / 600
 
 		addtime = addtime + FrameTime() / 6
 		local amt = (math.cos(addtime) + math.sin(addtime * 3) + math.sin(addtime * 2)) / 90

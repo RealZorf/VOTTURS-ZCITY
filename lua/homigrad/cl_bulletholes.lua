@@ -93,8 +93,6 @@ hook.Add("PreDrawEffects","bulletholes-test",function()
     if drawing then return end
     if visibleHoleCount <= 0 then return end
 
-    local view = render.GetViewSetup()
-
     render.SetStencilWriteMask( 0xFF )
     render.SetStencilTestMask( 0xFF )
     render.SetStencilReferenceValue( 0 )

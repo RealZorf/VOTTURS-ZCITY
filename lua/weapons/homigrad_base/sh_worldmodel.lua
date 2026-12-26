@@ -171,7 +171,6 @@ local math_ApproachAngle = math.ApproachAngle
 SWEP.prankang = Angle(0,0,0)
 
 local hg_setzoompos = CreateClientConVar("hg_setzoompos", "0", false, false, "settingzoom", 0, 1)
-local developer = GetConVar("developer")
 
 local localPos = Vector()
 local localAng = Angle()
@@ -725,7 +724,6 @@ function SWEP:WorldModel_Transform_Holstered()
 	local inv = owner:IsPlayer() and owner:GetNetVar("Inventory")
 	
 	if IsValid(ent) then
-		local noSling = inv and (not inv["Weapons"] or not inv["Weapons"]["hg_sling"]) and not self.shouldntDrawHolstered
 		--if noSling then self:WorldModel_Transform() return end
 		--Then...
 		--local bone = noSling and noSlingBone or self.holsteredBone

@@ -138,7 +138,6 @@ if SERVER then
 		if not org then return end
 		if ent ~= self:GetOwner() and not ent.organism.otrub then return end
 		local owner = self:GetOwner()
-		local entOwner = IsValid(owner.FakeRagdoll) and owner.FakeRagdoll or owner
 		ent:EmitSound( self.WaterModel[self.WorldModel] and "snd_jack_hmcd_drink"..math.random(3)..".wav" or "snd_jack_hmcd_eat"..math.random(4)..".wav", 60, math.random(95, 105))
 		org.satiety = org.satiety + 10/5
 		owner:SelectWeapon("weapon_hands_sh")

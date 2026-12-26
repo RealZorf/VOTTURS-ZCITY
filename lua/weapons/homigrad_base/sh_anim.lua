@@ -33,8 +33,6 @@ function SWEP:Animation()
 	--mat:SetTranslation(Vector(0,0,0))
 	--owner:SetBoneMatrix2(bon,mat)
 
-	local dtime = SysTime() - (self.dtimeanim or SysTime())
-
 	if IsValid(owner) and (not owner:IsPlayer() and (owner.InVehicle and owner:InVehicle())) then
 		self:SetHoldType(self:IsPistolHoldType() and "pistol" or "smg")
 		if IsValid(owner) and owner:IsPlayer() and IsValid(owner:GetVehicle()) and owner:GetVehicle():GetDriver() == owner and owner:GetVehicle():GetClass() ~= "prop_vehicle_prisoner_pod"  then
@@ -329,7 +327,6 @@ Angle(3, 0, 0), Angle(2, -5, 0), Angle(4, -5, 0), Angle(-5, -8, 0), Angle(35, -2
 hook.Add("Bones", "homigrad-lean-bone", function(ply, dtime)
 	ply.weightmul = weightmul or hg.CalculateWeight(ply, 140)
 	
-	local mul = ply.weightmul ^ 2
 	local ragdollcombat = hg.RagdollCombatInUse(ply)
 	local isragdoll = IsValid(ply.FakeRagdoll) and !IsValid(ply:GetNWEntity("FakeRagdollOld"))
 	local left = ((isragdoll and !ragdollcombat and hg.KeyDown(ply, IN_MOVERIGHT)) or hg.KeyDown(ply, IN_ALT2)) and not hg.KeyDown(ply, IN_ALT1)

@@ -217,7 +217,6 @@ end
 
 function ENT:Leap( dir )
 	if(!self.Leaping and self:SWARM_OnGround())then
-		local lastenem = self:GetEnemy()
 		self:SetSchedule( SCHED_COMBAT_FACE )
 		self.Leaping=true
 		self:MoveJumpStart(dir)

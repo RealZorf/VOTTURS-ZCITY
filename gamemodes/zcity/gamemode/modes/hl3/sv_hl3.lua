@@ -420,7 +420,6 @@ function MODE:RoundThink()
 
 	for _, ply in ipairs(aliveVorts) do
 		local healthCap = ply:GetNWInt("ZC_HL3_VortHealthCap", VORT_HEALTH_CAP)
-		local armorCap = ply:GetNWInt("ZC_HL3_VortArmorCap", VORT_ARMOR_CAP)
 		local nearbyVorts = 0
 
 		for _, other in ipairs(aliveVorts) do

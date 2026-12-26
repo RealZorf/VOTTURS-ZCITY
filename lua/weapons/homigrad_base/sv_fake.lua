@@ -77,9 +77,7 @@ function SWEP:CreateFake(ragdoll)
 	if IsValid(self:GetNWEntity("fakeGun")) then return end
 	if not IsValid(ragdoll) then return end
 	local ent = ents.Create("prop_physics")
-	local physbonelh = GetPhysBoneNum(ragdoll,"ValveBiped.Bip01_L_Hand")
 	local physbonerh = GetPhysBoneNum(ragdoll,"ValveBiped.Bip01_R_Hand")
-	local lh = ragdoll:GetPhysicsObjectNum(physbonelh)
 	local rh = ragdoll:GetPhysicsObjectNum(physbonerh)
 	--rh:SetPos(rh:GetPos() + self:GetOwner():EyeAngles():Forward() * 20)
 	local _,ang = LocalToWorld(vector_origin,Angle(0,0,180),vector_origin,self:GetOwner():EyeAngles())
@@ -111,8 +109,6 @@ function SWEP:CreateFake(ragdoll)
 
 	--constraint.Weld(ent,ragdoll,0,0,0,true)
 	--constraint.NoCollide(ent, ragdoll, 0, 0)
-
-	local vec,ang = LocalToWorld(Vector(8,-2,0),Angle(0,0,180),rh:GetPos(),rh:GetAngles())
 
 	if self.LHandPos then
 		if IsValid(ragdoll.ConsLH) then ragdoll.ConsLH:Remove() end

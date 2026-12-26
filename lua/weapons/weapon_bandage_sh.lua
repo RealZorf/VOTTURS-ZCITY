@@ -243,10 +243,7 @@ if CLIENT then
 			draw.DrawText(Tr.Entity:IsPlayer() and Tr.Entity:GetPlayerName() or Tr.Entity:IsRagdoll() and Tr.Entity:GetPlayerName() or "", "HomigradFontLarge", x + 1, y + 31, coloutline, TEXT_ALIGN_CENTER)
 			draw.DrawText(Tr.Entity:IsPlayer() and Tr.Entity:GetPlayerName() or Tr.Entity:IsRagdoll() and Tr.Entity:GetPlayerName() or "", "HomigradFontLarge", x, y + 30, col, TEXT_ALIGN_CENTER)
 		end
-		local mdl = modelshuy[self.Model or self.WorldModel]
 		self:DrawWorldModel2(true)
-		local p,a = mdl:GetPos(), mdl:GetAngles()
-		local pos,ang = LocalToWorld(self.ofsV,self.ofsA,p,a)
 		if self.showstats and self.modeValues and istable(self.modeValues) then
 			--cam.Start3D()
 				--cam.Start3D2D(pos,ang,0.01)
@@ -268,7 +265,6 @@ if CLIENT then
 						surface.SetTextPos(x,y)
 						surface.SetTextColor(255,255,255,255 * reveal)
 						local txt = string.NiceName(tostring(self.modeNames[i]))
-						local w, h = surface.GetTextSize(txt)
 						--surface.DrawText(tostring(self.modeNames[i]))
 						colBrown.a = reveal * 255
 						draw.SimpleTextOutlined(txt, "ZCity_Small", x, y, Color(255,i == self.mode and 0 or 255,i == self.mode and 0 or 255, 255 * reveal), TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP, 1.5, colBrown)
@@ -586,7 +582,6 @@ if SERVER then
 			end
 		end)
 
-		local who = (self:GetOwner() == org.owner) and "You" or ((owner.Profession == "doctor") and "A doctor" or "Someone")
 		local mul = ((owner.Profession == "doctor") and 0.2 or 1)
 		local amt = 25 * mul
 		if org.skull >= 0.6 and self.modeValues[1] >= amt then
@@ -742,7 +737,6 @@ if SERVER then
 		local ent = ents.Create("prop_physics")
 		local physbonelh = GetPhysBoneNum(ragdoll,"ValveBiped.Bip01_L_Hand")
 		local physbonerh = GetPhysBoneNum(ragdoll,"ValveBiped.Bip01_R_Hand")
-		local lh = ragdoll:GetPhysicsObjectNum(physbonelh)
 		local rh = ragdoll:GetPhysicsObjectNum(physbonerh)
 		--rh:SetPos(rh:GetPos() + self:GetOwner():EyeAngles():Forward() * 20)
 		--rh:SetAngles(self:GetOwner():EyeAngles() + Angle(0, 0, -90))
@@ -771,7 +765,6 @@ if SERVER then
 	end
 
 	function SWEP:RagdollFunc(pos, angles, ragdoll)
-		local physbonelh = GetPhysBoneNum(ragdoll,"ValveBiped.Bip01_L_Hand")
 		local physbonerh = GetPhysBoneNum(ragdoll,"ValveBiped.Bip01_R_Hand")
 		shadowControl = shadowControl or hg.ShadowControl
 		pos:Add(angles:Forward() * 20)

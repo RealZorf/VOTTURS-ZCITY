@@ -31,8 +31,6 @@ bloodparticles_hook[3] = function(anim_pos)
     end
 end
 
-local gravity = GetConVar("sv_gravity")
-
 local radius = 20000
 local radiusSqr = radius * radius
 
@@ -43,7 +41,6 @@ end)
 
 bloodparticles_hook[4] = function(mul)
     local time = CurTime()
-    local grav = gravity:GetInt() / 30
 
     for i = #hg.bloodparticles2, 1, -1 do
         local part = hg.bloodparticles2[i]
@@ -57,8 +54,6 @@ bloodparticles_hook[4] = function(mul)
         result = util_TraceLine(tr)
         
         local hitPos = result.HitPos
-
-        local up = hitPos[3] - pos[3]
 
 		if radiusSqr < hitPos:LengthSqr() then table_remove(hg.bloodparticles2, i) continue end
 

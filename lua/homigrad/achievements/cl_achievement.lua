@@ -39,7 +39,6 @@ local function createButton_2(frame, ach, text, func, y)
         ang:RotateAroundAxis( ang:Forward(), 90 )
                 
         local val = localach[ach.key] and localach[ach.key].value or ach.start_value
-        local amt = ScreenScale(1)
 
         surface.SetFont("HomigradFont") 
         

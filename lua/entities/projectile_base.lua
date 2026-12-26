@@ -215,15 +215,11 @@ if SERVER then
 			if processedNearby > nearbyEntityCap then break end
 			local tracePos = enta:IsPlayer() and (enta:GetPos() + enta:OBBCenter()) or enta:GetPos()
 			local tr = hg.ExplosionTrace(SelfPos, tracePos, {self})
-			local phys = enta:GetPhysicsObject()
 			
-			local phys = enta:GetPhysicsObject()
 			local force = (enta:GetPos() - SelfPos)
 			local len = force:Length()
 			force:Div(len)
 			local frac = math.Clamp((disorientation_dis - len) / disorientation_dis, 0.1, 1) 
-			local physics_frac = math.Clamp((dis - len) / dis, 0.5, 1)  
-			local forceadd = force * physics_frac * 50000  
 
 			if enta.organism then
 				local behindwall = tr.Entity != enta and tr.MatType != MAT_GLASS
@@ -281,7 +277,6 @@ if SERVER then
 			co = coroutine.create(function()
 				local LastShrapnel = SysTime()
 				local vecCone = Vector(5, 5, 0)
-				local forward = self:GetAngles():Forward()
 				local sampleCount = math.min(self.Fragmentation, shrapnelSampleCap)
 				for i = 1, sampleCount do
 						LastShrapnel = SysTime()

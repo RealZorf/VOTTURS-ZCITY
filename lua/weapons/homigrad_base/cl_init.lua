@@ -76,7 +76,6 @@ hook.Add("radialOptions", "PlaceBipod", function()
 	local ent = lply:GetActiveWeapon()
 	if not IsValid(ent) then return end
 	if not ishgweapon(ent) then return end
-	local clip, maxclip = ent:Clip1(), ent:GetMaxClip1()
 	if ent.CanRest and ent:CanRest() or ent.IsResting and ent:IsResting() then
 		local tbl = {
 			function()

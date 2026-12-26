@@ -193,7 +193,6 @@ end
 
 function SWEP:ReloadStart()
 	if not IsValid(self:GetOwner()) then return end
-	local twohands = self.HoldType == "revolver"
 	self.OldHoldType = self.HoldType
 	self.HoldType = "ar2"
 	if SERVER then

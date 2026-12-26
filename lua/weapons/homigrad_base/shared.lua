@@ -366,7 +366,6 @@ function SWEP:PlaySnd(snd, server, chan, vol, pitch, entity, tripleaffirmative)
 		local time = owner:GetPos():Distance(view.origin) / 17836
 		local playsnd1 = function()
 			if not IsValid(self) then return end
-			local ent = hg.GetCurrentCharacter(self:GetOwner())
 
 			if type(snd) == "table" then
 				local rand = math.random(-5,5)
@@ -685,10 +684,6 @@ local hg_highpitchgunfire = ConVarExists("hg_highpitchgunfire") and GetConVar("h
 
 function SWEP:EmitShoot()
 	if SERVER then return end
-	local snd_new = "sounds_zcity/"..(string.Replace(self:GetClass(),"weapon_","")).."/"
-	local snd_close = snd_new.."close.wav"
-	local snd_suppressor = snd_new.."supressor.wav"
-	local snd_dist = snd_new.."dist.wav"
 
 	local vol = hg_gunshotvolume:GetFloat()
 	local ply = self:GetOwner()
@@ -873,8 +868,6 @@ end
 	--	DrawBlurRect(posX - 5 - self.InfoMarkup1:GetWidth() - ScrW()*0.05, posY - self.InfoMarkup1:GetHeight()/2 - 5, self.InfoMarkup1:GetWidth()+10, self.InfoMarkup1:GetHeight()+10, 8, self.InfoAlpha)
 	--	self.InfoMarkup1:Draw(posX- ScrW()*0.05,posY,TEXT_ALIGN_RIGHT,TEXT_ALIGN_CENTER,self.InfoAlpha)
 	--end
-
-local developer = GetConVar("developer")
 
 
 local function DrawBullet(matIcon, x, y, size, cColor)
@@ -1084,9 +1077,6 @@ if CLIENT then
 
 		local owner = self:GetOwner()
 
-		local lastdmg = self.dmgStack
-		local lastdmgMul = lastdmg / 100
-		
 		if time_ < 0.5 and self.SprayI == 0 then
 			if not IsValid(self.particleEffect) then
 				self.particleEffect = CreateParticleSystemNoEntity("smoke_trail_tfa", pos, ang)
@@ -2034,8 +2024,6 @@ function SWEP:GetAdditionalValues()
 		self.CloseAnimAddVec[3] = self.CloseAnimAddVec[3] + animpos * 5 * 0.5
 		self.CloseAnimAddVec[2] = self.CloseAnimAddVec[2] + animpos * -25 * 0.5
 		self.CloseAnimAddVec[1] = self.CloseAnimAddVec[1] + animpos * -self.closeanimdis * 1
-		local dot = self.closeanimtr.Normal:Dot(self.closeanimtr.HitNormal)
-		local cross = self.closeanimtr.Normal:Cross(self.closeanimtr.HitNormal)
 		self.CloseAnimAddAng[3] = self.CloseAnimAddAng[3] - animpos * 35
 	end
 	
