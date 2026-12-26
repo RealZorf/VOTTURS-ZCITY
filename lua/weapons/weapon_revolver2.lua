@@ -224,18 +224,14 @@ SWEP.ScrappersSlot = "Secondary"
 SWEP.CustomShell = "10mm"
 
 function SWEP:ShiftDrum(val)
-	val = math.Round(val % 6)
+	val = math.Round(val % #self.Drum)
 	
 	if val == 0 then val = 1 end
 
 	local drumCopy = table.Copy(self.Drum)
 
 	for i = 1,#self.Drum do
-		local nextval = i + val
-		
-		local setval = nextval < 1 and #self.Drum - nextval or nextval > 6 and nextval - 6 or nextval
-		
-		self.Drum[i] = drumCopy[setval]
+		self.Drum[i] = drumCopy[(i + val - 1) % #self.Drum + 1]
 	end
 
 	local stringythingy = ""
@@ -255,14 +251,10 @@ function SWEP:Step()
 end
 
 function SWEP:InitializePost()
-	self.Drum = {
-		[1] = 1,
-		[2] = 1,
-		[3] = 1,
-		[4] = 1,
-		[5] = 1,
-		[6] = 1
-	}
+	self.Drum = {}
+	for i = 1, self.Primary.ClipSize do
+		self.Drum[i] = 1
+	end
 	self:RevolverPostInit()
 end
 
@@ -303,7 +295,7 @@ if SERVER then
 	concommand.Add("hg_rolldrum",function(ply, cmd, args)
 		local wep = ply:GetActiveWeapon()
 		if IsValid(wep) and wep.Drum then
-			wep:ShiftDrum(math.random(6))
+			wep:ShiftDrum(math.random(#wep.Drum))
 			ply:EmitSound("weapons/357/357_spin1.wav")
 			wep.Rolled = true
 		end
@@ -334,11 +326,11 @@ function SWEP:Unload()
 end
 
 function SWEP:GetDrum()
-	local drumtbl = string.Split(self:GetNWString("drum","1 1 1 1 1 1")," ")
+	local drumtbl = string.Split(self:GetNWString("drum")," ")
 	
 	if (self.DrumLastPredicted or 0) < CurTime() then
 		for i = 1,#self.Drum do
-			self.Drum[i] = tonumber(drumtbl[i])
+			self.Drum[i] = tonumber(drumtbl[i]) or 1
 		end
 	end
 	
@@ -419,12 +411,8 @@ function SWEP:InsertAmmo(need)
 	need = math.min(need, self:GetMaxClip1())
 	self:SetClip1(need)
 
-	for i = 1, 6 do
-		self.Drum[i] = 0
-	end
-
-	for i = 1, math.min(need,6) do
-		self.Drum[i] = 1
+	for i = 1, #self.Drum do
+		self.Drum[i] = i <= need and 1 or 0
 	end
 	
 	if SERVER then
@@ -467,7 +455,7 @@ function SWEP:DrawPost()
 	if CLIENT and IsValid(wep) then
 		self.shooanim = LerpFT(0.05,self.shooanim or 0,0)
 		self.DrumAng = LerpFT(0.05,self.DrumAng or 0,self:GetNWInt("drumroll",0))
-		wep:ManipulateBoneAngles(94,Angle(-(360/6)*self.DrumAng,0,0))
+		wep:ManipulateBoneAngles(94,Angle(-(360/self.Primary.ClipSize)*self.DrumAng,0,0))
 		--wep:ManipulateBoneAngles(5,Angle(0,45*(1-self.shooanim) ,0))
 		--wep:ManipulateBoneAngles(3,Angle(0,85*-self.ReloadSlideOffset,0))
 	end
