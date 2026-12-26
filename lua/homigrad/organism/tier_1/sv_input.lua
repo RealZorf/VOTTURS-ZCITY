@@ -93,7 +93,7 @@ local BLAST_TORSO_SEVER_DAMAGE_THRESHOLD = 25
 local BLAST_TORSO_SEVER_RADIUS = 85
 
 -- Chance to actually lose the body part once a hit is strong enough.
-local SLASH_LIMB_SEVER_CHANCE = 0.5
+local SLASH_LIMB_SEVER_CHANCE = 0.3
 local FIREARM_LIMB_SEVER_CHANCE = 0.5
 local BLAST_LIMB_SEVER_CHANCE = 0.35 -- for each limb
 local SLASH_TORSO_SEVER_CHANCE = 0.2
