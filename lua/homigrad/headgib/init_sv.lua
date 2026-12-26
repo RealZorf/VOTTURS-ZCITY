@@ -129,7 +129,7 @@ local function SlideDownWall(ent, pos, normal)
 	phys:AddAngleVelocity(-phys:GetAngleVelocity())
 
 	local timerName = "hg_meat_gib_slide" .. ent:EntIndex()
-	timer.Create(timerName, 0.1, 0, function()
+	timer.Create(timerName, 0.2, 0, function()
 		if not IsValid(ent) then timer.Remove(timerName) return end
 
 		local pos = ent:GetPos()
@@ -143,7 +143,7 @@ local function SlideDownWall(ent, pos, normal)
 		if not tr.StartSolid and tr.Hit and not tr.HitSky then
 			phys:Wake()
 			phys:SetVelocity(velocity)
-			if math.random(20) == 1 then util.Decal("Normal.Blood24", tr.HitPos + normal, tr.HitPos - normal, ent) end
+			if math.random(10) == 1 then util.Decal("Normal.Blood24", tr.HitPos + normal, tr.HitPos - normal, ent) end
 			return
 		end
 
@@ -216,9 +216,9 @@ function SpawnMeatGore(mainent, pos, count, force, scale, brain)
 	local models = brain and brainModels or meatModels
 	force = force or Vector(0,0,0)
 	local spread = 65 + force:Length() / 100
-	local gibRemoveTime = hg_gib_lifetime:GetFloat()
+	local gibRemoveTime = brain and 10 or hg_gib_lifetime:GetFloat()
 	local soundGroup = {nextSound = 0}
-	for i = 1, (count or math.random(8, 10)) do
+	for i = 1, (count or math.random(6, 8)) do
 		local ent = ents_Create("prop_physics")
 		ent:SetModel(models[math.random(#models)])
 		if not brain then ent:SetSubMaterial(0, mat) end
@@ -237,7 +237,9 @@ function SpawnMeatGore(mainent, pos, count, force, scale, brain)
 		end
 
 		if gibRemoveTime > 0 then
-			ent:SetModelScale(0, gibRemoveTime)
+			timer.Simple(gibRemoveTime - 2, function()
+				if IsValid(ent) then ent:SetModelScale(0, 2) end
+			end)
 			SafeRemoveEntityDelayed(ent, gibRemoveTime)
 		end
 
@@ -308,7 +310,7 @@ function Gib_Input(rag, bone, force, gibForce)
 		ent:SetParent(rag, 3)--rag:LookupBone("ValveBiped.Bip01_Head1"))
 		ent:Spawn()
 
-		SpawnMeatGore(ent, pos, gibForce and math.Round(gibForce:Length() / 300), gibForce or force, nil, true)
+		SpawnMeatGore(ent, pos, gibForce and math.Round(gibForce:Length() / 375), gibForce or force, nil, true)
 
 		local armors = rag:GetNetVar("Armor",{})
 
