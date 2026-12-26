@@ -416,6 +416,7 @@ local function startPlayingHit(i)
 	bone0 = hg.hits[i].bone0
 	bones = hg.hits[i].bones
 	ricochets = hg.hits[i].ricochets
+	local basebone = hg.hits[i].basebone
 	inf = hg.hits[i].inf
 	csmodel:SetPos(bone0:GetTranslation())
 	csmodel:SetModel(model)
@@ -586,6 +587,8 @@ function hg.DeathCam(ply,origin,angles,fov,znear,zfar)
 			local tbl = tracePoses
 
 			local part = 1 - ((timeHuy + traveltime) - CurTime()) / traveltime
+			local alpha = ((timeHuy + traveltime) - CurTime()) / 0.2
+			local alpha2 = math.Clamp(1 - ((timeHuy + traveltime) - CurTime()) / 0.5,0,1)
 					
 			local firstpoint = tbl[math.min(math.floor(#tbl * part) + 1,#tbl)]
 			local secondpoint = tbl[math.min(math.floor(#tbl * part) + 2,#tbl)]
@@ -595,6 +598,7 @@ function hg.DeathCam(ply,origin,angles,fov,znear,zfar)
 			
 			if not firstpoint or not secondpoint or not nextfirstpoint or not nextsecondpoint then return end
 
+			local point1 = LerpVector((#tbl * part) - math.floor(#tbl * part),firstpoint,nextfirstpoint)
 			local point2 = LerpVector((#tbl * part) - math.floor(#tbl * part),secondpoint,nextsecondpoint)
 
 			local view = {
@@ -609,6 +613,7 @@ function hg.DeathCam(ply,origin,angles,fov,znear,zfar)
 	end
 end
 
+local weight = ScreenScale(100)
 local colblack = Color(0,0,0,255)
 local colyellow = Color(255,217,0)
 local attpressed
@@ -660,6 +665,7 @@ hook.Add("HUDPaint","homigrad-wound-debug",function()
 
 			local part = 1 - ((timeHuy + traveltime) - CurTime()) / traveltime
 			local alpha = ((timeHuy + traveltime) - CurTime()) / 0.2
+			local alpha2 = math.Clamp(1 - ((timeHuy + traveltime) - CurTime()) / 0.5,0,1)	
 					
 			local firstpoint = tbl[math.min(math.floor(#tbl * part) + 1,#tbl)]
 			local secondpoint = tbl[math.min(math.floor(#tbl * part) + 2,#tbl)]
@@ -669,6 +675,7 @@ hook.Add("HUDPaint","homigrad-wound-debug",function()
 			
 			if not firstpoint or not secondpoint or not nextfirstpoint or not nextsecondpoint then return end
 			
+			local point1 = LerpVector((#tbl * part) - math.floor(#tbl * part),firstpoint,nextfirstpoint)
 			local point2 = LerpVector((#tbl * part) - math.floor(#tbl * part),secondpoint,nextsecondpoint)
 			colblack.a = 255 * alpha
 			--draw.RoundedBox(0,posX,posY,sizeX,sizeY,colblack)
@@ -738,6 +745,8 @@ hook.Add("HUDPaint","homigrad-wound-debug",function()
 				render.SetStencilEnable( false )
 
 				for i = 1,#boxs do
+					local box = boxs[i]
+					local organ = box[6] and organs[box[6]][box[7]]
 					if not hitBoxs[i] then continue end
 
 					--if organ and hitorgans[i] then

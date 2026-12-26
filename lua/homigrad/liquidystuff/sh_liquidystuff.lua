@@ -146,6 +146,7 @@ if SERVER then
 		end
 
 		local pos = ent:GetPos()
+		local maxs, mins, center = ent:OBBMaxs(), ent:OBBMins(), ent:OBBCenter()
 		
 		ent.lastvel = ent.lastvel or ent:GetVelocity()
 
@@ -270,6 +271,7 @@ else
 		
 	hook.Add("PreDrawEffects","fireeffects",function()
 		for i, tbl in ipairs(hg.gasolinePath) do
+			local pos, ignited = tbl[1], tbl[2]
 			
 			local effparticles = hg.effparticles
 			

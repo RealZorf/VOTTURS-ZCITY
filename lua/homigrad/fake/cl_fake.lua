@@ -134,6 +134,7 @@ hook.Add("InputMouseApply", "fakeCameraAngles", function(cmd, x, y, angle)
 end)
 
 local turned = false
+local lerpedq = Quaternion()
 local hg_newfakecam = ConVarExists("hg_newfakecam") and GetConVar("hg_newfakecam") or CreateConVar("hg_newfakecam", 0, FCVAR_ARCHIVE, "New camera rotate", 0, 1)
 local rollang = 0
 local ctime
@@ -361,6 +362,7 @@ end)
 
 CalcView = function(ply, origin, angles, fov, znear, zfar)
 	if GetViewEntity() ~= (ply or LocalPlayer()) then return end
+	local oldorigin = -(-origin)
 	local oldangles = -(-angles)
 	fov = hg_fov:GetInt()
 	lerpfovadd2 = LerpFT(0.1, lerpfovadd2, zooming and -25 or 0)
@@ -483,6 +485,7 @@ CalcView = function(ply, origin, angles, fov, znear, zfar)
 	if hg_thirdperson:GetBool() or hg.RagdollCombatInUse(ply) or (fakeTimer and fakeTimer > CurTime()) then
 		if hg_firstperson_death:GetBool() and not ply:Alive() then
 			deathlerp = LerpFT(0.05,deathlerp,1)
+			local angdeath = LerpAngle(deathlerp,deathLocalAng,att_Ang)
 
 			setHeadScaleIfNeeded(follow, firstPerson and vecPochtiZero or vecFull)
 
@@ -604,6 +607,7 @@ net.Receive("Player Ragdoll", function()
 	--local ply, ragdoll_index = net.ReadEntity(), net.ReadInt(32) --,net_ReadTable()
 	local ply, ragdoll, ragdoll_index = net.ReadEntity(), net.ReadEntity2() --,net_ReadTable()
 	if not IsValid(ply) or not ragdoll_index then return end
+	local ragdoll = IsValid(ragdoll) and ragdoll
 	--print(ragdoll)
 
 	ply.ragdoll_index = ragdoll_index

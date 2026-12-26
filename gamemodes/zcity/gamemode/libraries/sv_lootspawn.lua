@@ -290,6 +290,7 @@ hook.Add("PostCleanupMap", "hg_LootContainerPhysicsProxy", function()
 	timer.Simple(0.5, convertMapLootContainers)
 end)
 
+local developer = GetConVar("developer")
 function hg.GenerateLoot(ply,ent,func)
 	local curRound, rtype = CurrentRound()
 	
@@ -303,6 +304,7 @@ function hg.GenerateLoot(ply,ent,func)
 	local low_karma_player = IsValid(ply) and (ply.Karma < 70)
 	local very_low_karma_player = IsValid(ply) and (ply.Karma < 30)
 	local high_karma_player = IsValid(ply) and (ply.Karma >= zb.MaxKarma)
+	local on_ground = not IsValid(ply)
 
 	local time = CurTime() - (zb.ROUND_START or CurTime())
 	--print(time)

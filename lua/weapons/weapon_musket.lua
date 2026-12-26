@@ -152,6 +152,7 @@ local anims = {
 }
 
 function SWEP:AnimationPostPost()
+	local wep = self:GetWeaponEntity()
 	local animpos = math.Clamp(self:GetAnimPos_Draw(CurTime()), 0, 1)
 	local sin = 1 - animpos
 

@@ -1190,6 +1190,7 @@ MODE.Types.wildwest = {
 					Appearance = "stetson"
 				end
 				v:SetNetVar("Accessories", Appearance)
+				local sex = ThatPlyIsFemale(v) and 2 or 1
 				local tbl = v.CurAppearance
 				tbl.AClothes["main"] = "formal"
 				tbl.AClothes["pants"] = "formal"
@@ -1723,6 +1724,7 @@ function MODE:Intermission()
 		end
 	
 		ent:SetNetVar("Accessories", Appearance)
+		local sex = ThatPlyIsFemale(ent) and 2 or 1
 		local tbl = ent.CurAppearance
 		tbl.AClothes["main"] = "formal"
 		tbl.AClothes["pants"] = "formal"
@@ -3004,6 +3006,7 @@ function MODE.SpawnPlayers(spawn_with_subroles)
     end
 
 
+    local all_players = player.GetAll()
     for idx, current_ply in player.Iterator() do
         if(current_ply:Team() != TEAM_SPECTATOR)then
             current_ply.SubRole = nil

@@ -202,6 +202,7 @@ CreateMenu = function(bomb)
 
 		surface.SetFont( "ZCity_Fixed_Big" )
 		surface.SetTextColor(col.r,col.g,col.b,col.a)
+		local lengthX, lengthY = surface.GetTextSize(txt)
 		
 		surface.SetTextPos(x + 30 * size,y + 25 * size)
 		surface.DrawText(txt)

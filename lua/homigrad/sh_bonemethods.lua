@@ -125,6 +125,7 @@ local function recursive_bones(ply, bone)
 		--print(new_matrix:GetAngles())
 		local old_matrix = ply.unmanipulated[bone]
 		
+		local lmat = old_matrix:GetInverse() * new_matrix
 		local vec, _ = WorldToLocal(new_matrix:GetTranslation(), angle_zero, old_matrix:GetTranslation(), matp:GetAngles())
 		--print(old_matrix:GetTranslation())
 		--ply.manipulate[bone] = {vec, ang}
@@ -150,6 +151,8 @@ function hg.HomigradBones(ply, dtime)
 	--if !IsValid(ply) or !ply:IsPlayer() or !ply:Alive() or IsValid(ply.FakeRagdoll) then return end
 	if !IsValid(ply) or !ply:IsPlayer() or !ply:Alive() then return end
 
+	local dist = CLIENT and LocalPlayer():GetPos():Distance(ply:GetPos()) or 0
+	local drawdistance = CLIENT and hg_anims_draw_distance:GetInt() or 0
 	local time = CurTime()
 	
 	if CLIENT and ply ~= LocalPlayer() and GetViewEntity() ~= ply and (!ply.shouldTransmit or ply.NotSeen) then return end

@@ -50,6 +50,7 @@ function MODE:HUDPaint()
 
     local fade = math.Clamp(zb.ROUND_START + 8 - CurTime(), 0, 1)
     local team_id = lply:Team()
+    local role = lply:GetNWString("PlayerRole")
     local team_data = teams[team_id]
 
     draw.SimpleText("ZBattle | Half-Life 2 Deathmatch", "ZB_HomicideMediumLarge", sw * 0.5, sh * 0.1, Color(0, 162, 255, 255 * fade), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)

@@ -207,6 +207,7 @@ function hg.Ragdoll_Create(ply)
 	ragdoll:SetModelScale(1, 0)
 	ragdoll.CurAppearance = table.Copy(ply.CurAppearance)
 
+	local bodygroups = ply:GetBodyGroups()
 	ragdoll:Spawn()
 	ragdoll:Activate()
 	ragdoll:SetModelScale(1, 0)
@@ -315,6 +316,7 @@ function hg.Ragdoll_Create(ply)
 		end*/
 
 		local bonename = ragdoll:GetBoneName(bone)
+		local hitgroup = hg.bonetohitgroup[bonename]--( ent:IsPlayer() and tr.HitGroup or hg.bonetohitgroup[bonename])
 		
 		if hg.amputeetable[bonename] and ply.organism[hg.amputeetable[bonename].."amputated"] then
 			--phys:SetContents(CONTENTS_EMPTY)
@@ -334,6 +336,8 @@ function hg.Ragdoll_Create(ply)
 			--ragdoll:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
 
 			ply:SetEyeAngles(angle_zero)
+
+			local OwOveh = veh:GetModel() == "models/props_junk/popcan01a.mdl"
 
 			local OwOcar = false
 			if veh2:GetModel() == "models/vehicles/7seatvan.mdl" then
@@ -1243,6 +1247,7 @@ function hg.FakeUp(ply, forced, instant, preferredPos, preferredVelocity, usePre
 
 	if IsValid(ragdoll) then ragdoll:SetNWEntity("ply", NULL) end
 	if ply.oldCanUseFlashlight and not ply:CanUseFlashlight() then ply:AllowFlashlight(true) end
+	local time = (ply.lastFake or 0) > 0 and 0.1 or 1.5
 	--[[timer.Simple(time,function()
 		if IsValid(ply) then
 			ply:ConCommand("-duck")
@@ -1337,6 +1342,21 @@ hook.Add("PlayerEnteredVehicle","allowweapons",function(ply,veh,role)
 		--ply:SetSolidFlags(bit.band(ply:GetSolidFlags(), bit.bnot(FSOLID_NOT_SOLID), bit.bnot(FSOLID_TRIGGER), bit.bnot(FSOLID_USE_TRIGGER_BOUNDS)))
 	end)
 
+end)
+
+hook.Add("HG_OnOtrub", "leaveveh", function(ply)
+	if ply:InVehicle() then
+		local veh = ply:GetVehicle()
+		
+		--if Glide and veh.IsGlideVehicle then
+		--	Glide.DeactivateInput(ply)
+		--	ply.glideveh = veh
+		--	ply.seat = ply:GlideGetSeatIndex()
+		--end
+		--ply.wasveh = veh
+		--hg.leaveveh = true
+		--ply:ExitVehicle()
+	end
 end)
 
 hook.Add("PlayerLeaveVehicle","allowweapons",function(ply,veh)

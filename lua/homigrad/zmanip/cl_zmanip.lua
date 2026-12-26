@@ -112,6 +112,7 @@ for mdl, tbl2 in pairs(tbl) do
 end
 
 function hg.RunZManipAnim(ply, anim, revers, timeOveride, addtbl)
+	local ent = hg.GetCurrentCharacter(ply)
 	local zmdl = ply.zmodel
 
 	if !IsValid(zmdl) then return end
@@ -248,6 +249,8 @@ function hg.DoZManip(ent, ply)
 	if not wmlh then return end
 	local wmlhmat = WorldModel:GetBoneMatrix(wmlh)
 	if not wmlhmat then return end
+
+	local lpos, lang = WorldToLocal(lhmat:GetTranslation(), lhmat:GetAngles(), wmlhmat:GetTranslation(), angle_zero)
 
 	if ply.zmanipdrawFunc then
 		ply.zmanipdrawFunc(ent, ply, WorldModel, time)

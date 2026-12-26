@@ -1,6 +1,7 @@
 local net, hg, pairs, Vector, ents, IsValid, util = net, hg, pairs, Vector, ents, IsValid, util
 
 local vecZero = Vector(0,0,0)
+local vecInf = Vector(0,0,0) / 0
 
 local function removeBone(rag, bone, phys_bone, nohuys)
 	if !nohuys then rag:ManipulateBoneScale(bone, vecZero) end

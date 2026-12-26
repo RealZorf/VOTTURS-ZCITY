@@ -176,6 +176,7 @@ local function callbackBullet(self, tr, dmg, force, bullet, penetration)
 				local dontadd = false
 				for i = 1, #hg.bulletholes do
 					if hitPos2:IsEqualTol(hg.bulletholes[i][1], size * 1.414) then --sqrt of 2, cuz it's a square
+						local lerp = size / (hg.bulletholes[i][5] + size)
 						--hg.bulletholes[i][1] = LerpVector(lerp, hitPos2, hg.bulletholes[i][1])
 						--hg.bulletholes[i][5] = math.min(3, (size + hg.bulletholes[i][5]) * 0.9)
 						
@@ -292,6 +293,8 @@ for i = 1, 5 do
 end
 
 game.AddDecal("Impact.ShootPowderAdd", "decals/burn01a")
+
+local ang = math.cos( math.rad( 125 ) )
 
 local allowedMats = {
 	[MAT_CONCRETE] = true,
@@ -560,6 +563,7 @@ function SWEP:FireBullet()
     local att = self:GetMuzzleAtt(gun, true)
     if not att then return end
     --if not isply and not owner:IsNPC() then return end
+    local fakeGun = self:GetNWEntity("fakeGun")
 
     local primary = self.Primary
 

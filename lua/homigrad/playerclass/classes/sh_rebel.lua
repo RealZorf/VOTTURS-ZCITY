@@ -405,18 +405,22 @@ if SERVER then
     hook.Add("HGReloading", "Rebels_reloadalert", function(wep)
         if CLIENT then return end
         local ply = wep:GetOwner()
-        if not IsValid(ply) or not rebel_classes[ply.PlayerClassName] or not ply:Alive() or ply.organism.otrub or wep.ShellEject == "ShotgunShellEject" then return end
-        if (ply.ReloadSND_CD or 0) > CurTime() then return end
+        if not IsValid(ply) then return end
+        ply.ReloadSND_CD = ply.ReloadSND_CD or 0
+        if ply.ReloadSND_CD > CurTime() then return end
 
-        for _, mate in ipairs(ents.FindInSphere(ply:GetPos(), 300)) do
+        local nearby = ents.FindInSphere(ply:GetPos(), 300)
+        for _, mate in ipairs(nearby) do
             if mate:IsPlayer() and mate ~= ply and mate:Alive() and rebel_classes[mate.PlayerClassName] then
-                local base_folder = "vo/npc/"..(ThatPlyIsFemale(ply) and "female" or "male").."01/"
-                local phrase = (math.random(1,2) == 2) and (base_folder.."coverwhilereload01.wav") or (base_folder.."coverwhilereload02.wav")
-                ply:EmitSound(phrase, 75, ply.VoicePitch)
-                ply.phrCld = CurTime() + (SoundDuration(phrase) or 0)
-                ply.lastPhr = phrase
-                ply.ReloadSND_CD = CurTime() + SoundDuration(phrase)*3
-                return
+                if ply:Alive() and not ply.organism.otrub and rebel_classes[ply.PlayerClassName] and wep.ShellEject ~= "ShotgunShellEject" then
+                    local base_folder = "vo/npc/"..(ThatPlyIsFemale(ply) and "female" or "male").."01/"
+                    local phrase = (math.random(1,2) == 2) and (base_folder.."coverwhilereload01.wav") or (base_folder.."coverwhilereload02.wav")
+                    ply:EmitSound(phrase, 75, ply.VoicePitch)
+                    ply.phrCld = CurTime() + (SoundDuration(phrase) or 0)
+                    ply.lastPhr = phrase
+                    ply.ReloadSND_CD = CurTime() + SoundDuration(phrase)*3
+                    return
+                end
             end
         end
     end)

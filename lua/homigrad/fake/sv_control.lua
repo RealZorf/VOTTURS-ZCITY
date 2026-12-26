@@ -453,6 +453,8 @@ hook.Add("Think", "Fake", function()
 					local physobj = ragdoll:GetPhysicsObjectNum(i)
 					local mass = physobj:GetMass() / 5
 					
+					local name = ragdoll:GetBoneName(bone)
+
 					if IsValid(physobj) then
 						if isDislocatedPhysicsBone(ragdoll, i, org) then
 							physobj:Wake()
@@ -976,6 +978,7 @@ hook.Add("Think", "Fake", function()
 		-- Zavtra yje
 		if IsValid(ragdoll.ConsLH) and IsValid(ragdoll.ConsRH) and IsValid(ragdoll.ConsLH.choking) and ragdoll.ConsLH.choking == ragdoll.ConsRH.choking then
 			local choking1 = ragdoll.ConsLH.choking
+			local head = choking1:GetPhysicsObjectNum(realPhysNum(choking1, 10))
 			--lhand:SetPos(head:GetPos())
 			--rhand:SetPos(head:GetPos())
 			local org = choking1.organism
@@ -1049,6 +1052,7 @@ hook.Add("Think", "Fake", function()
 
 		if ply:KeyDown(IN_DUCK) and !ply:InVehicle() then
 			if org.canmove and org.spine1 < hg.organism.fake_spine1 then
+				local head = getCachedHeadPhys(ragdoll)
 				local angle = -(-angles2)
 				angle:RotateAroundAxis(angle:Forward(), -90)
 
@@ -1090,6 +1094,9 @@ hook.Add("Think", "Fake", function()
 					angle:RotateAroundAxis(angle:Up(), 90)
 				end
 				shadowControl(ragdoll, 12, 0.001, angle, 120, 30)
+
+				local rleg = ragdoll:GetPhysicsObjectNum(realPhysNum(ragdoll, 13))
+				local lleg = ragdoll:GetPhysicsObjectNum(realPhysNum(ragdoll, 14))
 
 				local force = angles2:Forward()
 				force:Normalize()

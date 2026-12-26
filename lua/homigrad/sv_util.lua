@@ -1606,7 +1606,14 @@ hook.Add("Org Think", "BodyTemperature", function(owner, org, timeValue) --rebui
 
 	org.temperature = org.temperature or 36.7
 
+	local currentPulse = org.pulse or 70
+	local pulseHeat = 0
 	local temp = sf2_get_temp and sf2_get_temp() or hg.MapTemps[game.GetMap()] or 20
+
+	if currentPulse > 80 then
+		local pulseMultiplier = math.min((currentPulse - 70) / 100, 1.2)
+		pulseHeat = timeValue / 50 * pulseMultiplier * 0.2
+	end -- unused
 
 	local warming = org.stamina.sub > 0 and 0.5 or 0
 	local ownerpos = owner:GetPos()
@@ -1630,6 +1637,7 @@ hook.Add("Org Think", "BodyTemperature", function(owner, org, timeValue) --rebui
 	local temp = (IsVisibleSkyBox and temp or 20) + warming * 5
 	
 	local isFreezing = temp < 0
+	local isHeating = temp > 30
 
 	local MaxWarmMul = 1
 	local warmLoseMul = 1

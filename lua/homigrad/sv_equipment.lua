@@ -92,6 +92,7 @@ function hg.AddArmor(ply, equipment, ent)
     end
 
     if ply.armors[placement] and ply:IsPlayer() then
+		local currentArmorData = hg.armor[placement] and hg.armor[placement][ply.armors[placement]]
 		
         if not hg.DropArmor(ply, ply.armors[placement]) then return false end
     end
@@ -151,6 +152,8 @@ function hg.DropArmorForce(ent, equipment)
             equipmentEnt.zablevano = true
             ent:SetNetVar("zableval_masku", false)
         end
+
+        local phys = equipmentEnt:GetPhysicsObject()
 
         if IsValid(equipmentEnt) then table.RemoveByValue(ent.armors, equipment) end
         
@@ -394,6 +397,7 @@ end
 
 -- Gordon's armor
 hg.organism.input_list.gordon_helmet = function(org, bone, dmg, dmgInfo, ...)
+	local owner = hg.GetCurrentCharacter(org.owner) or org.owner
 	--if owner:GetBodygroup(2) ~= 2 then return 0 end
 	--owner:SetBodygroup(2,0)
 	force = true

@@ -146,6 +146,7 @@ function SWEP:CanSecondaryAttack()
         self.animtime = CurTime() + CurTime() % 1
 
         if not IsValid(self.particleeffect) then
+            local att = self:GetAttachment(1)
             local tr = hg.eyeTrace(self:GetOwner())
             self.particleeffect = CreateParticleSystem(self:GetWM(), "NMRIH_EXTINGUISHER", PATTACH_POINT_FOLLOW, 1)
             self.particleeffect:StartEmission()

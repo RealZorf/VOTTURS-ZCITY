@@ -124,7 +124,10 @@ if SERVER then
 
 	function ENT:PhysicsCollide(data, physobj)
 		if data.DeltaTime > .2 and data.Speed > 200 and !self.Hit then
+            local dir = data.HitPos - (data.HitPos + self:GetAngles():Forward() * -5)
             --print(dir:GetNormalized())
+            local hitNormal = data.HitNormal
+            local ApproachAngle = math.deg(math.asin(hitNormal:DotProduct(dir:GetNormalized())))
             --print(ApproachAngle)
 
             --if ApproachAngle < MaxRicAngle * 1 then 

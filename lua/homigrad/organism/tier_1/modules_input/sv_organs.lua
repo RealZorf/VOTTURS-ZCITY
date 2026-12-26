@@ -4,6 +4,8 @@ local function isCrush(dmgInfo)
 end
 
 local function damageOrgan(org, dmg, dmgInfo, key)
+	local prot = math.max(0.3 - org[key],0)
+	local oldval = org[key]
 	org[key] = math.Round(math.min(org[key] + dmg * (isCrush(dmgInfo) and 1 or 3), 1), 3)
 	
 	--local damage = org[key] - oldval
@@ -40,6 +42,7 @@ end
 
 input_list.liver = function(org, bone, dmg, dmgInfo)
 	local oldDmg = org.liver
+	local prot = math.max(0.3 - org.liver,0)
 	
 	hg.AddHarmToAttacker(dmgInfo, (org.liver - oldDmg) * 3, "Liver damage harm")
 	
@@ -276,6 +279,7 @@ input_list.rlegartery = function(org, bone, dmg, dmgInfo, boneindex, dir, hit) r
 input_list.llegartery = function(org, bone, dmg, dmgInfo, boneindex, dir, hit) return hitArtery("llegartery", org, dmg, dmgInfo, boneindex, dir, hit) end
 input_list.spineartery = function(org, bone, dmg, dmgInfo, boneindex, dir, hit) return 0 end--hitArtery("spineartery", org, dmg, dmgInfo, boneindex, dir, hit) end
 input_list.lungsL = function(org, bone, dmg, dmgInfo)
+	local prot = math.max(0.3 - org.lungsL[1],0)
 	local oldval = org.lungsL[1]
 
 	hg.AddHarmToAttacker(dmgInfo, (dmg * 0.25), "Lung left damage harm")

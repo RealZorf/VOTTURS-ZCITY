@@ -361,6 +361,7 @@ function SWEP:Think()
 	if CLIENT then
 		local FMStations = self.FMStations[ math.Round(self:GetHudFrequency(),1) ]
 		if FMStations and self:GetIsOn() then
+			local Type = FMStations[1]
 			local Output = FMStations[2]
 			self.FM_EventCD = self.FM_EventCD or CurTime() + math.random(125,165)
 			if self.FM_EventCD < CurTime() then

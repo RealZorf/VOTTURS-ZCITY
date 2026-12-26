@@ -161,6 +161,27 @@ end
 function MODE:HUDPaint()
 	if zb.ROUND_START + 20 > CurTime() then
 		draw.SimpleText( string.FormattedTime(zb.ROUND_START + 20 - CurTime(), "%02i:%02i:%02i"	), "ZB_HomicideMedium", sw * 0.5, sh * 0.75, Color(255,55,55), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	else
+		--if IsValid(dmmusic) then
+		--	if dmmusic:GetTime() >= (dmmusic:GetLength() - 1) then
+		--		restartMusic()
+--
+		--		return
+		--	end
+--
+		--	if dmmusic:GetState() != GMOD_CHANNEL_PLAYING then
+		--		dmmusic:Play()
+		--		
+		--		return
+		--	end
+--
+		--	local vol = math.Clamp((CurTime() - (zb.ROUND_START + 22)),0.1, ply:Alive() and ply.organism.otrub and 0.1 or 0.2 + math.min((ply.organism.adrenaline or 0) * 25,2))
+		--	if roundend then
+		--		vol =  math.Clamp((roundend - CurTime() + 1) / 2,0.1, ply:Alive() and ply.organism.otrub and 0.1 or 0.2 + math.min((ply.organism.adrenaline or 0) * 25,2))
+		--	end
+		--	local musicVolume = GetConVar("snd_musicvolume"):GetFloat()
+		--	dmmusic:SetVolume(vol*musicVolume)
+		--end
 	end
 	
 	 

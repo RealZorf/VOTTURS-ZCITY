@@ -1,3 +1,4 @@
+local view = render.GetViewSetup()
 local whitelist = {
 	weapon_physgun = true,
 	gmod_tool = true,
@@ -219,7 +220,11 @@ function HGAddView(ply, origin, angles, velLen)
 	if ply:Alive() then
 		local ent = hg.GetCurrentCharacter(ply)
 		local org = ply.organism or {}
+		local pulse = org.pulse or 70
 		local adrenaline = org.adrenaline or 0
+		local temp = org.temperature or 36.6
+		local o2 = org.o2 and org.o2[1] or 30
+		local analgesia = org.analgesia or 0
 
 		local wep = ply:GetActiveWeapon()
 		local inSight = IsValid(wep) and wep.IsZoom and wep:IsZoom()
@@ -787,6 +792,7 @@ function hg.cam_things(ply, view, angles)
 	offsetView = LerpFT(0.001,offsetView,angleZero)
 
 	eyeAnglesOld = eyeAngs
+	local position_differencedot = position_difference:Dot(angles:Right()) * 2
 	angles[3] = angles[3] - angle_difference[2] * 0.5
 	--angles[3] = angles[3] - position_differencedot
 	angles[3] = angles[3] - (lean_lerp or 0) * hg_leancam_mul:GetInt()
@@ -997,6 +1003,7 @@ end)
 
 local n = 35
 local color = Color(render.GetFogColor())
+local fogcolor = Color(render.GetFogColor())
 local tbl = {}
 local function DrawFog(bDepth, bSkybox)
 	if not mapswithfog[map] then return end

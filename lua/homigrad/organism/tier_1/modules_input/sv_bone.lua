@@ -19,7 +19,9 @@ local function damageBone(org, bone, dmg, dmgInfo, key, boneindex, dir, hit, ric
 		if dmgInfo:GetInflictor().RubberBullets then dmg = dmg * dmgInfo:GetInflictor().Penetration end
 	end
 
+	local val = org[key]
 	org[key] = math.min(org[key] + dmg, 1)
+	local scale = 1 - (org[key] - val)
 	
 	if !nodmgchange then dmgInfo:ScaleDamage(1 - (crush and 1 * crush * math.max((1 - org[key]) ^ 0.1, 0.5) or (1 - org[key]) * (bone))) end
 
@@ -154,6 +156,7 @@ local function arms(org, bone, dmg, dmgInfo, key, boneindex, dir, hit, ricochet)
 	hg.AddHarmToAttacker(dmgInfo, (org[key] - oldDmg) * 1.5, "Arms bone damage harm")
 
 	if org[key] == 1 and key == "rarm" and org.isPly then
+		local wep = org.owner.GetActiveWeapon and org.owner:GetActiveWeapon()
 		
 		/*if IsValid(wep) then
 			local inv = org.owner:GetNetVar("Inventory",{})
@@ -392,6 +395,10 @@ input_list.pelvis = function(org, bone, dmg, dmgInfo, boneindex, dir, hit, ricoc
 	local result = damageBone(org, bone, dmg * 0.5, dmgInfo, "pelvis", boneindex, dir, hit, ricochet)
 	
 	hg.AddHarmToAttacker(dmgInfo, (org.pelvis - oldDmg) / 2, "Pelvis bone damage harm")
+
+	if org.isPly and org.pelvis == 1 then
+		--org.owner:Notify("My pelvis is agonizingly hurting.", true, "pelvis", 4)
+	end
 
 	return result
 end

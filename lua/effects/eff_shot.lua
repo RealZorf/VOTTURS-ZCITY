@@ -40,6 +40,7 @@ function EFFECT:Think()
     local vellen = self.Velocity:Length()
 
     if self.AddVelocity then
+        local ang = self.Velocity:Angle()
         
         self.Velocity = self.Velocity + self.AddVelocity
         self.AddVelocity = self.AddVelocity / 4

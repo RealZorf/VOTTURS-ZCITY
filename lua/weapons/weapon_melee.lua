@@ -706,6 +706,7 @@ function SWEP:Camera(eyePos, eyeAng, view, vellen)
     view.origin = eyePos - (angle_difference_localvec * 150) - (position_difference * 0.5)
     view.angles = eyeAng
     
+    local lpos = self.lastAddPos or vector_origin
     --view.angles[1] = view.angles[1] + lpos.z * 1
     --view.angles[2] = view.angles[2] + lpos.y * 1
     
@@ -2199,6 +2200,7 @@ function SWEP:PrimaryAttack()
     end
     
     local ply = self:GetOwner()
+    local ent = hg.GetCurrentCharacter(ply)
 
     if !self:InUse() then return end
     if (self:GetLastAttack() + self:GetAttackWait()) > CurTime() then return end
@@ -2318,6 +2320,8 @@ function SWEP:SecondaryAttack(override)
     end
 
     if not game.SinglePlayer() and not IsFirstTimePredicted() then return end
+
+    local ent = hg.GetCurrentCharacter(ply)
 
     if !self:InUse() then return end
     if (hg.KeyDown(ply, IN_USE) and not IsValid(ply.FakeRagdoll)) then return end

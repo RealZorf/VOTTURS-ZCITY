@@ -12,6 +12,7 @@ function EFFECT:Init(data)
 	
 	self.Pos=vOffset
 	self.Scayul=Scayul
+	local Normal=data:GetNormal()
 	self.Siyuz=1
 	self.DieTime=CurTime()+.1
 	self.Opacity=1

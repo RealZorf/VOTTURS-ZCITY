@@ -867,6 +867,8 @@ hook.Add("Post Post Pre Post Processing", "organism-effects", function()
 	if not organism then return end
 	local alive = lply:Alive() or (spect and spect:Alive())
 
+	local health = (lply:Alive() and lply:Health()) or 100
+
 	if not alive or follow then end
 
 	local org = organism
@@ -878,12 +880,15 @@ hook.Add("Post Post Pre Post Processing", "organism-effects", function()
 	local pain = org.pain or 0
 	local hurt = org.hurt or 0
 	local blood = org.blood or 5000
+	local bleed = org.bleed or 0
 	local o2 = org.o2 and org.o2[1] or 30
 	local brain = org.brain or 0
 	local otrub = lply:Alive() and org.otrub or false
 	local analgesia = organism.analgesia or 0
 	local disorientation = org.disorientation or 0
 	local immobilization = org.immobilization or 0
+	local incapacitated = org.incapacitated or false
+	local critical = org.critical or false
 	local perfusion = math.Clamp(org.perfusion or math.Clamp((blood or 5000) / 5000, 0, 1), 0, 1)
 	local brainoxygen = math.Clamp(org.brainoxygen or perfusion, 0, 1)
 	local perfusionStress = 1 - perfusion
@@ -892,6 +897,7 @@ hook.Add("Post Post Pre Post Processing", "organism-effects", function()
 	local tinnitusSoundFactor2 = tinnitusSoundFactor + (hook.Run("ModifyTinnitusFactor", tinnitusSoundFactor) or 0)
 
 	--print(lply.tinnitus)
+	local adrenK = math.min(math.max(1 + adrenaline, 1), 1.2)
 
 	if org.otrub then
 		--DrawMotionBlur(0.1, 1., 0.1)
@@ -934,12 +940,15 @@ hook.Add("Post Post Pre Post Processing", "organism-effects", function()
 	k3 = math.max(((5000 / math.max(blood, 1000)) - 1) * 1.5, perfusionStress * 1.15)
 
 	DrawSharpen(k1 * 2, k1 * 1)
+	local lowpulse = math.max((70 - pulse) / 70, 0) + math.max(3000 * ((math.cos(CurTime()/2) + 1) / 2 * 0.1 + 1) - (blood * adrenK - 300),0) / 400 + perfusionStress * 0.85
 
 	if (lply.PlayerClassName == "headcrabzombie" or lply.PlayerClassName == "fastzombie" or lply.PlayerClassName == "poisonzombie" or lply:GetNetVar("headcrab")) and lply:Alive() then
 		disorientation = disorientation + 100
 	end
 
 	disorientation = disorientation + amtflashed * 5
+
+	local amount = 1 - math.Clamp(lowpulse + disorientation / 4 + k2 * 2,0,1)
 
 	disorientationLerp = LerpFT(disorientation > disorientationLerp and 1 or 0.01, disorientationLerp, math.max(lply.suiciding and 1.5 or 0, disorientation))
 
@@ -968,6 +977,7 @@ hook.Add("Post Post Pre Post Processing", "organism-effects", function()
 
 	--pain = math.abs(math.cos(CurTime())) * 40
 	if (pain > 0) or (hurt > 0) or (immobilization > 0) or (brain > 0) then
+		local k = ((hurt + immobilization / 15) / 2)
 		--DrawToyTown(1, k * ScrH())
 		local newpain = pain - 10
 		if newpain > 0 then
@@ -991,6 +1001,7 @@ hook.Add("Post Post Pre Post Processing", "organism-effects", function()
 	end
 
 	--DrawMaterialOverlay( "homigrad/vgui/bloodblur.png", 0)
+	local view = render.GetViewSetup()
 	--RenderSuperDoF(view.origin,view.angles,0)
 	if analgesia > 1 then
 		DrawMaterialOverlay( "particle/warp4_warp_noz", -(analgesia - 0.5) * math.sin(CurTime()) * 5 / 150 )
@@ -1379,6 +1390,7 @@ hook.Add("Player-Ragdoll think", "organism-think-client-blood", function(ply, en
 	if !org then return end
 
 	if org and org.pulse and org.o2 and org.o2[1] then
+		local pulse = org.heartbeat
 		org.pulsethink = org.pulsethink or 0
 		local speed = math.Clamp(org.heartbeat / 60, 1, 3.3) * 0.5 * (org.o2[1] < 8 and 0 or 1)
 		org.pulsethink = org.pulsethink + (org.heartbeat > 1 and 1 or 0) * (org.holdingbreath and 0 or 1) * FrameTime() * 5.6 * (speed) * (org.lungsfunction and 1 or 0) * ((org.alive and !ent.headexploded) and 1 or 0)
@@ -1422,6 +1434,21 @@ hook.Add("Player-Ragdoll think", "organism-think-client-blood", function(ply, en
 				local pitchadd = 0
 				if ply.PlayerClassName and pitchAddClasses[ply.PlayerClassName] then
 					pitchadd = pitchAddClasses[ply.PlayerClassName]
+				end
+
+				if vol > 1.5 and ply == lply then
+					local amta = (vol - 1.5)
+					local ang1 = Angle(amta * -0.5, 0, 0)
+					local ang2 = Angle(amta * 5, 0, 0)
+
+					--[[ViewPunch4(ang1)
+					--ViewPunch(ang1)
+
+					timer.Simple(speed, function()
+						ViewPunch4(-ang1)
+						--ViewPunch(-ang2)
+					end)--]]
+
 				end
 
 				vol = vol * getManiacFuryBreathVolumeMultiplier(ply)
@@ -1482,6 +1509,7 @@ hook.Add("Player-Ragdoll think", "organism-think-client-blood", function(ply, en
 
 	--why? because
 	if org.pulse and (ent.pulse_breathe.lastbreathe or 0) < CurTime() and org.lastbreathed and org.lastbreathed + 5 < CurTime() then
+		local heartbeat = org.heartbeat or 0
 		ent.pulse_breathe.lastbreathe = CurTime() + (1 / math.Clamp(org.heartbeat + (org.o2[1] - 30) * 1, 1, 120)) * 90 + ( org.o2[1] < 20 and 5 or 0)
 		
 		if org.analgesia <= 1.5 and org.heartbeat > 1 then

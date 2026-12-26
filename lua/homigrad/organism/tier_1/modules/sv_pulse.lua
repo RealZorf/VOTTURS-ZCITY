@@ -95,6 +95,7 @@ module[2] = function(owner, org, timeValue)
 	org.fearadd = math.Approach(org.fearadd, 0, gainfear and timeValue or timeValue / 4.9) -- 15 seconds to stop fearing something and start to calm down
 	org.fearadd = math.Approach(org.fearadd, 1, gainfear and timeValue / 5 or 0)
 	
+	local adrenK = max(1 + org.adrenaline, 1)
 	local adren = org.adrenaline
 
 	if org.pulse < 10 or org.brain >= 0.6 then org.heartstop = true end

@@ -84,6 +84,7 @@ function SWEP:GetZoomPos(recoilZoomPos, view, eyePos)
 		posZoom = override
 	end
 	
+	local viewangs = self.prankang + view.angles
 	--posZoom:Add(viewangs:Forward() * -10)
 
 	if eyePos then
@@ -165,6 +166,10 @@ function SWEP:Camera(eyePos, eyeAng, view, vellen, ply)
 
 	if not ply.GetAimVector then return end
 
+	local ent = hg.GetCurrentCharacter(ply)
+
+	local aimvec = ply:GetAimVector():Angle()
+	
 	local cocking = (self:GetNetVar("shootgunReload", 0) > CurTime()) or self.reload
 	--print(self:GetNetVar("shootgunReload", 0))
 	local posZoom, angPos = self:GetZoomPos(recoilZoomPos, view, eyePos)
@@ -304,6 +309,8 @@ function SWEP:Camera(eyePos, eyeAng, view, vellen, ply)
 	outputPos:Add(-(angle_difference_localvec * 30 * (-k + 2) * 2) / (self.Ergonomics or 1) + position_difference23 * 0.25 * (-k + 1.25))
 	outputPos:Add(spray * 1.1)
 	
+	local fthuy = ftlerped * 150
+
 	angle_spray[3] = math.Rand(-self.sprayAngles[3], self.sprayAngles[3]) * 60 * game.GetTimeScale() * 0.7
 	angle_spray[1] = math.Rand(-self.sprayAngles[3], self.sprayAngles[3]) * 12 * game.GetTimeScale() * 0.7
 	angle_spray[2] = math.Rand(-self.sprayAngles[3], self.sprayAngles[3]) * 12 * game.GetTimeScale() * 0.7

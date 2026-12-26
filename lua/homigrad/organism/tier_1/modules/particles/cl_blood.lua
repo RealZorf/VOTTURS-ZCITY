@@ -149,6 +149,7 @@ bloodparticles_hook[1] = function(anim_pos, mul)
 			lightcolor.r = math_min((part.artery and 45 or 10) * lightR, 255)
 			render_DrawSprite(pos, part[5], part[6], lightcolor)
 		else
+			local len = (endPos - startPos):LengthSqr()
 			--part.lerpeddiff = LerpVector(FrameTime() * 1, part.lerpeddiff or Vector(), (part[2] - part[1]))
 			--if len > 1 * 1 then
 				render_SetMaterial(mat_huy)

@@ -306,6 +306,8 @@ local HM_sky_material = CreateMaterial("g_sky_HMFrf", "g_Sky", {
 	["$starlayers"]    = "4",
 })
 
+local maxs = Vector(64, 64, 64)
+local mins = -maxs
 --local alphacolor = Color(255,255,255,255)
 
 local matGlow = Material("Sprites/light_glow02_add_noz")

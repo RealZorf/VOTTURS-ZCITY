@@ -283,6 +283,8 @@ hg.ConVars = hg.ConVars or {}
 	local hull = 10
 	local HullMaxs = Vector(hull, hull, 72)
 	local HullMins = -Vector(hull, hull, 0)
+	local HullDuckMaxs = Vector(hull, hull, 36)
+	local HullDuckMins = -Vector(hull, hull, 0)
 	local Pos32 = Vector(0, 0, 32)
 
 	function hg.GetEntityModelScale(ent)
@@ -1370,6 +1372,7 @@ local IsValid = IsValid
 		ply.AddForceRag[physbone] = ply.AddForceRag[physbone] or {}
 
 		local restforce = math.max(((ply.AddForceRag[physbone][1] or CurTime()) - CurTime()), 0) / 0.25 * (ply.AddForceRag[physbone][2] or vector_origin)
+		local resttime = (ply.AddForceRag[physbone][1] or CurTime())
 
 		ply.AddForceRag[physbone][2] = restforce + force
 		ply.AddForceRag[physbone][1] = CurTime() + 0.25

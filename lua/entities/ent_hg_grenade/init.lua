@@ -159,6 +159,7 @@ local function createSpoon(self)
 end
 
 function ENT:Arm(time,vel)
+	local vel = vel or Vector(0,0,0)
 	time = time or CurTime()
 	if not self.NotSpoon then
 		createSpoon(self)

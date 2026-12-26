@@ -53,6 +53,8 @@ hook.Add("CalcMainActivity", "SLCAnim_Activity", function(ply, vel)
 	local str = ply:GetNWString("hg_CustomAnim", "")
 	local num = ply:GetNWFloat("hg_CustomAnimDelay")
 	local st = ply:GetNWFloat("hg_CustomAnimStartTime")
+	local needAutoStop = ply:GetNWBool("hg_NeedAutoStop", false)
+	local autostopAdjust = ply:GetNWFloat("hg_AutoStopAdjust", 0)
 
 	if str ~= nil and str ~= "" then
 		local seqID = resolveSequenceSafe(ply, str)

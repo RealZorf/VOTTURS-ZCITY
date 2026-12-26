@@ -40,6 +40,7 @@ local function Trace_Blast(box, amt, org, organs, dmg, dmgInfo)
 	local name = organ[1]
 	if not name then return 0 end
 	if org.superfighter and not (string.find(name,"vest") or string.find(name,"helmet")) then return 0 end
+	local bone = organ[2] or 0
 	local func = input_list[name]
 
 	local amount = amt * dmg
@@ -1096,7 +1097,10 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 		org.hurtadd = org.hurtadd + hurt_add
 		local painadd = dmgHurt * painMul * 1.5
 		local instantPainMul = 0.2
+		local instant_pain = (instantPainMul or 0) * painadd
+		local slow_pain = (1 - (instantPainMul or 0)) * painadd
 		
+		local instant_pain = instantPainMul * painadd
 		local slow_pain = (1 - instantPainMul) * painadd
 		org.painadd = org.painadd + slow_pain
 		--org.avgpain = org.avgpain + instant_pain
@@ -1104,6 +1108,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 		org.immobilization = math.min(org.immobilization + immobilization * immobilizationMul, 30)
 		org.lasthit = CurTime()
 		
+		local adrenalineMul = math.min(math.max(1 + org.adrenaline, 1), 1.2)
 		local analgesiaMul = (org.analgesia * 4 + 1)
 		local painkillerMul = (org.painkiller * 0.5 + 1)
 	
