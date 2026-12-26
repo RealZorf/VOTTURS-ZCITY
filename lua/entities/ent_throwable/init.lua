@@ -2,8 +2,6 @@ AddCSLuaFile("cl_init.lua")
 AddCSLuaFile("shared.lua")
 include("shared.lua")
 
-local vector_one = Vector(1, 1, 1)
-
 local function buildThrowableBounds(ent)
 	local mins, maxs = ent:GetModelBounds()
 	local scale = ent.modelscale or 1

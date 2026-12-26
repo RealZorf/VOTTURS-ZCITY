@@ -200,7 +200,6 @@ local function set(set)
 end
 --your shit is actually a gluainter fool, it would be better if you didn’t use it, I would
 
-local Round = math.Round --There were bad words from the deke...
 local red, green = Color(255, 0, 0), Color(0, 255, 0)
 local function getTextTable(org)
 	local textList = {}
@@ -360,14 +359,11 @@ end)
 timeHuy = timeHuy or 0
 local ent = NULL
 local model = "models/Humans/group01/Female_03.mdl"
-local pos = Vector(0,0,0)
 local bones = {}
 local tracePoses,normal = {},Vector(0,0,0)
 local hitBoxs = {}
 local dmg = 0
 local size = 0
-local matpos
-local matang
 if IsValid(csmodel) then
 	csmodel:Remove()
 end
@@ -395,11 +391,8 @@ bulletmodel:SetNoDraw(true)
 local organs,boxs,pos,sphere,posa
 local angle = Angle(25,0,0)
 
-local localpos,localang,bone = Vector(0,0,0),Angle(0,0,0),0
-
 local traveltime = 5
 local hitorgans = {}
-local angZero = Angle(0,0,0)
 local vecFull = Vector(1,1,1)
 local bone0 = Vector()
 local ricochets = {}
@@ -464,9 +457,6 @@ hook.Add("Player_Death","wowww",function(ply)
 		startPlayingHit(iter)
 	end
 end)
-
-local snd1
-local snd2
 
 hook.Add("Player Spawn","removehuys",function(ply)
 	if ply != LocalPlayer() then return end
@@ -576,9 +566,6 @@ function draw.RotatedText( text, x, y, font, color, ang)
 	render.PopFilterMin()
 end
 
-local sizeX, sizeY = ScrW(), ScrH()
-local posX, posY = 0, 0
- 
 
 function hg.DeathCamAvailable(ply)
 	return timeHuy and ((timeHuy + traveltime) > CurTime()) and #hg.hits > 0
@@ -629,11 +616,9 @@ end
 local weight = ScreenScale(100)
 local colblack = Color(0,0,0,255)
 local colyellow = Color(255,217,0)
-local colred = Color(135,0,0,255)
 local attpressed
 local attpressed2
 local mathuy = Material("color")
-local meat = Material("models/flesh")
 
 surface.CreateFont( "DefaultFixedDropShadowBig",{
 	font = "DefaultFixedDropShadow",
@@ -795,9 +780,6 @@ hook.Add("HUDPaint","homigrad-wound-debug",function()
 			draw.SimpleText("R to skip.", "HomigradFontBig", ScrW() / 3 * 2, ScrH() / 7, color_white)
 			draw.SimpleText("Hit "..tostring(iter).." of "..tostring(#hg.hits).." by "..inf.." from "..attacker, "HomigradFontBig", ScrW() / 3 * 2, ScrH() / 10, color_white)
 			
-			local countedorgans = {}
-			local organs2 = {}
-	
 			--for i, text in pairs(hitorgans) do
 			--	if countedorgans[text] then continue end
 			--	countedorgans[text] = true

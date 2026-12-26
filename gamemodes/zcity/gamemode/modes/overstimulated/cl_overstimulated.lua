@@ -96,7 +96,6 @@ function MODE:RenderScreenspaceEffects()
 	surface.DrawRect(-1, -1, ScrW() + 1, ScrH() + 1)
 end
 
-local posadd = 0
 local shooterCountdownStarted = false
 local shooterCountdownStartTime = 0
 local shooterLastSecond = -1

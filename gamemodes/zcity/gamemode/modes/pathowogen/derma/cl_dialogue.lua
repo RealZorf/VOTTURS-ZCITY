@@ -2,8 +2,6 @@ local PANEL = {}
 
 local sw, sh = ScrW(), ScrH()
 
-local text = "There's an unknown pathowogen virus ravaging your current area. Your location is now under immediate quarantine until further notice, we'll try to figure out the means of your extraction in the meantime."
-
 local COMMANDER = Material("zbattle/COMMANDER.png", "smooth")
 
 surface.CreateFont("ZB_PathowogenDialogue", {

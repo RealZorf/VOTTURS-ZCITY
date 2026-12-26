@@ -4,15 +4,11 @@ follow = follow or nil
 local vecZero, vecFull, angZero = Vector(0, 0, 0), Vector(1, 1, 1), Angle(0, 0, 0)
 local vecPochtiZero = Vector(0.1, 0.1, 0.1)
 local view = {}
-local math_Clamp = math.Clamp
 local ang
 local att_Ang, ot
-local angEye = Angle(0, 0, 0)
 local firstPerson
 
 local deathLocalAng = Angle(0, 0, 0)
-
-local angle
 
 local hg_coolcamera = ConVarExists("hg_coolcamera") and GetConVar("hg_coolcamera") or CreateConVar("hg_coolcamera", 0, FCVAR_ARCHIVE + FCVAR_REPLICATED, "Cool camera movement", 0, 1)
 local hg_coolcameralerpmult = ConVarExists("hg_coolcameralerpmult") and GetConVar("hg_coolcameralerpmult") or CreateConVar("hg_coolcameralerpmult", 1, FCVAR_ARCHIVE + FCVAR_REPLICATED, "Cool camera movement lerp multiplier", 0, 5)
@@ -138,8 +134,6 @@ hook.Add("InputMouseApply", "fakeCameraAngles", function(cmd, x, y, angle)
 end)
 
 local turned = false
-local anglesadd = Angle()
-local oldangs = Angle()
 local lerpedq = Quaternion()
 local hg_newfakecam = ConVarExists("hg_newfakecam") and GetConVar("hg_newfakecam") or CreateConVar("hg_newfakecam", 0, FCVAR_ARCHIVE, "New camera rotate", 0, 1)
 local rollang = 0
@@ -219,7 +213,6 @@ hook.Add("HG.InputMouseApply", "fakeCameraAngles2", function(tbl)
 		hook.Run("ViewpunchThink", tbl)
 	end
 
-	local cmd = tbl.cmd
 	local x = tbl.x
 	local y = tbl.y
 	local angle = tbl.angle
@@ -267,13 +260,11 @@ hook.Add("HG.InputMouseApply", "fakeCameraAngles2", function(tbl)
 
 	local att = getCachedEyesAttachment(follow)
 	if not att or not istable(att) then return end
-	local att_Ang = att.Ang
 	local vel = follow:GetVelocity()
 	local huy = vel:Dot(angle:Right()) / 1500
 
 	angle.roll = angle.roll
 	angle.roll = math.NormalizeAngle(angle.roll)
-	local adda = 1--math.Clamp((0.7 - math.abs(angle.roll / 90)), 0, 1) * math.Clamp((0.7 - math.abs(angle.pitch / 90)), 0, 1)
 	
 	local angle2 = -(-angle)
 	rollang = follow == lply.OldRagdoll and 0 or rollang
@@ -330,7 +321,6 @@ local hg_gopro = CreateClientConVar("hg_gopro", "0", true, false, "Toggle GoPro-
 local hg_thirdperson = CreateConVar("hg_thirdperson", "0", FCVAR_REPLICATED, "Toggle third-person camera view", 0, 1)
 
 local k = 0
-local wepPosLerp = Vector(0,0,0)
 local CalcView
 local angleZero = Angle(0,0,0)
 
@@ -557,8 +547,6 @@ CalcView = function(ply, origin, angles, fov, znear, zfar)
 		view.angles = view.angles + GetViewPunchAngles() * 0.2
 	end
 
-	local wep = ply:GetActiveWeapon()
-	
 	k = Lerp(0.1, k, ply:KeyDown(IN_JUMP) and 1 or 0)
 	--[[if wep.GetMuzzleAtt then
 		wep:WorldModel_Transform()
@@ -599,7 +587,6 @@ end
 --end)
 
 local hook_Run = hook.Run
-local indexes = {}
 
 local directZombieRagdollModels = {
 	["models/zombie/fast.mdl"] = true,

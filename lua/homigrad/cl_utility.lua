@@ -399,8 +399,6 @@ players : 1 humans, 0 bots (20 max)
 			SIB_suppress.Force = math.Clamp(SIB_suppress.Force + force / 1, 0, 10)
 		end
 
-		local pain_mat = Material("sprites/mat_jack_hmcd_narrow")
-
 		local colormodify = {
 			[ "$pp_colour_addr" ] = 0,
 			[ "$pp_colour_addg" ] = 0,
@@ -1437,8 +1435,6 @@ players : 1 humans, 0 bots (20 max)
 
 	hg.flashes = {}
 	local tab = {}
-
-	local blackout_mat = Material("sprites/mat_jack_hmcd_narrow")
 
 	function hg.AddFlash(eyepos, dot, pos, time, size)
 		time = time or 20

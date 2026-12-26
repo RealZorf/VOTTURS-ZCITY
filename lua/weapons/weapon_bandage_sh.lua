@@ -118,14 +118,12 @@ function SWEP:SetupDataTables()
 	end
 end
 
-local bone, name
 function SWEP:BoneSet(lookup_name, vec, ang)
 	local owner = self:GetOwner()
     if IsValid(owner) and !owner:IsPlayer() then return end
 	hg.bone.Set(owner, lookup_name, vec, ang, "bandage", 0.01)
 end
 
-local lang1, lang2 = Angle(0, -10, 0), Angle(0, 10, 0)
 function SWEP:Animation()
 	local owner = self:GetOwner()
 	if not IsValid(owner) or not owner.GetAimVector then return end
@@ -776,7 +774,6 @@ if SERVER then
 		local physbonelh = GetPhysBoneNum(ragdoll,"ValveBiped.Bip01_L_Hand")
 		local physbonerh = GetPhysBoneNum(ragdoll,"ValveBiped.Bip01_R_Hand")
 		shadowControl = shadowControl or hg.ShadowControl
-		local fakeGun = ragdoll.fakeGun
 		pos:Add(angles:Forward() * 20)
 		--shadowControl(fakeGun, 0, 0.001, angles, 100, 90, pos, 1000, 900)
 		angles:RotateAroundAxis(angles:Forward(), 180)

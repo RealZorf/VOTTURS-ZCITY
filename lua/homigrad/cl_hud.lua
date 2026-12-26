@@ -200,7 +200,6 @@ local current_option_select = 1
 local hook_Run = hook.Run
 
 local incoentCol = Color(128,0,0)
-local taitorCol = Color(155,0,0)
 
 local menuPanel
 
@@ -649,8 +648,6 @@ surface.CreateFont("HG_font", {
 
 local CurTime = CurTime
 
-local vector_one = Vector( 1, 1, 1 )
-
 local getCachedHudTrace
 local getCachedHudTraceScreen
 
@@ -787,11 +784,6 @@ function hg.BasicHudHint(ent, trace)
 		surface.DrawText(str)
 	end
 end
-
-local leg = Material("zbattle/medical/broken_bone.png", "")
-
-local white = Color(255, 255, 255, 255)
-local bkg = Color(43, 30, 30)
 
 -- Now playable :steamhappy:
 -- No. fuc kyouy

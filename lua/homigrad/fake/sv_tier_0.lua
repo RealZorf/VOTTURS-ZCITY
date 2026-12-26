@@ -241,8 +241,6 @@ function hg.Ragdoll_Create(ply)
 		phys:SetMass(20)
 	end]]--
 
-	local model = ragdoll:GetModel()
-	
 	cacheModel(ragdoll)
 
 	local offset = ply:GetPos() - ply:GetBoneMatrix(0):GetTranslation() + vector_up * 36
@@ -301,7 +299,6 @@ function hg.Ragdoll_Create(ply)
 			ply:SetEyeAngles(angle_zero)
 
 			local OwOveh = veh:GetModel() == "models/props_junk/popcan01a.mdl"
-			local add = vector_origin
 
 			local OwOcar = false
 			if veh2:GetModel() == "models/vehicles/7seatvan.mdl" then
@@ -877,7 +874,6 @@ end
 
 local hg_ragdollcombat = ConVarExists("hg_ragdollcombat") and GetConVar("hg_ragdollcombat") or CreateConVar("hg_ragdollcombat", 0, FCVAR_REPLICATED, "Toggle ragdoll combat-like ragdoll mode (walking, running in ragdoll, etc.)", 0, 1)
 
-local veczero = Vector(0,0,0)
 function hg.SetFreemove(ply, set)
 	if ply:InVehicle() or IsValid(ply.OldRagdoll) then return end
 	if set then
@@ -936,9 +932,6 @@ function hg.OverrideSpawn(ply)
 end
 
 local vecZero = Vector(0, 0, 0)
-local tr = {
-	filter = {}
-}
 
 hook.Add("Should Fake Up","speedhuy",function(ply)
 	if IsValid(ply.FakeRagdoll) then
@@ -964,7 +957,6 @@ hook.Add("CanControlFake","stunnednocontrol",function(ply,rag)
 	if (ply.organism.stun - CurTime()) > 0 then return false end
 end)
 
-local util_TraceLine = util.TraceLine
 local function BeginFakeUpCrouchTransition(ply, ragdoll)
 	if not IsValid(ply) then return end
 
@@ -1061,7 +1053,6 @@ function hg.FakeUp(ply, forced, instant, preferredPos, preferredVelocity, usePre
 	if not pos then return false end
 	timer.Remove("fake_up_crouch_hull" .. ply:EntIndex())
 	ply:SetNWBool("HG_FakeUpCrouched", false)
-	local oldpos = pos
 
 	hook_Run("Fake Up", ply, ragdoll)
 

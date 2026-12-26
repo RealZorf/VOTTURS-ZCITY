@@ -299,7 +299,6 @@ function zb.tdm_checkpoints()
 
     local points = {}
     for i, ent in pairs(ents.FindByClass("func_hostage_rescue")) do
-        local vecs = {}
 
         local min, max = ent:WorldSpaceAABB()
 

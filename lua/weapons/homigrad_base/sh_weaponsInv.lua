@@ -1,6 +1,5 @@
 hg.weaponInv = hg.weaponInv or {}
 local weaponInv = hg.weaponInv
-local ammoType
 
 function weaponInv.CanInsert(ply, wep)
 	local category = wep.weaponInvCategory

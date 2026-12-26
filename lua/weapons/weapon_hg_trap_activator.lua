@@ -168,7 +168,6 @@ if(SERVER)then
 
 	function SWEP:RagdollFunc(pos, angles, ragdoll)
 		shadowControl = shadowControl or hg.ShadowControl
-		local fakeGun = ragdoll.fakeGun
 
 		--pos:Add(angles:Right() * 5)
 		shadowControl(ragdoll, 5, 0.001, angles, 500, 30, pos, 500, 50)

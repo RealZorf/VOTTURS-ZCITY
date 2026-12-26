@@ -12,8 +12,6 @@ end
 
 zb.ROUND_STATE = 0
 --0 = players can join, 1 = round is active, 2 = endround
-local vecZero = Vector(0.2, 0.2, 0.2)
-local vecFull = Vector(1, 1, 1)
 spect,prevspect,viewmode,spectRagdoll = nil,nil,1,nil
 local hullscale = Vector(0,0,0)
 local nextSpectatorAudioRestore = 0
@@ -95,7 +93,6 @@ net.Receive("updtime",function()
 end)
 
 local blur = Material("pp/blurscreen")
-local blur2 = Material("effects/shaders/zb_blur" )
 local blursettings = {}
 local hg_potatopc
 hg = hg or {}

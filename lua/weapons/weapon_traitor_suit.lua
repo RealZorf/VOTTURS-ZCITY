@@ -174,7 +174,6 @@ if CLIENT then
             self.CostumeMenu:Remove()
         end
         
-        local scrW, scrH = ScrW(), ScrH()
         local menuW, menuH = 600, 500
         
 

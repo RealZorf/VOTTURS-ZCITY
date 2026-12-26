@@ -39,13 +39,9 @@ local rtmat = GetRenderTargetEx("huy-glass22",
 	0,
 	IMAGE_FORMAT_BGR888
 )
-local mat = Material("huy-glass")
 local mat2 = Material("huy-glass")
 SWEP.scopemat = Material("decals/scope.png")
 SWEP.perekrestie = Material("decals/perekrestie3.png")
-local limit = 1
-local vecVel = Vector(0, 0, 0)
-local angZero = Angle(0, 0, 0)
 local vecZero = Vector(0, 0, 0)
 SWEP.localScopePos = Vector(-21, 3.95, -0.2)
 SWEP.scope_blackout = 400
@@ -70,11 +66,6 @@ function surface.DrawTexturedRectRotatedPoint(x, y, w, h, rot, x0, y0)
 	local newy = y0 * c + x0 * s
 	surface.DrawTexturedRectRotated(x + newx, y + newy, w, h, rot)
 end
-
-local addmat_r = Material("CA/add_r")
-local addmat_g = Material("CA/add_g")
-local addmat_b = Material("CA/add_b")
-local vgbm = Material("vgui/black")
 
 lodset = false
 
@@ -260,7 +251,6 @@ function SWEP:ChangeFOV()
 end
 
 --
-local vecZero = Vector(0, 0, 0)
 
 SWEP.size = 0.0007
 SWEP.holo_pos = Vector(-0.82, 3.48, 25)

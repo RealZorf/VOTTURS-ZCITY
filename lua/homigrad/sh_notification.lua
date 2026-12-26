@@ -194,7 +194,6 @@ if CLIENT then
 
 	hg.CreateNotification = CreateNotification
 	hg.CreateNotificationBerserk = CreateNotificationBerserk
-	local colred = Color(255,0,0)
 
 	local time_spent = CurTime()
 	local coloruse = Color(255,255,255,255)
@@ -225,8 +224,6 @@ if CLIENT then
 	end
 
 	local colBrown = Color(40,40,40)
-	local ColorNotification = Color(48,4,4,0)
-	local maxtimefade = 1
 	local oldclick = 0
 
 	sound.Add({

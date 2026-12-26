@@ -733,7 +733,6 @@ end)
 if timer.Exists("SpawnTheBoxes") then timer.Remove("SpawnTheBoxes") end
 timer.Create("SpawnTheBoxes", 8, 0, function() hook_Run("Boxes Think") end)
 
-local vec = Vector(0, 0, 64)
 local vec_dist = Vector(500,500,500)
 hook.Add("Boxes Think", "SpawnBoxes", function()
 	if zb.ROUND_STATE ~= 1 or not CurrentRound().LootSpawn then return end

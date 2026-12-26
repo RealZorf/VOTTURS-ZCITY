@@ -307,8 +307,6 @@ function SKIN:PaintButton(panel)
 				surface.DrawRect(0, 0, width, h * 0.25)
 			end
 			
-			local width = 5
-			
 			-- surface.SetDrawColor(50, 150, 0, 255)
 			-- surface.DrawRect(w - width, 0, width, h)
 			

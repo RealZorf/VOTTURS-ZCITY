@@ -55,7 +55,6 @@ local function insta_send_holdingbreath(org)
 end
 
 local function togglebreath(ply, toggle)
-	local org = ply.organism
 	
 	if isbool(toggle) then
 		if toggle then

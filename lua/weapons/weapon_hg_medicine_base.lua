@@ -281,7 +281,6 @@ SWEP.ShouldDeleteOnFullUse = true
 if SERVER then
 	function SWEP:CanHeal(ent)
 		local org = ent.organism
-		local owner = self:GetOwner()
 		if not org then return end
 
 		return self.modeValues[1] >= 0 and (#org.wounds > 0 or org.lleg == 1 or org.rleg == 1 or org.skull >= 0.6 or org.chest == 1 or org.rarm == 1 or org.larm == 1)
@@ -554,7 +553,6 @@ if SERVER then
 		local physbonelh = GetPhysBoneNum(ragdoll,"ValveBiped.Bip01_L_Hand")
 		local physbonerh = GetPhysBoneNum(ragdoll,"ValveBiped.Bip01_R_Hand")
 		shadowControl = shadowControl or hg.ShadowControl
-		local fakeGun = ragdoll.fakeGun
 		pos:Add(angles:Forward() * 20)
 		--shadowControl(fakeGun, 0, 0.001, angles, 100, 90, pos, 1000, 900)
 		angles:RotateAroundAxis(angles:Forward(), 180)

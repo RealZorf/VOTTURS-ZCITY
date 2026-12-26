@@ -12,13 +12,9 @@ local whitelist = {
 
 local vecZero, vecFull = Vector(0.001, 0.001, 0.001), Vector(1, 1, 1)
  
-local CameraTransformApply
 local hook_Run = hook.Run
 local result
-local util_TraceLine, util_TraceHull = util.TraceLine, util.TraceHull
 local math_Clamp = math.Clamp
-local Round, Max, abs = math.Round, math.max, math.abs
-local compression = 12
 local traceBuilder = {
 	filter = lply,
 	mins = -Vector(5, 5, 5),
@@ -27,12 +23,7 @@ local traceBuilder = {
 	collisiongroup = COLLISION_GROUP_DEBRIS
 }
 
-local anglesYaw = Angle(0, 0, 0)
-local vecVel = Vector(0, 0, 0)
-local angVel = Angle(0, 0, 0)
 local limit = 4
-local sideMul = 5
-local eyeAngL = Angle(0, 0, 0)
 local IsValid = IsValid
 
 local hg_fov = ConVarExists("hg_fov") and GetConVar("hg_fov") or CreateClientConVar("hg_fov", "75", true, false, "Change first-person field of view", 75, 100)
@@ -75,12 +66,6 @@ hook.Add("Player Spawn", "ZC_RestoreLocalFirstPersonHead", function(ply)
 end)
 
 local oldview = render.GetViewSetup()
-local breathing_amount = 0
-local walk_amount = 0
-local curTime = CurTime()
-local curTime2 = CurTime()
-local angfuk23 = Angle(0,0,0)
-local vecdiff = Vector(0, 0, 0)
 angle_difference_localvec = Vector(0, 0, 0)
 angle_difference_localvec2 = Vector(0, 0, 0)
 angle_difference = Angle(0, 0, 0)
@@ -94,7 +79,6 @@ offsetView = offsetView or Angle(0, 0, 0)
 
 camera_position_addition = Vector(0,0,0)
 
-local swayAng = Angle(0, 0, 0)
 hook.Add("Camera", "Weapon", function(ply, ...)
 	local ply = ply or lply
 	wep = ply:GetActiveWeapon()
@@ -113,11 +97,7 @@ hook.Add("GetMotionBlurValues", "MotionBlurEffect", function( x, y, w, z)
 	end
 end)
 
-local TickInterval = engine.TickInterval
-
 -- local hg.clamp = hg.hg.clamp
-
-local lerpholdbreath = 1
 
 local velocityAdd = Vector()
 local velocityAddVel = Vector()
@@ -759,7 +739,6 @@ local angleZero = Angle(0,0,0)
 local torsoOld
 
 function hg.cam_things(ply, view, angles)
-	local wep = ply:GetActiveWeapon()
 	local eyeAngs = ply:EyeAngles()
 	eyeAngs[3] = 0
 	local oldviewa = oldview or view
@@ -858,7 +837,6 @@ hook.Add("CalcView", "homigrad-view", function(ply, origin, angles, fov, znear, 
 	return viewa or CalcView(ply, origin, angles, fov, znear, zfar)
 end)
 
-local hook_Run = hook.Run
 local render_RenderView = render.RenderView
 local renderView = {
 	x = 0,
@@ -983,7 +961,6 @@ end, "huynuck")]]
 
 hook.Add("RenderScene", "jopa", renderscene)
 
-local vector_zero = Vector(0,0,0)
 net.Receive("LookAway",function()
 	local ply = net.ReadEntity()
 	local LookX = net.ReadFloat()
@@ -1036,7 +1013,6 @@ local function DrawFog(bDepth, bSkybox)
 
 	local view = render.GetViewSetup()
 	local pos = view.origin
-	local ang = view.angles
 
 	zfar = LerpFT(0.005, zfar, not util.IsSkyboxVisibleFromPoint( pos ) and 15000 or mapswithfog[map])
 

@@ -249,8 +249,6 @@ local function cock(self,time)
 	self.Primary.Next = CurTime() + self.AnimDraw + self.Primary.Wait
 	if CLIENT then self:PlaySnd(self.CockSound or "weapons/shotgun/shotgun_cock.wav",true,CHAN_AUTO) end
 
-	local ply = self:GetOwner()
-
 	self.reloadCoolDown = CurTime() + time
 end
 

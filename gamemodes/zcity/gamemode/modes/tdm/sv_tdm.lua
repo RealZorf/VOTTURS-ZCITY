@@ -59,24 +59,6 @@ local tblweps = {
 	},
 }
 
-local tblatts = {
-	[0] = {
-		{""},
-	},
-	[1] = {
-		{"holo14","laser2","grip3"},
-	},
-}
-
-local tblarmors = {
-	[0] = {
-		{"vest4","helmet1"},
-	},
-	[1] = {
-		{"vest4","helmet1"},
-	},
-}
-
 -- local giveweapons = CreateConVar("zb_tdm_giveweapon","1",FCVAR_LUA_SERVER,"TDMSPAWNS",0,1)
 
 function MODE:GetPlySpawn(ply)

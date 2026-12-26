@@ -228,7 +228,6 @@ end
 --
 
 --\\ Render clothes
-    local vec = Vector(1,1,1)
     function ENT:RenderOnBody(entDrawOn)
         local fem = ThatPlyIsFemale(entDrawOn)
 

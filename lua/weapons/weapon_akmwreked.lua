@@ -182,12 +182,6 @@ function SWEP:DrawPost()
 	end
 end
 
-local lfang2 = Angle(0, -25, -1)
-local lfang21 = Angle(0, 20, -1)
-local lfang1 = Angle(-5, -5, -5)
-local lfang0 = Angle(-15, -22, 20)
-local vec_zero = Vector(0,0,0)
-local ang_zero = Angle(0,0,0)
 function SWEP:AnimHoldPost()
 
 end

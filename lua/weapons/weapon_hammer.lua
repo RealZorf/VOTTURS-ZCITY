@@ -456,7 +456,6 @@ if SERVER then
 	end)
 end
 
-local vec1, vec2, vec3 = Vector(0, 0, .15), Vector(0, .15, 0), Vector(.15, 0, 0)
 function SWEP:SprayDecals()
 	local Owner = self:GetOwner()
 	local Tr = util.QuickTrace(Owner:GetShootPos(), Owner:GetAimVector() * 70, {Owner})

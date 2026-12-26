@@ -53,7 +53,6 @@ SWEP.Frequencies = {
 }
 
 local ST_TYPE_LOCALFILE = 0
-local ST_TYPE_URL = 1
 
 SWEP.FMStations = {
 	[97.5] = {ST_TYPE_LOCALFILE, function() return "radiorandom/radio" .. math.random(1,10) .. ".wav", 0 end},
@@ -330,7 +329,6 @@ function SWEP:SetHold(value)
 	self.holdtype = value
 end
 
-local bone, name
 function SWEP:BoneSet(lookup_name, vec, ang)
 	local owner = self:GetOwner()
     if IsValid(owner) and !owner:IsPlayer() then return end
@@ -359,7 +357,6 @@ function SWEP:Step()
 end
 
 function SWEP:Think()
-	local owner = self:GetOwner()
 
 	if CLIENT then
 		local FMStations = self.FMStations[ math.Round(self:GetHudFrequency(),1) ]
@@ -540,7 +537,6 @@ if(SERVER)then
 
 	function SWEP:RagdollFunc(pos, angles, ragdoll)
 		shadowControl = shadowControl or hg.ShadowControl
-		local fakeGun = ragdoll.fakeGun
 
 		--pos:Add(angles:Right() * 5)
 		shadowControl(ragdoll, 5, 0.001, angles, 500, 30, pos, 500, 50)

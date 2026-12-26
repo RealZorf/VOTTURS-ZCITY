@@ -205,8 +205,6 @@ SWEP.RHAng = Angle(0,-12,90)
 SWEP.LHPos = Vector(15,1,-3.3)
 SWEP.LHAng = Angle(-110,-180,0)
 
-local finger1 = Angle(25,0, 40)
-
 SWEP.ShootAnimMul = 3
 function SWEP:DrawPost()
 	local wep = self:GetWeaponEntity()

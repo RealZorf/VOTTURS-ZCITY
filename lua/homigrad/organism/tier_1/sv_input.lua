@@ -6,7 +6,6 @@ hg.organism.fake_spine3 = 1
 hg.organism.fake_legs = 1
 hg.organism.input_list = hg.organism.input_list or {}
 
-local vecZero, angZero = Vector(), Angle()
 local hook_Run = hook.Run
 local input_list = hg.organism.input_list
 local function Trace_Bullet(box, hit, ricochet, org, organs, brainBefore, dmgInfo, dir)
@@ -612,49 +611,6 @@ util.AddNetworkString("bloodsquirt")
 
 local hg_developer = ConVarExists("hg_developer") and GetConVar("hg_developer") or CreateConVar("hg_developer",0,FCVAR_SERVER_CAN_EXECUTE,"Toggle developer mode (enables damage traces)",0,1)
 
-local npcDmg = {
-	npc_combine_s = {
-		["ValveBiped.Bip01_Head1"] = 0.5,
-		["ValveBiped.Bip01_L_UpperArm"] = 0.5,
-		["ValveBiped.Bip01_L_Forearm"] = 0.5,
-		["ValveBiped.Bip01_L_Hand"] = 1,
-		["ValveBiped.Bip01_R_UpperArm"] = 0.5,
-		["ValveBiped.Bip01_R_Forearm"] = 0.5,
-		["ValveBiped.Bip01_R_Hand"] = 1,
-		["ValveBiped.Bip01_Pelvis"] = {0.1,{"MetalSpark"}},
-		["ValveBiped.Bip01_Spine2"] = {0.1,{"MetalSpark"}},
-		["ValveBiped.Bip01_L_Thigh"] = 0.5,
-		["ValveBiped.Bip01_L_Calf"] = 1,
-		["ValveBiped.Bip01_L_Foot"] = 1,
-		["ValveBiped.Bip01_R_Thigh"] = 0.5,
-		["ValveBiped.Bip01_R_Calf"] = 1,
-		["ValveBiped.Bip01_R_Foot"] = 1,
-	},
-	npc_hunter = 1,
-	npc_metropolice = {
-		["ValveBiped.Bip01_Head1"] = 1,
-		["ValveBiped.Bip01_L_UpperArm"] = 1,
-		["ValveBiped.Bip01_L_Forearm"] = 1,
-		["ValveBiped.Bip01_L_Hand"] = 1,
-		["ValveBiped.Bip01_R_UpperArm"] = 1,
-		["ValveBiped.Bip01_R_Forearm"] = 1,
-		["ValveBiped.Bip01_R_Hand"] = 1,
-		["ValveBiped.Bip01_Pelvis"] = {0.25,{"Impact",77}},
-		["ValveBiped.Bip01_Spine2"] = {0.25,{"Impact",77}},
-		["ValveBiped.Bip01_L_Thigh"] = 1,
-		["ValveBiped.Bip01_L_Calf"] = 1,
-		["ValveBiped.Bip01_L_Foot"] = 1,
-		["ValveBiped.Bip01_R_Thigh"] = 1,
-		["ValveBiped.Bip01_R_Calf"] = 1,
-		["ValveBiped.Bip01_R_Foot"] = 1,
-	},
-	npc_zombie = 1,
-	npc_zombie_torso = 1,
-	npc_zombine = 1,
-	npc_poisonzombie = 1,
-	npc_fastzombie = 1,
-}
-
 function hg.NPCDamage(ent,dmgInfo,npcdmg)
 	local tr = hg.GetTraceDamage(ent, dmgInfo:GetDamagePosition(), dmgInfo:GetDamageForce())
 	local bone = ent:GetBoneName(ent:TranslatePhysBoneToBone(tr.PhysicsBone))
@@ -1152,7 +1108,6 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 		org.lasthit = CurTime()
 		
 		local adrenalineMul = math.min(math.max(1 + org.adrenaline, 1), 1.2)
-		local adrenaline = org.adrenaline
 		local analgesiaMul = (org.analgesia * 4 + 1)
 		local painkillerMul = (org.painkiller * 0.5 + 1)
 	
@@ -1730,8 +1685,6 @@ end
 
 local util_TraceLine = util.TraceLine
 local endpos = Vector(0, 0, 0)
-local dir, start
-local filterEnt
 local tr = {
 	ignoreworld = true,
 	mins = Vector(-3,-3,-3),
@@ -1761,7 +1714,6 @@ end
 hg.GetTraceDamage = GetTraceDamage
 
 --local Organism = hg.organism
-local abs = math.abs
 takeRagdollDamage = function(ent, dmgInfo)
 	if not ent:IsRagdoll() or ent.IsSeveredPart then return end
 	local ply = hg.RagdollOwner(ent)
@@ -1777,7 +1729,6 @@ takeRagdollDamage = function(ent, dmgInfo)
 		--if RagdollDamageBoneMul[hitgroup] then dmgInfo:ScaleDamage(RagdollDamageBoneMul[hitgroup]) end
 		if RagdollForceBoneMul[hitgroup] then dmgInfo:SetDamageForce(dmgInfo:GetDamageForce() * RagdollForceBoneMul[hitgroup]) end
 		
-		local org = ply.organism
 		if dmgInfo:GetInflictor():IsWeapon() and not dmgInfo:IsDamageType(DMG_CRUSH) then
 			if hitgroup == HITGROUP_LEFTARM then
 				if IsValid(ent.ConsLH) then
@@ -2165,7 +2116,6 @@ end
 
 local defaultEngineMins = Vector(-25, -35, -8)
 local defaultEngineMaxs = Vector(35, 35, 35)
-local defaultEngineOffset = Vector(65, 0, 0)
 hg.vehicledetails = {
 	["prop_vehicle_prisoner_pod"] = {},
 	["default"] = {

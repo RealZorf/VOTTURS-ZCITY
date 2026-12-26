@@ -500,7 +500,6 @@ if SERVER then
         if IsValid(self:GetHP()) then self:Drop() end
         self:EmitSound("Weapon_Physgun.Off", 75, 100, 0.6)
         self:CloseClaws(false)
-        local u = self
         local v = "core"
         if IsValid(self:GetOwner()) and self:GetOwner():IsPlayer() then v = "muzzle" end
         local w = ents.Create("env_citadel_energy_core")

@@ -104,7 +104,6 @@ if CLIENT then
 
 		[0.5] = function( self, timeMul )
 			if CLIENT then
-				local owner = self:GetOwner()
 				local drum = self:GetDrum()
 				for i = 1, #drum do
 					if self.CustomShell and drum[i] == -1 then
@@ -462,13 +461,9 @@ SWEP.RHAng = Angle(0,-5,90)
 SWEP.LHPos = Vector(-1.2,-1.4,-2.8)
 SWEP.LHAng = Angle(5,9,-100)
 
-local finger1 = Angle(-15,0,5)
-local finger2 = Angle(-15,45,-5)
-
 function SWEP:DrawPost()
 	local wep = self:GetWeaponEntity()
 	self.vec = self.vec or Vector(0,0,0)
-	local vec = self.vec
 	if CLIENT and IsValid(wep) then
 		self.shooanim = LerpFT(0.05,self.shooanim or 0,0)
 		self.DrumAng = LerpFT(0.05,self.DrumAng or 0,self:GetNWInt("drumroll",0))

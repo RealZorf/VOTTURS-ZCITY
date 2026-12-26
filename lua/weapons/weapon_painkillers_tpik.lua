@@ -60,7 +60,6 @@ SWEP.showstats = false
 SWEP.DeploySnd = "snd_jack_hmcd_pillsbounce.wav"
 SWEP.FallSnd = "snd_jack_hmcd_pillsbounce.wav"
 
-local lang1, lang2 = Angle(0, -10, 0), Angle(0, 10, 0)
 function SWEP:Animation()
 	--local hold = self:GetHolding()
     --self:BoneSet("r_upperarm", vector_origin, Angle(0, -10 -hold / 2, 10))

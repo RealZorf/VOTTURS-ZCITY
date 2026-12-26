@@ -128,7 +128,6 @@ if SERVER then
             --print(dir:GetNormalized())
             local hitNormal = data.HitNormal
             local ApproachAngle = math.deg(math.asin(hitNormal:DotProduct(dir:GetNormalized())))
-	        local MaxRicAngle = 10
             --print(ApproachAngle)
 
             --if ApproachAngle < MaxRicAngle * 1 then 
@@ -186,7 +185,6 @@ if SERVER then
 		Phys:AddAngleVelocity(-Phys:GetAngleVelocity() * Mass / 1000)
 	end
 
-    local vecSmoke = Vector(255,255,255)
     function ENT:Think()
 		AeroDrag(self, self:GetAngles():Forward(), .6)
         self:NextThink(CurTime() + 0.1)
@@ -233,7 +231,6 @@ if SERVER then
 		local mat = ent:GetBoneMatrix(ent:TranslatePhysBoneToBone(org.LodgedEntities.PhysBoneID or 0))
 		
 		if mat then
-			local lpos, lang = org.LodgedEntities.OffsetPos, org.LodgedEntities.OffsetAng
 			
 			for i = 1, 5 do
 				hg.organism.AddWoundManual(org.owner, 50, vector_origin, AngleRand(-180, 180), ent:GetBoneName(ent:TranslatePhysBoneToBone(org.LodgedEntities.PhysBoneID or 0)), CurTime() + math.Rand(0, 2))

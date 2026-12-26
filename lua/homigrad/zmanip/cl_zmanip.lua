@@ -30,8 +30,6 @@ local drawfuncopendoor = function(ent, ply, vm, time)
 	end
 end
 
-local lpos3, lang3 = Vector(0, 0, 0),Angle(0, 0, 0)
-
 local drawfuncinteract = function(ent, ply, vm, time)
 end
 

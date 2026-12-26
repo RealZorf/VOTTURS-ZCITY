@@ -282,8 +282,6 @@ if SERVER then
 				local LastShrapnel = SysTime()
 				local vecCone = Vector(5, 5, 0)
 				local forward = self:GetAngles():Forward()
-				local selfowner = self.owner
-				local selfFragmentation = self.Fragmentation
 				local sampleCount = math.min(self.Fragmentation, shrapnelSampleCap)
 				for i = 1, sampleCount do
 						LastShrapnel = SysTime()

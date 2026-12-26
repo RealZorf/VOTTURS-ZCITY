@@ -520,7 +520,6 @@ end
 
 function SWEP:Think()
     if not IsFirstTimePredicted() then return end
-    local owner = self:GetOwner()
 
     self:SetHold(self.HoldType)
 

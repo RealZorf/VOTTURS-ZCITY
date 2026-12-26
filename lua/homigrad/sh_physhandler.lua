@@ -426,8 +426,6 @@ hook.Add("OnCrazyPhysics","crazy_physics",function(ent, physobj)--function(a,msg
 				or math.BadNumber(y) or y==0
 				or math.BadNumber(z) or z==0
 
-	local pos = ent:GetPos()
-
 	hg.QueueCollisionRulesChanged(ent)
 
 	if physobj:IsValid() then

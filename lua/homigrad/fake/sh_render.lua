@@ -70,7 +70,6 @@ local IsValid, math_Clamp = IsValid, math.Clamp
 	local FULL_POSE_RENDER_DIST_SQR = 1100 * 1100
 	local ARMOR_RENDER_DIST_SQR = 1450 * 1450
 	local DETAIL_RENDER_DIST_SQR = 2000 * 2000
-	local angfuck = Angle()
 	local function updateRenderBoundsForScale(ent, scale)
 		if not ent.SetRenderBounds or not ent.OBBMins or not ent.OBBMaxs then return end
 

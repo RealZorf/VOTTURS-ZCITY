@@ -254,7 +254,6 @@ local function ExplodeTheItem(self,ent)
 	self.KABOOM = true
 	local BlastDamage = self.BlastDamage
 	local BlastDis = self.BlastDis
-	local owner = self:GetOwner()
 	local nearbyPlayers = 0
 	;(body or ent):EmitSound("nokia.mp3",55,100,1,CHAN_AUTO)
 

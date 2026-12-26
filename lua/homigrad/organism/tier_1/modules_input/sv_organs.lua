@@ -499,7 +499,6 @@ function hg.organism.CutThroat(ent, dmgInfo, hitPos, dir, severity)
 	if not bonePos then return false end
 
 	severity = math.Clamp(tonumber(severity) or 1, 0.35, 1.25)
-	local time = CurTime()
 	local cutPos = isvector(hitPos) and hitPos or (bonePos + boneAng:Forward() * 2 - boneAng:Right() * 1)
 	local cutDir = isvector(dir) and dir:GetNormalized() or -boneAng:Forward()
 

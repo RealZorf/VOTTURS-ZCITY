@@ -11,8 +11,6 @@ MODE.randomSpawns = true
 
 MODE.Chance = 0.04
 
-local radius = nil
-local mapsize = 7500
 -- MODE.MapSize = mapsize
 
 util.AddNetworkString("dm_start")

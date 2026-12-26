@@ -129,23 +129,6 @@ local near_death_poetic = {
 	"Regrets are pointless now.",
 }
 
-local near_death_positive = {
-	"I don't want to die.",
-	"I have to survive.",
-	"There's still a chance.",
-	"I can't let fear win.",
-	"Just one more try.",
-	"I refuse to die here.",
-	"Alright... think this through.",
-	"Just stay still. Moving makes it worse.",
-	"Breathe slow. Panic won't help.",
-	"It's not over until it's over.",
-	"Pain is just a signal. Ignore it.",
-	"If this is it... at least it's gonna be quick.",
-	"I've survived worse. Probably.",
-	"This isn't how I pictured it.",
-}
-
 local broken_limb = {
 	"FUCK. FUCK. IT'S DEFINITELY BROKEN!",
 	"I CAN FEEL THE BONE PIECES MOVING!",

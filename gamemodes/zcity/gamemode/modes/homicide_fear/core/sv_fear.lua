@@ -343,7 +343,6 @@ end
 
 function MODE:SelectTheBestVictim()
 	local alive = zb:CheckAlive()
-	local victims = {}
 	local victims_stats = {}
 
 	for i, ply in ipairs(alive) do

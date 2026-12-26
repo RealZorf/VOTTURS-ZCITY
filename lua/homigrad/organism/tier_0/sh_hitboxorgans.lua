@@ -1,7 +1,5 @@
 hg.organism = hg.organism or {}
-local empty = {}
 local Vector = Vector --yyy
-local vecZero, angZero = Vector(0, 0, 0), Angle(0, 0, 0)
 local box, _mins = Vector(0, 0, 0), Vector(0, 0, 0)
 local center
 local function getTransform(pos, ang, mins, maxs, obbCenter, ragdollShot)
@@ -77,34 +75,15 @@ function hg.organism.ShootMatrix(ent, organs, ragdollShot)
 end
 
 --local util_IsOBBIntersectingOBB = util.IsOBBIntersectingOBB --huy not server side
-local util_IntersectRayWithOBB = util.IntersectRayWithOBB
 local math_ceil = math.ceil
-local stepDiv = 1
-local tracePos = Vector(0, 0, 0)
 
 function hg.organism.Trace_Bullet(organs)
 	local organ = box[6] and organs[box[6]][box[7]]
 	return organ and organ[2] or 0
 end
 
-local models_female = {
-	["models/player/group01/female_01.mdl"] = true,
-	["models/player/group01/female_02.mdl"] = true,
-	["models/player/group01/female_03.mdl"] = true,
-	["models/player/group01/female_04.mdl"] = true,
-	["models/player/group01/female_05.mdl"] = true,
-	["models/player/group01/female_06.mdl"] = true,
-	["models/player/group03/female_01.mdl"] = true,
-	["models/player/group03/female_02.mdl"] = true,
-	["models/player/group03/female_03.mdl"] = true,
-	["models/player/group03/female_04.mdl"] = true,
-	["models/player/group03/female_05.mdl"] = true,
-	["models/player/group03/police_fem.mdl"] = true
-}
-
 if SERVER then return end
 
-local render_DrawW
 local white, red, blue, black = Color(255, 255, 255), Color(255, 0, 0), Color(0, 0, 255), Color(0, 0, 0)
 local hg_show_hitbox = ConVarExists("hg_show_hitbox") and GetConVar("hg_show_hitbox") or CreateClientConVar("hg_show_hitbox", "0", false, false, "shows custom players hitboxes, work only for admins or with sv_cheats 1 enabled")
 local hg_show_hitbox_dir = ConVarExists("hg_show_hitbox_dir") and GetConVar("hg_show_hitbox_dir") or CreateClientConVar("hg_show_hitbox_dir", "0", false, false, "work only for admins or with sv_cheats 1 enabled")

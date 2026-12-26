@@ -40,9 +40,7 @@ if CLIENT then
 end
 
 local band = bit.band
-local bor = bit.bor
 local rshift = bit.rshift
-local lshift = bit.lshift
 
 local function estimate(file)
 	local position = file:seek()

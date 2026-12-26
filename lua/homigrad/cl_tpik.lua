@@ -331,20 +331,10 @@ end
 
 local developer = GetConVar("developer")
 
-local PrikolModel = {
-    ["models/male_09.mdl"] = true,
-    ["models/player/zcity/male_04.mdl"] = true
-}
-
 local vecUpX, vecUpZ, vecUpY, vecZero, angZero = Vector(1, 0, 0), Vector(0, 0, 1), Vector(0, 1, 0), Vector(0, 0, 0), Angle(0, 0, 0)
-
-local cached_huy = {}
 
 --local hg_coolgloves = ConVarExists("hg_coolgloves") and GetConVar("hg_coolgloves") or CreateClientConVar("hg_coolgloves", 0, true, false, "Enable cool gloves (only firstperson) (laggy)", 0, 1)
 --local hg_change_gloves = ConVarExists("hg_change_gloves") and GetConVar("hg_change_gloves") or CreateClientConVar("hg_change_gloves", 1, true, false, "Change cool gloves model (only with hg_coolgloves enabled)", 0, 5)
-
-local vector_small = Vector(0,0,0)
-local vector_small2 = Vector(0.001,0.001,0.001)
 
 local hg, LocalToWorld = hg, LocalToWorld
 local TPIK_SOLVER_VERSION = 4
@@ -970,7 +960,6 @@ function hg.DoTPIK(ply, ent)
     if !ply_head_index then return end
     local ply_head_matrix = ent:GetBoneMatrix(ply_head_index)
     if !ply_head_matrix then return end
-    local ply_spine_index = ply_head_index
     local ply_spine_matrix = ply_head_matrix
 
     local ply_pelvis_index = cachedLookupBone(ent, "ValveBiped.Bip01_Pelvis")
@@ -1532,7 +1521,6 @@ function hg.FlashlightPos(ply)
 
     if flashlightwep then if IsValid(ply.flashlight) then ply.flashlight:Remove() end return end --maybe add hooks for this kind of crap
     
-    local ent = ply.FakeRagdoll
 	local rh,lh = cachedLookupBone(ply, "ValveBiped.Bip01_R_Hand"), cachedLookupBone(ply, "ValveBiped.Bip01_L_Hand")
 	local rhmat = rh and ply:GetBoneMatrix(rh)
 	local lhmat = lh and ply:GetBoneMatrix(lh)

@@ -42,7 +42,6 @@ function SWEP:RevolverPostInit()
 	function self:DrawPost()
 		local wep = self:GetWM()
 		self.vec = self.vec or Vector(0,0,0)
-		local vec = self.vec
 		if CLIENT and IsValid(wep) and not self:ShouldUseFakeModel() then
 			self.DrumAng = LerpFT(0.05,self.DrumAng or 0,self:GetNWInt("drumroll",0))
 			wep:ManipulateBoneAngles(43,Angle(0,-(360/6)*self.DrumAng,0))
@@ -114,7 +113,6 @@ if CLIENT then
 
 		[0.56] = function( self, timeMul )
 			if CLIENT then
-				local owner = self:GetOwner()
 				local drum = self:GetDrum()
 				for i = 1, #drum do
 					if self.CustomShell and drum[i] == -1 then
@@ -246,13 +244,9 @@ SWEP.ReloadSoundes = {
 	"none"
 }
 
-local finger1 = Angle(-15,25,0)
-local finger2 = Angle(0,35,45)
-
 function SWEP:DrawPost()
 	local wep = self:GetWeaponEntity()
 	self.vec = self.vec or Vector(0,0,0)
-	local vec = self.vec
 	if CLIENT and IsValid(wep) then
 		self.DrumAng = LerpFT( 0.05, self.DrumAng or 0,self:GetNWInt("drumroll",0) )
 		wep:ManipulateBoneAngles(43,Angle(0,0,-(360/6)*(self.reload and 0 or self.DrumAng)))

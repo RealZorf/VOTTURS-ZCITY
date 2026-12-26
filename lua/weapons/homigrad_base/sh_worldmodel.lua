@@ -11,7 +11,6 @@ function SWEP:ShouldUseFakeModel()
 end
 
 SWEP.weaponAng = Angle(0, 0, 0)
-local angZero = Angle(0, 0, 0)
 
 local function initializeWorldModelSequenceState(mdl)
 	if not IsValid(mdl) then return end
@@ -52,7 +51,6 @@ local function normalizeWorldModelSequenceState(mdl, desiredModel)
 
 	return true
 end
-local math_max, math_Clamp = math.max, math.Clamp
 function SWEP:GetAnimPos_Shoot2(time, timeSpan)
 	local animpos = math.max(time - RealTime() + timeSpan,0) / timeSpan
 	
@@ -94,9 +92,6 @@ SWEP.closeanimdis = 40
 SWEP.WepAngOffset = Angle(0,0,0)
 SWEP.weaponAngLerp = Angle(0,0,0)
 
-local tickInterval = engine.TickInterval -- gde
-local hook_Run = hook.Run
-
 function SWEP:ChangeGunPos(dtime)
 	local ply = self:GetOwner()
 	if not IsValid(ply) then return end
@@ -123,7 +118,6 @@ function SWEP:ChangeGunPos(dtime)
 		ply.viewingGun = not (self:KeyDown(IN_ATTACK2) or self:KeyDown(IN_ATTACK)) and ply.viewingGun or nil
 	end
 	
-	local huya = false--self.lerpaddcloseanim > (self:IsPistolHoldType() and 0.7 or 0.39)
 	-- local func = hg.postureFuncWorldModel[ply:GetNWFloat("InLegKick",0) > CurTime() and 3 or self.reload and 0 or (self:IsSprinting() or huya) and ((ply.posture == 3 and 3) or ((ply.posture == 3 or fakeRagdoll) and 3) or (self:IsPistolHoldType() and 3 or 3)) or ply.posture] or funcNil
 	
 	-- if not self.inspect then
@@ -173,8 +167,6 @@ local angZero = Angle(0,0,0)
 SWEP.fuckhands = 0
 
 local math_ApproachAngle = math.ApproachAngle
-
-local torsoadd = Vector(5,5,3)
 
 SWEP.prankang = Angle(0,0,0)
 
@@ -333,7 +325,6 @@ SWEP.FakeViewBobBaseBone = ""
 local vec = Vector(1.3,0.2,4.5)
 local lpos, lang = Vector(-5,0,0), Angle(0,0,0)
 local lpos2, lang2 = Vector(0,5,0), Angle(0,0,0)
-local reloadlerp = 0
 SWEP.GetDebug = false
 
 local function shouldHideHolstered(self)
@@ -591,8 +582,6 @@ function SWEP:CreateWorldModel()
 end
 
 local vecZero = Vector(0, 0, 0)
-local angZero = Angle(0, 0, 0)
-local math_max = math.max
 
 hook.Add("NotifyShouldTransmit", "PvsThingy", function(ent, shouldTransmit)
 	ent.shouldTransmit = shouldTransmit
@@ -715,17 +704,12 @@ function SWEP:WorldModel_Transform(bNoApply, bNoAdditional, model)
 	end
 end
 
-local noSlingBone = "ValveBiped.Bip01_Pelvis"
-local noSlingPos = Vector(9, 3, 0)
-local noSlingAng = Angle(-70, 90, 180)
-
 SWEP.holsteredBone = "ValveBiped.Bip01_Spine2"
 SWEP.holsteredPos = Vector(5, 8, -4)
 SWEP.holsteredAng = Angle(210, 0, 180)
 
 SWEP.addAngle = Angle(0, 0, 0)
 local addAngle = Angle(0, 0, 0)
-local addHolsterPos = Vector(0, 1, 0)
 
 function SWEP:WorldModel_Transform_Holstered()
 	local model, owner = self.worldModel, self:GetOwner()

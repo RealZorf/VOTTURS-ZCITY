@@ -203,7 +203,6 @@ SWEP.stupidgun = false
 SWEP.GunCamPos = Vector(6,-12,-5)
 SWEP.GunCamAng = Angle(190,-5,-95)
 
-local vector_full = Vector(1,1,1)
 SWEP.FakeEjectBrassATT = "shell"
 -- Inspect Assault
 

@@ -963,7 +963,6 @@ function MODE:SpawnGlideHelicopter()
 end
 
 function MODE:ZB_LootMultiplier(ply)
-	local furamount = self.saved.furamount
 
 	if ply.PlayerClassName == "furry" then
 		return #MODE.humans * 2

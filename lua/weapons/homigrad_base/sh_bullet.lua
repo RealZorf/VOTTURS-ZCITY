@@ -294,9 +294,6 @@ end
 
 game.AddDecal("Impact.ShootPowderAdd", "decals/burn01a")
 
-local ipairs, ents = ipairs, ents
-local ents_FindInCone = ents.FindInCone
-local vectorup = Vector(0, 0, 25)
 local ang = math.cos( math.rad( 125 ) )
 
 local allowedMats = {
@@ -344,12 +341,8 @@ end
 hg.bulletHit = bulletHit
 hg.callbackBullet = callbackBullet
 
-local bullet = {}
-local empty = {}
-local vecCone = Vector(0, 0, 0)
 local cone, att, att2, owner, primary, ang
 local math_Rand, math_random = math.Rand, math.random
-local gun
 function SWEP:GetWeaponEntity()
 	return IsValid(self.worldModel) and IsValid(self:GetOwner()) and self.worldModel or self
 end
@@ -429,7 +422,6 @@ function SWEP:GetMuzzleAtt(ent, trueAtt, supressorAdd)
 end
 
 local tr = {}
-local att
 local util_TraceLine = util.TraceLine
 
 function SWEP:GetTrace(bCacheTrace, desiredPos, desiredAng, NoTrace, closeanim)
@@ -500,12 +492,7 @@ SWEP.ShellEject = "EjectBrass_556"
 SWEP.MuzzleEffectType = 1
 
 
-local images_muzzle = {
-	[2] = {"effects/muzzleflash1", "effects/muzzleflash2", "effects/muzzleflash3", "effects/muzzleflash4"},
-	[3] = {"effects/gunshipmuzzle","effects/combinemuzzle2"}
-}
 local vecZero = Vector(0, 0, 0)
-local image_distort = "sprites/heatwave"
 
 SWEP.PPSMuzzleEffect = "pcf_jack_mf_mpistol" -- shared in sh_effects.lua
 SWEP.PPSMuzzleEffectSuppress = "pcf_jack_mf_suppressed"
@@ -575,7 +562,6 @@ function SWEP:FireBullet()
 
     local att = self:GetMuzzleAtt(gun, true)
     if not att then return end
-    local pos, ang = att.Pos, att.Ang
     --if not isply and not owner:IsNPC() then return end
     local fakeGun = self:GetNWEntity("fakeGun")
 

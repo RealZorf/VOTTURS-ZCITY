@@ -115,8 +115,6 @@ SWEP.lengthSub = 18
 SWEP.handsAng = Angle(0, -2, 0)
 
 local finger1 = Angle(10, -12, -25)
-local finger2 = Angle(-10,30,0)
-local finger3 = Angle(0,-10,0)
 
 function SWEP:AnimHoldPost(model)
 	self:BoneSet("l_finger0", vector_zero, finger1)
@@ -163,9 +161,6 @@ end
 function SWEP:AnimationPost()
 end
 
-local ang1 = Angle(0, -10, 0)
-local ang2 = Angle(0, -10, 0)
-
 function SWEP:DrawPost()
 	local wep = self:GetWeaponEntity()
 	self.vec = self.vec or Vector(0,0,0)
@@ -203,8 +198,6 @@ local function cock(self,time)
 	
 	self.Primary.Next = CurTime() + self.AnimDraw + self.Primary.Wait
 	--self:PlaySnd(self.CockSound or "weapons/shotgun/shotgun_cock.wav",true,CHAN_AUTO)
-
-	local ply = self:GetOwner()
 
 	self.reloadCoolDown = CurTime() + time
 end

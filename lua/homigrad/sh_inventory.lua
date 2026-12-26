@@ -45,11 +45,6 @@ if CLIENT then
 		OpenInv(ent)
 	end)
 
-	local colRed = Color(255, 0, 0, 255)
-	local colBlack2 = Color(100, 100, 100)
-	local colBlack3 = Color(50, 50, 50, 120)
-	local colBlue = Color(150, 150, 150)
-	local buttons = {}
 	local function nameThings(i, thing)
 		local weps = weapons.Get(i)
 		local entss = scripted_ents.Get(i)
@@ -146,10 +141,6 @@ if CLIENT then
 	end
 
 	local plyMenu
-	local chosen
-	local chooseButton
-	local chooseButtonHuy
-	local blurMat = Material("pp/blurscreen")
 	local Dynamic = 0
 	BlurBackground = BlurBackground or hg.DrawBlur
 

@@ -82,7 +82,6 @@ function hg.DrawAchievmentsMenu(ParentPanel)
         hg.achievements.MenuPanel = nil
     end
 
-    local frame
     if ParentPanel then
         ParentPanel:SetAlpha(0)
         ParentPanel.Paint = function(self,w,h)

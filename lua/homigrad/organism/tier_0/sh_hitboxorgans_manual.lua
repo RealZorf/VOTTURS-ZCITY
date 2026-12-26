@@ -503,11 +503,6 @@ table.insert(male["ValveBiped.Bip01_Head1"],1,{"protovisor", 1, Vector(3, -1.5, 
 table.insert(male["ValveBiped.Bip01_Head1"],1,{"metrocop_helmet", 1, Vector(3, -1.5, 0), Angle(0, 0, 0), Vector(6, 6, 4), Color(250, 255, 0), true, 7})
 table.insert(male["ValveBiped.Bip01_Spine2"],1,{"metrocop_armor", 1, Vector(3,2,0), Angle(0, 0, 90), Vector(11,7,6), Color(255, 242, 0), true, 7})
 
-local cmb_mdls = {
-	["models/romka/player/combine_super_soldier.mdl"] = true,
-	["models/romka/player/combine_soldier.mdl"] = true
-}
-
 function hg.organism.GetHitBoxOrgans(model, ent)
 	return (models_female[model] and female) or male
 end

@@ -3,7 +3,6 @@ local vecZero, angZero = Vector(0, 0, 0), Angle(0, 0, 0)
 local eyeAngL = EyeAngles()
 local angZoom = Angle(0, 0, 0)
 local k, k2, passive = 0, 0, 0
-local vec1 = Vector(-1, 0, 0)
 local angfuk23 = Angle(0,0,0)
 
 SWEP.ZoomPos = Vector()
@@ -13,16 +12,9 @@ SWEP.attPos = Vector(0, 0, 0)
 SWEP.Ergonomics = 1
 
 local Lerp, LerpVector, LerpAngle = Lerp, LerpVector, LerpAngle
-local ply
-local math_sin, math_cos = math.sin, math.cos
-local math_Clamp = math.Clamp
 local CurTime = CurTime
 local gun
-local traceBuilder = {}
-local util_TraceLine = util.TraceLine
-local dof_zoom = 0
 disthuy = 0
-local angRandLerp = Angle(0,0,0)
 local angle_spray = Angle(0,0,0)
 local fovlerp = 0
 
@@ -126,7 +118,6 @@ local hg_show_hitposmuzzle = ConVarExists("hg_show_hitposmuzzle") and GetConVar(
 
 function SWEP:Blur(x,y,w,z)
 	if not shouldblur:GetBool() then return nil end
-	local primary = self.Primary
 	
 	local fraction = self:GetAnimPos_Shoot2(self.lastShoot or 0, 0.01 * (math.max((self.weight or 1) - 1,0.1) * 5 + 1))
 
@@ -178,7 +169,6 @@ function SWEP:Camera(eyePos, eyeAng, view, vellen, ply)
 	local ent = hg.GetCurrentCharacter(ply)
 
 	local aimvec = ply:GetAimVector():Angle()
-	local up, right, forward = aimvec:Up(), aimvec:Right(), aimvec:Forward()
 	
 	local cocking = (self:GetNetVar("shootgunReload", 0) > CurTime()) or self.reload
 	--print(self:GetNetVar("shootgunReload", 0))
@@ -396,7 +386,6 @@ end
 
 local white = Color(255, 255, 255)
 local white2 = Color(150, 150, 150)
-local white3 = Color(0, 0, 0)
 local red = Color(250, 100, 100)
 local green = Color(100, 250, 100)
 local blue = Color(100, 100, 250)

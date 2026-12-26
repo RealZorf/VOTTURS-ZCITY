@@ -388,7 +388,6 @@ AddTrack(
         ["keys"] = "zcity_ost/uzelezz/final_heartbeat/keys.wav",
     },
     function(ply)
-        local intens = 0
         local org = ply.organism
         if (!org or org.otrub) or !ply:Alive() then return -1 end
         

@@ -20,9 +20,6 @@ local math_random, math_Clamp, CurTime, Color = math.random, math.Clamp, CurTime
 
 local colWhite = Color(255, 255, 255, 255)
 local lerpthing = 1
-local lerpalpha = 0
-local colwhite = Color(0, 0, 0, 0)
-local colred = Color(122, 0, 0, 0)
 local furryPlayerModel = "models/eradium/protogen_player.mdl"
 
 local function isFurryHands(owner)
@@ -34,7 +31,6 @@ end
 local ang4 = Angle(0,0,180)
 local ang5 = Angle(0,0,0)
 
-local ang3 = Angle(0,0,180)
 local clamp = math_Clamp
 
 function SWEP:SecondaryAttack()
@@ -290,8 +286,6 @@ SWEP.offsetAng = Angle(0, 90, 90)
 SWEP.idleVec = Vector(4.5, -2, -0.2)
 SWEP.idleAng = Angle(0, 0, -80)
 
-local blockingR = Vector()
-local blockingL = Vector()
 local vecIdleR = Vector(-1, 1, 1)
 local vecIdleL = Vector(-4, -2, 0.5)
 local vecBlockingR = Vector(-1, 1, 2)
@@ -310,8 +304,6 @@ function SWEP:SetHandPos(noset)
 
 	self.rhandik = (self:GetFists()) or (IsValid(ent) and twohands)
 	self.lhandik = (self:GetFists() and hg.CanUseLeftHand(ply)) or IsValid(ent)
-
-	local bones2 = hg.TPIKBonesOther
 
 	local ply_spine_index = ply:LookupBone("ValveBiped.Bip01_Spine4")
 	if !ply_spine_index then return end

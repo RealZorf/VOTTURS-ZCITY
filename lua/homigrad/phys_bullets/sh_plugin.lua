@@ -1024,7 +1024,6 @@ hook.Add("EntityFireBullets", "あPhysBullets", function(ent, bullet)
 			-- bullet.NoGravity = true
 			-- bullet.DieOnHit = true
 			-- bullet.Damage = 0
-			local att = bullet.Attacker
 			
 			PLUGIN.CreateBullet(bullet)
 			-- hook.Run("PostEntityFireBullets", ent, bullet)

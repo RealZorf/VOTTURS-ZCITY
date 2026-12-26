@@ -71,7 +71,6 @@ function EVENT:IsActive( ply )
 end
 
 function EVENT:Run( ply )
-    local plypos = ply:GetPos()
     local entpos = self.Ent:GetPos()
     local vec = LerpVector(15*FrameTime(),entpos,ply:GetPos())
     self.Ent:SetPos(vec)

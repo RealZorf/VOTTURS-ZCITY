@@ -44,8 +44,6 @@ module[2] = function(owner, org, timeValue)
 
 	org.pain_turn = org.otrub and adrenalineMul * 80 or adrenalineMul * 90
 
-	local owner = org.owner
-	
 	if !org.lasthit or org.lasthit + 1.5 < CurTime() then org.shock = max(org.shock - timeValue * 4 * (org.otrub and 1 or 0.5), 0) end
 	org.immobilization = max(org.immobilization - timeValue * 2 * adrenalineMul, 0)
 

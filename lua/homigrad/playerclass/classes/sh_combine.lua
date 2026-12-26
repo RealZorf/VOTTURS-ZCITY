@@ -415,25 +415,18 @@ if CLIENT then
     local color_hp = Color(0,255,255,220)
     local color_ar = Color(0,255,255,220)
     local color_glow = Color(15,165,165,0)
-    local color_glow_ar = Color(15,165,165,0)
     local color_glow_ammo = Color(15,165,165,0)
-    local color_sight = Color(15,165,165,220)
-    local color_pulse = Color(15,165,165,220)
 
     local color_hp2 = Color(165,15,15)
     local color_ar2 = Color(165,15,15)
     local color_glow2 = Color(165,15,15)
-    local color_glow_ar2 = Color(165,15,15)
     local color_glow_ammo2 = Color(165,15,15)
-    local color_sight2 = Color(165,15,15)
-    local color_pulse2 = Color(165,15,15)
 
     local armor_txt, hp_txt, pulse_txt, stamina_txt, ammo_txt = 0,0,0,0,0
     local bloodlerp, ammolerp = 0,0
     local blood_old, old_hp_txt, old_ar_txt, old_ammo_txt = 5000,0,0,0
     local pos_sight = Vector(ScrW(),ScrH(),0)
     local bg_color = Color(0,0,0,150)
-    local armorlerp = 0
 
     surface.CreateFont("CMBFontDefault",{
         font = "Roboto Light",
@@ -492,7 +485,6 @@ if CLIENT then
     
     function CLASS.HUDPaint(self)
         if not self:Alive() then return end
-        local lply = LocalPlayer()
         local frt = FrameTime() * 5
         local role = self:GetNWString("PlayerRole")
         local is_red = (role == "Leader" or role == "Shotgunner" or role == "Elite")
@@ -729,15 +721,6 @@ if SERVER then
             )
         end
     end)
-
-    local hitgroups_sounds = {
-        [HITGROUP_STOMACH] = true,
-        [HITGROUP_CHEST]   = true,
-        [HITGROUP_LEFTARM] = true,
-        [HITGROUP_RIGHTARM] = true,
-        [HITGROUP_RIGHTLEG] = true,
-        [HITGROUP_LEFTLEG]  = true
-    }
 
     hook.Add("HGReloading","Combine_reloadalert",function(wep)
         local ply = wep:GetOwner()

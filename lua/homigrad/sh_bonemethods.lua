@@ -50,8 +50,6 @@ end
 
 hg.bone.matrixManual_Name = tbl
 
-local matrix, matrixSet
-
 local vecZero, angZero, vecFull = Vector(0, 0, 0), Angle(0, 0, 0), Vector(1, 1, 1)
 local layer, name, boneName, boneID
 
@@ -87,13 +85,6 @@ end
 hook.Add("Player Getup", "homigrad-bones", function(ply) reset(ply) end)
 
 local CurTime, LerpVector, LerpAngle = CurTime, LerpVector, LerpAngle
-local m, mSet, mAngle, mPos
-local vecZero, angZero = Vector(0, 0, 0), Angle(0, 0, 0)
-local tickInterval = engine.TickInterval
-local FrameTime = FrameTime
-local math_min = math.min
-local mul = 1
-local timeHuy = CurTime()
 local hook_Run = hook.Run
 local angle = FindMetaTable("Angle")
 
@@ -133,7 +124,6 @@ local function recursive_bones(ply, bone)
 		local old_matrix = ply.unmanipulated[bone]
 		
 		local lmat = old_matrix:GetInverse() * new_matrix
-		local ang = lmat:GetAngles()
 		local vec, _ = WorldToLocal(new_matrix:GetTranslation(), angle_zero, old_matrix:GetTranslation(), matp:GetAngles())
 		--print(old_matrix:GetTranslation())
 		--ply.manipulate[bone] = {vec, ang}

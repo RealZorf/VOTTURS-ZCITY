@@ -67,7 +67,6 @@ function SWEP:DrawWorldModel()
 	WorldModel:DrawModel()
 end
 
-local bone, name
 function SWEP:BoneSet(lookup_name, vec, ang)
     if IsValid(self:GetOwner()) and !self:GetOwner():IsPlayer() then return end
 	hg.bone.Set(self:GetOwner(), lookup_name, vec, ang)

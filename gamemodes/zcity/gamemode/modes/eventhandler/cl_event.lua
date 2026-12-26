@@ -2,9 +2,6 @@ MODE.name = "event"
 
 local MODE = MODE
 
-local radius = nil
-local mapsize = 7500
-
 local EventersList = {}
 
 ZonePos = ZonePos or Vector(0,0,0)
@@ -32,10 +29,6 @@ local fighter = {
 local eventer = {
     color1 = Color(50,200,50)
 }
-
-local mat = Material("hmcd_dmzone")
-
-local mapsize = 7500
 
 function MODE:RenderScreenspaceEffects()
 	
@@ -97,10 +90,6 @@ local col = Color(255,255,255,255)
 local colSpect1 = Color(75,75,75,255)
 local colSpect2 = Color(255,255,255)
 
-local colorBG = Color(55,55,55,255)
-local colorBGBlacky = Color(40,40,40,255)
-
-local blurMat = Material("pp/blurscreen")
 local Dynamic = 0
 
 BlurBackground = BlurBackground or hg.DrawBlur
