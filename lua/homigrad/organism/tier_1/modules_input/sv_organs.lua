@@ -169,7 +169,7 @@ local function damageBrainLobe(org, bone, dmg, dmgInfo, key, brainBefore)
 
 		if IsValid(ent) and ent.organism and not ent.organism.SpawnedBrainChunks and math.random(5) == 1 then
 			local force = hg.GetGibForce(dmgInfo)
-			SpawnMeatGore(ent, dmgPos + dirCool * 5, math.Round(force:Length() / 1000), force, 0.4)
+			SpawnMeatGore(ent, dmgPos + dirCool * 5, math.Round(force:Length() / 1000), force, 0.6, true)
 			ent.organism.SpawnedBrainChunks = true
 		end
 	end

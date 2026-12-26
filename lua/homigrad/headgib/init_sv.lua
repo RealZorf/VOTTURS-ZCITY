@@ -192,6 +192,12 @@ local grub, mat, gamemod = Model("models/grub_nugget_small.mdl"), "models/flesh"
 local meatModels = {
 	Model("models/props_junk/watermelon01_chunk02a.mdl"),
 }
+local brainModels = {
+	Model("models/zcity/brain_chunk1.mdl"),
+	Model("models/zcity/brain_chunk2.mdl"),
+	Model("models/zcity/brain_chunk3.mdl"),
+	Model("models/zcity/brain_chunk4.mdl"),
+}
 
 -- How hard a hit throws chunks: direction of the shot, strength by the damage of the caliber with all of its pellets
 function hg.GetGibForce(dmgInfo)
@@ -206,15 +212,16 @@ function hg.GetGibForce(dmgInfo)
 	return dmgInfo:GetDamageForce():GetNormalized() * math.Clamp(1500 + damage * 30, 2500, 7000)
 end
 
-function SpawnMeatGore(mainent, pos, count, force, scale)
+function SpawnMeatGore(mainent, pos, count, force, scale, brain)
+	local models = brain and brainModels or meatModels
 	force = force or Vector(0,0,0)
 	local spread = 65 + force:Length() / 100
 	local gibRemoveTime = hg_gib_lifetime:GetFloat()
 	local soundGroup = {nextSound = 0}
 	for i = 1, (count or math.random(8, 10)) do
 		local ent = ents_Create("prop_physics")
-		ent:SetModel(meatModels[math.random(#meatModels)])
-		ent:SetSubMaterial(0, mat)
+		ent:SetModel(models[math.random(#models)])
+		if not brain then ent:SetSubMaterial(0, mat) end
 		ent:SetPos(pos)
 		ent:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
 		ent:SetModelScale(math.Rand(0.8,1.1) * (scale or 1))
@@ -301,7 +308,7 @@ function Gib_Input(rag, bone, force, gibForce)
 		ent:SetParent(rag, 3)--rag:LookupBone("ValveBiped.Bip01_Head1"))
 		ent:Spawn()
 
-		SpawnMeatGore(ent, pos, gibForce and math.Round(gibForce:Length() / 300), gibForce or force) --change the models and it will be epic
+		SpawnMeatGore(ent, pos, gibForce and math.Round(gibForce:Length() / 300), gibForce or force, nil, true)
 
 		local armors = rag:GetNetVar("Armor",{})
 
