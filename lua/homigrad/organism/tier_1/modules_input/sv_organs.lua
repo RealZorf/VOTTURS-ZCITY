@@ -351,6 +351,9 @@ end
 local function getThroatCutSoundEmitter(owner)
 	if not IsValid(owner) then return nil end
 
+	local corpse = owner:GetNWEntity("RagdollDeath")
+	if IsValid(corpse) then return corpse end
+
 	local ent = hg.GetCurrentCharacter and hg.GetCurrentCharacter(owner) or nil
 	if IsValid(ent) then return ent end
 	if IsValid(owner.FakeRagdoll) then return owner.FakeRagdoll end
@@ -358,12 +361,12 @@ local function getThroatCutSoundEmitter(owner)
 	return owner
 end
 
-local function sendThroatCutSoundToClients(snd, pos, level, pitch, volume, target)
-	if not SERVER or not snd or not isvector(pos) then return end
+local function sendThroatCutSoundToClients(snd, ent, level, pitch, volume, target)
+	if not SERVER or not snd or not IsValid(ent) then return end
 
 	net.Start("HG_ThroatCutSound")
 		net.WriteString(snd)
-		net.WriteVector(pos)
+		net.WriteEntity(ent)
 		net.WriteUInt(math.Clamp(math.floor(level or 74), 1, 255), 8)
 		net.WriteUInt(math.Clamp(math.floor(pitch or 100), 1, 255), 8)
 		net.WriteFloat(math.Clamp(volume or 1, 0, 1))
@@ -371,19 +374,19 @@ local function sendThroatCutSoundToClients(snd, pos, level, pitch, volume, targe
 	if IsValid(target) then
 		net.Send(target)
 	else
-		net.SendPVS(pos)
+		net.SendPVS(ent:WorldSpaceCenter())
 	end
 end
 
 function hg.organism.EmitThroatCutGurgleSound(owner, level, pitch, volume, target)
-	local snd = hg.organism.GetThroatCutGurgleSound(owner)
 	local emitter = getThroatCutSoundEmitter(owner)
-	local pos = IsValid(emitter) and emitter:WorldSpaceCenter() or (IsValid(owner) and owner:WorldSpaceCenter()) or nil
+	if not IsValid(emitter) or emitter.HGDecapitated or owner.HGDecapitated then return end
 
-	if IsValid(emitter) then
-		emitter:EmitSound(snd, level or 74, pitch or 100, volume or 1, CHAN_AUTO)
-	end
-	sendThroatCutSoundToClients(snd, pos, level or 74, pitch or 100, volume or 1, target)
+	local snd = hg.organism.GetThroatCutGurgleSound(owner)
+	emitter.organism.throatCutSoundEmitter = emitter
+	emitter.organism.throatCutSound = snd
+	emitter:EmitSound(snd, level or 74, pitch or 100, volume or 1, CHAN_AUTO)
+	sendThroatCutSoundToClients(snd, emitter, level or 74, pitch or 100, volume or 1, target)
 	return snd
 end
 
@@ -407,14 +410,13 @@ if SERVER then
 		local sounds = hg.organism.ThroatCutGurgleSounds[gender] or hg.organism.ThroatCutGurgleSounds.male
 		local idx = math.Clamp(tonumber(args[2]) or math.random(#sounds), 1, #sounds)
 		local snd = sounds[idx]
-		local pos = IsValid(target) and target:WorldSpaceCenter() or vector_origin
 
 		if IsValid(target) then
 			target:EmitSound(snd, 76, 100, 1, CHAN_AUTO)
-			sendThroatCutSoundToClients(snd, pos, 76, 100, 1, target)
+			sendThroatCutSoundToClients(snd, target, 76, 100, 1, target)
 			target:ChatPrint("Testing throat sound: " .. snd)
 		else
-			sound.Play(snd, pos, 76, 100, 1)
+			sound.Play(snd, vector_origin, 76, 100, 1)
 			print("Testing throat sound: " .. snd)
 		end
 	end)
@@ -467,7 +469,8 @@ applyThroatCutEffects = function(owner, org, dmgInfo, severity)
 			owner:Notify(table.Random(throatCutMessages), true, "throatcut", 0)
 		end
 
-		hg.organism.EmitThroatCutGurgleSound(owner, 76, math.random(96, 102), 1)
+		-- the same swing can also take the head off, which happens a moment later
+		timer.Simple(0.2, function() hg.organism.EmitThroatCutGurgleSound(owner, 76, math.random(96, 102), 1) end)
 		org.throatCutGurgleNext = time + math.Rand(10, 13)
 	end
 
