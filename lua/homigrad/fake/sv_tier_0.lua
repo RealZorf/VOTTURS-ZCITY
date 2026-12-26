@@ -1227,8 +1227,9 @@ end
 
 function hg.GetCurrentCharacter(ply)
 	if not IsValid(ply) then return false end
-	local rag = IsValid(ply.FakeRagdoll) and ply.FakeRagdoll or IsValid(ply:GetNWEntity("FakeRagdoll",NULL)) and ply:GetNWEntity("FakeRagdoll",NULL)
-	return (IsValid(rag) and rag) or ply
+	local rag = ply.FakeRagdoll
+	if not IsValid(rag) then rag = ply:GetNWEntity("FakeRagdoll", NULL) end
+	return IsValid(rag) and rag or ply
 end
 
 hook.Add("PlayerDisconnected", "Fake", function(ply) hg.ragdollFake[ply] = nil end)
@@ -1694,10 +1695,6 @@ local hg_corpse_sleep_ang_velocity = ConVarExists("hg_corpse_sleep_ang_velocity"
 local hg_corpse_cleanup_max = ConVarExists("hg_corpse_cleanup_max") and GetConVar("hg_corpse_cleanup_max") or CreateConVar("hg_corpse_cleanup_max", "18", FCVAR_ARCHIVE + FCVAR_NOTIFY, "Maximum amount of inactive corpse ragdolls before oldest ones start getting cleaned up. 0 disables corpse culling.", 0, 128)
 local hg_corpse_cleanup_age = ConVarExists("hg_corpse_cleanup_age") and GetConVar("hg_corpse_cleanup_age") or CreateConVar("hg_corpse_cleanup_age", "45", FCVAR_ARCHIVE + FCVAR_NOTIFY, "Minimum corpse age before the automatic ragdoll cleanup can remove it.", 0, 1800)
 local hg_corpse_cleanup_player_radius = ConVarExists("hg_corpse_cleanup_player_radius") and GetConVar("hg_corpse_cleanup_player_radius") or CreateConVar("hg_corpse_cleanup_player_radius", "350", FCVAR_ARCHIVE + FCVAR_NOTIFY, "Corpses near living players are preserved by the automatic ragdoll cleanup.", 0, 5000)
-
-timer.Create("hg_fake_ragdoll_bodyblock", 0.04, 0, function()
-	return
-end)
 
 local function RagdollIsSettled(rag)
 	local maxVelocitySqr = hg_corpse_sleep_velocity:GetFloat() ^ 2

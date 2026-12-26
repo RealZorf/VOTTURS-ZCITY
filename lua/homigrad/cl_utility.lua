@@ -1177,6 +1177,7 @@ players : 1 humans, 0 bots (20 max)
 		end)
 
 		local cachedLerp = Lerp
+		local mouthFlexes, eyeFlexes = {}, {} -- {[model] = ids}, searching them by name every frame is slow
 
 		local function mouthmove(ply)
 			if not ply:Alive() then return end
@@ -1184,20 +1185,30 @@ players : 1 humans, 0 bots (20 max)
 
 			if lply:GetPos():DistToSqr(ent:GetPos()) > 1500 * 1500 then return end
 			
-			local flexes = {
-				[1] = ent:GetFlexIDByName( "jaw_drop" ),
-				[2] = ent:GetFlexIDByName( "left_part" ),
-				[3] = ent:GetFlexIDByName( "right_part" ),
-				[4] = ent:GetFlexIDByName( "left_mouth_drop" ),
-				[5] = ent:GetFlexIDByName( "right_mouth_drop" ),
-				[6] = ent:GetFlexIDByName( "lower_lip" )
-			}
+			local model = ent:GetModel()
+			local flexes, eyes = mouthFlexes[model], eyeFlexes[model]
+			if not flexes then
+				flexes = {
+					[1] = ent:GetFlexIDByName( "jaw_drop" ),
+					[2] = ent:GetFlexIDByName( "left_part" ),
+					[3] = ent:GetFlexIDByName( "right_part" ),
+					[4] = ent:GetFlexIDByName( "left_mouth_drop" ),
+					[5] = ent:GetFlexIDByName( "right_mouth_drop" ),
+					[6] = ent:GetFlexIDByName( "lower_lip" )
+				}
+
+				eyes = {}
+				for _, name in ipairs({"blink", "wrinkler", "half_closed"}) do
+					eyes[#eyes + 1] = ent:GetFlexIDByName(name)
+				end
+
+				if ent:GetBoneCount() > 0 then mouthFlexes[model], eyeFlexes[model] = flexes, eyes end -- not while the model is still loading
+			end
 
 			local weight = (ply:IsSpeaking() and math.Clamp( ply:VoiceVolume() * 5, 0, 2 )) or 0
 
 			for k = 1, #flexes do
-				v = flexes[ k ]
-				ent:SetFlexWeight( v, weight )
+				ent:SetFlexWeight( flexes[ k ], weight )
 			end
 
 			local org = ent.organism
@@ -1222,16 +1233,8 @@ players : 1 humans, 0 bots (20 max)
 					ent.Blinking = 1
 				end
 
-				if ent:GetFlexIDByName("blink") then
-					ent:SetFlexWeight(ent:GetFlexIDByName("blink"), ent.Blinking or 0)
-				end
-
-				if ent:GetFlexIDByName("wrinkler") then
-					ent:SetFlexWeight(ent:GetFlexIDByName("wrinkler"), ent.Blinking or 0)
-				end
-
-				if ent:GetFlexIDByName("half_closed") then
-					ent:SetFlexWeight(ent:GetFlexIDByName("half_closed"), ent.Blinking or 0)
+				for k = 1, #eyes do
+					ent:SetFlexWeight(eyes[k], ent.Blinking or 0)
 				end
 			end
 		end

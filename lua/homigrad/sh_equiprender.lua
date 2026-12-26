@@ -270,9 +270,11 @@ if CLIENT then
 			end
 
 			local mdl = hg.GetModelFileName(ent:GetModel())
-			if mdl and model:GetFlexIDByName(mdl) then
-				model:SetFlexWeight(model:GetFlexIDByName(mdl),1)
+			if model.shapeName ~= mdl and model:GetBoneCount() > 0 then
+				model.shapeName = mdl
+				model.shapeFlex = model:GetFlexIDByName(mdl)
 			end
+			if model.shapeFlex then model:SetFlexWeight(model.shapeFlex, 1) end
 			
 			local armorBone = cachedArmorBone(ent, armorData["bone"])
 			if not armorBone then return end

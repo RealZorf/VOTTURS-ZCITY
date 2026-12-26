@@ -910,13 +910,10 @@ end)
 function hg.GetCurrentCharacter(ply)
 	if not IsValid(ply) then return end
 
-	local ragdoll = IsValid(ply.FakeRagdoll) and ply.FakeRagdoll or IsValid(ply:GetNWEntity("FakeRagdoll", NULL)) and ply:GetNWEntity("FakeRagdoll", NULL)
-	if ply:Alive() then
-		return (IsValid(ragdoll) and ragdoll) or ply
-	end
-
-	ragdoll = IsValid(ragdoll) and ragdoll or IsValid(ply:GetNWEntity("RagdollDeath", NULL)) and ply:GetNWEntity("RagdollDeath", NULL)
-	return (IsValid(ragdoll) and ragdoll) or ply
+	local ragdoll = ply.FakeRagdoll
+	if not IsValid(ragdoll) then ragdoll = ply:GetNWEntity("FakeRagdoll", NULL) end
+	if not IsValid(ragdoll) and not ply:Alive() then ragdoll = ply:GetNWEntity("RagdollDeath", NULL) end
+	return IsValid(ragdoll) and ragdoll or ply
 end
 
 hook.Add("Player Spawn", "fuckingremoveragdoll", function(ply)
