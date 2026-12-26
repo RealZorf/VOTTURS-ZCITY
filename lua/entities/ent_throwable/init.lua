@@ -60,11 +60,20 @@ function ENT:Initialize()
 	end)
 end
 
+-- moves a hidden IED along when its item is thrown or picked up
+function hg.MoveIED(from, to)
+	if not IsValid(from.bombowner) or not IsValid(to) then return end
+
+	to.bombowner = from.bombowner
+	to.bombowner.HaveTheBomb = to
+	from.bombowner = nil
+end
+
 function ENT:Think()
 	local phys = self:GetPhysicsObject()
 	if not IsValid(phys) then return end
 	local speed = phys:GetVelocity():LengthSqr()
-	if self.constrained then return end
+	if self.constrained or self.lodged then return end
 	if self.AeroDrag then
 		AeroDrag(self, self:GetAngles():Forward(), 10)
 	end
@@ -130,6 +139,7 @@ function ENT:PhysicsCollide(data, phys)
 			OffsetAng = lang,
 			model = self:GetModel(),
 			takeent = self.wep,
+			bomb = IsValid(self.bombowner) and self or nil,
 		}
 
 		local rf = RecipientFilter()
@@ -155,8 +165,19 @@ function ENT:PhysicsCollide(data, phys)
 		net.WriteBool(true)
 		net.Send(rf)
 
-		self:Remove()
 		self.removed = true
+
+		if not IsValid(self.bombowner) then self:Remove() return end
+
+		self.lodged = true -- hidden until the IED goes off or someone takes the item out
+		timer.Simple(0, function()
+			if not IsValid(self) then return end
+
+			self:SetNoDraw(true)
+			self:SetNotSolid(true)
+			self:SetMoveType(MOVETYPE_NONE)
+			phys:EnableMotion(false)
+		end)
 	end
 end
 
@@ -169,6 +190,7 @@ function ENT:Use(ply)
 		wep:SetPos(self:GetPos())
 		wep:SetAngles(self:GetAngles())
 		wep.poisoned2 = self.poisoned2
+		hg.MoveIED(self, wep)
 		self:Remove()
 
 		if constraint.FindConstraint( self, "Weld" ) then

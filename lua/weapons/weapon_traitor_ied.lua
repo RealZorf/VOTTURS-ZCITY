@@ -242,6 +242,30 @@ local function ExplodeTheItem(self,ent)
 	if not IsValid(ent) then self:Remove() return end
 
 	local ent = ent
+	local body
+
+	if ent.lodged then -- stuck in someone, so put the hidden item back where it sticks out
+		for owner, org in pairs(hg.organism.list) do
+			for i, lodged in ipairs(org.LodgedEntities or {}) do
+				if lodged.bomb ~= ent or not IsValid(owner) then continue end
+
+				body = hg.GetCurrentCharacter(owner)
+				local mat = body:GetBoneMatrix(body:TranslatePhysBoneToBone(lodged.PhysBoneID))
+				ent:SetPos((LocalToWorld(lodged.OffsetPos, lodged.OffsetAng, mat:GetTranslation(), mat:GetAngles())))
+				ent:SetParent(body)
+				table.remove(org.LodgedEntities, i)
+				owner.fullsend = true
+				break
+			end
+		end
+
+		if not body then ent:Remove() self:Remove() return end -- the body is gone
+
+		ent.lodged = nil
+		ent:SetNoDraw(false)
+	end
+
+	ent.removed = true -- too late to pick it up
 
 	local EntPos = ent:GetPos() + ent:OBBCenter()
 	self.KABOOM = true
@@ -249,7 +273,7 @@ local function ExplodeTheItem(self,ent)
 	local BlastDis = self.BlastDis
 	local owner = self:GetOwner()
 	local nearbyPlayers = 0
-	ent:EmitSound("nokia.mp3",55,100,1,CHAN_AUTO)
+	;(body or ent):EmitSound("nokia.mp3",55,100,1,CHAN_AUTO)
 
 	for _, ply in ipairs(player.GetHumans()) do
 		if IsValid(ply) and ply:GetPos():DistToSqr(EntPos) <= (600 * 600) then
@@ -270,6 +294,7 @@ local function ExplodeTheItem(self,ent)
 
 	timer.Simple(0.4,function()
 		if not IsValid(ent) then return end
+		if body then EntPos = ent:GetPos() end
 		timer.Simple(0.1,function()
 			sendIEDFarSound(self, ent, EntPos)
 
@@ -304,7 +329,7 @@ local function ExplodeTheItem(self,ent)
 				processedNearby = processedNearby + 1
 				if processedNearby > nearbyEntityCap then break end
 				local tracePos = enta:IsPlayer() and (enta:GetPos() + enta:OBBCenter()) or enta:GetPos()
-				local tr = hg.ExplosionTrace(EntPos, tracePos, {ent})
+				local tr = hg.ExplosionTrace(EntPos, tracePos, {ent, enta ~= body and body or nil})
 
 				local phys = enta:GetPhysicsObject()
 				local force = (enta:GetPos() - EntPos)

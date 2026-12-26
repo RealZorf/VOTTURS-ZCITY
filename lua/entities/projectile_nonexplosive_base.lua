@@ -241,13 +241,19 @@ if SERVER then
 		end
 
 		if tbl.takeent then
+			local wep
 			if ply:HasWeapon(tbl.takeent) then
-				local ent = ents.Create(tbl.takeent)
-				ent:SetPos(ply:EyePos())
-				ent.IsSpawned = true
-				ent:Spawn()
+				wep = ents.Create(tbl.takeent)
+				wep:SetPos(ply:EyePos())
+				wep.IsSpawned = true
+				wep:Spawn()
 			else
-				ply:Give(tbl.takeent)
+				wep = ply:Give(tbl.takeent)
+			end
+
+			if IsValid(tbl.bomb) then
+				hg.MoveIED(tbl.bomb, wep)
+				tbl.bomb:Remove()
 			end
 		else
 			ply:GiveAmmo(1, "Arrow", true)

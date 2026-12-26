@@ -1014,6 +1014,12 @@ function SWEP:Attack(owner, ent, vellen, attacktype, inattackLength)
                 end
             else
                 if self.CustomAttack2 and self:CustomAttack2() then
+                    if IsValid(self.bombowner) then
+                        for _, item in ipairs(ents.FindByClass("ent_throwable")) do
+                            if item.owner == owner and item.created == CurTime() then hg.MoveIED(self, item) end
+                        end
+                    end
+
                     self:SetInAttack(false)
 
                     return
