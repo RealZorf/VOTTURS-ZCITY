@@ -2,6 +2,7 @@ hg.Appearance = hg.Appearance or {}
 local APmodule = hg.Appearance
 local PANEL = {}
 
+local lockMat = Material("icon16/lock.png", "smooth")
 local colors = {
     secondary = Color(25,25,35,195),
     mainText = Color(255,255,255,255),
@@ -156,8 +157,7 @@ function APmodule.GetBodygroupOptions(ent, strGroup, bFemale)
         if group.name ~= strGroup or not APmodule.Bodygroups[strGroup] then continue end
 
         for strName, data in pairs(APmodule.Bodygroups[strGroup][bFemale and 2 or 1]) do
-            local bPaid = data[2] and not lply:PS_HasItem(data.ID) and not APmodule.GetAccessToAll(lply)
-            if not bPaid and table.HasValue(group.submodels, data[1]) then options[strName] = data end
+            if table.HasValue(group.submodels, data[1]) then options[strName] = data end
         end
     end
 
@@ -350,8 +350,8 @@ local function CreateMenu(title, h, opts)
     function menu:AddIcon(opts)
         local icon = vgui.Create("DPanel", self.Layout)
         icon:SetSize(ScreenScale(iconSize), ScreenScale(iconSize))
-        icon:SetCursor("hand")
-        icon:SetTooltip(opts.name)
+        icon:SetCursor(opts.unowned and "arrow" or "hand")
+        icon:SetTooltip(opts.unowned and (opts.name .. " (unowned)") or opts.name)
         icon.SearchName = opts.search or opts.name
 
         local pulse = 0
@@ -366,6 +366,14 @@ local function CreateMenu(title, h, opts)
         end
 
         function icon:PaintOver(w, h)
+            if opts.unowned then
+                surface.SetDrawColor(8, 10, 12, 150)
+                surface.DrawRect(0, 0, w, h)
+                surface.SetMaterial(lockMat)
+                surface.SetDrawColor(255, 210, 90, 240)
+                local size = ScreenScale(12)
+                surface.DrawTexturedRect((w - size) / 2, (h - size) / 2 - ScreenScale(4), size, size)
+            end
             if opts.paintOver then opts.paintOver(w, h) end
 
             local tall = draw.GetFontHeight("DermaDefault") + 2
@@ -385,6 +393,10 @@ local function CreateMenu(title, h, opts)
         end
 
         function icon:OnMousePressed(key)
+            if opts.unowned then
+                if key == MOUSE_LEFT then surface.PlaySound("buttons/button10.wav") end
+                return
+            end
             if key == MOUSE_RIGHT then
                 if opts.link then gui.OpenURL(opts.link) end
                 return
@@ -488,15 +500,26 @@ function PANEL:OpenClothesMenu(strSlot, title, camId)
     end
 end
 
+local function UnownedText(key, name)
+    local item = APmodule.PointshopItem(key)
+    if not item or APmodule.PlayerOwnsItem(LocalPlayer(), key) then return end
+    if not item.PRICE then return "Unowned." end
+    if item.NAME and name and item.NAME ~= name then return "Unowned. Buy the " .. item.NAME .. " in the Pointshop." end
+    return "Unowned. Buy it in the Pointshop."
+end
+
 function PANEL:AddBodygroupLooks(menu, strGroup, title)
     local tbl = self.AppearanceTable
     local options = APmodule.GetBodygroupOptions(self.Viewer.Entity, strGroup, APmodule.GetModelData(tbl.AModel).sex)
     if title and not table.IsEmpty(options) then menu:AddSection(title) end
 
     for strName in SortedPairs(options) do
+        local unowned = UnownedText(strName, strName)
         self:AddLook(menu, {
             name = strName,
-            equipped = tbl.ABodygroups[strGroup] == strName
+            unowned = unowned ~= nil,
+            text = unowned,
+            equipped = not unowned and tbl.ABodygroups[strGroup] == strName
         }, function(look) look.ABodygroups[strGroup] = strName end)
     end
 end
@@ -522,10 +545,12 @@ function PANEL:OpenGlovesMenu()
             if bTorn and (strName == "None" or tbl.ABodygroups.sheet == "Robotic Arm") then continue end
             if not bTorn and not APmodule.HandsAllowed(tbl.ABodygroups.sheet, strName) then continue end
 
+            local unowned = UnownedText(strName, strName)
             self:AddLook(menu, {
                 name = strName,
-                text = handNotes[strName] or "Hand covering.",
-                equipped = tbl.ABodygroups[strGroup] == strName and (bTorn or not tbl.ABodygroups.gloves2)
+                unowned = unowned ~= nil,
+                text = unowned or handNotes[strName] or "Hand covering.",
+                equipped = not unowned and tbl.ABodygroups[strGroup] == strName and (bTorn or not tbl.ABodygroups.gloves2)
             }, function(look)
                 look.ABodygroups.HANDS = not bTorn and strName or "None"
                 look.ABodygroups.gloves2 = bTorn and strName or nil
@@ -565,12 +590,15 @@ function PANEL:OpenAccessoryMenu(index, title, camId, placements)
     local menu = self:OpenMenu(camId, title, 156, {search = true})
 
     local function AddIcon(id, name, create, paintOver)
+        local unowned = UnownedText(id, name)
         self:AddLook(menu, {
             name = name,
             search = id .. " " .. name,
             create = create,
             paintOver = paintOver,
-            equipped = tbl.AAttachments[index] == id,
+            unowned = unowned ~= nil,
+            text = unowned,
+            equipped = not unowned and tbl.AAttachments[index] == id,
             sound = "player/clothes_generic_foley_0" .. math.random(5) .. ".wav"
         }, function(look)
             for i, other in ipairs(look.AAttachments) do -- random appearances can have one of these in another slot
@@ -582,7 +610,6 @@ function PANEL:OpenAccessoryMenu(index, title, camId, placements)
 
     for id, data in SortedPairs(hg.Accessories) do
         if not placements[data.placement] then continue end
-        if data.bPointShop and not lply:PS_HasItem(id) and not APmodule.GetAccessToAll(lply) then continue end
 
         AddIcon(id, string.NiceName(data.name or id), function(icon)
             local preview = vgui.Create("DModelPanel", icon)
@@ -651,14 +678,14 @@ function PANEL:Randomize()
 
     for strGroup, sexes in pairs(APmodule.Bodygroups) do
         local data, strName = table.Random(sexes[APmodule.GetModelData(tbl.AModel).sex and 2 or 1])
-        if data and (not data[2] or lply:PS_HasItem(data.ID) or APmodule.GetAccessToAll(lply)) then tbl.ABodygroups[strGroup] = strName end
+        if data and APmodule.PlayerOwnsItem(LocalPlayer(), strName) then tbl.ABodygroups[strGroup] = strName end
     end
 
     tbl.AAttachments = {}
     for i, placements in ipairs({{head = true, ears = true}, {face = true}, {torso = true, spine = true}}) do
         local choices = {}
         for id, data in pairs(hg.Accessories) do
-            if id ~= "none" and placements[data.placement] and not data.disallowinappearance and (not data.bPointShop or lply:PS_HasItem(id) or APmodule.GetAccessToAll(lply)) then
+            if id ~= "none" and placements[data.placement] and not data.disallowinappearance and APmodule.PlayerOwnsItem(LocalPlayer(), id) then
                 choices[#choices + 1] = id
             end
         end
@@ -670,6 +697,7 @@ function PANEL:Randomize()
 end
 
 function PANEL:SetAppearance(tbl)
+    APmodule.ClearUnownedItems(LocalPlayer(), tbl)
     self.AppearanceTable = tbl
     APmodule.EditorDraft = tbl -- unsaved changes are still there when the menu is opened again
     self:Refresh()
@@ -799,6 +827,8 @@ function PANEL:CreateTopBar()
 end
 
 function PANEL:Apply()
+    APmodule.ClearUnownedItems(LocalPlayer(), self.AppearanceTable)
+    self:Refresh()
     local reason = APmodule.InvalidReason(self.AppearanceTable)
     if reason then
         surface.PlaySound("buttons/button10.wav")

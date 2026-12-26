@@ -1,16 +1,6 @@
 --
 hg.PointShop = hg.PointShop or {}
 
-local function AltDonate()
-    Derma_Query(
-        "No workie",
-        "Sorry...",
-        "Discord",
-        function() gui.OpenURL("https://discord.gg/votturzcity") end,
-        "Close"
-    )
-end
-
 local blur = Material("pp/blurscreen")
 local hg_potatopc
 function hg.DrawBlur(panel, amount, passes, alpha)
@@ -31,356 +21,249 @@ function hg.DrawBlur(panel, amount, passes, alpha)
 		for i = -(passes or 0.2), 1, 0.2 do
 			blur:SetFloat("$blur", i * amount)
 			blur:Recompute()
-			
+
 			render.UpdateScreenEffectTexture()
 			surface.DrawTexturedRect(x * -1, y * -1, ScrW(), ScrH())
 		end
 	end
 end
 
-local PLUGIN = hg.PointShop
+local CRT_R, CRT_G, CRT_B = 35, 225, 110
+local FRAME_R, FRAME_G, FRAME_B = 86, 94, 90
+local color_idle_dim = Color(112, 118, 116)
+local color_bezel = Color(12, 13, 13)
+local color_panel = Color(20, 22, 21)
+local color_text = Color(236, 238, 236)
+local color_gold = Color(220, 175, 55)
+local BEZEL = 3
+local INSET = BEZEL + 4
+local SND_CLICK = "shitty/tap_depress.wav"
+local SND_HOVER = "shitty/tap-resonant.wav"
 
-local PANEL = {}
-
-local color_blacky = Color(15,15,15,254)
-local color_reddy = Color(155,0,0,100)
-local gradientUp = surface.GetTextureID("vgui/gradient-d")
-local gradient_r = surface.GetTextureID("vgui/gradient-r")
-
-local function createButton(k,ent,size,Pan,mainpan)
-    local but = vgui.Create( "DModelPanel", Pan )
-    --but:SetText( k )
-    but:SetSize( size, size * 0.8 )
-    but:SetModel( ent.MDL )
-    --PrintTable(ent)
-    but:SetFOV(ent.FOV or 15)
-    but:SetLookAt( ent.VPos or Vector(0,0,0) )
-    timer.Simple(0.1,function()
-        but.Entity:SetSkin((isfunction(ent.SKIN) and ent.SKIN()) or (ent.SKIN or 0))
-        but.Entity:SetBodyGroups(ent.BODYGROUP)
-        if ent.DATA then
-            for k, v in pairs( ent.DATA ) do
-                but.Entity:SetSubMaterial( k, v )
-            end
-        end
-    end)
-        but.ViewPan = vgui.Create( "DButton", but )
-        local VPan = but.ViewPan
-        VPan:Dock(LEFT)
-        VPan:SetSize( size/2, size*0.15 )
-        VPan:DockMargin(0,size*0.65,0,0)
-        VPan:SetText( "View" )
-        VPan:SetFont( "HomigradFontMedium" )
-        function VPan:DoClick()
-            mainpan.RPanel:SetModel( ent.MDL )
-            mainpan.RPanel.Entity:SetSkin((isfunction(ent.SKIN) and ent.SKIN()) or (ent.SKIN or 0))
-            mainpan.RPanel.Entity:SetBodyGroups(ent.BODYGROUP)
-            mainpan.RPanel.Name = ent.NAME
-            mainpan.RPanel:SetLookAt( ent.VPos or Vector(0,0,0) )
-            mainpan.RPanel:SetFOV(ent.FOV or 15)
-            if ent.DATA then
-                for k, v in pairs( ent.DATA ) do
-                    mainpan.RPanel.Entity:SetSubMaterial( k, v )
-                end
-            end
-        end
-
-        function VPan:Paint(w,h)
-            surface.SetDrawColor( ColorAlpha(color_blacky,255) )
-            surface.DrawRect( 0,0,w,h )
-            surface.SetDrawColor( ColorAlpha(color_reddy,225) )
-            surface.DrawOutlinedRect(0,0,w,h,1)
-        end
-
-        but.BuyPan = vgui.Create( "DButton", but )
-        local BPan = but.BuyPan
-        BPan:Dock(FILL)
-        BPan:SetSize( size/2, size*0.15 )
-        BPan:DockMargin(0,size*0.65,0,0)
-        BPan:SetText( LocalPlayer():PS_HasItem(ent.ID) and "SOLD" or ent.ISDONATE and "DONATE" or "Buy: "..ent.PRICE.." ZP" )
-        BPan:SetFont( "HomigradFontMedium" )
-        function BPan:DoClick()
-            if ent.ISDONATE then
-                AltDonate()
-                mainpan:Close()
-            return end
-            if self.InWait then return end
-            if LocalPlayer():PS_HasItem(ent.ID) then 
-                self:SetText( LocalPlayer():PS_HasItem(ent.ID) and "SOLD" or "Buy: "..(ent.ISDONATE and "DONATE" or ent.PRICE.." ZP")  ) 
-            return end
-            self:SetText( "Wait..." )
-            self.InWait = true
-            PLUGIN:SendNET("BuyItem",{ent.ID},function(data)
-                self:SetText( LocalPlayer():PS_HasItem(ent.ID) and "SOLD" or "Buy: "..(ent.ISDONATE and "DONATE" or ent.PRICE.." ZP")  )
-                mainpan:Update(data)
-                self.InWait = false
-            end)
-        end
-        function BPan:Paint(w,h)
-            surface.SetDrawColor( ColorAlpha(color_blacky,255) )
-            surface.DrawRect( 0,0,w,h )
-            surface.SetDrawColor( ColorAlpha(color_reddy,225) )
-            surface.DrawOutlinedRect(0,0,w,h,1)
-        end
-
-    function but:Paint(w,h)
-        surface.SetDrawColor( color_reddy )
-        surface.SetTexture( gradientUp )
-        surface.DrawTexturedRect(0,0,w,h)
-
-        surface.SetDrawColor( color_reddy )
-        surface.DrawOutlinedRect(0,0,w,h,1)
-       
-        if ( !IsValid( self.Entity ) ) then return end
-        local x, y = self:LocalToScreen( 0, 0 )
-        self:LayoutEntity( self.Entity )
-        local ang = self.aLookAngle
-        if ( !ang ) then
-            ang = ( self.vLookatPos - self.vCamPos ):Angle()
-        end
-        cam.Start3D( self.vCamPos, ang, self.fFOV, x, y, w, h, 5, self.FarZ )
-        render.SuppressEngineLighting( true )
-        render.SetLightingOrigin( self.Entity:GetPos() )
-        render.ResetModelLighting( self.colAmbientLight.r / 255, self.colAmbientLight.g / 255, self.colAmbientLight.b / 255 )
-        render.SetColorModulation( self.colColor.r / 255, self.colColor.g / 255, self.colColor.b / 255 )
-        render.SetBlend( ( self:GetAlpha() / 255 ) * ( self.colColor.a / 255 ) ) -- * surface.GetAlphaMultiplier()
-        for i = 0, 6 do
-            local col = self.DirectionalLight[ i ]
-            if ( col ) then
-                render.SetModelLighting( i, col.r / 255, col.g / 255, col.b / 255 )
-            end
-        end
-        self:DrawModel()
-        render.SuppressEngineLighting( false )
-        cam.End3D()
-        self.LastPaint = RealTime()
-    end
-
-    return but
+local function S(n)
+	return math.max(1, math.Round(n * ScrH() / 1080))
 end
 
-function PANEL:Init()
-    self.Itensens = {}
-    self:SetAlpha( 0 )
-    self:SetSize( ScrW(), ScrH() )
-    self:SetY( ScrH() )
-    self:SetX( ScrW() / 2 - self:GetWide() / 2 )
-    self:SetTitle( "" )
-    self:SetDraggable( false )
-
-    local mainpan = self
-
-    -- UP Panel Start
-    self.UpPanel = vgui.Create("DPanel",self)
-    local UPan = self.UpPanel
-    UPan:Dock(TOP)
-    UPan:SetSize(self:GetWide(),ScreenScale(30))
-
-        local lbl = vgui.Create( "DLabel", UPan )
-        lbl:SetText( "Z-City Appearance Shop" )
-        lbl:SetFont( "HomigradFontGigantoNormous" )
-        lbl:SetContentAlignment(9)
-        
-        lbl:Dock( LEFT )
-        lbl:DockMargin( UPan:GetWide()*0.04, 0, 0, 0 )
-        lbl:SizeToContents()
-
-        local lbl = vgui.Create( "DButton", UPan )
-        lbl:SetText( "Buy points" )
-        lbl:SetFont( "HomigradFontLarge" )
-        lbl:SetContentAlignment(5)
-        
-        lbl:Dock( RIGHT )
-        lbl:DockMargin( 0, 5, UPan:GetWide()*0.07, 25 )
-        lbl:SizeToContents()
-        lbl:SetWide(lbl:GetWide()*1.2)
-        --lbl:SetMouseInputEnabled( true ) -- We must accept mouse input
-        function lbl:DoClick() -- Defines what should happen when the label is clicked
-            --print("I was clicked!")
-            --self:Remove()
-            AltDonate()
-            --RunConsoleCommand("say","/donate")
-            mainpan:Close()
-        end
-
-        function lbl:Paint(w,h)
-            surface.SetDrawColor( color_reddy )
-            surface.DrawRect(0,0,w,h)
-            surface.DrawOutlinedRect(0,0,w,h,2)
-        end
-
-        --self.DmoneyTxt = vgui.Create( "DLabel", UPan )
-        --local DmoneyTxt = self.DmoneyTxt
-        --DmoneyTxt:SetContentAlignment(6)
-        --DmoneyTxt:SetText( " | DZP" )
-        --DmoneyTxt:SetFont( "HomigradFontLarge" )
-        --
-        --DmoneyTxt:DockMargin( 0, 0, 25, 0 )
-        --DmoneyTxt:SizeToContents()
-        --DmoneyTxt:Dock( TOP )
-
-        self.moneyTxt = vgui.Create( "DLabel", UPan )
-        local moneyTxt = self.moneyTxt
-        moneyTxt:SetContentAlignment(6)
-        moneyTxt:SetText( " | ZP" )
-        moneyTxt:SetFont( "HomigradFontLarge" )
-        
-        moneyTxt:DockMargin( 0, 0, 25, 0 )
-        moneyTxt:SizeToContents()
-        moneyTxt:Dock( TOP )
-
-        --local money = vgui.Create( "DLabel", UPan )
-        --money:SetContentAlignment(6)
-        --money:SetText( "1000000\n1000" )
-        --money:SetFont( "HomigradFontLarge" )
-        --
-        --money:DockMargin( 0, 0, 0, 0 )
-        --money:SizeToContents()
-        --money:Dock( FILL )
---
-    function UPan:Paint(w,h)
-        --draw.RoundedBox(0,0,0,w,h,color_blacky)
-    end
-    -- UP Panel End
-
-
-    self.RPanel = vgui.Create("DModelPanel", self )
-    local RPan = self.RPanel
-    RPan:Dock( LEFT )
-    RPan:DockMargin( 5, 0, 0, 0 )
-    RPan:SetSize( self:GetWide()/3.5, self:GetTall() )
-    RPan:SetModel( "models/modified/hat07.mdl" )
-    RPan:SetLookAt( Vector( 0, 0, 0 ) )
-    RPan:SetFOV(15)
-    function RPan:PaintOver(w,h)
-        if self.Name then
-            draw.DrawText(self.Name, "HomigradFontLarge", RPan:GetWide() / 2 + 2 ,self:GetTall() * 0.9 + 2, color_black,TEXT_ALIGN_CENTER)
-            draw.DrawText(self.Name, "HomigradFontLarge", RPan:GetWide() / 2 ,self:GetTall() * 0.9, color_white,TEXT_ALIGN_CENTER)
-        end
-    end
-
-    --function RPan.Entity:GetPlayerColor() return Vector (0, 0, 0) end
-
-    -- Fill Panel Start
-    self.Collona = vgui.Create( "DColumnSheet", self )
-    local col = self.Collona
-    col:SetSize( self:GetWide()/1.4, self:GetTall() )
-    col:Dock( FILL )
-    col:DockMargin(0,45,0,0)
-    col.Navigation:SetWidth(ScreenScale(75))
-        self.ScrollPanel = vgui.Create("DScrollPanel",col)
-        local SPan = self.ScrollPanel
-        SPan:Dock( FILL )
-        SPan:DockMargin( 10, 0, 0, 0 )
-        SPan:SetSize( col:GetWide()/1.4, col:GetTall() )
-
-            self.FillPanel = vgui.Create("DGrid",SPan)
-            local Pan = self.FillPanel
-            Pan:SetSize( SPan:GetWide(), SPan:GetTall() )
-            Pan:Dock( FILL )
-
-            local size = Pan:GetWide() / 4.2
-            Pan:SetCols( Pan:GetWide() / size )
-            Pan:SetColWide( size * 1.01 )
-            Pan:SetRowHeight( size * 0.805 )
-
-                for k, ent in pairs(PLUGIN.Items) do
-                    --if ent.ISDONATE then continue end
-                    local but = createButton(k,ent,size,Pan,mainpan)
-                    Pan:AddItem(but)
-                end
-
-            Pan:SizeToContents()
-
-
-            function Pan:Paint(w,h)
-            end
-
-        function SPan:Paint(w,h)
-        end
-    --local tbl = col:AddSheet( "DZP-Shop", SPan, "icon16/money.png" )
-    --tbl["Button"]:SetFont("HomigradFontBig")
-    --tbl["Button"]:SizeToContents()
-    --tbl["Button"]:SetContentAlignment(6)
-    ----tbl["Button"]:Set
---
-    --    self.ZScrollPanel = vgui.Create("DScrollPanel",col)
-    --    local SPan = self.ZScrollPanel
-    --    SPan:Dock( FILL )
-    --    SPan:DockMargin( 10, 0, 0, 0 )
-    --    SPan:SetSize( col:GetWide()/1.4, col:GetTall() )
---
-    --        self.FillPanel = vgui.Create("DGrid",SPan)
-    --        local Pan = self.FillPanel
-    --        Pan:SetSize( SPan:GetWide(), SPan:GetTall() )
-    --        Pan:Dock( FILL )
---
-    --        local size = Pan:GetWide() / 4.2
-    --        Pan:SetCols( Pan:GetWide() / size )
-    --        Pan:SetColWide( size * 1.01 )
-    --        Pan:SetRowHeight( size * 0.805 )
---
-    --            for k, ent in pairs(PLUGIN.Items) do
-    --                if ent.ISDONATE then continue end
-    --                local but = createButton(k,ent,size,Pan,mainpan)
-    --                Pan:AddItem(but)
-    --            end
---
-    --        Pan:SizeToContents()
---
---
-    --        function Pan:Paint(w,h)
-    --        end
---
-    --    function SPan:Paint(w,h)
-    --    end
-    local tbl = col:AddSheet( "ZP-Shop", SPan, "icon16/basket.png" )
-    tbl["Button"]:SetFont("HomigradFontBig")
-    tbl["Button"]:SizeToContents()
-    tbl["Button"]:SetContentAlignment(6)
-    -- Fill Panel End
-
-    self:First( LocalPlayer() )
+local function ClickSound(path)
+	local ply = LocalPlayer()
+	if IsValid(ply) then ply:EmitSound(path, 75, 100, 0.09) else surface.PlaySound(path) end
 end
 
-function PANEL:Update( data )
-    self.Itensens = data or self.Itensens
-
-    self.moneyTxt:SetText(self.Itensens.points.." | ZP")
-    --self.DmoneyTxt:SetText(self.Itensens.donpoints.." | DZP")
-    --PrintTable(data)
+local function Fit(text, font, maxW)
+	surface.SetFont(font)
+	if surface.GetTextSize(text) <= maxW then return text end
+	while text ~= "" and surface.GetTextSize(text .. "...") > maxW do
+		text = string.sub(text, 1, -2)
+	end
+	return text .. "..."
 end
 
-function PANEL:Paint(w,h)
-    draw.RoundedBox(0,0,0,w,h,color_blacky)
-    hg.DrawBlur(self, 10)
+function hg.OpenPointshop(parent)
+	if not IsValid(parent) then return end
+	parent:Clear()
+	hg.PointShop.LastNotice = nil
+
+	local forSale = {}
+	for _, item in pairs(hg.PointShop.Items) do
+		if item.PRICE then forSale[#forSale + 1] = item end
+	end
+	table.sort(forSale, function(a, b) return a.PRICE < b.PRICE end)
+
+	parent.Paint = function(_, w, h)
+		surface.SetDrawColor(color_bezel.r, color_bezel.g, color_bezel.b, 230)
+		surface.DrawRect(0, 0, w, h)
+		local ix, iy, iw, ih = BEZEL, BEZEL, w - BEZEL * 2, h - BEZEL * 2
+		surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, 200)
+		surface.DrawOutlinedRect(ix, iy, iw, ih, 1)
+		surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 230)
+		surface.DrawRect(ix, iy, 10, 2)
+		surface.DrawRect(ix, iy, 2, 10)
+		surface.DrawRect(ix + iw - 10, iy, 10, 2)
+		surface.DrawRect(ix + iw - 2, iy, 2, 10)
+		surface.DrawRect(ix, iy + ih - 2, 10, 2)
+		surface.DrawRect(ix, iy + ih - 10, 2, 10)
+		surface.DrawRect(ix + iw - 10, iy + ih - 2, 10, 2)
+		surface.DrawRect(ix + iw - 2, iy + ih - 10, 2, 10)
+		local px, py, pw, ph = ix + 1, iy + 1, iw - 2, ih - 2
+		surface.SetDrawColor(color_panel.r, color_panel.g, color_panel.b, 210)
+		surface.DrawRect(px, py, pw, ph)
+		local step = S(72)
+		local ox = (CurTime() * 18) % step
+		surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, 8)
+		for gx = 0, math.ceil(pw / step) do
+			surface.DrawRect(px + gx * step - ox, py, 2, ph)
+		end
+		for gy = 0, math.ceil(ph / step) do
+			surface.DrawRect(px, py + gy * step - ox + step, pw, 2)
+		end
+	end
+
+	local header = vgui.Create("DPanel", parent)
+	header:Dock(TOP)
+	header:SetTall(S(36))
+	header:DockMargin(INSET, INSET, INSET, 0)
+	header:SetPaintBackground(false)
+	header.Paint = function(_, w, h)
+		surface.SetDrawColor(32, 34, 33, 210)
+		surface.DrawRect(0, 0, w, h)
+		surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 36)
+		surface.DrawRect(0, 0, w, h)
+		draw.SimpleText("POINTSHOP", "ZC_MM_Header", S(12), h * 0.5, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	end
+
+	local points = vgui.Create("DLabel", header)
+	points:Dock(RIGHT)
+	points:SetWide(S(140))
+	points:DockMargin(0, 0, S(12), 0)
+	points:SetFont("ZC_MM_Header")
+	points:SetTextColor(color_text)
+	points:SetContentAlignment(6)
+	points:SetText("... points")
+
+	local hint = vgui.Create("DPanel", parent)
+	hint:Dock(TOP)
+	hint:SetTall(S(22))
+	hint:DockMargin(INSET + S(12), S(6), INSET, 0)
+	hint:SetPaintBackground(false)
+	hint.Paint = function(_, _, h)
+		local notice = hg.PointShop.LastNotice
+		draw.SimpleText(notice or "Buy an item here to wear it in Appearance.", "ZC_MM_Tiny", 0, h * 0.5, notice and color_text or color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	end
+
+	local body = vgui.Create("DPanel", parent)
+	body:Dock(FILL)
+	body:DockMargin(INSET, S(8), INSET, INSET)
+	body:SetPaintBackground(false)
+
+	local model = vgui.Create("DPanel", body)
+	model:Dock(LEFT)
+	model:SetWide(math.max(S(200), math.floor(parent:GetWide() * 0.36)))
+	model.Paint = function(_, w, h)
+		surface.SetDrawColor(32, 34, 33, 160)
+		surface.DrawRect(0, 0, w, h)
+		surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, 70)
+		surface.DrawOutlinedRect(0, 0, w, h, 1)
+	end
+
+	local preview
+	local function ShowItem(item)
+		if IsValid(preview) then preview:Remove() end
+		if not item or not hg.Appearance or not hg.Appearance.CreatePreview then return end
+
+		local look = {
+			AModel = item.MODEL or "Male 01",
+			AClothes = {main = "normal"},
+			AName = "Shop",
+			AColor = Color(90, 90, 90),
+			AAttachments = {"none", "none", "none"},
+			AFacemap = "Default",
+			ABodygroups = {sheet = item.BODYGROUP},
+		}
+		if item.HANDS then look.ABodygroups.HANDS = item.HANDS end
+		hg.Appearance.NormalizeAppearance(look)
+
+		preview = hg.Appearance.CreatePreview(model, look, {
+			pos = Vector(36, 30, 40),
+			look = Vector(0, 0, 46),
+			fov = 39,
+			angle = 40,
+		})
+		preview:Dock(FILL)
+		preview:DockMargin(S(8), S(8), S(8), S(8))
+	end
+
+	local list = vgui.Create("DScrollPanel", body)
+	list:Dock(FILL)
+	list:DockMargin(S(8), 0, 0, 0)
+	local bar = list:GetVBar()
+	bar:SetWide(S(8))
+	bar:SetHideButtons(true)
+	bar.Paint = function(_, w, h)
+		surface.SetDrawColor(0, 0, 0, 70)
+		surface.DrawRect(1, 0, w - 2, h)
+	end
+	bar.btnGrip.Paint = function(self, w, h)
+		local hover = self:IsHovered()
+		surface.SetDrawColor(hover and CRT_R or FRAME_R, hover and CRT_G or FRAME_G, hover and CRT_B or FRAME_B, hover and 180 or 130)
+		surface.DrawRect(1, 0, w - 2, h)
+	end
+
+	local rows = {}
+	local function ApplyData(data)
+		if not IsValid(parent) then return end
+		points:SetText((tonumber(data and data.points) or 0) .. " points")
+		for i = 1, #rows do
+			local buy = rows[i].Buy
+			if not IsValid(buy) then continue end
+			buy.Owned = LocalPlayer():PS_HasItem(rows[i].Item.ID)
+			buy.Waiting = false
+			buy:SetEnabled(not buy.Owned)
+		end
+	end
+
+	for _, item in ipairs(forSale) do
+		local row = vgui.Create("DButton", list)
+		row:Dock(TOP)
+		row:SetTall(S(72))
+		row:DockMargin(0, 0, S(8), S(6))
+		row:SetText("")
+		row.Item = item
+		row.OnCursorEntered = function() ClickSound(SND_HOVER) end
+		function row:Paint(w, h)
+			local buy = self.Buy
+			local hover = self:IsHovered() or (IsValid(buy) and buy:IsHovered())
+			local textW = w - S(108)
+			surface.SetDrawColor(32, 34, 33, hover and 210 or 160)
+			surface.DrawRect(0, 0, w, h)
+			surface.SetDrawColor(self.Selected and CRT_R or FRAME_R, self.Selected and CRT_G or FRAME_G, self.Selected and CRT_B or FRAME_B, self.Selected and 180 or 70)
+			surface.DrawOutlinedRect(0, 0, w, h, 1)
+			if self.Selected then
+				surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 200)
+				surface.DrawRect(0, 0, 3, h)
+			end
+			draw.SimpleText(Fit(item.NAME, "ZC_MM_Header", textW), "ZC_MM_Header", S(16), S(8), color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+			draw.SimpleText(item.PRICE .. " points", "ZC_MM_Tiny", S(16), S(30), color_gold, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+			draw.SimpleText(Fit(item.DESC or "", "ZC_MM_Tiny", textW), "ZC_MM_Tiny", S(16), S(48), color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+		end
+		function row:DoClick()
+			ClickSound(SND_CLICK)
+			for i = 1, #rows do rows[i].Selected = rows[i] == self end
+			ShowItem(item)
+		end
+
+		local buy = vgui.Create("DButton", row)
+		buy:Dock(RIGHT)
+		buy:SetWide(S(72))
+		buy:DockMargin(S(8), S(18), S(12), S(18))
+		buy:SetText("")
+		buy:SetEnabled(false)
+		buy.OnCursorEntered = function() ClickSound(SND_HOVER) end
+		function buy:Paint(w, h)
+			local hover = self:IsHovered()
+			surface.SetDrawColor(color_bezel)
+			surface.DrawRect(0, 0, w, h)
+			if self.Owned then
+				surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 40)
+				surface.DrawRect(1, 1, w - 2, h - 2)
+			end
+			surface.SetDrawColor(self.Owned and CRT_R or (hover and CRT_R or FRAME_R), self.Owned and CRT_G or (hover and CRT_G or FRAME_G), self.Owned and CRT_B or (hover and CRT_B or FRAME_B), (self.Owned or hover) and 210 or 140)
+			surface.DrawOutlinedRect(0, 0, w, h, 1)
+			local label = self.Waiting and "..." or (self.Owned and "OWNED" or "BUY")
+			draw.SimpleText(label, "ZC_MM_Tiny", w * 0.5, h * 0.5, (self.Owned or hover) and color_text or color_idle_dim, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		end
+		function buy:DoClick()
+			if self.Owned or self.Waiting then return end
+			ClickSound(SND_CLICK)
+			self.Waiting = true
+			self:SetEnabled(false)
+			hg.PointShop:SendNET("BuyItem", {item.ID}, ApplyData)
+		end
+
+		row.Buy = buy
+		rows[#rows + 1] = row
+		row.Selected = #rows == 1
+	end
+
+	if forSale[1] then ShowItem(forSale[1]) end
+	hg.PointShop:SendNET("SendPointShopVars", nil, ApplyData)
 end
-
-function PANEL:First( ply )
-
-    self:MoveTo(self:GetX(), ScrH() / 2 - self:GetTall() / 2, 0.5, 0, 0.2, function() end)
-    self:AlphaTo( 255, 0.2, 0.1, nil )
-end
-
-function PANEL:Close()
-    self:MoveTo(self:GetX(), ScrH() / 2 + self:GetTall(), 5, 0, 0.3, function()
-    end)
-    self:AlphaTo( 0, 0.2, 0, function() self:Remove() end)
-    self:SetKeyboardInputEnabled(false)
-    self:SetMouseInputEnabled(false)
-end
-
-vgui.Register( "HG_PointShop", PANEL, "ZFrame")
-
-concommand.Add("hg_pointshop",function()
-    PLUGIN:SendNET( "SendPointShopVars", nil, function( data )
-        if PLUGIN.MenuPanel then
-            PLUGIN.MenuPanel:Remove()
-            PLUGIN.MenuPanel = nil
-        end
-        PLUGIN.MenuPanel = vgui.Create("HG_PointShop")
-        --PLUGIN.MenuPanel:Center()
-        PLUGIN.MenuPanel:MakePopup()
-        PLUGIN.MenuPanel:Update( data )
-    end)
-end)

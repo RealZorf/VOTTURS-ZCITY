@@ -1,19 +1,18 @@
 hg.Appearance = hg.Appearance or {}
 local APmodule = hg.Appearance
 
--- Gloves from the pointshop
--- [menu name] = {male part, female part, price, bodygroup of the shop model, its material, name in the shop}
+-- [menu name] = {male part, female part}
 local GLOVES = {
-	["Gloves"] = {"reggloves_FIN_M", "reggloves_FIN_F", 300, 0},
-	["Gloves fingerless"] = {"reggloves_outFIN_M", "reggloves_outFIN_F", 300, 1},
-	["Skilet"] = {"sceletgloves_FIN_M", "sceletgloves_FIN_F", 399, 0, "distac/gloves/sceletgloves"},
-	["Skilet fingerless"] = {"sceletgloves_outFIN_M", "sceletgloves_outFIN_F", 399, 1, "distac/gloves/sceletgloves"},
-	["Winter"] = {"wingloves_FIN_M", "wingloves_FIN_F", 300, 2, nil, "Bikers"},
-	["Winter fingerless"] = {"wingloves_outFIN_M", "wingloves_outFIN_F", 300, 3, nil, "Bikers fingerless"},
-	["Bikers gloves"] = {"biker_gloves_M", "biker_gloves_F.smd", 300, 5},
-	["Bikers wool"] = {"bikerwool_gloves_M", "bikerwool_gloves_F", 399, 6},
-	["Wool fingerless"] = {"wool_glove_M", "wool_gloves_F", 300, 7},
-	["Mitten wool"] = {"mittenwool_M", "mittenwool_F", 300, 8},
+	["Gloves"] = {"reggloves_FIN_M", "reggloves_FIN_F"},
+	["Gloves fingerless"] = {"reggloves_outFIN_M", "reggloves_outFIN_F"},
+	["Skilet"] = {"sceletgloves_FIN_M", "sceletgloves_FIN_F"},
+	["Skilet fingerless"] = {"sceletgloves_outFIN_M", "sceletgloves_outFIN_F"},
+	["Winter"] = {"wingloves_FIN_M", "wingloves_FIN_F"},
+	["Winter fingerless"] = {"wingloves_outFIN_M", "wingloves_outFIN_F"},
+	["Bikers gloves"] = {"biker_gloves_M", "biker_gloves_F.smd"},
+	["Bikers wool"] = {"bikerwool_gloves_M", "bikerwool_gloves_F"},
+	["Wool fingerless"] = {"wool_glove_M", "wool_gloves_F"},
+	["Mitten wool"] = {"mittenwool_M", "mittenwool_F"},
 }
 
 -- [menu name] = part name inside the model.
@@ -146,20 +145,14 @@ for strGroup, sexes in pairs(PARTS) do
 	APmodule.Bodygroups[strGroup] = {{}, {}}
 	for iSex, parts in pairs(sexes) do
 		for strName, strPart in pairs(parts) do
-			APmodule.Bodygroups[strGroup][iSex][strName] = {strPart, false}
+			APmodule.Bodygroups[strGroup][iSex][strName] = {strPart}
 		end
 	end
 end
 
 for strName, data in pairs(GLOVES) do
-	local id = "Standard_BodyGroups_" .. (data[6] or strName)
 	for iSex = 1, 2 do
-		APmodule.Bodygroups.HANDS[iSex][strName] = {data[iSex], true, ID = id}
+		APmodule.Bodygroups.HANDS[iSex][strName] = {data[iSex]}
 	end
 end
 
-hook.Add("ZPointshopLoaded", "AddBodygroups", function()
-	for strName, data in pairs(GLOVES) do
-		hg.PointShop:CreateItem("Standard_BodyGroups_" .. (data[6] or strName), string.NiceName(strName), "models/zcity/gloves/degloves.mdl", data[4], 0, Vector(0, 0, 0), data[3], true, {[0] = data[5]})
-	end
-end)

@@ -130,6 +130,7 @@ local Selects = {
 	{Title = "Settings", OpensPanel = true, Func = function(_, pp) hg.DrawSettings(pp) end},
 	{Title = "Keybinds", OpensPanel = true, Func = function(_, pp) if hg.DrawKeybinds then hg.DrawKeybinds(pp) end end},
 	{Title = "Appearance", OpensPanel = true, Func = function(_, pp) hg.CreateApperanceMenu(pp) end},
+	{Title = "Pointshop", OpensPanel = true, Func = function(_, pp) if hg.OpenPointshop then hg.OpenPointshop(pp) end end},
 	{Title = "Traitor Role", GamemodeOnly = true, OpensPanel = true, Func = function(_, pp)
 		if hg.SelectPlayerRole then hg.SelectPlayerRole("Traitor", nil, pp) end
 	end},

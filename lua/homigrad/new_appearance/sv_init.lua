@@ -6,9 +6,6 @@ util.AddNetworkString("ZC_SendPermamodelConfig")
 hg.Appearance = hg.Appearance or {}
 local APmodule = hg.Appearance
 
-hg.PointShop = hg.PointShop or {}
-local PSmodule = hg.PointShop
-
 local PERMAMODEL_PDATA_KEY = "zcity_permamodel_enabled"
 local PERMAMODEL_DEFAULT_MODEL = "models/player/kleiner.mdl"
 
@@ -249,28 +246,16 @@ end)
 local function CheckAttachments(ply, tbl)
     if !ply:IsPlayer() or APmodule.GetAccessToAll(ply) then return end
 
-    for i, uid in ipairs(tbl.AAttachments) do
-        if PSmodule.Items[uid] and !ply:PS_HasItem(uid) then
+    for i, uid in ipairs(tbl.AAttachments or {}) do
+        if hg.Accessories[uid] and hg.Accessories[uid].disallowinappearance then
             tbl.AAttachments[i] = "none"
-            ply:ChatPrint(uid .. " - not bought, removed")
-        elseif hg.Accessories[uid] and hg.Accessories[uid].disallowinappearance then
-            tbl.AAttachments[i] = "none"
-            ply:ChatPrint(uid .. " - is disallowed in default appearance, removed")
-        end
-    end
-
-    local sex = APmodule.GetModelData(tbl.AModel).sex and 2 or 1
-    for strGroup, strName in pairs(tbl.ABodygroups) do
-        local option = APmodule.Bodygroups[strGroup][sex][strName]
-        if PSmodule.Items[option.ID] and !ply:PS_HasItem(option.ID) then
-            tbl.ABodygroups[strGroup] = nil
-            ply:ChatPrint(strName .. " - not bought, removed")
         end
     end
 end
 
 local function ForceApplyAppearance(ply, tbl, noModelChange)
     if !istable(tbl) then return end
+    APmodule.ClearUnownedItems(ply, tbl)
     APmodule.NormalizeAppearance(tbl)
 
     local tMdl = APmodule.GetModelData(tbl.AModel)

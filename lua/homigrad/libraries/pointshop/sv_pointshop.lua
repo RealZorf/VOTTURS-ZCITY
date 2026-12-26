@@ -1,280 +1,189 @@
---
-hg.Pointshop = hg.Pointshop or {}
+hg.PointShop = hg.PointShop or {}
 
-local PLUGIN = hg.Pointshop
+local PLUGIN = hg.PointShop
 PLUGIN.PlayerInstances = PLUGIN.PlayerInstances or {}
 
-hook.Add("DatabaseConnected", "PointshopCreateData", function()
-	local query
+local function EmptyRow()
+	return {donpoints = 0, points = 0, items = {}}
+end
 
-	query = mysql:Create("hg_pointshop")
+local function SaveField(ply, column, value)
+	local vars = ply:GetPointshopVars()
+	vars[column] = value
+	if not PLUGIN.Active then return end
+
+	local query = mysql:Update("hg_pointshop")
+		query:Update(column, column == "items" and util.TableToJSON(value) or value)
+		query:Where("steamid", ply:SteamID64())
+	query:Execute()
+end
+
+hook.Add("DatabaseConnected", "PointshopCreateData", function()
+	local query = mysql:Create("hg_pointshop")
 		query:Create("steamid", "VARCHAR(20) NOT NULL")
 		query:Create("steam_name", "VARCHAR(32) NOT NULL")
 		query:Create("donpoints", "FLOAT NOT NULL")
 		query:Create("points", "FLOAT NOT NULL")
-        query:Create("items", "TEXT NOT NULL")
+		query:Create("items", "TEXT NOT NULL")
 		query:PrimaryKey("steamid")
 	query:Execute()
 
-    --hook.Run("ZPointshopLoaded")
-
-    PLUGIN.Active = true
+	PLUGIN.Active = true
 end)
 
---local query = mysql:Drop("zb_experience")
---query:Execute()
-
-hook.Add( "PlayerInitialSpawn","Pointshop_OnInitSpawn", function( ply )
-    local name = ply:Name()
+hook.Add("PlayerInitialSpawn", "Pointshop_OnInitSpawn", function(ply)
 	local steamID64 = ply:SteamID64()
-
-    if not PLUGIN.Active then
-        PLUGIN.PlayerInstances[steamID64] = {}
-
-		PLUGIN.PlayerInstances[steamID64].donpoints = 0
-        PLUGIN.PlayerInstances[steamID64].points = 0
-        PLUGIN.PlayerInstances[steamID64].items = {}
-        return
-    end 
+	if not PLUGIN.Active then
+		PLUGIN.PlayerInstances[steamID64] = EmptyRow()
+		return
+	end
 
 	local query = mysql:Select("hg_pointshop")
 		query:Select("donpoints")
 		query:Select("points")
-        query:Select("items")
+		query:Select("items")
 		query:Where("steamid", steamID64)
 		query:Callback(function(result)
-			if (IsValid(ply) and istable(result) and #result > 0 and result[1].donpoints) then
+			if not IsValid(ply) then return end
+
+			if istable(result) and #result > 0 and result[1].donpoints then
 				local updateQuery = mysql:Update("hg_pointshop")
-					updateQuery:Update("steam_name", name)
+					updateQuery:Update("steam_name", ply:Name())
 					updateQuery:Where("steamid", steamID64)
 				updateQuery:Execute()
 
-				PLUGIN.PlayerInstances[steamID64] = {}
-
-                PLUGIN.PlayerInstances[steamID64].donpoints = tonumber(result[1].donpoints)
-                PLUGIN.PlayerInstances[steamID64].points = tonumber(result[1].points)
-                PLUGIN.PlayerInstances[steamID64].items = util.JSONToTable(result[1].items)
-
-                hook.Run( "PS_PlayerLoaded", ply, steamID64 )
+				local items = util.JSONToTable(result[1].items or "")
+				PLUGIN.PlayerInstances[steamID64] = {
+					donpoints = tonumber(result[1].donpoints) or 0,
+					points = tonumber(result[1].points) or 0,
+					items = istable(items) and items or {},
+				}
 			else
 				local insertQuery = mysql:Insert("hg_pointshop")
 					insertQuery:Insert("steamid", steamID64)
-					insertQuery:Insert("steam_name", name)
+					insertQuery:Insert("steam_name", ply:Name())
 					insertQuery:Insert("donpoints", 0)
-		            insertQuery:Insert("points", 0)
-                    insertQuery:Insert("items", util.TableToJSON({}))
+					insertQuery:Insert("points", 0)
+					insertQuery:Insert("items", util.TableToJSON({}))
 				insertQuery:Execute()
 
-				PLUGIN.PlayerInstances[steamID64] = {}
-
-				PLUGIN.PlayerInstances[steamID64].donpoints = 0
-                PLUGIN.PlayerInstances[steamID64].points = 0
-                PLUGIN.PlayerInstances[steamID64].items = {}
-
+				PLUGIN.PlayerInstances[steamID64] = EmptyRow()
 			end
 		end)
 	query:Execute()
 end)
 
-
 local plyMeta = FindMetaTable("Player")
 
 function plyMeta:GetPointshopVars()
-    local steamID64 = self:SteamID64()
-    if not util.IsBinaryModuleInstalled("mysqloo")  then
-        PLUGIN.PlayerInstances[steamID64] = {}
-
-		PLUGIN.PlayerInstances[steamID64].donpoints = 0
-        PLUGIN.PlayerInstances[steamID64].points = 0
-        PLUGIN.PlayerInstances[steamID64].items = {}
-        return PLUGIN.PlayerInstances[steamID64]
-    end
-
-    return PLUGIN.PlayerInstances[steamID64]
-end
-
-function plyMeta:PS_AddPoints( ammout )
-    local pointshopVars = self:GetPointshopVars()
-
-    if ammout < 1 then
-        return false, "How."
-    end
-
-    self:PS_SetPoints(pointshopVars.points + ammout)
-
-    if callback then
-        callback( self )
-    end
-
-    return true, ammout .. " points added !pointshop to open a pointshop"
-end
-
-function plyMeta:PS_SetPoints( value )
-    if not util.IsBinaryModuleInstalled("mysqloo") then return end
 	local steamID64 = self:SteamID64()
-    local pointshopVars = self:GetPointshopVars()
-
-    local updateQuery = mysql:Update("hg_pointshop")
-		updateQuery:Update("points", value)
-		updateQuery:Where("steamid", steamID64)
-	updateQuery:Execute()
-
-    pointshopVars.points = value
+	PLUGIN.PlayerInstances[steamID64] = PLUGIN.PlayerInstances[steamID64] or EmptyRow()
+	return PLUGIN.PlayerInstances[steamID64]
 end
 
-function plyMeta:PS_TakePoints( ammout, callback )
-    local pointshopVars = self:GetPointshopVars()
-
-    if ammout > pointshopVars.points then
-        return false, "Not enough ZPoints."
-    end
-
-    self:PS_SetPoints(pointshopVars.points - ammout)
-
-    if callback then
-        callback( self )
-    end
-
-    return true, ammout .. " ZPoints spent."
+function plyMeta:PS_SetPoints(value)
+	SaveField(self, "points", value)
 end
 
--- ATTACK THE D POINT
+function plyMeta:PS_AddPoints(amount)
+	amount = tonumber(amount) or 0
+	if amount < 1 then return false, "How." end
 
-function plyMeta:PS_AddDPoints( ammout )
-    local pointshopVars = self:GetPointshopVars()
-
-    if ammout < 1 then
-        return false, "How."
-    end
-
-    self:PS_SetDPoints(pointshopVars.donpoints + ammout)
-
-    if callback then
-        callback( self )
-    end
-
-    return true, ammout .. " DZPoints added !pointshop to open a pointshop"
+	local vars = self:GetPointshopVars()
+	self:PS_SetPoints((tonumber(vars.points) or 0) + amount)
+	return true, amount .. " points added."
 end
 
-function plyMeta:PS_SetDPoints( value )
-    if not util.IsBinaryModuleInstalled("mysqloo") then return end
-	local steamID64 = self:SteamID64()
-    local pointshopVars = self:GetPointshopVars()
+function plyMeta:PS_TakePoints(amount, callback)
+	amount = tonumber(amount) or 0
+	local vars = self:GetPointshopVars()
+	if amount > (tonumber(vars.points) or 0) then
+		return false, "Not enough points."
+	end
 
-    local updateQuery = mysql:Update("hg_pointshop")
-		updateQuery:Update("donpoints", value)
-		updateQuery:Where("steamid", steamID64)
-	updateQuery:Execute()
-
-    pointshopVars.donpoints = value
+	self:PS_SetPoints(vars.points - amount)
+	if callback then callback(self) end
+	return true
 end
 
-function plyMeta:PS_TakeDPoints( ammout, callback )
-    local pointshopVars = self:GetPointshopVars()
-
-    if ammout > pointshopVars.donpoints then
-        return false, "Not enough DZPoints."
-    end
-
-    self:PS_SetDPoints(pointshopVars.donpoints - ammout)
-
-    if callback then
-        callback( self )
-    end
-
-    return true, ammout .. " DZPoints spent."
+function plyMeta:PS_SetDPoints(value)
+	SaveField(self, "donpoints", value)
 end
 
--- Items functions
+function plyMeta:PS_AddDPoints(amount)
+	amount = tonumber(amount) or 0
+	if amount < 1 then return false, "How." end
 
-function plyMeta:PS_SetItems( tItems )
-    local steamID64 = self:SteamID64()
-    local pointshopVars = self:GetPointshopVars()
-
-    local updateQuery = mysql:Update("hg_pointshop")
-		updateQuery:Update("items", util.TableToJSON(tItems))
-		updateQuery:Where("steamid", steamID64)
-	updateQuery:Execute()
-
-    pointshopVars.items = tItems
+	local vars = self:GetPointshopVars()
+	self:PS_SetDPoints((tonumber(vars.donpoints) or 0) + amount)
+	return true, amount .. " points added."
 end
 
-function plyMeta:PS_AddItem( uid )
-    if not hg.PointShop.Items[uid] then return end
-    local pointshopVars = self:GetPointshopVars()
+function plyMeta:PS_TakeDPoints(amount, callback)
+	amount = tonumber(amount) or 0
+	local vars = self:GetPointshopVars()
+	if amount > (tonumber(vars.donpoints) or 0) then
+		return false, "Not enough points."
+	end
 
-    pointshopVars.items[ uid ] = true
-
-    self:PS_SetItems(pointshopVars.items)
+	self:PS_SetDPoints(vars.donpoints - amount)
+	if callback then callback(self) end
+	return true
 end
 
-function plyMeta:PS_HasItem( uid )
-    local pointshopVars = self:GetPointshopVars()
-    --PrintTable(pointshopVars)
-    if !pointshopVars then return false end
-    return pointshopVars.items[ uid ] or false
+function plyMeta:PS_SetItems(items)
+	SaveField(self, "items", items)
 end
 
---print(Player(2):PS_HasItem( "test_item_1" ))
+function plyMeta:PS_AddItem(uid)
+	if not hg.PointShop.Items[uid] then return end
 
--- networking and other
+	local vars = self:GetPointshopVars()
+	vars.items[uid] = true
+	self:PS_SetItems(vars.items)
+end
+
+function plyMeta:PS_HasItem(uid)
+	local vars = self:GetPointshopVars()
+	return vars.items[uid] or false
+end
 
 util.AddNetworkString("hg_pointshop_net")
-
-function PLUGIN:NET_SendPointShopVars( ply )
-
-    net.Start( "hg_pointshop_net" )
-        net.WriteTable( ply:GetPointshopVars() )
-    net.Send( ply )
-end
-
---PLUGIN:NET_SendPointShopVars( Player(2) )
-
 util.AddNetworkString("hg_pointshop_send_notificate")
 
-function PLUGIN:NET_BuyItem( ply, uid )
-    if not util.IsBinaryModuleInstalled("mysqloo") then return end
-    if hg.PointShop.Items[uid].ISDONATE then return end
-    if not hg.PointShop.Items[uid] then print(ply, "[PS-ZCity] The player is trying to buy invalid item.", "UID: "..uid ) return end
-    if ply:PS_HasItem( uid ) then PLUGIN:NET_SendPointShopVars( ply ) return end
-
-    local yes = false
-    local reason = ""
-
-    if hg.PointShop.Items[uid].ISDONATE then
-        yes, reason = ply:PS_TakeDPoints(hg.PointShop.Items[uid].PRICE, function() ply:PS_AddItem( uid ) end)
-    else
-        yes, reason = ply:PS_TakePoints(hg.PointShop.Items[uid].PRICE, function() ply:PS_AddItem( uid ) end)
-    end
-    
-    net.Start( "hg_pointshop_send_notificate" )
-        net.WriteString(reason)
-    net.Send( ply )
-
-    PLUGIN:NET_SendPointShopVars( ply )
+function PLUGIN:NET_SendPointShopVars(ply)
+	net.Start("hg_pointshop_net")
+		net.WriteTable(ply:GetPointshopVars())
+	net.Send(ply)
 end
 
-function PLUGIN:NET_GetBuyedItems( ply )
-    PLUGIN:NET_SendPointShopVars( ply )
+function PLUGIN:NET_BuyItem(ply, uid)
+	local item = isstring(uid) and hg.PointShop.Items[uid]
+	if not item or not item.PRICE then return end
+	if ply:PS_HasItem(uid) then
+		self:NET_SendPointShopVars(ply)
+		return
+	end
+
+	local ok, reason = ply:PS_TakePoints(item.PRICE, function()
+		ply:PS_AddItem(uid)
+	end)
+
+	net.Start("hg_pointshop_send_notificate")
+		net.WriteString(ok and (item.NAME .. " purchased.") or (reason or "Purchase failed."))
+	net.Send(ply)
+	self:NET_SendPointShopVars(ply)
 end
 
-net.Receive("hg_pointshop_net",function( _, ply )
-    if ply.PSNetCD and ply.PSNetCD > CurTime() then return end
+net.Receive("hg_pointshop_net", function(_, ply)
+	if ply.PSNetCD and ply.PSNetCD > CurTime() then return end
+	ply.PSNetCD = CurTime() + 0.05
 
-    ply.PSNetCD = CurTime() + 0.01
+	local name = net.ReadString()
+	local func = PLUGIN["NET_" .. name]
+	if not func then return end
 
-    local str = net.ReadString()
-    local funcstring = PLUGIN[ "NET_" .. str ]
-
-    if not funcstring then print(ply, "[PS-ZCity] Player trying to call an invalid function!", "NAME: "..str ) return end
-    local vars = net.ReadTable()
-    if table.Count(vars) > 5 then print(ply, "[PS-ZCity] The player is trying to send a bunch of vars to the net.", "NAME: "..str ) return end
-
-    funcstring( PLUGIN, ply, unpack(vars) )
-end)
-
-hook.Add("HG_PlayerSay","OpenPointShop",function(ply, txtTbl, txt)
-    if txt == "!pointshop" then
-        ply:ConCommand("hg_pointshop")
-    end
+	local vars = net.ReadTable()
+	if table.Count(vars) > 5 then return end
+	func(PLUGIN, ply, unpack(vars))
 end)

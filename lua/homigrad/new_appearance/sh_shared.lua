@@ -18,7 +18,7 @@ function APmodule.GenerateRandomName(iSex)
 end
 
 -- Access to the paid items
-local hg_appearance_access_for_all = CreateConVar("hg_appearance_access_for_all", 1, {FCVAR_REPLICATED, FCVAR_NEVER_AS_STRING, FCVAR_ARCHIVE}, "Toggle free items in appearance for everyone", 0, 1)
+local hg_appearance_access_for_all = CreateConVar("hg_appearance_access_for_all", 0, {FCVAR_REPLICATED, FCVAR_NEVER_AS_STRING, FCVAR_ARCHIVE}, "Toggle free items in appearance for everyone", 0, 1)
 if SERVER then
 	local function Update() SetGlobalBool("hg_appearance_access_for_all", hg_appearance_access_for_all:GetBool()) end
 	cvars.AddChangeCallback("hg_appearance_access_for_all", Update, "hg_appearance")
@@ -26,7 +26,43 @@ if SERVER then
 end
 
 function APmodule.GetAccessToAll(ply)
-	return GetGlobalBool("hg_appearance_access_for_all") or ply:IsAdmin()
+	return GetGlobalBool("hg_appearance_access_for_all")
+end
+
+function APmodule.PointshopItem(key)
+	if not isstring(key) or key == "" or key == "none" then return end
+	local items = hg.PointShop.Items
+	if items[key] then return items[key] end
+	for _, item in pairs(items) do
+		if item.BODYGROUP == key or item.HANDS == key then return item end
+	end
+end
+
+function APmodule.PlayerOwnsItem(ply, id)
+	local item = APmodule.PointshopItem(id)
+	if not item then return true end
+	if not IsValid(ply) or not ply:IsPlayer() then return false end
+	if APmodule.GetAccessToAll(ply) then return true end
+	return ply.PS_HasItem and ply:PS_HasItem(item.ID) or false
+end
+
+-- Drops shop bodygroups and attachments the player has not bought.
+function APmodule.ClearUnownedItems(ply, tbl)
+	if not istable(tbl) or not IsValid(ply) or not ply:IsPlayer() or APmodule.GetAccessToAll(ply) then return end
+
+	local tMdl = APmodule.GetModelData(tbl.AModel)
+	local sex = tMdl and tMdl.sex and 2 or 1
+	for strGroup, strName in pairs(istable(tbl.ABodygroups) and tbl.ABodygroups or {}) do
+		local group = APmodule.Bodygroups[strGroup]
+		local option = group and group[sex] and group[sex][strName]
+		if option and not APmodule.PlayerOwnsItem(ply, strName) then
+			tbl.ABodygroups[strGroup] = nil
+		end
+	end
+
+	for i, uid in ipairs(istable(tbl.AAttachments) and tbl.AAttachments or {}) do
+		if not APmodule.PlayerOwnsItem(ply, uid) then tbl.AAttachments[i] = "none" end
+	end
 end
 
 -- Models and faces
