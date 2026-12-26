@@ -13,9 +13,9 @@ local audible_pain = {
     "Make it STOP make it STOP MAKE IT STOP",
     "Why won't IT STOP",
     "Make me unconscious. PLEASE",
-    "Why was I born to feel this why...",
+    "Why was I born to feel this, why...",
     "I'd do anything for it to stop... ANYTHING.",
-    "This isn't living this is being TORTURED",
+    "This isn't living, this is being TORTURED",
     "I don't care anymore just STOP the PAIN",
     "Nothing matters EXCEPT MAKING IT STOP...",
     "Every second is an eternity of FIRE.",
@@ -147,20 +147,20 @@ local near_death_positive = {
 }
 
 local broken_limb = {
-	"FUCK. FUCK. ITS DEFINITELY BROKEN!",
+	"FUCK. FUCK. IT'S DEFINITELY BROKEN!",
 	"I CAN FEEL THE BONE PIECES MOVING!",
 	"IT'S FUCKING BROKEN. I THINK..",
 	"It hurts just thinking about it. Definitely broken.",
 	"I don't think it should bend here.",
-	"Oh fuck. It is snapped.",
-	"I don't see any open fracture, but I feel like I broke something",
+	"Oh fuck. It's snapped.",
+	"I don't see an open fracture, but I feel like I broke something.",
 }
 
 local dislocated_limb = {
-	"Yeah that shouldn't be bending like that.",
+	"Yeah, that shouldn't be bending like that.",
 	"I have to get this bone back in.",
 	"No... I have to move it back in place.",
-	"It just hurts so much there. I might need a check up.",
+	"It just hurts so much there. I might need a checkup.",
 	"My limb is out of place.",
 }
 
@@ -186,7 +186,7 @@ local after_unconscious = {
 	"It felt like I died.",
 	"The heavens didn't take me?",
 	"Ohh-fuck... my head is aching...",
-	"Oh it's gonna be hard to get up right now... but I have to...",
+	"Oh, it's gonna be hard to get up right now... but I have to...",
 	"I don't recognize this place at all... or do I?",
 	"I don't want to experience this EVER AGAIN!",
 }
@@ -223,7 +223,7 @@ local cold_phraselist = {
 	"Extremely chilly out here..",
 	"Need something to heat up...",
 	"I feel pretty cold...",
-	"I feel sick from that cold, fuck."
+	"I feel sick from this cold, fuck."
 }
 
 local freezing_phraselist = {
@@ -263,7 +263,7 @@ local heatstroke_phraselist = {
 }
 
 local heatvomit_phraselist = {
-	"That heat..- I'm gonna vomit-",
+	"This heat..- I'm gonna vomit-",
 	"Ugghhh... I'm about to puke-",
 	"Fuuck.. Oughhh.. I don't feel-"
 }

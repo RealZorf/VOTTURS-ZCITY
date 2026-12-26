@@ -60,7 +60,7 @@ local alone = {
 	"Where is everyone?",
 	"Anyone here?",
 	"Where did everyone go?",
-	"Did i miss something?",
+	"Did I miss something?",
 	"It's oddly quiet."
 }
 
@@ -79,11 +79,11 @@ net.Receive("check_lightness", function(len)
 end)
 
 local atpeace = {
-	"I feel... At peace.",
+	"I feel... at peace.",
 	"Is this the end?",
 	"What is happening?",
-	"I think i've lived long enough.",
-	"Finally, light at the end of a tunnel...",
+	"I think I've lived long enough.",
+	"Finally, light at the end of the tunnel...",
 	"I think that's it.",
 	"Is this really how it ends?"
 }

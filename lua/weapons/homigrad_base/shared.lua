@@ -452,7 +452,7 @@ local CantDoIt = {
 	"I... I can't do it...",
 	"There must be another way. This is not it!",
 	"I... Cannot bring myself to do this.",
-	"What am i even doing? I can't do this."
+	"What am I even doing? I can't do this."
 }
 --qol lmao
 function SWEP:CanPrimaryAttack()

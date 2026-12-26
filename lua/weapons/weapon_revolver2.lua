@@ -378,7 +378,7 @@ local phrases = {
 	"Lucky me...",
 	"I thought that was it...",
 	"Still not dead...",
-	"I knew it wasn't there! I really did!..",
+	"I knew it wasn't there! I really did!",
 	"FUCK- Thought it would fire...",
 	"HELL YEAH!",
 	"Luck is on my side!",

@@ -126,7 +126,7 @@ end)
 
 local lowoxy = {
 	"I'm gonna faint right now... There's not enough oxygen.",
-	"There's not enough oxygen... I can't hold much longer...",
+	"There's not enough oxygen... I can't hold on much longer...",
 	"I really need some fresh air...",
 	"I'm gasping for air...",
 	"Need to breathe air... or I'm gonna faint right here..."

@@ -242,7 +242,7 @@ end
 
 local doubt_phrases = {
     "Should I really do this...",
-    "What if I explode",
+    "What if I explode?",
     "I hope this thing doesn't blow up",
     "Hopefully it won't explode",
     "God give me strength",
@@ -252,9 +252,9 @@ local doubt_phrases = {
 local relief_phrases = {
     "Thank God",
     "I thought I was going to die",
-    "Lord I thought it was about to explode",
+    "Lord, I thought it was about to explode",
     "What a relief",
-    "My God I thought I was going to die",
+    "My God, I thought I was going to die",
     "Hah, not as scary as I thought",
     "Now everything is safe"
 }

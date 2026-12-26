@@ -1330,7 +1330,7 @@ end)
 
 local unlucky_dislocations = {
 	"Why can't I fix this goddamn dislocation...",
-	"Please... why is it so hard.",
+	"Please... why is it so hard?",
 	"Just go back in place already...",
 	"This is irritating",
 	"I should try again",

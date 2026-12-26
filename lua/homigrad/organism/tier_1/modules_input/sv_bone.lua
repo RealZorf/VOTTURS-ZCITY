@@ -30,7 +30,7 @@ end
 
 local huyasd = {
 	["spine1"] = "I don't feel anything below my hips.",
-	["spine2"] = "I cant't feel or move anything below my torso.",
+	["spine2"] = "I can't feel or move anything below my torso.",
 	["spine3"] = "I can't move at all. I can barely even breathe.",
 	["skull"] = "My head is aching.",
 }
@@ -268,8 +268,8 @@ local jaw_broken_msg = {
 
 local jaw_dislocated_msg = {
 	"I CAN'T CLOSE MY JAW... IT FUCKING HURTS",
-	"MY JAW... ITS JUST STUCK THERE-- OH ITS PAINING",
-	"I CANT MOVE MY JAW AT ALL... AND ITS REALLY ACHING",
+	"MY JAW... IT'S JUST STUCK THERE-- OH IT HURTS",
+	"I CAN'T MOVE MY JAW AT ALL... AND IT'S REALLY ACHING",
 	--"I CANT EVEN SPEAK, I NEED TO PUNCH IT BACK IN PLACE... BUT IT HURTS REAL BAD",
 }
 
@@ -319,7 +319,7 @@ hook.Add("CanListenOthers", "CantHaveShitInDetroit", function(output, input, isC
 	if organism and (organism.jaw == 1 or organism.jawdislocation) and output:Alive() and (output:IsSpeaking() or isChat) then
 		-- and !isChat and output:IsSpeaking()
 		organism.painadd = (tonumber(organism.painadd) or 0) + 2 * (output:IsSpeaking() and 1 or (isChat and 5 or 0))
-		output:Notify("My jaw is really hurting when I speak.", 60, "painfromjawspeak", 0, nil, Color(255, 210, 210))
+		output:Notify("My jaw really hurts when I speak.", 60, "painfromjawspeak", 0, nil, Color(255, 210, 210))
 	end
 end)
 
