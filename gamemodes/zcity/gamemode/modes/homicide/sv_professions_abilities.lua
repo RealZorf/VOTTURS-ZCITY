@@ -3,6 +3,16 @@ MODE.SendFootStepEvery = 3
 -- MODE.SendFootStepEvery = 1
 
 util.AddNetworkString("HMCD_Professions_Abilities_AddFootstep")
+util.AddNetworkString("HMCD_Professions_Abilities_DisplayOrganismInfo")
+
+function MODE.DisplayOrganismInfo(organism, ply)
+	local text_info = ""
+	text_info = text_info .. " Saturation" .. organism.o2 .. "\n"
+	
+	net.Start("HMCD_Professions_Abilities_DisplayOrganismInfo")
+		net.WriteString(text_info)
+	net.Send(ply)
+end
 
 --\\
 hook.Add("HG_PlayerFootstep_Notify", "HMCD_Professions_Abilities", function(ply, pos, foot, snd, volume, filter)
@@ -33,6 +43,30 @@ hook.Add("HG_PlayerFootstep_Notify", "HMCD_Professions_Abilities", function(ply,
 				end
 			end
 		net.Send(recepients)
+	end
+end)
+
+hook.Add("PlayerPostThink", "HMCD_Professions_Abilities", function(ply)
+	if(MODE.RoleChooseRoundTypes[MODE.Type])then
+		if(ply:Alive())then
+			if(ply.Profession == "medic")then
+				if(ply:KeyDown(IN_SPEED))then
+					if(ply:KeyPressed(IN_USE))then
+						local aim_ent, other_ply = MODE.GetPlayerTraceToOther(ply)
+						
+						if(IsValid(aim_ent))then
+							if(other_ply)then
+								MODE.DisplayOrganismInfo(other_ply.organism, ply)
+							end
+						end
+					end
+				end
+			end
+			
+			if(ply.Profession == "huntsman")then
+				
+			end
+		end
 	end
 end)
 

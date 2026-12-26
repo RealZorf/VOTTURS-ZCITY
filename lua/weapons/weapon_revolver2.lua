@@ -240,6 +240,12 @@ function SWEP:ShiftDrum(val)
 		stringythingy = stringythingy..tostring(self.Drum[i]).." "
 	end
 	
+	--[[if SERVER then
+		net.Start("hg_senddrum")
+		net.WriteInt(self:EntIndex(),32)
+		net.WriteString(stringythingy)
+		net.Broadcast()
+	end--]]
 	self:SetNWInt("drumroll",self:GetNWInt("drumroll",0) + val)
 	self:SetNWString("drum",stringythingy)
 end
@@ -304,6 +310,7 @@ if SERVER then
 end
 
 if SERVER then
+	util.AddNetworkString("hg_senddrum")
 	
 	function SWEP:SendDrum()
 		local stringythingy = ""
@@ -311,8 +318,23 @@ if SERVER then
 			stringythingy = stringythingy..tostring(self.Drum[i]).." "
 		end
 		
+		--[[net.Start("hg_senddrum")
+		net.WriteInt(self:EntIndex(),32)
+		net.WriteString(stringythingy)
+		net.Broadcast()--]]
+		
 		self:SetNWString("drum",stringythingy)
 	end
+else
+	net.Receive("hg_senddrum",function() 
+		local self = Entity(net.ReadInt(32))
+		local drumtbl = string.Split(net.ReadString()," ")
+
+		for i = 1,#self.Drum do
+			self.Drum[i] = tonumber(drumtbl[i])
+		end
+		self.DrumLastPredicted = CurTime() + 0.5
+	end)
 end
 
 function SWEP:Unload()

@@ -871,4 +871,15 @@ function hg.GetArmorPlacement(armor)
 	return found
 end
 
+local stringToNum = {
+	["torso"] = 1,
+	["head"] = 2,
+	["face"] = 3,
+}
+
+function hg.GetArmorPlacementNum(armor)
+	return stringToNum[hg.GetArmorPlacement(armor)]
+end
+
 initArmor()
+hook.Add("Initialize", "init-atts", initArmor)

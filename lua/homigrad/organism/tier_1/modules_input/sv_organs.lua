@@ -310,7 +310,18 @@ input_list.lungsR = function(org, bone, dmg, dmgInfo)
 end
 
 input_list.trachea = function(org, bone, dmg, dmgInfo)
-	return 0
+	do return 0 end
+	local oldDmg = org.trachea
+
+	if dmgInfo:IsDamageType(DMG_BLAST) then dmg = dmg / 5 end
+
+	local result = damageOrgan(org, dmg * 2, dmgInfo, "trachea")
+
+	hg.AddHarmToAttacker(dmgInfo, (org.trachea - oldDmg) * 8, "Trachea damage harm")
+
+	--org.internalBleed = org.internalBleed + dmg * 2
+
+	return result
 end
 
 local throatCutMessages = {

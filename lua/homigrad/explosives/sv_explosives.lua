@@ -2,6 +2,14 @@
 util.AddNetworkString("hg_booom")
 hg = hg or {}
 
+function hg.FindOtherExplosive(inflictor,pos,radius)
+
+end
+
+function hg.MakeCombinedExplosion()
+
+end
+
 local DebrisSounds = {
     "explosion_debris/interior/explosion_debris_sprinkle_interior_wave01.wav",
     "explosion_debris/interior/explosion_debris_sprinkle_interior_wave010.wav",

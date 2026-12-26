@@ -220,8 +220,17 @@ net.Receive("ZB_AttachDrop", function(len, ply)
 	end
 end)
 
+util.AddNetworkString("sync_atts")
+util.AddNetworkString("sync_atts_ply")
 local PLAYER = FindMetaTable("Player")
 function SWEP:SyncAtts(ply)
 	self:SetNetVar("attachments",self.attachments)
 	self:SendNetVar("attachments")
 end
+
+net.Receive("sync_atts", function(len, ply)
+	--local self = net.ReadEntity()
+	--if self:GetOwner() != ply then return end
+
+	--self:SyncAtts(ply)
+end)

@@ -148,6 +148,10 @@ net.Receive("bomb_look",function()
 	CreateMenu(bomb)
 end)
 
+hook.Add("HUDPaint","Draw3D2DFrameBomb",function()
+	
+end)
+
 if IsValid(bombMenu) then
 	bombMenu.bomb.islooked = nil
 	bombMenu:Remove()

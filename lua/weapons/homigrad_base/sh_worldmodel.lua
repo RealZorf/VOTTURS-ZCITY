@@ -327,6 +327,9 @@ end
 
 if SERVER then return end
 
+local function remove(self, model)
+    model:Remove()
+end
 --SWEP.drawDtime = SysTime() - 0.01
 SWEP.FakeViewBobBone = ""
 SWEP.FakeViewBobBaseBone = ""
@@ -387,6 +390,10 @@ local function DrawWorldModel(self, force)
 		end
 	else
 		willdraw = true
+	end
+
+	if self:IsLocal() then
+		--hg.StartCaptureRender()
 	end
 
 	if IsValid(self.worldModel) and willdraw then
@@ -490,6 +497,7 @@ local function DrawWorldModel(self, force)
 		else
 			if IsValid(self.OwOmodel) then self.OwOmodel:Remove() end
 		end
+		--hg.StartCaptureRender()
 		self.worldModel:SetupBones()
 		self.worldModel:DrawModel()
 		
@@ -502,8 +510,17 @@ local function DrawWorldModel(self, force)
 		self:DrawAttachments()
 	end
 
+	if self:IsLocal() then
+		--render.BlurRenderTarget(hg.GetCaptureTex(), 1, 1, 2)
+	end
+
 	--if self.dort then self:DoRT() end
 
+	if self:IsLocal() then
+		--hg.EndCaptureRender()
+
+		--hg.DrawCaptured()
+	end
 end
 
 hg.DrawWorldModel = DrawWorldModel

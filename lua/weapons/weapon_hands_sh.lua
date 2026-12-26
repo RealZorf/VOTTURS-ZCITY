@@ -806,6 +806,32 @@ function SWEP:SetHandPos(noset)
 
 	hg.DragHands(self:GetOwner(), self)
 
+	if true then return end
+	if self:GetFists() or self:GetBlocking() or IsValid(ply:GetNetVar("carryent")) then return end
+
+	local wmpos2 = ply_spine_matrix:GetTranslation() - ply:EyeAngles():Right() * -5
+	local tr2 = {}
+	tr2.start = wmpos2
+	tr2.endpos = wmpos2 + ply:GetAimVector() * 30
+	tr2.filter = ply
+	local trace2 = util.TraceLine(tr2)
+	if IsValid(ply:GetNetVar("carryent2")) and trace2.Entity == ply:GetNetVar("carryent2") then return end
+
+	if trace2.Hit and not (trace2.Entity:IsPlayer() or trace2.Entity:IsNPC()) then -- freaky
+		-- hg.DragRightHand(ply, self, trace2.HitPos - ply:GetAimVector() * 5, ply:GetAimVector(), (trace2.Entity:IsWorld() and Lerp(1, trace2.HitNormal:Angle(), ply:EyeAngles() + ang180) or ply:EyeAngles() + ang180) + ang2 - ply:EyeAngles())
+	end
+
+	local wmpos1 = ply_spine_matrix:GetTranslation() - ply:EyeAngles():Right() * 5
+	local tr1 = {}
+	tr1.start = wmpos1
+	tr1.endpos = wmpos1 + ply:GetAimVector() * 30
+	tr1.filter = ply
+	local trace = util.TraceLine(tr1)
+	if trace.Entity:IsPlayer() or trace.Entity:IsNPC() then return end -- freaky
+
+	if trace.Hit and not trace2.Hit and not IsValid(ply:GetNetVar("carryent2")) then
+		-- hg.DragLeftHand(ply, self, trace.HitPos - ply:GetAimVector() * 5, ply:GetAimVector(), (trace.Entity:IsWorld() and Lerp(1, trace.HitNormal:Angle(), ply:EyeAngles() + ang180) or ply:EyeAngles() + ang180) + ang1 - ply:EyeAngles())
+	end
 end
 
 function SWEP:IsLocal()
@@ -851,6 +877,95 @@ else
 		surface.DrawRect(x - 25 * lerpthing * 0.1, y - 2.5, 50 * lerpthing * 0.1, 5)
 		surface.DrawRect(x - 2.5, y - 25 * lerpthing * 0.1, 5, 50 * lerpthing * 0.1)
 
+		do return end -- mannytko stupid UwU
+
+		local ent = IsValid(Tr.Entity) and Tr.Entity.organism and Tr.Entity or owner
+		if ent.organism then
+			if Tr.Entity == ent then ent.is_lookedat = hg.KeyDown(owner, IN_RELOAD) end
+			lerpalpha = LerpFT(0.1, lerpalpha, hg.KeyDown(owner, IN_RELOAD) and 255 + 2000 or 0)
+			local lerpalpha = lerpalpha - 2000
+			local org = ent.organism
+			local add_x = 0
+			local scrw, scrh = ScrW(), ScrH()
+			local w, h = ScreenScale(30), ScreenScale(30)
+			local add = ScreenScale(2)
+			local posx, posy = scrw * 0.05, scrh * 0.95
+			colwhite.a = lerpalpha / 1.1
+			colred.a = lerpalpha / 1.1
+
+			draw.RoundedBox(0, posx - 4, posy - h * 1.5 - 4, w * 10 + add * 10 + 8, 1.5 * h + 8, colred)
+			draw.RoundedBox(0, posx, posy - h * 1.5, w * 10 + add * 10, 1.5 * h, colwhite)
+
+			surface.SetFont("HomigradFontLarge")
+			surface.SetTextColor(255, 255, 255, lerpalpha)
+			local txt = "Afflictions shown for "..ent:GetPlayerName()..":"
+			local w1, h1 = surface.GetTextSize(txt)
+			surface.SetTextPos(scrw * 0.05, scrh * 0.95 - h - h1)
+			surface.DrawText(txt)
+
+			if org.blood and org.blood < 4000 then
+				hg.DrawAffliction(posx + add_x, posy - h, w, h, (4000 - org.blood) / 4000, hg.afflictions.pale, lerpalpha, "Pale skin")
+
+				add_x = add_x + w + add
+			end
+
+			if org.bleed and org.bleed > 0.1 then
+				hg.DrawAffliction(posx + add_x, posy - h, w, h, math.min(org.bleed / 10, 1), hg.afflictions.bleeding, lerpalpha, "Bleeding")
+
+				add_x = add_x + w + add
+			end
+
+			if org.disorientation and org.disorientation > 0.1 and ent == owner then
+				hg.DrawAffliction(posx + add_x, posy - h, w, h, math.min(org.disorientation / 2, 1), hg.afflictions.concussion, lerpalpha, "Concussion")
+
+				add_x = add_x + w + add
+			end
+
+			if org.rleg and org.rleg > 0 then
+				hg.DrawAffliction(posx + add_x, posy - h, w, h, org.rleg, org.rleg > 0.999 and hg.afflictions.lfracture or hg.afflictions.lblunt, lerpalpha, org.rleg > 0.999 and "Right leg fracture" or "Right leg blunt trauma")
+
+				add_x = add_x + w + add
+			end
+
+			if org.lleg and org.lleg > 0 then
+				hg.DrawAffliction(posx + add_x, posy - h, w, h, org.lleg, org.lleg > 0.999 and hg.afflictions.lfracture or hg.afflictions.lblunt, lerpalpha, org.lleg > 0.999 and "Left leg fracture" or "Left leg blunt trauma")
+
+				add_x = add_x + w + add
+			end
+
+			if org.rarm and org.rarm > 0 then
+				hg.DrawAffliction(posx + add_x, posy - h, w, h, org.rarm, org.rarm > 0.999 and hg.afflictions.afracture or hg.afflictions.ablunt, lerpalpha, org.rarm > 0.999 and "Right arm fracture" or "Right arm blunt trauma")
+
+				add_x = add_x + w + add
+			end
+
+			if org.larm and org.larm > 0 then
+				hg.DrawAffliction(posx + add_x, posy - h, w, h, org.larm, org.larm > 0.999 and hg.afflictions.afracture or hg.afflictions.ablunt, lerpalpha, org.larm > 0.999 and "Left arm fracture" or "Left arm blunt trauma")
+
+				add_x = add_x + w + add
+			end
+
+			if org.pain and org.pain > 20 and not org.otrub then
+				hg.DrawAffliction(posx + add_x, posy - h, w, h, (org.pain - 20) / 30, hg.afflictions.pain, lerpalpha, "Pain")
+
+				add_x = add_x + w + add
+			end
+
+			if org.o2 and org.o2[1] < 5 then
+				hg.DrawAffliction(posx + add_x, posy - h, w, h, (5 - org.o2[1]) / 5, hg.afflictions.lung_failure, lerpalpha, "Lung failure")
+
+				add_x = add_x + w + add
+			end
+
+			--hg.DrawAffliction(scrw * 0.05 + add_x, scrh * 0.95 - h, w, h, 1, 3, 255)
+
+			if add_x == 0 then
+				surface.SetFont("HomigradFontLarge")
+				surface.SetTextColor(255, 255, 255, lerpalpha)
+				surface.SetTextPos(scrw * 0.05, scrh * 0.95 - h)
+				surface.DrawText("No afflictions.")
+			end
+		end
 	end
 end
 
@@ -1522,6 +1637,19 @@ function SWEP:ApplyForce()
 		--[[if IsValid(self.CarryEnt) and self.CarryBone then
 			hg.ShadowControl(self.CarryEnt, self.CarryBone, 0.1, angle_zero, 0, 0, target, 60, 40)
 		end]]
+
+		if ply:KeyDown(IN_USE) then
+			SetAng = SetAng or ply:EyeAngles()
+			local commands = ply:GetCurrentCommand()
+			local x, y = commands:GetMouseX(), commands:GetMouseY()
+			if IsValid(self.CarryEnt) and self.CarryEnt:IsRagdoll() then
+				rotate = Vector(0, -x, -y) / 6
+			else
+				rotate = Vector(0, -x, -y) / 4
+			end
+
+			--phys:AddAngleVelocity(rotate * phys:GetMass() / 10)
+		end
 
 		phys:ApplyForceCenter(Vector(0, 0, mul))
 		phys:AddAngleVelocity(-phys:GetAngleVelocity() * (self.CarryCentered and smallCarryAngleDamping or 0.1))

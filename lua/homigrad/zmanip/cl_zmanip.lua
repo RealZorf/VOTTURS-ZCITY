@@ -33,6 +33,28 @@ end
 local lpos3, lang3 = Vector(0, 0, 0),Angle(0, 0, 0)
 
 local drawfuncinteract = function(ent, ply, vm, time)
+	do return end
+	if ply.zmanipaddtbl then
+		local ent = ply.zmanipaddtbl[1]
+
+		if !IsValid(ent) then return end
+
+		local lh = vm:LookupBone("ValveBiped.Bip01_L_Hand")
+		local mat = vm:GetBoneMatrix(lh)
+		
+		--local handle = door:LookupBone("handle")
+		--local matdoor = door:GetBoneMatrix(handle)
+		local mat2 = ent:GetBoneMatrix(0)
+
+		local pos, ang = LocalToWorld(lpos3, lang3, mat2:GetTranslation(), mat2:GetAngles())
+		
+		local distmul = 1 - math.min(1, pos:DistToSqr(mat:GetTranslation()) / (40 * 40))
+
+		mat:SetTranslation(LerpVector(math.Clamp((1 - time) * distmul, 0, 1), mat:GetTranslation(), pos))
+		--mat:SetAngles(ang)
+
+		hg.bone_apply_matrix(vm, lh, mat)
+	end
 end
 
 local tbl = {

@@ -81,6 +81,26 @@ local function StartDeathmatchTheme(round)
 	return true
 end
 
+local function restartMusic()
+	local snd = snds[math.random(#snds)]
+
+	if IsValid(dmmusic) then
+		dmmusic:Stop()
+		dmmusic = nil
+	end
+	
+	sound.PlayURL(snd, "mono noblock noplay", function(station, errID, err)
+		if IsValid(station) then
+			station:EnableLooping(true)
+			station:SetVolume(0.1)
+			
+			dmmusic = station
+		else
+			print(errID, err)
+		end
+	end)
+end
+
 
 net.Receive("dm_start",function()
 	roundend = false

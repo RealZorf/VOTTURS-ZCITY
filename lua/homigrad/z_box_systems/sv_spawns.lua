@@ -34,6 +34,18 @@ local map
 local unavailableSpawns = {}
 
 
+local function getMapBounds()
+    local worldEntity = game.GetWorld()
+    local minBound, maxBound = worldEntity:GetModelBounds()
+    return minBound, maxBound
+end
+
+local minBound, maxBound = -Vector(5000,5000,5000), Vector(5000,5000,5000)
+
+hook.Add("InitPostEntity", "niasas", function()
+    minBound, maxBound = getMapBounds()
+end)
+
 local function isSpawnPointAvailable(index)
     return not unavailableSpawns[index] or unavailableSpawns[index] < CurTime()
 end
@@ -44,6 +56,57 @@ local function disableSpawnPoint(index, duration)
 end
 
 
+local function isValidSpawnLocation(pos)
+
+    local traceDown = util.TraceLine({
+        start = pos,
+        endpos = pos - Vector(0, 0, 500),
+        mask = MASK_SOLID_BRUSHONLY
+    })
+
+
+    if not traceDown.Hit or traceDown.HitSky then
+        return false
+    end
+
+
+    if bit.band(util.PointContents(traceDown.HitPos), CONTENTS_WATER) == CONTENTS_WATER then
+        return false
+    end
+
+    
+    local traceHull = util.TraceHull({
+        start = pos,
+        endpos = pos + Vector(0, 0, 1), 
+        mins = Vector(-16, -16, 0), 
+        maxs = Vector(16, 16, 72),
+        mask = MASK_PLAYERSOLID
+    })
+
+    if traceHull.Hit then
+        return false
+    end
+
+    return true
+end
+
+
+local function findRandomSpawnLocation()
+    local maxAttempts = 100
+    for _ = 1, maxAttempts do
+        local pos = Vector(
+            math.random(minBound.x, maxBound.x),
+            math.random(minBound.y, maxBound.y),
+            math.random(minBound.z, maxBound.z)
+        )
+
+
+        if isValidSpawnLocation(pos) then
+            return pos
+        end
+    end
+    return nil 
+end
 
 
 Hook["Player Spawn"]= function(ply)

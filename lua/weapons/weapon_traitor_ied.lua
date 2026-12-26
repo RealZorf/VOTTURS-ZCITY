@@ -174,6 +174,23 @@ if CLIENT then
 	end
 end
 
+local function oldExplosionDisorientation(enta, tinnitus, disorientation)
+	enta.organism.owner:AddTinnitus(tinnitus)
+	enta.organism.disorientation = enta.organism.disorientation + (disorientation)
+
+	net.Start("organism_send") --we send only disorientation (so as not to load no), and immediately
+	local tbl = {}
+	tbl.disorientation = enta.organism.disorientation
+	tbl.shock = enta.organism.shock
+	tbl.owner = enta.organism.owner
+	net.WriteTable(tbl)
+	net.WriteBool(true)
+	net.WriteBool(false)
+	net.WriteBool(false)
+	net.WriteBool(true) --this little bitch is responsible for making it just blink and that’s it
+	net.Send(enta.organism.owner)
+end
+
 function hg.ExplosionDisorientation(enta, tinnitus, disorientation)
 	if not IsValid(enta) or not enta.organism then return end
 
@@ -527,6 +544,7 @@ if CLIENT then
 end
 
 if SERVER then
+	util.AddNetworkString("ied_primary_attack")
 	util.AddNetworkString("ied_have_the_bomb")
 	SWEP.nextattackhuy = 0
 	SWEP.PlantedOnSelf = false

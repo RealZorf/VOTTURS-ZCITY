@@ -153,3 +153,15 @@ module[2] = function(owner, org, timeValue)
 end
 
 --if org.heartstop then org.needotrub = true end --not really...
+util.AddNetworkString("pulse")
+function hg.organism.Pulse(owner, org, timeValue)
+	local stamina = org.stamina
+	if org.o2[1] > 1 and org.alive and org.heart < 1 and org.brain < 0.6 then
+		--org.brain = max(org.brain - timeValue / 30, 0) --regen
+	end--brain damage is usually permanent
+
+	if owner:IsPlayer() and owner:Alive() then
+		net.Start("pulse")
+		net.Send(owner)
+	end
+end

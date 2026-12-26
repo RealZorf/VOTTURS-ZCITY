@@ -1946,6 +1946,47 @@ duplicator.Allow( "homigrad_base" )
 	hg.MaxLookY,hg.MinLookY = 45,-45
 --
 
+--\\ Screen Capture
+	if CLIENT then
+		local tex = GetRenderTargetEx("rt_hg_screencapture_1",
+			ScrW(), ScrH(),
+			RT_SIZE_NO_CHANGE,
+			MATERIAL_RT_DEPTH_SHARED,
+			bit.bor(2, 256),
+			0,
+			IMAGE_FORMAT_BGRA8888
+			)
+
+		local myMat = CreateMaterial("mat_hg_screencapture_1", "UnlitGeneric", {
+			["$basetexture"] = tex:GetName(),
+			["$translucent"] = 1,
+		})
+
+		function hg.GetCaptureTex()
+			return tex
+		end
+
+		function hg.GetCaptureMat()
+			return myMat
+		end
+
+		function hg.StartCaptureRender()
+			render.PushRenderTarget(tex, 0, 0, ScrW(), ScrH())
+			render.Clear(0, 0, 0, 0, false, false)
+			render.SetWriteDepthToDestAlpha( false )
+		end
+
+		function hg.EndCaptureRender()
+			render.PopRenderTarget()
+		end
+
+		function hg.DrawCaptured()
+			render.SetMaterial(myMat)
+			render.DrawScreenQuad()
+		end
+	end
+--
+
 --\\ Custom table.IsEmpty
 	hg.isempty = hg.isempty or table.IsEmpty
 	function table.IsEmpty( tab )

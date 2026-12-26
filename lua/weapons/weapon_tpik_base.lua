@@ -338,6 +338,15 @@ if CLIENT then
 	end
 end
 SWEP.isTPIKBase = true
+--hook.Add("PostDrawPlayerRagdoll","ragdollhuytpik",function(ent,ply)
+function hg.RenderTPIKBase(ent, ply, wep)
+    if wep.DrawWorldModel2 then
+        wep:DrawWorldModel2()
+    else
+        wep:DrawWorldModel()
+    end
+end
+--end)
 
 local host_timescale = game.GetTimeScale
 

@@ -1,5 +1,6 @@
 
 local PLAYER = FindMetaTable("Player")
+util.AddNetworkString("hg_headcrab")
 local zombieClasses = {
 	headcrabzombie = true,
 	fastzombie = true,

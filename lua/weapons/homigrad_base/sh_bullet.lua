@@ -298,6 +298,29 @@ local ipairs, ents = ipairs, ents
 local ents_FindInCone = ents.FindInCone
 local vectorup = Vector(0, 0, 25)
 local ang = math.cos( math.rad( 125 ) )
+local function gasInertia(pos, force, dir, self, tr)
+	--if force >= 150 then return end
+	for _, ent in ipairs(ents_FindInCone(pos, dir, force, ang)) do
+		--print(ent)
+		if IsValid(ent) and not ent:IsNPC() and not ent:IsPlayer() then
+			local phys = ent:GetPhysicsObject()
+
+			if (ent:GetClass() == "func_breakable_surf") and !tr.HitPos then
+				--ent:Fire("Shatter", "0.5 0.5 100", 0, self, self)
+			end
+
+			if IsValid(phys) then
+				if phys:GetMass() > 5 then continue end
+				local entpos = ent:GetPos()
+				local dist = pos:Distance(entpos)
+				local falloff = 1.5 - (dist / (force))
+
+				phys:Wake()
+				phys:ApplyForceCenter( ( ( (pos - entpos):GetNormalized() + dir) * 2 * ((-phys:GetMass() / 1.5) * (force / 5)) + vectorup ) * falloff)
+			end
+		end
+	end
+end
 
 local allowedMats = {
 	[MAT_CONCRETE] = true,

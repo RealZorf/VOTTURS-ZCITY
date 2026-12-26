@@ -157,6 +157,7 @@ local function recursive_bones(ply, bone)
 	end
 end
 
+local dtime
 function hg.HomigradBones(ply, dtime)
 	--if !IsValid(ply) or !ply:IsPlayer() or !ply:Alive() or IsValid(ply.FakeRagdoll) then return end
 	if !IsValid(ply) or !ply:IsPlayer() or !ply:Alive() then return end
@@ -220,6 +221,128 @@ function hg.HomigradBones(ply, dtime)
 		end
 	end
 
+	do return end
+
+	if SERVER then return end
+
+	--[[
+	local vec = Vector(0,0,0)
+	local ang = Angle(0,50,0)
+
+	ply:MBPosition(1, vec)
+	ply:MBAngles(1, ang)
+
+	local vec = ply:GetManipulateBonePosition(1)
+	local ang = ply:GetManipulateBoneAngles(1)
+
+	local mat = ply:GetBoneMatrix(1)
+	local matp = ply:GetBoneMatrix(0)
+
+	local ang1 = matp:GetAngles()
+
+	local vec2 = ang1:Forward() * vec[1] + ang1:Right() * -vec[2] + ang1:Up() * vec[3]
+	local ang2 = mat:GetAngles()
+	--MUST BE OKAY 3 1 2!!! (roll pitch yaw)
+	ang2:RotateAroundAxis(ang2:Forward(), -ang[3])
+	ang2:RotateAroundAxis(ang2:Right(), ang[1])
+	ang2:RotateAroundAxis(ang2:Up(), -ang[2])
+
+	mat:SetTranslation(mat:GetTranslation() - vec2)
+	mat:SetAngles(ang2)
+
+	print(mat:GetTranslation(), mat:GetAngles(), 1)
+	
+	local ang2 = mat:GetAngles()
+	local mat = ply:GetBoneMatrix(10)
+
+	local ang1 = mat:GetAngles()
+
+	ang1:RotateAroundAxis(ang2:Forward(), -ang[3])
+	ang1:RotateAroundAxis(ang2:Right(), ang[1])
+	ang1:RotateAroundAxis(ang2:Up(), -ang[2])
+
+	mat:SetTranslation(mat:GetTranslation() - vec2)
+	mat:SetAngles(ang1)
+
+	print(mat:GetTranslation(), mat:GetAngles(), 2, "\n")
+	--the problem is that it does not take into account that the position of the bone changes when it is rotated...
+	--]]
+
+	--better version, takes into account here
+	--[[
+	local vec = Vector(0,0,0)
+	local ang = Angle(0,0,0)
+
+	ply:MBPosition(1, vec)
+	ply:MBAngles(1, ang)
+
+	local vec = ply:GetManipulateBonePosition(1)
+	local ang = ply:GetManipulateBoneAngles(1)
+
+	local mat = ply:GetBoneMatrix(1)
+	local matp = ply:GetBoneMatrix(0)
+
+	local ang1 = matp:GetAngles()
+
+	local vec2 = ang1:Forward() * vec[1] + ang1:Right() * -vec[2] + ang1:Up() * vec[3]
+	local ang2 = mat:GetAngles()
+	--MUST BE OKAY 3 1 2!!! (roll pitch yaw)
+	ang2:RotateAroundAxis(ang2:Forward(), -ang[3])
+	ang2:RotateAroundAxis(ang2:Right(), ang[1])
+	ang2:RotateAroundAxis(ang2:Up(), -ang[2])
+
+	mat:SetTranslation(mat:GetTranslation() - vec2)
+	mat:SetAngles(ang2)
+
+	print(mat:GetTranslation(), mat:GetAngles(), 1)
+	
+	local mat2 = ply:GetBoneMatrix(10)
+
+	local mats = mat * (ply:GetBoneMatrix(1):GetInverse() * mat2)
+
+	print(mats:GetTranslation(), mats:GetAngles(), 2, "\n")
+	--]]
+
+	if not ply.matrixes then return end
+	--ply:MBAngles(ply:LookupBone("ValveBiped.Bip01_Spine2"), Angle(0,0,0))
+
+	--[[
+	--oh yes.
+
+	--ply:MBAngles(ply:LookupBone("ValveBiped.Bip01_R_UpperArm"), Angle(50,50,50))
+	--ply:MBAngles(ply:LookupBone("ValveBiped.Bip01_R_Forearm"), Angle(50,50,50))
+
+	--print(ply.unmanipulated[ply:LookupBone("ValveBiped.Bip01_R_Hand")]:GetTranslation())
+	--reset(ply)
+
+	
+	local arm = ply:LookupBone("ValveBiped.Bip01_R_Forearm")
+	local uparm = ply:LookupBone("ValveBiped.Bip01_R_UpperArm")
+	local mat = ply:GetBoneMatrix(arm)
+	local unmanip = ply.unmanipulated[arm]
+
+	mat:SetTranslation(unmanip:GetTranslation() + vector_up * 10)
+	mat:SetAngles(ply:EyeAngles())
+
+	local lmat = unmanip:GetInverse() * mat
+	--print(lmat:GetAngles(),lmat:GetTranslation())
+
+	local vec = mat:GetTranslation() - unmanip:GetTranslation()
+	local matp = ply.unmanipulated[uparm]
+	local vec, _ = WorldToLocal(mat:GetTranslation(), angle_zero, unmanip:GetTranslation(), matp:GetAngles())
+
+	--vec:Rotate(ang)
+
+	--ply:ManipulateBonePosition(arm, vec)
+	--ply:ManipulateBoneAngles(arm, lmat:GetAngles())
+	--]]
+	
+	--recursive_bones(ply, 0)
+
+	--[[for i = 0, ply:GetBoneCount() - 1 do
+		if not ply.manipulate[i] then continue end
+		hg.bone.Set(ply, i, ply.manipulate[i][1], ply.manipulate[i][2], "huy", 1, dtime, true)
+	end--]]
 end
 
 function hg.get_unmanipulated_bones(ply, bone, matmodify)--set bone to 0 for the 1-st recurse
@@ -268,7 +391,7 @@ hook.Add("Player Think", "homigrad-bones", function(ply, time, dtime)
 end)
 
 function hg.bone.Set(ply, lookup_name, vec, ang, layer, lerp, dtime2)
-	local dtime = dtime2
+	local dtime = dtime2 or dtime
 	boneName = hg.bone.matrixManual_Name[lookup_name]
 	boneID = isnumber(lookup_name) and lookup_name or ply:LookupBone(boneName ~= nil and boneName or lookup_name)
 

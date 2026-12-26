@@ -22,6 +22,27 @@ function SWEP:Holster(wep)--
 
 	self.reload = nil
 
+	do return true end --!!
+
+	local time = CurTime()
+	if IsValid(wep) then
+		self:SetHolsterWep(wep)
+	end
+
+	if self.holster and self.holster - time < 0 then
+		self:Holster_End()
+	end
+
+	if self.reload then
+		self.reload = nil
+		self.StaminaReloadTime = nil
+	end
+
+	self.holster = time + self.CooldownHolster / self.Ergonomics
+	self:SetHolster(self.holster)
+
+	--self.endedholster = true
+
 	return true
 end
 

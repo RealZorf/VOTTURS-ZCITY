@@ -199,6 +199,8 @@ local IsValid, math_Clamp = IsValid, math.Clamp
 		if fullPoseRender then applyBoneRenderScale(ent, renderModelScale) end
 
 		if fullPoseRender and IsValid(wep) then
+			--if wep.isTPIKBase then hg.RenderTPIKBase(ent, ply, wep) end
+			--if wep.ismelee then hg.RenderMelees(ent, ply, wep) end
 			if wep.DrawWorldModel2 then wep:DrawWorldModel2() end
 		end
 
@@ -248,6 +250,8 @@ local IsValid, math_Clamp = IsValid, math.Clamp
     		end
 		end
 		--end
+
+		--hg.CoolGloves(ent, ply, wep)
 
 		if detailRender then
 			hg.ProjectilesDraw(ent, ply)

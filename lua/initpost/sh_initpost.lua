@@ -310,6 +310,7 @@ if CLIENT then
 		end
 		
 		hook.Add("HUDPaint", "noYouDon't", noYouDont)
+		hook.Add("HUDPaint", "noYouDon't", noYouDont)
 		hook.Add("HUDPaintBackground", "noYouDon't", noYouDont)
 		hook.Add("PreDrawHUD", "noYouDon't", noYouDont)
 		hook.Add("PostDrawHUD", "noYouDon't", noYouDont)

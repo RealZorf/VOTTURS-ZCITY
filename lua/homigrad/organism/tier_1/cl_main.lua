@@ -1723,6 +1723,14 @@ local limbs = {
 	["head"] = "ValveBiped.Bip01_Head1"
 }
 
+function hg.amputatedbone(ent, bone)
+	if ent.organism and hg.amputatedlimbs2[bone] then
+		if ent.organism[hg.amputatedlimbs2[bone].."amputated"] then
+			return true
+		end
+	end
+end
+
 hg.amputatedlimbs = limbs
 
 hg.amputatedlimbs2 = {}

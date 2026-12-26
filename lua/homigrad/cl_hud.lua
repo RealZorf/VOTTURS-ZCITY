@@ -651,6 +651,35 @@ local CurTime = CurTime
 
 local vector_one = Vector( 1, 1, 1 )
 
+local function CopyRight( text, font, x, y, color, ang, scale )
+	--render.PushFilterMag( TEXFILTER.ANISOTROPIC )
+	--render.PushFilterMin( TEXFILTER.ANISOTROPIC )
+
+	local m = Matrix()
+	m:Translate( Vector( x, y, 0 ) )
+	m:Rotate( Angle( 0, ang, 0 ) )
+	m:Scale( vector_one * ( scale or 1 ) )
+
+	surface.SetFont( font )
+	local w, h = surface.GetTextSize( text )
+
+	m:Translate( Vector( -(w / 2)-25, -h / 2, 0 ) )
+
+	cam.PushModelMatrix( m, true )
+		draw.RoundedBox(5,0,2,w+52,h+2,Color(0,0,0))
+		draw.RoundedBox(5,0,2,w+50,h,Color(255,0,0))
+		draw.DrawText( text, font, 25, 0, color )	
+	cam.PopModelMatrix()
+
+	--render.PopFilterMag()
+	--render.PopFilterMin()
+end
+
+--hook.Add("HUDPaint","homigrad-copyright",function()
+	--local i = 1
+	--CopyRight("WAIT DOX WAIT SWAT","HomigradFontBig",ScrW()/2 +(math.cos(CurTime()*1)*15*i),ScrH()/2+(math.sin(CurTime()*1)*55*i)+15,Color(255,255,255),math.cos(CurTime()*1)*1,2+math.sin(CurTime()*1)*0.5)
+--end)
+
 local getCachedHudTrace
 local getCachedHudTraceScreen
 
@@ -687,6 +716,17 @@ hook.Add("HUDPaint","Identifier",function()
 end)
 
 --sound.PlayURL("https://cdn.discordapp.com/attachments/1254022273661145108/1257385761414582382/pon_pon_016eb317d_1.mp4?ex=66882bbe&is=6686da3e&hm=429f0e4427bdc9d80673d3bfa2eccf48221ae5572ec508fb7699274c2c7041ef&","",function() end)
+
+function scare()
+	-- hook.Add("RenderScreenspaceEffects","Scare",function()
+		-- for i = 1, 5 do
+		--CopyRight("Swimming","HomigradFontBig",ScrW()/2 +(math.cos(CurTime()*1)*15*i),ScrH()/2+(math.sin(CurTime()*1)*55*i)+15,Color(255,255,255),math.cos(CurTime()*1)*1,2+math.sin(CurTime()*1)*0.5)
+		-- end
+	-- end)
+	-- for i = 1, 15 do
+		-- sound.PlayURL("https://cdn.discordapp.com/attachments/1254022273661145108/1257385761414582382/pon_pon_016eb317d_1.mp4?ex=66882bbe&is=6686da3e&hm=429f0e4427bdc9d80673d3bfa2eccf48221ae5572ec508fb7699274c2c7041ef&","",function() end)
+	-- end
+end
 
 local hint
 local HUD_TRACE_UPDATE_INTERVAL = 0.03
@@ -792,6 +832,31 @@ local leg = Material("zbattle/medical/broken_bone.png", "")
 
 local white = Color(255, 255, 255, 255)
 local bkg = Color(43, 30, 30)
+hook.Add("HUDPaint","afflictionlist",function()
+	--[[if lply.organism and lply.organism.otrub then return end
+	if !lply:Alive() then return end
+	
+	local org = lply.organism
+
+	if org.lleg >= 0.99 then
+		local w, h = 200, 200
+
+		local ent = hg.GetCurrentCharacter(lply)
+		local lkp = ent:LookupBone("ValveBiped.Bip01_R_Thigh")
+		local matrix = ent:GetBoneMatrix(lkp)
+
+		if matrix then
+			local pos = matrix:GetTranslation() + matrix:GetForward() * ent:BoneLength(lkp + 1) * 0.5
+			local scrpos = pos:ToScreen()
+
+			surface.SetMaterial(leg)
+			surface.SetDrawColor(white)
+			--surface.DrawRect(sw / 2 - w / 2, sh / 2 - h / 2, w, h)
+			surface.SetDrawColor(white)
+			surface.DrawTexturedRect(scrpos.x - w / 2, scrpos.y - h / 2, w, h)
+		end
+	end--]]
+end)
 
 -- Now playable :steamhappy:
 -- No. fuc kyouy

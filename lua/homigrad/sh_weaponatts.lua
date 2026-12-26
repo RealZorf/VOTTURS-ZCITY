@@ -772,6 +772,30 @@ hg.attachments.sight = {
 		end,
 
 		viewFunction = function(self,model,pos)
+			do return pos end
+
+			if self:KeyDown(IN_ATTACK2) then
+				if (IsValid(self:GetOwner().FakeRagdoll) and self:KeyDown(IN_JUMP)) or (!IsValid(self:GetOwner().FakeRagdoll) and self:KeyDown(IN_USE)) then
+					if not self.keypr then
+						self.viewmode1 = not self.viewmode1
+						self.keypr = true
+						self:EmitSound("universal/uni_lean_"..(self.viewmode1 and "in" or "out").."_0"..math.random(4)..".wav",35,math.random(95,105))
+					end
+				else
+					self.keypr = false
+				end
+			end
+
+			local ang = model:GetAngles()
+
+			if self.viewmode1 then
+				self.upview = Lerp(FrameTime()*7, self.upview or 0, -0.97)
+			else
+				self.upview = Lerp(FrameTime()*4, self.upview or 0, 0)
+			end
+
+			pos = pos + ang:Up() * self.upview
+
 			return pos
 		end,
 
