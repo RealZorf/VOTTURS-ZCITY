@@ -167,7 +167,7 @@ function SWEP:PrimaryAttack()
 	ent.localshit = veczero
 	ent.poisoned2 = self.poisoned2
 	
-	ent:TakeBombFrom(self)
+	hg.MoveIED(self, ent)
 
 	ent.damage = 15
 	ent.AttackHitFlesh = "snd_jack_hmcd_knifestab.wav"
