@@ -152,7 +152,10 @@ function hg.CreateMag( self, vel, bodygroups, bDontChangePhys )
 	local bone = isnumber(self.FakeMagDropBone) and self.FakeMagDropBone or self:GetWM():LookupBone(self.FakeMagDropBone or "Magazine") or self:GetWM():LookupBone("ValveBiped.Bip01_L_Hand")
 	if not bone then return end
 	local matrix = self:GetWM():GetBoneMatrix(bone)
-	
+	if not matrix then -- not drawn yet
+		self:GetWM():SetupBones()
+		matrix = self:GetWM():GetBoneMatrix(bone)
+	end
 
 	if not matrix then return end
 	local lpos, lang = self.lmagpos or lpos, self.lmagang or lang
