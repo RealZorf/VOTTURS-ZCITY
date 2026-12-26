@@ -1612,13 +1612,13 @@ net.Receive("hmcd_roundend", function()
 	for key = 1, net.ReadUInt(MODE.TraitorExpectedAmtBits) do
 		local traitor = net.ReadEntity()
 		traitors[key] = traitor
-		traitor.isTraitor = true
+		if IsValid(traitor) then traitor.isTraitor = true end
 	end
 
 	for key = 1, net.ReadUInt(MODE.TraitorExpectedAmtBits) do
 		local gunner = net.ReadEntity()
 		gunners[key] = gunner
-		gunner.isGunner = true
+		if IsValid(gunner) then gunner.isGunner = true end
 	end
 
 	timer.Simple(2.5, function()

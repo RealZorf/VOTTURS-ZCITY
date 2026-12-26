@@ -269,7 +269,7 @@ function SWARM:ApplyBleed(ply,time,attacker)
 		net.Send(ply)
 	end
 	ply.SWARM_BleedAttacker = attacker
-	ply.SWARM_Bleed = (SWARM_Bleed or 0)+time
+	ply.SWARM_Bleed = (ply.SWARM_Bleed or 0)+time
 	ply.SWARM_NextBleed = CurTime()+SWARM_CV_BleedCD:GetFloat()
 	
 	--ply:ViewPunch(Angle( 30, math.random(-5,5), math.random(-15,15) ))

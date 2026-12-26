@@ -162,6 +162,7 @@ if SERVER then
 			net.WriteFloat(self.LastReload)
 			net.WriteInt(self:Clip1(),10)
 			net.WriteFloat(self.StaminaReloadTime)
+			net.WriteFloat(self.StaminaReloadTime / self.ReloadTime)
 		net.Broadcast()
 	end
 else

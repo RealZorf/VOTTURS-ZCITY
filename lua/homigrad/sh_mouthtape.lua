@@ -219,6 +219,9 @@ hook.Add("EntityEmitSound", "MouthTape", function(data)
 	local ent = data.Entity
 	if not IsValid(ent) then return end
 
+	local owner = ent:IsPlayer() and ent or hg.RagdollOwner(ent)
+	if not IsValid(owner) or not owner:GetNWBool("MouthTaped") then return end
+
 	local voice = data.Channel == CHAN_VOICE
 	if not voice then
 		local name = string.lower(data.SoundName or "")
@@ -229,9 +232,5 @@ hook.Add("EntityEmitSound", "MouthTape", function(data)
 			end
 		end
 	end
-	if not voice then return end
-
-	local owner = ent:IsPlayer() and ent or hg.RagdollOwner(ent)
-	if not IsValid(owner) or not owner:GetNWBool("MouthTaped") then return end
-	return false
+	if voice then return false end
 end)

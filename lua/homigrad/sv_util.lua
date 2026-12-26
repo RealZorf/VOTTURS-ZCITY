@@ -106,12 +106,13 @@ hook.Add( "OnEntityCreated", "HelicopterGunshipInit", function( ent )
 	end )
 end )
 
+local nextSniperCheck = 0
 hook.Add( "Think", "Dumalkasniper", function()
+	if nextSniperCheck > CurTime() then return end
+	nextSniperCheck = CurTime() + 0.1
+
 	for _, sniper in ipairs( ents.FindByClass( "npc_sniper" ) ) do
 		if not IsValid( sniper ) then continue end
-		
-		if (sniper.NextSuppressionCheck or 0) > CurTime() then continue end
-		sniper.NextSuppressionCheck = CurTime() + 0.1
 		
 		local enemy = sniper:GetEnemy()
 		
@@ -555,7 +556,7 @@ end
 local entMeta = FindMetaTable("Entity")
 function EmitSound( soundName, position, entity, channel, volume, soundLevel, soundFlags, pitch, dsp, filter )
 	soundName = soundName or ""
-	position = position or vectorZero
+	position = position or vector_origin
 	entity = entity or 0
 	volume = volume or 1
 	soundLevel = soundLevel or 75
@@ -570,8 +571,6 @@ end
 oldEntEmitSound = oldEntEmitSound or entMeta.EmitSound
 function entMeta.EmitSound(self,soundName,soundLevel,pitch,volume,channel,soundFlags,dsp,filter)
 	soundName = soundName or ""
-	position = position or vectorZero
-	entity = entity or 0
 	volume = volume or 1
 	soundLevel = soundLevel or 75
 	soundFlags = soundFlags or 0

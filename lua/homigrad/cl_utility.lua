@@ -527,8 +527,6 @@ players : 1 humans, 0 bots (20 max)
 
 	function entMeta.EmitSound(self,soundName,soundLevel,pitch,volume,channel,soundFlags,dsp,filter)
 		soundName = soundName or ""
-		position = position or vectorZero
-		entity = entity or 0
 		volume = volume or 1
 		soundLevel = soundLevel or 75
 		soundFlags = soundFlags or 0

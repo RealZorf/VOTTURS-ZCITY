@@ -234,7 +234,7 @@ hook.Add("PlayerDeath", "hg_killemall_Acchivment", function(ply)
     end
 end)
 
-hook.Add("PlayerSilentDeath","hg_illbeback_Acchivment",function(ply)
+hook.Add("PlayerSilentDeath","hg_TraitorKills_Reset",function(ply)
     if ply.isTraitor then ply.TraitorKills = 0 return end
 end)
 
@@ -251,7 +251,7 @@ hook.Add("HG_OnOtrub","hg_illbeback_Acchivment",function(ply)
     if ply:IsRagdoll() then
         ply = hg.RagdollOwner(ply)
     end
-    if hg.achievements.GetPlayerAchievement(ply,"illbeback")["value"] == 1 and ply.illbeback > CurTime() then
+    if hg.achievements.GetPlayerAchievement(ply,"illbeback")["value"] == 1 and (ply.illbeback or 0) > CurTime() then
         hg.achievements.SetPlayerAchievement(ply,"illbeback",2)
     end
 end)

@@ -950,7 +950,7 @@ hook.Add("PostDrawTranslucentRenderables", "huyCock333", function()
 	hg.weapons = hg.weapons or {}
 	local eyePos = EyePos()
 	for i=1, #hg.weapons do
-		self = hg.weapons[i]
+		local self = hg.weapons[i]
 		if not IsValid(self) then table.remove(hg.weapons,i) continue end
 		if IsValid(self:GetOwner()) and self:GetOwner().GetActiveWeapon and self:GetOwner():GetActiveWeapon() ~= self and shouldHideHolstered(self) then removeFlashlights(self) continue end
 		if not self.attachments then continue end

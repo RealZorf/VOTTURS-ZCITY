@@ -113,7 +113,7 @@ local ExpTypes = {
 		table.Add(bullet.Filter, hg.drums2)
 		local multi = math.min(Mass/5,20)
 
-		co = coroutine.create(function()
+		local co = coroutine.create(function()
 			local LastShrapnel = SysTime()
 			for i = 1, multi*3 do
 				LastShrapnel = SysTime()
@@ -221,7 +221,7 @@ local ExpTypes = {
 		table.Add(bullet.Filter, hg.drums2)
 		local multi = math.min(Mass/5,20)
 
-		co = coroutine.create(function()
+		local co = coroutine.create(function()
 			local LastShrapnel = SysTime()
 			for i = 1, multi*5 do
 				LastShrapnel = SysTime()
