@@ -254,4 +254,8 @@ function SWEP:PrimaryShootPost()
 		self.Primary.Automatic = false
 		self.Primary.Next = CurTime() + 0.2
 	end
+	
+	if self.BaseClass.PrimaryShootPost then
+		self.BaseClass.PrimaryShootPost(self)
+	end
 end

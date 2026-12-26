@@ -35,7 +35,7 @@ local function runMechanicalEvents(self, animation, data)
 	local sequence = (self.AnimList or {})[animation] or animation
 	local events = self.HG_CompleteMechanicalEvents and (self.HG_CompleteMechanicalEvents[animation] or self.HG_CompleteMechanicalEvents[sequence])
 	if not events then return end
-	if not self:GetWM() then return end
+	if not self.GetWM or not IsValid(self:GetWM()) then return end
 	local duration = 1
 	if istable(data) then
 		duration = tonumber(data[1]) or duration
@@ -54,7 +54,8 @@ local function runMechanicalEvents(self, animation, data)
 		local timerName = "HG_CompleteMechanicalEvent_" .. self:EntIndex() .. "_" .. generation .. "_" .. index
 		timer.Create(timerName, delay, 1, function()
 			if not IsValid(self) or self.HG_MechanicalEventGeneration != generation then return end
-			if self:GetWM() then eventCallback(self, self:GetWM()) end -- the model is removed when the gun leaves the view
+			local model = self:GetWM()
+			if IsValid(model) then eventCallback(self, model) end -- the model is removed when the gun leaves the view
 		end)
 	end
 end

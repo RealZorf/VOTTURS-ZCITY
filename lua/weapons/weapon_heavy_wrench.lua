@@ -76,6 +76,10 @@ SWEP.SwingAng2 = 0
 SWEP.AttackPos = Vector(0, 0, 0)
 SWEP.UnNailables = {MAT_METAL, MAT_SAND, MAT_SLOSH, MAT_GLASS}
 game.AddDecal("hmcd_jackanail", "decals/mat_jack_hmcd_nailhead")
+function hgCheckBindObjects(ent1)
+	if not ent1.Nails then return end
+	return (ent1.Nails and ent1.Nails[0] and #ent1.Nails[0]) or 0
+end
 
 function SWEP:CanPrimaryAttack()
 	return true
@@ -119,6 +123,66 @@ function SWEP:ThinkAdd()
 	self.StaminaPrimary = 27
 end
 
+local function BindObjects(ent1, pos1, ent2, pos2, power, bone1, bone2)
+	ent1.Nails = ent1.Nails or {}
+	ent2.Nails = ent2.Nails or {}
+	--ent2.Nails[bone2] = ent2.Nails[bone2] or {}
+	--ent1.Nails[bone1] = ent1.Nails[bone1] or {}
+	--ent2.Nails[bone2][2] = ent2.Nails[bone2][2] or 0
+	--ent1.Nails[bone1][2] = ent1.Nails[bone1][2] or 0
+	if not ent1.Nails[bone1] then
+			local weld =
+			(
+				not ent1:IsRagdoll() and not ent2:IsRagdoll() 
+				and constraint.Ballsocket(ent1, ent2, bone1 or 0, bone2 or 0, ent1:WorldToLocal(pos1), (500 + 1 * 100) * 5)
+			)
+			or constraint.Weld(ent1, ent2, bone1 or 0, bone2 or 0, (500 + 1 * 100) * 15, false, false)
+			print(weld)
+		if weld then
+			ent1.Nails[bone1] = {weld, 1}
+			weld:CallOnRemove("removefromtbl", function() ent1.Nails[bone1] = nil end)
+		end
+	else
+		if not ent1:IsRagdoll() and not ent2:IsRagdoll() then 
+			local weld = constraint.Ballsocket(ent1, ent2, bone1 or 0, bone2 or 0, ent2:WorldToLocal(pos2), (500 + 1 * 100) * 5)
+		end
+		local weld = ent1.Nails[bone1][1]
+		if IsValid(weld) and (ent2:IsRagdoll() or ent1:IsRagdoll()) then
+			weld:SetKeyValue("forcelimit", tostring( tonumber(weld:GetInternalVariable("forcelimit")) + ((500 + 1 * 100) * 5) ))
+		end
+		ent1.Nails[bone1][2] = ent1.Nails[bone1][2] + 1
+	end
+
+	if not ent2.Nails[bone2] then
+			local weld =
+			(
+				not ent1:IsRagdoll() and not ent2:IsRagdoll()
+				and constraint.Ballsocket(ent1, ent2, bone1 or 0, bone2 or 0, ent2:WorldToLocal(pos2), (500 + 1 * 100) * 5)
+			)
+			or constraint.Weld(ent1, ent2, bone1 or 0, bone2 or 0, (500 + 1 * 100) * 15, false, false)
+		if weld then
+			ent2.Nails[bone2] = {weld, 1}
+			weld:CallOnRemove("removefromtbl", function() ent2.Nails[bone2] = nil end)
+		end
+	else
+		if not ent1:IsRagdoll() and not ent2:IsRagdoll() then 
+			local weld = constraint.Ballsocket(ent1, ent2, bone1 or 0, bone2 or 0, ent2:WorldToLocal(pos2), (500 + 1 * 100) * 5)
+		end
+		local weld = ent2.Nails[bone2][1]
+		if IsValid(weld) and (ent2:IsRagdoll() or ent1:IsRagdoll()) then
+			weld:SetKeyValue("forcelimit", tostring( tonumber(weld:GetInternalVariable("forcelimit")) + ((500 + 1 * 100) * 5) ))
+		end
+		ent2.Nails[bone2][2] = ent2.Nails[bone2][2] + 1
+		
+	end
+
+	if ent2.Nails[bone2] then ent2.Nails[bone2][3] = ent1.Nails[bone1] and ent1.Nails[bone1][1] end
+	if ent1.Nails[bone1] then ent1.Nails[bone1][3] = ent2.Nails[bone2] and ent2.Nails[bone2][1] end
+	return ent1:IsWorld() and ((ent2.Nails[bone2] and ent2.Nails[bone2][2]) or 1) or ((ent1.Nails[bone1] and ent1.Nails[bone1][2]) or 1)
+end
+
+-- the "NailTaped" hook is in weapon_hammer, a copy here would replace it
+
 local vec1, vec2, vec3 = Vector(0, 0, .15), Vector(0, .15, 0), Vector(.15, 0, 0)
 function SWEP:SprayDecals()
 	local Owner = self:GetOwner()
@@ -141,6 +205,10 @@ end
 function SWEP:CanNail(Tr)
 	local Owner = self:GetOwner()
 	return (Owner:GetAmmoCount(self.Ammo) > 0) and Tr.Hit and Tr.Entity and (IsValid(Tr.Entity) or Tr.Entity:IsWorld()) and not (Tr.Entity:IsPlayer() or Tr.Entity:IsNPC()) and not table.HasValue(self.UnNailables, Tr.MatType)
+end
+
+function DoorIsOpen(door)
+	return not door:GetInternalVariable("m_bLocked")
 end
 
 local vpang = Angle(3, 0, 0)
