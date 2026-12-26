@@ -1,4 +1,6 @@
 AddCSLuaFile()
+local angFull = Angle(-30, 30, 30)
+local angZero = Angle(0, 0, 0)
 hg.attachments = hg.attachments or {}
 SWEP.availableAttachments = {}
 local hg_random_atts = ConVarExists("hg_random_atts") and GetConVar("hg_random_atts") or CreateConVar("hg_random_atts", 0, FCVAR_SERVER_CAN_EXECUTE, "Toggle random attachments on weapon spawn", 0, 1)
@@ -114,6 +116,10 @@ function SWEP:GetAttachmentInfo(whereabouts, attachment)
 
 	return attdata
 end
+
+local colBlackTransparent = Color(0, 0, 0, 125)
+local angZero = Angle(0, 0, 0)
+local vecZero = Vector(0, 0, 0)
 
 
 local angZero = Angle(0, 0, 0)
@@ -240,6 +246,10 @@ function SWEP:DrawAttachments()
 end
 
 if CLIENT then
+	local vec = Vector()
+	local addPos = Vector()
+	local vecZero = Vector()
+	local posa = Vector()
 	local newview = Vector()
 	function SWEP:GetCameraOverride(view)
 		local info = self:GetAttachmentInfo("sight")
@@ -438,6 +448,7 @@ if CLIENT then
 	local mat = Material("sprites/rollermine_shock")
 	local mat2 = Material("sprites/light_glow02_add_noz")
 	local mat3 = Material("effects/flashlight/soft")
+	local mat4 = Material("sprites/light_ignorez", "alphatest")
 	local colorTransparent = Color(0,0,0,0)
 	function SWEP:DrawLaser()
 		if not self.shouldTransmit then return end
@@ -652,6 +663,7 @@ if CLIENT then
 	end)
 
 	local CreateMenu
+	local menuPanel
 	local function dropAttachment(att)
 		RunConsoleCommand("ZB_AttachDrop", att)
 	end
@@ -682,6 +694,21 @@ if CLIENT then
 		antialias = true
 	})
 
+	local plyAttachments = {}
+	local weaponAttachments = {}
+	local drop = false
+	local gray = Color(200, 200, 200)
+	local red = Color(75,25,25)
+	local redselected = Color(150,0,0)
+	local blue = Color(200, 200, 255)
+	local black = Color(24,24,24)
+	local whitey = Color(255, 255, 255)
+	local chosen2
+	local doubleclick
+
+	local blurMat = Material("pp/blurscreen")
+    local Dynamic = 0
+	
 	local function refreshtbl()
 		local tblcpy = {}
 

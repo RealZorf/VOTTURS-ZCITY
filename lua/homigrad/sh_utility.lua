@@ -122,6 +122,7 @@ hg.ConVars = hg.ConVars or {}
 		local old_matrix = self.unmanipulated[bone]
 
 		local lmat = old_matrix:GetInverse() * new_matrix
+		local ang = lmat:GetAngles()
 		local vec, _ = WorldToLocal(new_matrix:GetTranslation(), angle_zero, old_matrix:GetTranslation(), matp:GetAngles())
 
 		--self:ManipulateBonePosition(bone, vec)
@@ -171,8 +172,11 @@ hg.ConVars = hg.ConVars or {}
 	FrameTimeClamped = 1/66
 	ftlerped = 1/66
 
+	local def = 1 / 144
+
 	local FrameTime, TickInterval, engine_AbsoluteFrameTime = FrameTime, engine.TickInterval, engine.AbsoluteFrameTime
 	local Lerp, LerpVector, LerpAngle = Lerp, LerpVector, LerpAngle
+	local math_min = math.min
 	local math_Clamp = math.Clamp
 
 	local host_timescale = game.GetTimeScale
@@ -285,6 +289,8 @@ hg.ConVars = hg.ConVars or {}
 	local HullMins = -Vector(hull, hull, 0)
 	local HullDuckMaxs = Vector(hull, hull, 36)
 	local HullDuckMins = -Vector(hull, hull, 0)
+	local ViewOffset = Vector(0, 0, 64)
+	local ViewOffsetDucked = Vector(0, 0, 38)
 	local Pos32 = Vector(0, 0, 32)
 
 	function hg.GetEntityModelScale(ent)
@@ -543,6 +549,7 @@ hg.ConVars = hg.ConVars or {}
 
 		ply:DrawShadow(true)
 		ply:SetRenderMode(RENDERMODE_NORMAL)
+		local ang = ply:EyeAngles()
 
 		ply:RemoveFlags(FL_NOTARGET)
 
@@ -790,6 +797,7 @@ local IsValid = IsValid
 		local time = SysTime() - 0.01
 		hook.Add("HUDPaint", "leanin", function()
 			local ply = LocalPlayer()
+			local angles = ply:EyeAngles()
 
 			local dtime = SysTime() - time
 			time = SysTime()
@@ -932,6 +940,11 @@ local IsValid = IsValid
 
 		if not bon or not ent:GetBoneMatrix(bon) then
 			local fallbackPos = isvector(startpos) and startpos or ply:EyePos()
+			local tr = {
+				start = fallbackPos,
+				endpos = fallbackPos + aim_vector * (dist or 60),
+				filter = ply
+			}
 			return fallbackPos, aim_vector * (dist or 60), hg.AddOwnCharacterEntitiesToFilter({}, ply)--util.TraceLine(tr)
 		end
 

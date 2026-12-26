@@ -253,6 +253,8 @@ local function cock(self,time)
 
 	self.Primary.Next = CurTime() + self.AnimDraw + self.Primary.Wait
 
+	local ply = self:GetOwner()
+
 	self.reloadCoolDown = CurTime() + time
 end
 
@@ -265,6 +267,7 @@ SWEP.FakeEjectBrassATT = "4"
 function SWEP:Reload(time)
 	--PrintTable(self:GetWM():GetAttachments())
 	--print(self:GetNetVar("shootgunReload",0))
+	local ply = self:GetOwner()
 	--if ply.organism and (ply.organism.larmamputated or ply.organism.rarmamputated) then return end
 	if self.AnimStart_Draw > CurTime() - 0.5 then return end
 	if not self:CanUse() then return end

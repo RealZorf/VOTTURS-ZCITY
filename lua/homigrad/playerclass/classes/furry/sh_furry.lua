@@ -224,6 +224,8 @@ function CLASS.On(self, data)
 	end)
 end
 
+local bluewhite = Color(187, 187, 255)
+
 if CLIENT then
 	surface.CreateFont("ZB_ProotLarge", {
 		font = "Bahnschrift",
@@ -307,6 +309,10 @@ end
 
 -- 	draw.GlowingText(HealthBar, "ZB_ProotLarge2", sw * 0.12, sh * 0.81, ColorAlpha(bluewhite, 255), ColorAlpha(bluewhite, 200), ColorAlpha(bluewhite, 100))
 
+local xbars = 17
+local ybars = 30
+
+local gradient_l = Material("vgui/gradient-l")
 local assimilation = 0
 local alpha = 0
 
@@ -400,6 +406,7 @@ local rnd2 = math.Rand(1, 999)
 local rnd3 = math.Rand(1, 999)
 local rnd4 = math.Rand(1, 999)
 
+local amount = 0.4
 hg.furcrack = {
 	-- ["intensity"]	=	0.12508668005466,
 	-- ["x"]	=	0.59191020339656,

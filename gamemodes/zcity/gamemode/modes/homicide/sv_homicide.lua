@@ -1775,6 +1775,9 @@ function MODE:CheckAlivePlayers()
 	return AlivePlyTbl
 end
 	
+local deadPoliceCount = 0
+local swatDeployed = false
+
 function MODE:GetActivePlayers()
 	local valid = {}
 
@@ -2890,6 +2893,7 @@ function MODE.SpawnPlayers(spawn_with_subroles)
     end
 
     --= Professions
+    local professions = {}
     if(spawn_with_subroles and MODE.RoleChooseRoundTypes[MODE.Type])then
         local professions_possible_pre = MODE.RoleChooseRoundTypes[MODE.Type].Professions
 

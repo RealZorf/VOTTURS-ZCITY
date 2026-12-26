@@ -183,6 +183,7 @@ function SWEP:InUse()
     if !IsValid(ply) then return false end
     
     local ent = IsValid(ply.FakeRagdoll) and ply.FakeRagdoll or ply
+	local org = ply.organism
     
 	local power = ply:GetNWFloat("power", 1)
 
@@ -289,6 +290,7 @@ if CLIENT then
         local inuse = self:InUse()
 
         if IsValid(owner) then
+            local timing = 0
             
             local animCalcTime = CurTime()
             if self.FreezeTime then
@@ -453,6 +455,8 @@ end
 
 local addAng = Angle()
 local addPos = Vector()
+
+local vechuy = Vector()
 
 local addPosLerp = Vector()
 local addAngLerp = Angle()
@@ -671,6 +675,8 @@ SWEP.KickAng = Angle(0,0,0)
 SWEP.FakeViewBobBone = "ValveBiped.Bip01_R_Hand"
 SWEP.FakeVPShouldUseHand = false
 SWEP.FakeViewBobBaseBone = "ValveBiped.Bip01_R_Forearm"
+
+local host_timescale = game.GetTimeScale
 
 function SWEP:Camera(eyePos, eyeAng, view, vellen)
     --self:SetHandPos()
@@ -1284,6 +1290,7 @@ function SWEP:BlockingLogic(ent, mul, attacktype, trace)
     return 1
 end
 
+local matBlood = Material("zbattle/blood")
 SWEP.blockSound = nil
 SWEP.ShouldAttackOnce = true
 

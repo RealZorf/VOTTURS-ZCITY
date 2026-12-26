@@ -1,3 +1,4 @@
+local images_muzzle = {"effects/muzzleflash1", "effects/muzzleflash2", "effects/muzzleflash3", "effects/muzzleflash4"}
 local images_distort = {"sprites/heatwave"}
 local function TableRandomChoice(tbl)
 	return tbl[math.random(#tbl)]

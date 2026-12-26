@@ -101,6 +101,15 @@ local tblweps = {
 	}
 }]]
 
+local tblarmors = {
+	[0] = {
+		{"ent_armor_vest3","ent_armor_helmet2"}
+	},
+	[1] = {
+		{"ent_armor_vest3","ent_armor_helmet2"}
+	}
+}
+
 function MODE:GetPlySpawn(ply)
 end
 
@@ -110,6 +119,7 @@ function MODE:GiveEquipment()
 	self.TPoints = {}
 	table.CopyFromTo(zb.GetMapPoints( "HMCD_TDM_T" ),self.TPoints)
 	timer.Simple(0.1,function()
+		local teamArmorCount = { [0] = 0, [1] = 0 } 
 
 		for _, ply in player.Iterator() do
 			if not zb:CanActivelyParticipate(ply) then continue end

@@ -14,6 +14,7 @@ function StartDiscordPresence(arguments)
 
 	function DiscordUpdate()
 		print("[RPC] DiscordUpdate tick")
+		local ply = LocalPlayer()
 
 		local rpc_data = {}
 		local ip = game.GetIPAddress()
@@ -71,6 +72,7 @@ function StartSteamPresence(arguments)
 	local refresh_time = 30
 
 	local function SteamUpdate()
+		local ply = LocalPlayer()
 
 		local mapname = game.GetMap()
 		local prefix = string.find(mapname, "_")

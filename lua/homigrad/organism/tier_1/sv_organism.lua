@@ -146,6 +146,7 @@ local hg_unreliable_nets = ConVarExists("hg_unreliable_nets") and GetConVar("hg_
 
 util.AddNetworkString("organism_send")
 local CurTime = CurTime
+local nullTbl = {}
 local hg_developer = ConVarExists("hg_developer") and GetConVar("hg_developer") or CreateConVar("hg_developer", 0, FCVAR_SERVER_CAN_EXECUTE, "Toggle developer mode (enables damage traces)", 0, 1)
 local function organism_recipient_filter(owner)
 	local rf = RecipientFilter()

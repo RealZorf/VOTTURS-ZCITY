@@ -78,6 +78,9 @@ end)
 
 local frame
 
+local gradient_d = Material("vgui/gradient-d")
+local blurMat = Material("pp/blurscreen")
+local Dynamic = 0
 local red = Color(150,0,0)
 
 BlurBackground = BlurBackground or hg.DrawBlur

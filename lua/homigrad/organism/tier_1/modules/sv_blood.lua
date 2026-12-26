@@ -103,6 +103,13 @@ local internalbleed_phrases = {
 	"Oh shit... I don't feel good...",
 }
 
+local about_to_puke = {
+	"I feel like I'm gonna puke any second now...",
+	"Not feeling good...",
+	"Gonna puke right now...",
+	"I want to vomit...",
+}
+
 local vecZero = Vector(0, 0, 0)
 module[2] = function(owner, org, mulTime)
 	local adrenaline = math.min(org.adrenaline, 2)

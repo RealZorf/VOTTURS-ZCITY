@@ -55,6 +55,7 @@ function AddDecalToEnt(ent, id, --[[optional]] entIndex, tex, clear, x, y, rot, 
 	local sizew = basetexture:Width()
 	local sizeh = basetexture:Height()
 	local size = size or 512
+	local scale = 1
 
 	local tex = tex or matRepl
 	

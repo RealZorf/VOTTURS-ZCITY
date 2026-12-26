@@ -18,7 +18,14 @@ do
 	local bnot = bit.bnot
 	local bor = bit.bor
 	local bxor = bit.bxor
+	local rshift = bit.rshift
 	local floor = math.floor
+	local log = math.log
+	local sin = math.sin
+	local cos = math.cos
+	local rad = math.rad
+	local abs = math.abs
+	local exp = math.exp
 
 	-- The four core functions - F1 is optimized somewhat
 	-- local function f1(x, y, z) bit.bor(bit.band(x, y), bit.band(bit.bnot(x), z)) end

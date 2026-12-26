@@ -29,6 +29,8 @@ local default_spawns = {
 	"info_player_zombiemaster", "info_player_fof", "info_player_desperado", "info_player_vigilante", "info_survivor_rescue"
 }
 
+local vecup = Vector(0, 0, 64)
+
 local spawners = {}
 
 local function getRandSpawn()
@@ -626,6 +628,8 @@ local function getspawnpos()
     end
     return tab[1] or tbl[1]:GetPos()
 end
+
+local maps = {}
 
 hook.Add("PostCleanupMap","changelevel_generate",function()
 	if CurrentRound().name != "coop" then return end

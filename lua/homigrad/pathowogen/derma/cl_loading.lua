@@ -2,6 +2,9 @@ local PANEL = {}
 
 local gradient_l = Material("vgui/gradient-l")
 
+local xbars = 17
+local ybars = 30
+
 surface.CreateFont("ZB_ProotOSLarge", {
 	font = "Ari-W9500",
 	size = ScreenScale(500),
@@ -52,6 +55,7 @@ surface.CreateFont("ZB_ProotOSMatrix2", {
 -- end
 
 local bluewhite = Color(187, 187, 255)
+local bluewhite2 = Color(213, 43, 43)
 
 local sw, sh = ScrW(), ScrH()
 
@@ -290,6 +294,8 @@ function PANEL:Close()
 		bIgnoreConfig = true,
 	})
 end
+
+local blur = Material("pp/blurscreen")
 
 local blue = Color(149, 121, 214)
 local red = Color(178, 33, 47)

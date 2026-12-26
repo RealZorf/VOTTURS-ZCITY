@@ -49,6 +49,7 @@ hook.Add("ScalePlayerDamage", "remove-effects", function(ent, hitgroup, dmgInfo)
 end)
 
 local min = math.min
+local pain_mat = Material("sprites/mat_jack_hmcd_narrow")
 local maniacFurySelfBreathMultiplier = 0.18
 local maniacFuryOtherBreathMultiplier = 0.025
 
@@ -61,6 +62,18 @@ local function getManiacFuryBreathVolumeMultiplier(ply)
 
 	return ply == LocalPlayer() and maniacFurySelfBreathMultiplier or maniacFuryOtherBreathMultiplier
 end
+
+local tab = {
+	["$pp_colour_addr"] = 0,
+	["$pp_colour_addg"] = 0,
+	["$pp_colour_addb"] = 0,
+	["$pp_colour_brightness"] = 0,
+	["$pp_colour_contrast"] = 1,
+	["$pp_colour_colour"] = 1,
+	["$pp_colour_mulr"] = 0,
+	["$pp_colour_mulg"] = 0,
+	["$pp_colour_mulb"] = 0,
+}
 
 local tabblood = {
 	["$pp_colour_addr"] = 0,
@@ -76,6 +89,8 @@ local tabblood = {
 
 local k1, k2, k3
 
+local upDir = Vector(0, 0, 1)
+
 local function safeAddBloodPart(...)
 	if hg.addBloodPart then
 		return hg.addBloodPart(...)
@@ -87,6 +102,8 @@ local function safeAddBloodPart2(...)
 		return hg.addBloodPart2(...)
 	end
 end
+local fwdDir = Vector(0, 2.5, 0)
+local rightDir = Vector(2.5, 0, 0)
 
 local function plyCommand(ply,cmd)
 	local time = CurTime()
@@ -111,6 +128,7 @@ local function plyCommand(ply,cmd)
 end
 
 local clr_black1 = Color( 0, 0, 0, 255)
+local clr_black2 = Color( 0, 0, 0, 255)
 
 local mat1 = Material("vgui/gradient-u")
 local mat2 = Material("vgui/gradient-d")
@@ -814,6 +832,8 @@ hook.Add("Post Post Pre Post Processing", "ShowScreens", function()
 	end
 end)
 
+local blindoverlay = Material("zcity/neurotrauma/blindoverlay.png")
+
 local hg_potatopc
 local old = false
 local tinnitusSoundFactor
@@ -885,6 +905,7 @@ hook.Add("Post Post Pre Post Processing", "organism-effects", function()
 	local brain = org.brain or 0
 	local otrub = lply:Alive() and org.otrub or false
 	local analgesia = organism.analgesia or 0
+	local health = health
 	local disorientation = org.disorientation or 0
 	local immobilization = org.immobilization or 0
 	local incapacitated = org.incapacitated or false
@@ -1799,6 +1820,7 @@ end
 local prank = {}
 local time_troll = 100
 
+local DontCallMe = false
 hook.Add("HG.InputMouseApply","zzzzzzzzzzzzbrain_death",function(tbl)
 	 
 

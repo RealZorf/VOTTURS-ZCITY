@@ -20,6 +20,8 @@ hook.Add("Bones", "homigrad-weapons-bone", function(ply)
 end)
 
 local vecZero = Vector(0, 0, 0)
+local vecZero2 = Vector(0, 0, 0)
+local angZero = Angle(0, 0, 0)
 local CurTime = CurTime
 function SWEP:Animation()
 	--local systime = SysTime()
@@ -66,6 +68,7 @@ end
 function SWEP:AnimationPost()
 end
 
+local bone, name
 function SWEP:BoneSet(lookup_name, vec, ang, layer, lerp)
 	if self:GetOwner():IsPlayer() then
 	
@@ -96,6 +99,8 @@ function SWEP:AnimHoldPost(model)
 end
 
 
+local angHold1 = Angle(-10, -5, 0)
+local angHold2 = Angle(-10, 5, 0)
 SWEP.handsAng = Angle(0, 0, 0)
 local plyAng, handAng, handPos, addAng, _ = Angle(0, 0, 0), Angle(0, 0, 0), vecZero, Angle(0, 0, 0), vecZero
 
@@ -106,6 +111,8 @@ end
 function SWEP:IsPistolHoldType()
 	return self.IsPistol or ((self.HoldType == "revolver") or (self.HoldType == "pistol")) 
 end
+
+local ang1 = Angle(0, 0, 0)
 
 local funcNil = function() end
 
@@ -133,6 +140,7 @@ end
 
 function SWEP:AnimHold()
 	self.rotfuckinghands = self.IsPistolHoldType and not self:IsPistolHoldType()
+	local _
 	local ply = self:GetOwner()
 	
 	if not self.attachments then return end
@@ -178,6 +186,7 @@ function SWEP:AnimHold()
 	end
 end
 
+local vecZoom1 = Vector(1, -1, 0)
 local angZoom1 = Angle(0, 0, 0)
 function SWEP:AnimZoom()
 	local owner = self:GetOwner()
@@ -222,6 +231,9 @@ function SWEP:AnimApply_ShootRecoil(time)
 	--end
 end
 
+local hullVec = Vector(0, 0, 0)
+local angZero = Angle(0, 0, 0)
+local vecAsd2 = Vector(-45, 4, 1)
 SWEP.lengthSub = 0
 function SWEP:CloseAnim(dtime)
 	--do return end
@@ -318,10 +330,13 @@ local ang3 = Angle(0, 20, 0)
 local ang4 = Angle(-30, 0, 0)
 local ang5 = Angle(10, 0, 10)
 local ang6 = Angle(30, 25, 18)
+local ang7 = Angle(-10, -10, -10)
 local ang8 = Angle(-20, 0, 0)
 local ang9 = Angle(30, 0, 0)
 local ang10 = Angle(35, 0, 0)
 local ang11 = Angle(20, 0, 0)
+
+local post1_ang1, post1_ang2, post1_ang3 = Angle(0, 20, 0), Angle(-18, -17, 0), Angle(18, -55, 0)
 
 local post2_ang1, post2_ang2, post2_ang3, post2_ang4, post2_ang5, post2_ang6 = Angle(3, 15, 0),
 Angle(3, 0, 0), Angle(2, -5, 0), Angle(4, -5, 0), Angle(-5, -8, 0), Angle(35, -25, 0)

@@ -43,6 +43,7 @@ SWEP.modeNames = {
 
 SWEP.sprint_ang = Angle(20, 0, 0)
 SWEP.sprint_pos = Vector(-5, 0, -5)
+local clr, mat = Color(100, 100, 100, 255), "models/shiny"
 function SWEP:Initialize()
 	--self:SetModelScale(0.15)
 	--self:SetColor(clr)
@@ -134,6 +135,7 @@ end
 --	WorldModel:DrawModel()
 --end
 
+local bone, name
 function SWEP:BoneSet(lookup_name, vec, ang)
 	if IsValid(self:GetOwner()) and not self:GetOwner():IsPlayer() then return end
 	hg.bone.Set(self:GetOwner(), lookup_name, vec, ang)
@@ -179,6 +181,7 @@ if CLIENT then
 		surface.SetMaterial(Mat)
 		mul = Lerp(FrameTime() * 15, mul, (self:GetTapeAmount() + 10) / 100)
 		surface.DrawTexturedRectUV(ScrW() - 350, ScrH() - 250, 300 * mul, 150, 0, 0, 1 * mul, 1)
+		local Owner = self:GetOwner()
 		local toScreen = self:GetEyeTrace().HitPos:ToScreen()
 		for i = 1, 10 do
 			surface.DrawCircle(toScreen.x, toScreen.y, 55 - i, 155 - i * 15, 155 - i * 15, 155 - i * 15, 205)

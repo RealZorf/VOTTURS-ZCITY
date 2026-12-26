@@ -5,6 +5,7 @@ local rt = GetRenderTarget("bulletholes-testing2", ScrW(), ScrH())
 local vecHull = Vector(2, 2, 2)
 local coltransparent = Color(0, 0, 0, 0)
 
+local center = Vector()
 local timershit = 0
 local visibleHoleCount = 0
 

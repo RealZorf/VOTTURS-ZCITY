@@ -217,6 +217,12 @@ SWEP.RHAng = Angle(0,-8,90)
 SWEP.LHPos = Vector(11,1.6,-3)
 SWEP.LHAng = Angle(-110,-180,5)
 
+local finger1 = Angle(-15,-22, 20)
+local finger2 = Angle(0, 10, 0)
+local finger3 = Angle(0, -5, -15)
+local finger4 = Angle(-10, -35, 0)
+local finger5 = Angle(0, 40, 0)
+
 SWEP.ShootAnimMul = 2
 
 function SWEP:AnimHoldPost(model)

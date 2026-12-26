@@ -28,6 +28,7 @@ local countmats = #mats
 hg.bloodparticles1 = hg.bloodparticles1 or {}
 hg.bloodparticles2 = hg.bloodparticles2 or {}
 local vecZero = Vector(0, 0, 0)
+local lastplaced = SysTime()
 local hg_blood_fps = ConVarExists("hg_blood_fps") and GetConVar("hg_blood_fps") or CreateClientConVar("hg_blood_fps", 24, true, nil, "fps to draw blood", 12, 165)
 local function addBloodPart(pos, vel, mat, w, h, artery, kishki, owner)
 	--local fps = 1 / hg_blood_fps:GetInt() * 1
@@ -239,6 +240,7 @@ net.Receive("bloodsquirt2", function()
 	local name = "squirtblood2"..ent:EntIndex()--..dir[1]
 	local i = 50
 	local maxI = i
+	local vechuy = Vector(0,0,0)
 	timer.Create(name, 0.01 * game.GetTimeScale(), i + 10, function()
 		if not IsValid(ent) then timer.Remove(name) return end
 		local ent = IsValid(ent.FakeRagdoll) and ent.FakeRagdoll or ent

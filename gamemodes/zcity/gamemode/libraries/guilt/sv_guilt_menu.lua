@@ -18,6 +18,29 @@ local function modeNameInSet(name, set)
     return name ~= "" and set[name] == true
 end
 
+local REPO_MODE_NAMES = {
+    coop = true,
+    criresp = true,
+    defense = true,
+    dm = true,
+    eventhandler = true,
+    gwars = true,
+    hl2dm = true,
+    hmcd = true,
+    homicide = true,
+    homicide_fear = true,
+    pathowogen = true,
+    riot = true,
+    scugarena = true,
+    sfd = true,
+    standard = true,
+    wildwest = true,
+    tdm = true,
+    tdm_cstrike = true,
+    cstrike = true,
+    tdmmelee = true
+}
+
 local NON_PUNISHABLE_MODE_NAMES = {
     assassinsgreed = true,
     dm = true,

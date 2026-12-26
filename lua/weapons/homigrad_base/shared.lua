@@ -110,6 +110,8 @@ game.AddParticles("particles/tfa_smoke.pcf")
 PrecacheParticleSystem("smoke_trail_tfa")
 PrecacheParticleSystem("smoke_trail_wild")
 
+local vector_full = Vector(1, 1, 1)
+
 if CLIENT then
 	SWEP.HowToUseInstructions = "<font=ZCity_Tiny>"..string.upper( (input.LookupBinding("+use") or "BIND YOUR +USE KEY PLEASE. WRITE \"bind e +use\" IN CONSOLE FOR THE LOVE OF GOD") ).." to pickup</font>"
 end
@@ -296,6 +298,7 @@ end
 
 local hg_aimtoshoot = ConVarExists("hg_aimtoshoot") and GetConVar("hg_aimtoshoot") or CreateConVar("hg_aimtoshoot", 0, {FCVAR_ARCHIVE, FCVAR_NOTIFY, FCVAR_REPLICATED}, "Toggle DarkRP-like shooting system (aim to shoot)", 0, 1)
 
+local owner
 local CurTime = CurTime
 function SWEP:IsZoom()
 	local owner = self:GetOwner()
@@ -436,7 +439,10 @@ function SWEP:PlaySndDist(snd)
 	end)
 end
 
+local math_Rand = math.Rand
+local matrix, matrixSet
 local math_random = math.random
+local primary
 local weapons_Get = weapons.Get
 local RecipientFilter = RecipientFilter
 if SERVER then util.AddNetworkString("hgwep shoot") end
@@ -788,6 +794,15 @@ function SWEP:SetInfo(info)
 	self:SetNetVar("attachments", self.attachments)
 end
 
+local colBlack = Color(0, 0, 0, 125)
+local colWhite = Color(255, 255, 255, 255)
+local yellow = Color(255, 255, 0)
+local vecZero = Vector(0, 0, 0)
+local angZero = Angle(0, 0, 0)
+local lerpAmmoCheck = 0
+
+local col = Color(0, 0, 0)
+local col2 = Color(0, 0, 0)
 local dynamicmags
 local instructions 
 if CLIENT then
@@ -814,6 +829,8 @@ end
 
 function SWEP:DrawHUDAdd()
 end
+
+local blur = Material( "pp/blurscreen" )
 
 	--local clipsize = (self:GetMaxClip1() + (self.OpenBolt and 0 or 1))
 	--local owner = self:GetOwner()
@@ -874,6 +891,7 @@ end
 	--	self.InfoMarkup1:Draw(posX- ScrW()*0.05,posY,TEXT_ALIGN_RIGHT,TEXT_ALIGN_CENTER,self.InfoAlpha)
 	--end
 
+local scale = 1
 local developer = GetConVar("developer")
 
 
@@ -888,11 +906,14 @@ end
 if CLIENT then
 	local scrW, scrH = ScrW(), ScrH()
 	local lastShoot = 0
+	local StopShowBullet = false
 	local WhiteColor = Color(200,200,200,255)
 
 	local coloruse = Color(255,255,255,255)
 
 	local matPistolAmmo = Material("vgui/hud/bullets/low_caliber.png")
+	local matRfileAmmo = Material("vgui/hud/bullets/high_caliber.png")
+	local matShotgunAmmo = Material("vgui/hud/bullets/buck_caliber.png")
 	local lerpAmmoCheck = 0
 	local ammoCheck = 0
 	local color_bg = Color(0,0,0,150)
@@ -1025,6 +1046,7 @@ if CLIENT then
 end
 
 if CLIENT then
+	local hook_Run = hook.Run
 	hook.Add("Think", "homigrad-weapons", function()
 		for i,wep in ipairs(hg.weapons) do
 			--local wep = ply:GetActiveWeapon()
@@ -1075,6 +1097,7 @@ local CurTime = CurTime
 if CLIENT then
 	SWEP.particleEffect = nil
 
+	local vecSmoke = Vector(255, 255, 255)
 	function SWEP:MuzzleEffect(time_)
 		--local tr, pos, ang = self:GetTrace()
 		if self.NoMuzzleEffects then return end
@@ -1414,10 +1437,17 @@ function SWEP:GunOverHead(height)
 	return eyepos[3] + 10 < (height and height[3] or pos[3]) or eyepos:DistToSqr(height or pos) > 40 * 40
 end
 
+local vecZero = Vector(0, 0, 0)
+local angZero = Angle(0, 0, 0)
+local hullVec = Vector(2, 2, 2)
+
 function SWEP:DoImpactEffect( tr, nDamageType )
 	if CLIENT then return true end
 	return false
 end
+
+local vecZero = Vector(0, 0, 0)
+local angZero = Angle(0, 0, 0)
 
 --local to head
 SWEP.RHPos = Vector(7,-7,5)
@@ -1479,8 +1509,12 @@ hg.postureFuncWorldModel = {
 local angPosture3 = Angle(45, 45, -25)
 local angPosture3pistol = Angle(5, 65, 0)
 local angPosture4 = Angle(40, -30, -40)
+local angPosture5 = Angle(5, 5, 0)
+local angPosture6 = Angle(30, 20, 0)
 local angPosture7 = Angle(5, -30, 0)
 local angPosture8 = Angle(40, 10, -30)
+local angSuicide = Angle(-35, 120, 0)
+local angReload = Angle(-20, 10, 0)
 
 local angLegkick = Angle(80, 120, 70)
 local posLegkick = Vector(12,-8,1)
@@ -2077,6 +2111,7 @@ function SWEP:InUse()
 	if !IsValid(ply) then return false end
 	
 	local ent = IsValid(ply.FakeRagdoll) and ply.FakeRagdoll or ply
+	local org = ply.organism
 
 	local power = ply:GetNWFloat("power", 1)
 
@@ -2193,6 +2228,7 @@ function SWEP:SetHandPos(noset)
 
 		local TPIKBonesLHDict = hg.TPIKBonesLHDict
 		local TPIKBonesRHDict = hg.TPIKBonesRHDict
+		local TPIKBonesRHDictTranslate = hg.TPIKBonesRHDictTranslate
 		local canuseright = hg.CanUseRightHand(ply) and wpn.rhandik
 		local canuseleft = hg.CanUseLeftHand(ply) and wpn.lhandik
 
@@ -2201,6 +2237,7 @@ function SWEP:SetHandPos(noset)
 			addvec_fem:Add(ply:GetAimVector():Angle():Right() * 0.3)
 		end
 
+		local angs = ply:EyeAngles()
 		for bone1 = 0, mdl:GetBoneCount() - 1 do
 			local name = mdl:GetBoneName(bone1)
 			

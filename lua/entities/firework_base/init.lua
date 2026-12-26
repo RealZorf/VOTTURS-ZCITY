@@ -67,6 +67,7 @@ function ENT:Think()
 end
 
 function ENT:Use(ply)
+	local wep = ply:GetActiveWeapon()
 	ply:PickupObject(self)
 end
 

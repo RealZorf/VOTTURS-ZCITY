@@ -78,6 +78,7 @@ if CLIENT then
 end
 
 SWEP.ReloadCooldown = 0.1
+local math_min = math.min
 function SWEP:ReloadEnd()
 	--if not self.CustomAmmoInsertEvent then
 	self:InsertAmmo(self:GetMaxClip1() - self:Clip1() + (self.drawBullet ~= nil and not self.OpenBolt and 1 or 0))
@@ -429,6 +430,7 @@ end
 
 if SERVER then return end
 
+local vector_full = Vector(1, 1, 1)
 SWEP.StaminaReloadMul = 1
 net.Receive("hgwep reload", function()
 	local self = net.ReadEntity()

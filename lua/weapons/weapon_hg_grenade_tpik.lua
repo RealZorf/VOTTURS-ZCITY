@@ -646,6 +646,7 @@ end
 function SWEP:PlaceTrap()
 	if self.NoTrap then return end
 
+	local time = CurTime()
 	if CLIENT then return end
 
 	local ply = self:GetOwner()

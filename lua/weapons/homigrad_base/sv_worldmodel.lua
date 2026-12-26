@@ -20,7 +20,10 @@ function SWEP:CreateWorldModel()
 	return model
 end
 
+local math_max = math.max
 local vecZero = Vector(0, 0, 0)
+local angZero = Angle(0, 0, 0)
+local hook_Run = hook.Run
 function SWEP:WorldModel_Transform(bNoApply, bNoAdditional)
 	local model, owner = self.worldModel, self:GetOwner()
 	

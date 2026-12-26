@@ -119,6 +119,7 @@ function SWEP:ThinkAdd()
 	self.StaminaPrimary = 27
 end
 
+local vec1, vec2, vec3 = Vector(0, 0, .15), Vector(0, .15, 0), Vector(.15, 0, 0)
 function SWEP:SprayDecals()
 	local Owner = self:GetOwner()
 	local Tr = util.QuickTrace(Owner:GetShootPos(), Owner:GetAimVector() * 70, {Owner})
@@ -142,6 +143,7 @@ function SWEP:CanNail(Tr)
 	return (Owner:GetAmmoCount(self.Ammo) > 0) and Tr.Hit and Tr.Entity and (IsValid(Tr.Entity) or Tr.Entity:IsWorld()) and not (Tr.Entity:IsPlayer() or Tr.Entity:IsNPC()) and not table.HasValue(self.UnNailables, Tr.MatType)
 end
 
+local vpang = Angle(3, 0, 0)
 function SWEP:SecondaryAttack(override)
 	self.BaseClass.SecondaryAttack(self, override)
 end

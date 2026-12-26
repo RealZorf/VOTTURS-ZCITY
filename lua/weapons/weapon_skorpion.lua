@@ -167,6 +167,9 @@ SWEP.RHAng = Angle(0,-5,90)
 SWEP.LHPos = Vector(6,-1,-2)
 SWEP.LHAng = Angle(0,25,-80)
 
+local finger1 = Angle(-15,0,5)
+local finger2 = Angle(-15,45,-5)
+
 function SWEP:AnimHoldPost(model)
 	--self:BoneSet("l_finger0", vector_zero, finger1)
     --self:BoneSet("l_finger02", vector_zero, finger2)

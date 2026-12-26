@@ -3,7 +3,18 @@ MODE.name = "dm"
 
 local MODE = MODE
 
+local radius = nil
+local mapsize = 7500
+
 local roundend = false
+
+local snds = {
+	"https://kappa.vgmsite.com/soundtracks/superfighters-deluxe-original-soundtrack-2018/ujuwzquyre/01.%20A%20Grim%20Feeling.mp3",
+	"https://kappa.vgmsite.com/soundtracks/superfighters-deluxe-original-soundtrack-2018/zgagxqybov/02.%20Alley%20.mp3",
+	"https://kappa.vgmsite.com/soundtracks/superfighters-deluxe-original-soundtrack-2018/qsoislqepd/17.%20Hazardous.mp3",
+	"https://kappa.vgmsite.com/soundtracks/superfighters-deluxe-original-soundtrack-2018/zqxkrixwbn/26.%20Rooftops.mp3",
+	"https://kappa.vgmsite.com/soundtracks/superfighters-deluxe-original-soundtrack-2018/kvlgywwwnt/13.%20Escape.mp3"
+}
 
 local deathmatch_nozone = ConVarExists("deathmatch_nozone") and GetConVar("deathmatch_nozone") or CreateConVar("deathmatch_nozone", 0, FCVAR_REPLICATED, "Allows to disable deathmatch mode zone.", 0, 1)
 local MusicVolume = GetConVar("snd_musicvolume")
@@ -140,6 +151,8 @@ end)
 
 local mat = Material("hmcd_dmzone")
 
+local mapsize = 7500
+
 function MODE:PostDrawTranslucentRenderables(bDepth, bSkybox, isDraw3DSkybox)
 	if(!bSkybox and !isDraw3DSkybox) and !deathmatch_nozone:GetBool() then
 		local radius = MODE.GetZoneRadius()
@@ -162,6 +175,7 @@ function MODE:HUDPaint()
 	if zb.ROUND_START + 20 > CurTime() then
 		draw.SimpleText( string.FormattedTime(zb.ROUND_START + 20 - CurTime(), "%02i:%02i:%02i"	), "ZB_HomicideMedium", sw * 0.5, sh * 0.75, Color(255,55,55), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 	else
+		local ply = LocalPlayer()
 		--if IsValid(dmmusic) then
 		--	if dmmusic:GetTime() >= (dmmusic:GetLength() - 1) then
 		--		restartMusic()
@@ -264,6 +278,10 @@ local col = Color(255,255,255,255)
 local colSpect1 = Color(75,75,75,255)
 local colSpect2 = Color(255,255,255)
 
+local colorBG = Color(55,55,55,255)
+local colorBGBlacky = Color(40,40,40,255)
+
+local blurMat = Material("pp/blurscreen")
 local Dynamic = 0
 
 BlurBackground = BlurBackground or hg.DrawBlur

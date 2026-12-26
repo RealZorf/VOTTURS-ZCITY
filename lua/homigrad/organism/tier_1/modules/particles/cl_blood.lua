@@ -5,11 +5,14 @@ local tr = {
 	--filter = function(ent) return not ent:IsPlayer() and not ent:IsRagdoll() end
 }
 
+local col_red_darker = Color(122,0,0)
+local col_red = Color(200,0,0)
 local vecDown = Vector(0, 0, -40)
 local vecZero = Vector(0, 0, 0)
 local LerpVector = LerpVector
 local math_random = math.random
 local table_remove = table.remove
+local util_Decal = util.Decal
 local util_TraceLine = util.TraceLine
 local render_SetMaterial = render.SetMaterial
 local render_DrawSprite = render.DrawSprite
@@ -187,6 +190,7 @@ local function decalBlood(pos, normal, tr, artery, owner)
 
 	if artery then
 		if !hg_old_blood:GetBool() then
+			local howmuch = 1
 			
 			--timer.Simple(0.1, function()
 				hg.bloodpositions[vec] = (hg.bloodpositions[vec] or 0) + 1
@@ -207,6 +211,7 @@ local function decalBlood(pos, normal, tr, artery, owner)
 		end
 	else
 		if !hg_old_blood:GetBool() then
+			local howmuch = 1
 			
 			--timer.Simple(0.1, function()
 				hg.bloodpositions[vec] = (hg.bloodpositions[vec] or 0) + 1

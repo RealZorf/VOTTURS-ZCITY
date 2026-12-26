@@ -25,6 +25,7 @@ function SWEP:Holster(wep)--
 	return true
 end
 
+local vecZero = Vector(0, 0, 0)
 function SWEP:Holster_End()
 	local owner = self:GetOwner()
 	local wep = IsValid(self:GetHolsterWep()) and self:GetHolsterWep() or owner:GetWeapon("weapon_hands_sh")

@@ -248,6 +248,8 @@ local function cock(self,time)
 	self.Primary.Next = CurTime() + self.AnimDraw + self.Primary.Wait
 	
 
+	local ply = self:GetOwner()
+
 	self.reloadCoolDown = CurTime() + time
 end
 

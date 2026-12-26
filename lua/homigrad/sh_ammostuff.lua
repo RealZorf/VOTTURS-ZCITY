@@ -3223,6 +3223,8 @@ end
 hg.ammotypesallowed = ammotypesallowed
 
 if CLIENT then
+    local blurMat = Material("pp/blurscreen")
+    local Dynamic = 0
 	local red = Color(75,25,25)
 	local panclr = Color( 0, 0, 0, 140)
 

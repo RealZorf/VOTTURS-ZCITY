@@ -37,6 +37,11 @@ local lawWeapons = {
     "weapon_handcuffs_key"
 }
 
+local lawArmor = {
+    "ent_armor_vest2",
+    "ent_armor_helmet3"
+}
+
 function MODE.GuiltCheck(Attacker, Victim, add, harm, amt)
     return 1, true
 end

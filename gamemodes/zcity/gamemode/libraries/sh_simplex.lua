@@ -6,7 +6,9 @@
 
 local math = math
 local table = table
+local tonumber = tonumber
 local ipairs = ipairs
+local error = error
 
 simplex = {}
 

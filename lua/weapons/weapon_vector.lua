@@ -190,6 +190,9 @@ end
 SWEP.Ergonomics = 1.1
 SWEP.ShootAnimMul = 2
 
+local ang1 = Angle(25, 0, 0)
+local ang2 = Angle(0, 60, 0)
+
 function SWEP:AnimHoldPost(model)
 	--self:BoneSet("l_finger0", vector_origin, ang1)
 	--self:BoneSet("l_finger02", vector_origin, ang2)

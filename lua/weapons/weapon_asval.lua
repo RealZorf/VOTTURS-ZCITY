@@ -173,6 +173,12 @@ SWEP.LHAng = Angle(-110,-180,5)
 
 SWEP.ShootAnimMul = 4
 
+local lfang2 = Angle(0, -35, -15)
+local lfang21 = Angle(0, 35, 25)
+local lfang1 = Angle(-5, -5, -5)
+local lfang0 = Angle(-15, -22, 15)
+local vec_zero = Vector(0,0,0)
+local ang_zero = Angle(0,0,0)
 function SWEP:AnimHoldPost()
 
 end

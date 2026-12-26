@@ -102,6 +102,7 @@ if SERVER then
 	end
 
 	function SWEP:PrimaryAttack()
+		local owner = self:GetOwner()
 		if hg_healanims:GetBool() then
 			self:SetHolding(math.min(self:GetHolding() + 50, 100))
 

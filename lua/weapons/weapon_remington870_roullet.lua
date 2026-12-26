@@ -274,6 +274,9 @@ function SWEP:LoadBullet(strBullet)
 	--PrintTable(self.Tube)
 end
 
+local ang1 = Angle(0, -10, 0)
+local ang2 = Angle(0, -10, 0)
+
 function SWEP:AnimationPost()
 end
 
@@ -292,6 +295,8 @@ local function cock(self,time)
 	if CLIENT and LocalPlayer() == self:GetOwner() then return end
 
 	self.Primary.Next = CurTime() + self.AnimDraw + self.Primary.Wait
+
+	local ply = self:GetOwner()
 
 	self.reloadCoolDown = CurTime() + time
 end

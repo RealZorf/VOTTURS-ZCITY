@@ -12,6 +12,8 @@ end
 
 hg = hg or {}
 hg.OpenedContainer = hg.OpenedContainer or nil
+local blurMat = Material("pp/blurscreen")
+local Dynamic = 0
 
 local cooldown = 0
 

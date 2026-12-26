@@ -4,6 +4,10 @@ MODE.ChemistNeutralizerDoses = 2
 MODE.ChemistNeutralizerDuration = 45
 MODE.ChemistNeutralizerReach = 90
 MODE.LMSFinalStandMultiplier = 0.33
+local chemical_degrade_speeds = {
+	["HCN"] = 1,
+	["KCN"] = 0.5,
+}
 
 MODE.DisarmReach = 70
 MODE.NoDisarmWeapons = {

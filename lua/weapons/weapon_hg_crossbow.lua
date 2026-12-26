@@ -148,6 +148,7 @@ function SWEP:Shoot(override)
 		primary.Automatic = false
 		return false
 	end
+	local owner = self:GetOwner()
 	if primary.Next > CurTime() then return false end
 	if (primary.NextFire or 0) > CurTime() then return false end
 	primary.Next = CurTime() + primary.Wait
@@ -257,6 +258,9 @@ SWEP.RHAng = Angle(0,-5,90)
 --local to rh
 SWEP.LHPos = Vector(14,-1,-5)
 SWEP.LHAng = Angle(-90,-90,-90)
+
+local finger1 = Angle(-15,0,5)
+local finger2 = Angle(-15,45,-5)
 
 --RELOAD ANIMS PISTOL
 

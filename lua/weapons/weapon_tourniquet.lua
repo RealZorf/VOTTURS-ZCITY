@@ -64,6 +64,7 @@ function SWEP:Think()
 	end
 end
 
+local lang1, lang2 = Angle(0, -10, 0), Angle(0, 10, 0)
 function SWEP:Animation()
 	local owner = self:GetOwner()
 	if not IsValid(owner) then return end

@@ -1,3 +1,4 @@
+local fps = 1 / 24
 local delay = 0
 local math_min = math.min
 local CurTime, FrameTime = CurTime, FrameTime

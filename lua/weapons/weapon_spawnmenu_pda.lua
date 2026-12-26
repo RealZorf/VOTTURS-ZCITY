@@ -380,6 +380,8 @@ Cost: Free]])
         --print(Category)
         if not CategoresAllowed[Category] then continue end
 
+        local Names = gun.PrintName
+
         Categores[ Category ] = Categores[ Category ] or {}
         Categores[ Category ][ guns.ClassName ] = { guns.ClassName, gun.PrintName }
     end 
@@ -394,6 +396,8 @@ Cost: Free]])
         if BlackList[rent.ClassName] then continue end
         --print(Category)
         if not CategoresAllowed[Category] then continue end
+
+        local Names = ent.PrintName
 
         Categores[ Category ] = Categores[ Category ] or {}
         Categores[ Category ][ rent.ClassName ] = { rent.ClassName, rent.PrintName }

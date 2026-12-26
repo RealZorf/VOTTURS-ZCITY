@@ -110,6 +110,7 @@ function SWEP:Initialize()
 	self.count = 1
 end
 
+local bone, name
 function SWEP:BoneSet(layerID, lookup_name, vec, ang)
 	hg.bone.Set(self:GetOwner(), layerID, lookup_name, vec, ang)
 end
@@ -150,6 +151,7 @@ end
 local veczero = Vector(0, 0, 0)
 function SWEP:PrimaryAttack()
 	if CLIENT then return end
+	local time = CurTime()
 	local ent = ents.Create("ent_throwable")
 
 	local ply = self:GetOwner()

@@ -105,6 +105,9 @@ SWEP.RHAng = Angle(-2,-2,90)
 SWEP.LHPos = Vector(-1.2,-1.4,-2.8)
 SWEP.LHAng = Angle(5,9,-100)
 
+local finger1 = Angle(0,0,0)
+local finger2 = Angle(-15,45,-5)
+
 function SWEP:AnimHoldPost(model)
 	--self:BoneSet("l_finger0", vector_zero, finger1)
     --self:BoneSet("l_finger02", vector_zero, finger2)
@@ -121,6 +124,7 @@ function SWEP:Shoot(override)
 		primary.Automatic = false
 		return false
 	end
+	local owner = self:GetOwner()
 	local gun = self:GetWeaponEntity()
 	
 	local tr,pos,ang = self:GetTrace(true)
@@ -232,6 +236,7 @@ function SWEP:Shoot(override)
 				if not IsValid(ent) then return end
 				i = i + 1
 				
+                local tasered = tasered
 				if !ragdoll.organism then return end
 				
 				if IsValid(self) and IsValid(self:GetWM()) and IsValid(owner) and owner:GetActiveWeapon() != self then

@@ -13,6 +13,9 @@ EXP.OpenedMenu = EXP.OpenedMenu or nil
 --end
 local gradient_u = Material("vgui/gradient-u")
 
+local blurMat = Material("pp/blurscreen")
+local Dynamic = 0
+
 BlurBackground = hg.DrawBlur
 
 local function PaintFrame(self,w,h)

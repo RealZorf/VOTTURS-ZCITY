@@ -184,6 +184,9 @@ function SWEP:InitializePost()
 	self.AnimStart_Draw = 0
 end
 
+local ang1 = Angle(0, -10, 0)
+local ang2 = Angle(0, -10, 0)
+
 function SWEP:DrawPost()
 	local wep = self:GetWeaponEntity()
 	self.vec = self.vec or Vector(0,0,0)
@@ -221,6 +224,8 @@ local function cock(self,time)
 	
 	self.Primary.Next = CurTime() + self.AnimDraw + self.Primary.Wait
 	--self:PlaySnd(self.CockSound or "weapons/shotgun/shotgun_cock.wav",true,CHAN_AUTO)
+
+	local ply = self:GetOwner()
 
 	self.reloadCoolDown = CurTime() + time
 end
