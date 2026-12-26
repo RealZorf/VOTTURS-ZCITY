@@ -940,7 +940,7 @@ function MODE:SpawnGlideHelicopter()
 			end)
 
 			timer.Simple(5, function()
-				self:BroadcastCommander("The extraction helicopter just left the area. Sorry pal, i guess you've got left behind.")
+				self:BroadcastCommander("The extraction helicopter just left the area. Sorry pal, I guess you got left behind.")
 			end)
 		end
 	end

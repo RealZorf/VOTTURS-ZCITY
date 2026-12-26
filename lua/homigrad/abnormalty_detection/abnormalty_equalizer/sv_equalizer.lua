@@ -26,7 +26,7 @@ local function TryConjureEqualizer(zone, ply)
 		PLUGIN.AddConsequencesToZoneChanters(zone, 3)
 		PLUGIN.AddConsequences(ply, 50)
 	else
-		PLUGIN.ShowMessage(ply, "There is not enough equalizers in order to conjure Equalizer")
+		PLUGIN.ShowMessage(ply, "There are not enough equalizers in order to conjure Equalizer")
 	end
 end
 --

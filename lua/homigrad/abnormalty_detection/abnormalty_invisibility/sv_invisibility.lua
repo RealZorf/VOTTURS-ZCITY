@@ -48,7 +48,7 @@ local function TryInvis(zone, ply)
 			PLUGIN.ShowMessage(ply, "There are no players within the zone")
 		end
 	else
-		PLUGIN.ShowMessage(ply, "There is not enough equalizers in order to make someone invisible")
+		PLUGIN.ShowMessage(ply, "There are not enough equalizers in order to make someone invisible")
 	end
 end
 --

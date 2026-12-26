@@ -69,7 +69,7 @@ local function TryRessurect(zone, ply)
 			PLUGIN.ShowMessage(ply, "There are no dead bodies within the zone")
 		end
 	else
-		PLUGIN.ShowMessage(ply, "There is not enough blood in order to reanimate body")
+		PLUGIN.ShowMessage(ply, "There is not enough blood in order to reanimate a body")
 	end
 end
 --

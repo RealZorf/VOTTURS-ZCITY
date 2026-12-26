@@ -48,7 +48,7 @@ local function TryBroadcast(zone, ply)
 			PLUGIN.ShowMessage(ply, "There are no players within the zone")
 		end
 	else
-		PLUGIN.ShowMessage(ply, "There is not enough equalizers in order to cogito broadcast")
+		PLUGIN.ShowMessage(ply, "There are not enough equalizers in order to cogito broadcast")
 	end
 end
 --

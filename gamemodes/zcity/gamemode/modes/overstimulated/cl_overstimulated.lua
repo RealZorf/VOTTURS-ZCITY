@@ -314,7 +314,7 @@ function MODE:HUDPaint()
 			local white = Color(255, 255, 255, 255 * fade)
 
 			draw.SimpleText("You are " .. roleName, "ZC_MM_Title2", sw * 0.5, sh * 0.45, red, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-			draw.SimpleText("Its about time.", "ZCity_Veteran", sw * 0.5, sh * 0.54, white, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+			draw.SimpleText("It's about time.", "ZCity_Veteran", sw * 0.5, sh * 0.54, white, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 			draw.SimpleText("Spawn in " .. string.FormattedTime(math.max(shooterSpawnAt - now, 0), "%02i:%02i"), "ZCity_Veteran", sw * 0.5, sh * 0.62, white, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 		end
 	end
