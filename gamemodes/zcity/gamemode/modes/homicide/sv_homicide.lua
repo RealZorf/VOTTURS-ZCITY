@@ -1410,9 +1410,9 @@ MODE.Types.soe = {
 		ply:SetNetVar("Inventory",inv)
 	end,
 	GunManLoot = function(ply)
-		local gun = ply:Give( ( math.random(1,2) > 1 and "weapon_remington870" ) or "weapon_kar98" )
+		local gun = ply:Give( ( math.random(1,2) > 1 and "weapon_remington870" ) or "weapon_l42a1" )
 		ply.organism.recoilmul = 1.0
-		if gun:GetClass() == "weapon_kar98" then
+		if gun:GetClass() == "weapon_l42a1" then
 			hg.AddAttachmentForce(ply,gun,"optic12")
 		end
 		local inv = ply:GetNetVar("Inventory")
