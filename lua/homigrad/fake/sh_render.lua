@@ -204,9 +204,8 @@ local IsValid, math_Clamp = IsValid, math.Clamp
 			if wep.DrawWorldModel2 then wep:DrawWorldModel2() end
 		end
 
-		local armors = ply:GetNetVar("Armor") or ent.PredictedArmor
-		local hideArmorRender = ply:GetNetVar("HideArmorRender", false) or ent.PredictedHideArmorRender
-		if armorRender and armors and next(armors) and not hideArmorRender then
+		local armors = armorRender and (ply:GetNetVar("Armor") or ent.PredictedArmor)
+		if armors and next(armors) and not (ply:GetNetVar("HideArmorRender", false) or ent.PredictedHideArmorRender) then
 			RenderArmors(ply, armors, ent)
 		end
 

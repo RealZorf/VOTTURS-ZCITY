@@ -926,10 +926,11 @@ function hg.RenderWeapons(ent, owner, distSqr, criticalView)
 		end
 	end
 
-	local inv = ent:GetNetVar("Inventory",nil) or ent.PredictedInventory
-	if canDrawHolstered and ent == owner and not owner:IsPlayer()  and inv != nil and inv["Weapons"] then
+	if canDrawHolstered and ent == owner and not owner:IsPlayer() then
 		if not ent.shouldTransmit then return end
 		if ent.NotSeen then return end
+		local inv = ent:GetNetVar("Inventory",nil) or ent.PredictedInventory
+		if not inv or not inv["Weapons"] then return end
 	
 		for i, wep in pairs(inv["Weapons"]) do
 			if isbool(wep) then continue end

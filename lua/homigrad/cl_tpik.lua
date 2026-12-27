@@ -295,7 +295,7 @@ hg.TPIKBonesLH = TPIKBonesLH
 
 local math, Vector, Angle, util, IsValid, CurTime, game, FrameTime, LerpAngle = math, Vector, Angle, util, IsValid, CurTime, game, FrameTime, LerpAngle
 local math_Clamp = math.Clamp
-local function cachedLookupBone(ent, boneName)
+local function getTPIKBoneCache(ent)
     if not IsValid(ent) or not ent.LookupBone then return end
 
     local model = ent.GetModel and ent:GetModel() or ""
@@ -319,6 +319,13 @@ local function cachedLookupBone(ent, boneName)
             end
         end
     end
+
+    return cache
+end
+
+local function cachedLookupBone(ent, boneName, cache)
+    cache = cache or getTPIKBoneCache(ent)
+    if not cache then return end
 
     local bone = cache[boneName]
     if bone == nil then
@@ -1394,29 +1401,30 @@ function hg.DoTPIK(ply, ent)
         ply.ZCTPIKSolverVersion = TPIK_SOLVER_VERSION
     end
 
-    local ply_head_index = cachedLookupBone(ent, "ValveBiped.Bip01_Head1")
+    local boneCache = getTPIKBoneCache(ent)
+    if not boneCache then return end
+    local ply_head_index = cachedLookupBone(ent, "ValveBiped.Bip01_Head1", boneCache)
     if !ply_head_index then return end
     local ply_head_matrix = ent:GetBoneMatrix(ply_head_index)
     if !ply_head_matrix then return end
-    local ply_spine_index = ply_head_index
     local ply_spine_matrix = ply_head_matrix
 
-    local ply_pelvis_index = cachedLookupBone(ent, "ValveBiped.Bip01_Pelvis")
+    local ply_pelvis_index = cachedLookupBone(ent, "ValveBiped.Bip01_Pelvis", boneCache)
     if !ply_pelvis_index then return end
     local ply_pelvis_matrix = ent:GetBoneMatrix(ply_pelvis_index)
 
-    local ply_l_clavicle_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_Clavicle")
-    local ply_r_clavicle_index = cachedLookupBone(ent, "ValveBiped.Bip01_R_Clavicle")
-    local ply_l_upperarm_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_UpperArm")
-    local ply_r_upperarm_index = cachedLookupBone(ent, "ValveBiped.Bip01_R_UpperArm")
-    local ply_l_forearm_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_Forearm")
-    local ply_r_forearm_index = cachedLookupBone(ent, "ValveBiped.Bip01_R_Forearm")
-    local ply_l_hand_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_Hand")
-    local ply_r_hand_index = cachedLookupBone(ent, "ValveBiped.Bip01_R_Hand")
-    local ply_l_ulna_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_Ulna")
-    local ply_r_ulna_index = cachedLookupBone(ent, "ValveBiped.Bip01_R_Ulna")
-    local ply_l_wrist_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_Wrist")
-    local ply_r_wrist_index = cachedLookupBone(ent, "ValveBiped.Bip01_R_Wrist")
+    local ply_l_clavicle_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_Clavicle", boneCache)
+    local ply_r_clavicle_index = cachedLookupBone(ent, "ValveBiped.Bip01_R_Clavicle", boneCache)
+    local ply_l_upperarm_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_UpperArm", boneCache)
+    local ply_r_upperarm_index = cachedLookupBone(ent, "ValveBiped.Bip01_R_UpperArm", boneCache)
+    local ply_l_forearm_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_Forearm", boneCache)
+    local ply_r_forearm_index = cachedLookupBone(ent, "ValveBiped.Bip01_R_Forearm", boneCache)
+    local ply_l_hand_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_Hand", boneCache)
+    local ply_r_hand_index = cachedLookupBone(ent, "ValveBiped.Bip01_R_Hand", boneCache)
+    local ply_l_ulna_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_Ulna", boneCache)
+    local ply_r_ulna_index = cachedLookupBone(ent, "ValveBiped.Bip01_R_Ulna", boneCache)
+    local ply_l_wrist_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_Wrist", boneCache)
+    local ply_r_wrist_index = cachedLookupBone(ent, "ValveBiped.Bip01_R_Wrist", boneCache)
 
     if !ply_l_upperarm_index then return end
     if !ply_r_upperarm_index then return end
@@ -1425,8 +1433,7 @@ function hg.DoTPIK(ply, ent)
     if !ply_l_hand_index then return end
     if !ply_r_hand_index then return end
 
-    local eyepos, eyeang = ply:EyePos(), ply:EyeAngles() + (IsValid(ply:GetVehicle()) and hg.IsLocal(ply) and ply:GetVehicle():GetAngles() or angle_zero)--ply:GetAimVector():Angle()
-    local headpos = ply_head_matrix:GetTranslation()
+    local eyeang = ply:EyeAngles() + (IsValid(ply:GetVehicle()) and hg.IsLocal(ply) and ply:GetVehicle():GetAngles() or angle_zero)
 
     local origin = ent:GetPos()
     local ply_r_upperarm_matrix = ent:GetBoneMatrix(ply_r_upperarm_index)

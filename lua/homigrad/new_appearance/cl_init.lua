@@ -122,16 +122,6 @@ end)
 
 -- Render things
 
-local whitelist = {
-    weapon_physgun = true,
-    gmod_tool = true,
-    gmod_camera = true,
-    weapon_crowbar = true,
-    weapon_pistol = true,
-    weapon_crossbow = true
-}
-
-local islply
 
 local hg_firstperson_death = ConVarExists("hg_firstperson_death") and GetConVar("hg_firstperson_death") or CreateClientConVar("hg_firstperson_death", "0", "first person death", true, false, 0, 1)
 
@@ -147,25 +137,17 @@ local function IsShadowCamouflageActiveOnEnt(ent, ply)
 	return false
 end
 
-local function ClearAccessoryModels(...)
-	local seen = {}
-
-	for i = 1, select("#", ...) do
-		local ent = select(i, ...)
-		if not IsValid(ent) then continue end
-		if seen[ent] then continue end
-		seen[ent] = true
-
-		if not ent.modelAccess then continue end
-
-		for key, model in pairs(ent.modelAccess) do
-			if IsValid(model) then
-				model:Remove()
-			end
-
-			ent.modelAccess[key] = nil
-		end
+local function ClearEntityAccessoryModels(ent)
+	if not IsValid(ent) or not ent.modelAccess then return end
+	for key, model in pairs(ent.modelAccess) do
+		if IsValid(model) then model:Remove() end
+		ent.modelAccess[key] = nil
 	end
+end
+
+local function ClearAccessoryModels(ply, ent)
+	ClearEntityAccessoryModels(ply)
+	if ent ~= ply then ClearEntityAccessoryModels(ent) end
 end
 
 local function NormalizeAppearanceOwner(ent)
@@ -209,27 +191,16 @@ function RenderAccessories(ply, accessories, setup)
 
 	if accessories == "none" then return end
 
-	local wep = ply:IsPlayer() and ply:GetActiveWeapon()
-
 	local ent = IsValid(ply.FakeRagdoll) and ply.FakeRagdoll or ply
 	ent = IsValid(ply.OldRagdoll) and ply.OldRagdoll:IsRagdoll() and ply.OldRagdoll or ent
 
-	islply = IsLocalFirstPersonAppearanceTarget(ply, ent)
-	
-	local fountains = GetNetVar("fountains") or {}
-	if ent == follow and hg_firstperson_death:GetBool() and !fountains[ent] then islply = true end
-
-	if IsShadowCamouflageActiveOnEnt(ent, ply) then
-		ClearAccessoryModels(ply, ent)
-		return
+	local islply = IsLocalFirstPersonAppearanceTarget(ply, ent)
+	if not islply and ent == follow and hg_firstperson_death:GetBool() then
+		local fountains = GetNetVar("fountains")
+		islply = not (fountains and fountains[ent])
 	end
 
-	if islply then
-		ClearAccessoryModels(ply, ent)
-		return
-	end
-
-	if islply and IsValid(wep) and whitelist[wep:GetClass()] then
+	if islply or IsShadowCamouflageActiveOnEnt(ent, ply) then
 		ClearAccessoryModels(ply, ent)
 		return
 	end
@@ -557,21 +528,15 @@ function CoolRenderAccessories(ply, accessories)
 
 	if accessories == "none" then return end
 
-	local wep = ply:IsPlayer() and ply:GetActiveWeapon()
-
 	local ent = IsValid(ply.FakeRagdoll) and ply.FakeRagdoll or ply
 
-	islply = IsLocalFirstPersonAppearanceTarget(ply, ent)
-
-	local fountains = GetNetVar("fountains") or {}
-	if ent == follow and hg_firstperson_death:GetBool() and !fountains[ent] then islply = true end
-
-	if islply then
-		ClearAccessoryModels(ply, ent)
-		return
+	local islply = IsLocalFirstPersonAppearanceTarget(ply, ent)
+	if not islply and ent == follow and hg_firstperson_death:GetBool() then
+		local fountains = GetNetVar("fountains")
+		islply = not (fountains and fountains[ent])
 	end
 
-	if islply and IsValid(wep) and whitelist[wep:GetClass()] then
+	if islply then
 		ClearAccessoryModels(ply, ent)
 		return
 	end
@@ -599,8 +564,10 @@ function CoolRenderAccessories(ply, accessories)
 	end
 end
 
-function RenderAccessoriesCool(ent,ply)
-	if IsValid(ent) and ent:GetNetVar("Accessories") then
-		CoolRenderAccessories(ent, ent:GetNetVar("Accessories", "none"))
+function RenderAccessoriesCool(ent, ply)
+	if not IsValid(ent) then return end
+	local accessories = ent:GetNetVar("Accessories")
+	if accessories and accessories ~= "none" then
+		CoolRenderAccessories(ent, accessories)
 	end
 end
