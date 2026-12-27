@@ -390,7 +390,7 @@ local function CreateRadialMenu(options_arg, bAutoClose)
 				draw.SimpleText(occupation,"HomigradFontGigantoNormous" ,scrW * 0.0215 * viewLerp,scrH * 0.154, colBack, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 			end
 
-			local col = lply:GetPlayerColor():ToColor()
+			local col = lply:GetNameColor():ToColor()
 			draw.SimpleText(lply:GetPlayerName(),"HomigradFontGigantoNormous",scrW * 0.02 * viewLerp,scrH * 0.04, col, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 			draw.SimpleText(roleName,"HomigradFontGigantoNormous" ,scrW * 0.02 * viewLerp,scrH * 0.095, roleColor, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 			if occupation then
@@ -703,7 +703,7 @@ hook.Add("HUDPaint","Identifier",function()
 
 		draw.NoTexture()
 
-		local col = trace.Entity:GetPlayerColor():ToColor()
+		local col = trace.Entity:GetNameColor():ToColor()
 		col.a = 255 * Size * 1.5
 
 		local coloutline = (col.r < 50 and col.g < 50 and col.b < 50) and Color(100,100,100) or Color(0,0,0)

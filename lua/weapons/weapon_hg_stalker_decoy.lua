@@ -115,6 +115,10 @@ local function createDecoyCorpse(ply)
 
 	rag:SetNWString("PlayerName", ply:GetNWString("PlayerName") or ply:Name())
 	rag:SetNWVector("PlayerColor", ply:GetPlayerColor())
+	if ply:GetNWBool("HasNameColor") then
+		rag:SetNWVector("NameColor", ply:GetNWVector("NameColor"))
+		rag:SetNWBool("HasNameColor", true)
+	end
 	rag:SetNetVar("Accessories", ply:GetNetVar("Accessories", ""))
 	rag.HMCDStalkerDeathDecoy = true
 	rag.HMCDStalkerDeathDecoyOwnerSteamID64 = ply:SteamID64() or ""

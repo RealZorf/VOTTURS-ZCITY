@@ -87,6 +87,10 @@ if SERVER then
 		local playerColor = source.GetPlayerColor and source:GetPlayerColor() or source:GetNWVector("PlayerColor", Vector(1, 1, 1))
 		piece:SetNWVector("PlayerColor", playerColor)
 		if piece.SetPlayerColor then piece:SetPlayerColor(playerColor) end
+		if source:GetNWBool("HasNameColor") then
+			piece:SetNWVector("NameColor", source:GetNWVector("NameColor"))
+			piece:SetNWBool("HasNameColor", true)
+		end
 
 		local appearanceSource = IsValid(owner) and owner or source
 		if piece.SetNetVar and appearanceSource.GetNetVar then

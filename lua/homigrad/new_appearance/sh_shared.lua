@@ -125,6 +125,11 @@ function APmodule.NormalizeAppearance(tbl)
 
 	local clr = tbl.AColor
 	if not istable(clr) or not isnumber(clr.r) or not isnumber(clr.g) or not isnumber(clr.b) then tbl.AColor = Color(180, 0, 0) end
+	clr = tbl.AColor
+	local nameClr = tbl.ANameColor
+	if not istable(nameClr) or not isnumber(nameClr.r) or not isnumber(nameClr.g) or not isnumber(nameClr.b) then
+		tbl.ANameColor = Color(clr.r, clr.g, clr.b)
+	end
 
 	local attachments = istable(tbl.AAttachments) and tbl.AAttachments or {}
 	local taken = {}
@@ -170,6 +175,7 @@ function APmodule.GetRandomAppearance()
 		AClothes = {main = strClothes},
 		AName = APmodule.GenerateRandomName(iSex),
 		AColor = ColorRand(false),
+		ANameColor = ColorRand(false),
 		AAttachments = {not accessory.disallowinappearance and strAccessory or nil},
 		AFacemap = APmodule.GetRandomFace(tMdl)
 	}
@@ -226,6 +232,16 @@ function ThatPlyIsFemale(ply)
 end
 
 local entmeta = FindMetaTable("Entity")
+
+function entmeta:GetNameColor()
+	if self:GetNWBool("HasNameColor") then return self:GetNWVector("NameColor") end
+	if self.GetPlayerColor then
+		local col = self:GetPlayerColor()
+		if isvector(col) then return col end
+	end
+	return self:GetNWVector("PlayerColor", Vector(1, 1, 1))
+end
+
 function entmeta:GetSubMaterialIdByName(strName)
 	for i, strMat in ipairs(self:GetMaterials()) do
 		if strMat == strName then return i - 1 end

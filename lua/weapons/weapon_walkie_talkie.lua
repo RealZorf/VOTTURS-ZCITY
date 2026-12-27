@@ -118,7 +118,7 @@ if SERVER then
 		local displayName = canIdentify
 			and speaker:GetNWString("PlayerName", speaker:Nick())
 			or GetRadioVoiceAlias(speaker)
-		local displayColor = canIdentify and speaker:GetPlayerColor():ToColor() or radioAnonymousColor
+		local displayColor = canIdentify and speaker:GetNameColor():ToColor() or radioAnonymousColor
 		local prefix = string.format("[RADIO %.1f MHz] ", frequency)
 
 		if listener.zChatPrint then

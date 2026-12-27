@@ -10,7 +10,7 @@ hook.Add( "OnPlayerChat", "HGPlayerChat", function( ply, strText, bTeam, bDead, 
 			return true
 		end
 		
-		local Hook = hook.Run("HG_OnPlayerChat", ply, string, bTeam, bDead, ply:GetPlayerColor():ToColor(), ply:GetPlayerName(), bWhisper)
+		local Hook = hook.Run("HG_OnPlayerChat", ply, string, bTeam, bDead, ply:GetNameColor():ToColor(), ply:GetPlayerName(), bWhisper)
 
 		strText = string[1]
 
@@ -18,7 +18,7 @@ hook.Add( "OnPlayerChat", "HGPlayerChat", function( ply, strText, bTeam, bDead, 
 			return Hook
 		end
 
-		chat.AddText( ply:GetPlayerColor():ToColor(), ply:GetPlayerName(), color_white, ": "..strText ) -- print Hello fuckyou to the console
+		chat.AddText( ply:GetNameColor():ToColor(), ply:GetPlayerName(), color_white, ": "..strText ) -- print Hello fuckyou to the console
 		
 		return true -- this suppresses the fcukyopu from being shown
 	end

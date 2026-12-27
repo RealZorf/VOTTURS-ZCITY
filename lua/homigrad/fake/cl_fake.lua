@@ -669,6 +669,10 @@ hook.Add("NetworkEntityCreated", "HG_GiveRenderOverride", function(ragdoll)
 			if IsValid(v) and v:IsPlayer() and v:GetModel() == ragdoll:GetModel() then
 				--ragdoll:SetNWString("PlayerName", v:Name())
 				ragdoll:SetNWVector("PlayerColor", v:GetPlayerColor())
+				if v:GetNWBool("HasNameColor") then
+					ragdoll:SetNWVector("NameColor", v:GetNWVector("NameColor"))
+					ragdoll:SetNWBool("HasNameColor", true)
+				end
 				ragdoll.PredictedAccessories = v:GetNetVar("Accessories","none")
 				ragdoll.PredictedArmor = v:GetNetVar("Armor",{})
 				ragdoll.PredictedHideArmorRender = v:GetNetVar("HideArmorRender", false)

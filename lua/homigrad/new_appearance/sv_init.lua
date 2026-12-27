@@ -269,6 +269,9 @@ local function ForceApplyAppearance(ply, tbl, noModelChange)
         ply:SetPlayerColor(clr)
     end
     ply:SetNWVector("PlayerColor", clr)
+    local nameClr = tbl.ANameColor or tbl.AColor
+    ply:SetNWVector("NameColor", Vector(nameClr.r / 255, nameClr.g / 255, nameClr.b / 255))
+    ply:SetNWBool("HasNameColor", true)
 
     APmodule.DressEntity(ply, tbl)
 
@@ -493,6 +496,10 @@ function ApplyAppearanceRagdoll(ent, ply)
     local Appearance = ply.CurAppearance
     if !Appearance then return end
     ent:SetNWString("PlayerName", ply:GetNWString("PlayerName", Appearance.AName))
+    if ply:GetNWBool("HasNameColor") then
+        ent:SetNWVector("NameColor", ply:GetNWVector("NameColor"))
+        ent:SetNWBool("HasNameColor", true)
+    end
     ent:SetNetVar("Accessories", ply:GetNetVar("Accessories",""))
     ent:SetNWString("Colthesmain", ply:GetNWString("Colthesmain", "normal"))
 end

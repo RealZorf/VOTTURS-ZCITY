@@ -398,6 +398,10 @@ function hg.Ragdoll_Create(ply)
 
 	ragdoll:SetNWString("PlayerName", ply:GetNWString("PlayerName") or ply:Name())
 	ragdoll:SetNWVector("PlayerColor", ply:GetPlayerColor())
+	if ply:GetNWBool("HasNameColor") then
+		ragdoll:SetNWVector("NameColor", ply:GetNWVector("NameColor"))
+		ragdoll:SetNWBool("HasNameColor", true)
+	end
 	--print(ply:GetNetVar("Accessories","none"))
 	--timer.Simple(1,function()
 	--print(ragdoll:GetNetVar("Accessories","none"))
