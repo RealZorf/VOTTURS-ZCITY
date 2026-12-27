@@ -339,6 +339,37 @@ local function drawStalkerPulseAt(x, y, color, size, alpha, offscreen, preySense
 	end
 end
 
+local function drawHeartbeat(target, pos, heartbeat, stunReady, isolated)
+	if not pos then return end
+
+	local now = CurTime()
+	local state = getStalkerMarkState(target)
+	local interval = 60 / heartbeat
+
+	if state.nextBeat <= now then
+		state.lastBeat = now
+		state.interval = interval
+		state.nextBeat = now + interval
+	end
+
+	local elapsed = now - state.lastBeat
+	local beatFrac = math.Clamp(elapsed / math.max(state.interval, 0.1), 0, 1)
+	local beat = math.exp(-beatFrac * 18)
+	beat = beat + math.exp(-math.pow(beatFrac - 0.18, 2) * 280) * 0.55
+	if isolated then
+		beat = beat + math.exp(-math.pow(beatFrac - 0.32, 2) * 360) * 0.32
+	end
+	if beat <= 0.04 then return end
+
+	local color = getStalkerPulseColor(target, stunReady)
+	local x, y, onScreen = getStalkerScreenPos(pos)
+	local senseMul = isolated and 1.22 or 1
+	local size = (ScreenScale(stunReady and 15 or 13) + ScreenScale(onScreen and 5 or 3) * beat) * senseMul
+	local alpha = math.min(color.a * math.Clamp(beat, 0, 1) * (onScreen and 1 or 0.72) * (isolated and 1.18 or 1), 245)
+
+	drawStalkerPulseAt(x, y, color, size, alpha, not onScreen, isolated)
+end
+
 net.Receive("HMCD_StalkerMarks", function()
 	stalkerMarks.List = {}
 	local count = net.ReadUInt(2)
@@ -389,39 +420,38 @@ hook.Add("HUDPaint", "HMCD_StalkerSonar", function()
 		local target = mark.Target
 		if not IsValid(target) or not target:Alive() then continue end
 
-		local state = getStalkerMarkState(target)
 		local heartbeat = getTargetHeartbeat(target)
 		if mark.Isolated then
 			heartbeat = math.Clamp(heartbeat + 24, 55, 190)
 		end
 
-		local interval = 60 / heartbeat
+		drawHeartbeat(target, getStalkerTargetDrawPos(target), heartbeat, mark.StunReady, mark.Isolated)
+	end
+end)
+--
 
-		if state.nextBeat <= now then
-			state.lastBeat = now
-			state.interval = interval
-			state.nextBeat = now + interval
-		end
+--\\Hunter heartbeat sense
+local hunterHeartbeats, hunterHeartbeatsUntil = {}, 0
 
-		local elapsed = now - state.lastBeat
-		local beatFrac = math.Clamp(elapsed / math.max(state.interval, 0.1), 0, 1)
-		local beat = math.exp(-beatFrac * 18)
-		beat = beat + math.exp(-math.pow(beatFrac - 0.18, 2) * 280) * 0.55
-		if mark.Isolated then
-			beat = beat + math.exp(-math.pow(beatFrac - 0.32, 2) * 360) * 0.32
-		end
-		if beat <= 0.04 then continue end
+net.Receive("HMCD_HunterHeartbeats", function()
+	hunterHeartbeats = {}
+	hunterHeartbeatsUntil = CurTime() + 1
 
-		local pos = getStalkerTargetDrawPos(target)
-		if not pos then continue end
+	for i = 1, net.ReadUInt(4) do
+		hunterHeartbeats[i] = {target = net.ReadEntity(), pos = net.ReadVector(), heartbeat = net.ReadUInt(8)}
+	end
+end)
 
-		local color = getStalkerPulseColor(target, mark.StunReady)
-		local x, y, onScreen = getStalkerScreenPos(pos)
-		local senseMul = mark.Isolated and 1.22 or 1
-		local size = (ScreenScale(mark.StunReady and 15 or 13) + ScreenScale(onScreen and 5 or 3) * beat) * senseMul
-		local alpha = math.min(color.a * math.Clamp(beat, 0, 1) * (onScreen and 1 or 0.72) * (mark.Isolated and 1.18 or 1), 245)
+hook.Add("HUDPaint", "HMCD_HunterHeartbeats", function()
+	local ply = LocalPlayer()
+	if hunterHeartbeatsUntil < CurTime() or not ply:Alive() or not MODE.IsHunterRole(ply.SubRole) then return end
 
-		drawStalkerPulseAt(x, y, color, size, alpha, not onScreen, mark.Isolated)
+	for _, info in ipairs(hunterHeartbeats) do
+		if not IsValid(info.target) or not info.target:Alive() then continue end
+
+		-- too far away to be drawn, only the server knows where they are
+		local pos = hg.GetCurrentCharacter(info.target):IsDormant() and info.pos or getStalkerTargetDrawPos(info.target)
+		drawHeartbeat(info.target, pos, math.Clamp(info.heartbeat, 45, 180))
 	end
 end)
 --

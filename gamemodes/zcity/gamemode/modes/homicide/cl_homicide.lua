@@ -408,6 +408,13 @@ local hmcd_traitor_role_tips = {
 		"their limited tranquilizer should be saved for an armed marked target.",
 		"their decoys can sell a false death while they disappear into cover.",
 		"they are best at controlling and finishing isolated survivors, not starting a massacre."
+	},
+	traitor_hunter = {
+		"their crossbow is slow to reload; keep people off them between shots.",
+		"they can follow footprints; push runners and let them track the rest.",
+		"they sense heartbeats once 3 or fewer innocents are left, so nobody can hide at the end.",
+		"let them hold a long sightline while you flush people out.",
+		"their grappling hook gets them onto roofs; send targets into the open."
 	}
 }
 
@@ -515,6 +522,13 @@ local hmcd_traitor_self_tip_openers = {
 		"Use isolated prey to refill stamina and move quietly;",
 		"Use your tranquilizer on the marked target who can fight back;",
 		"Leave a death decoy before changing your hunting route;"
+	},
+	traitor_hunter = {
+		"Follow footprints to find people who are alone;",
+		"Crouch to see footprints from further away;",
+		"Make every arrow count, the crossbow reloads slowly;",
+		"Use your grappling hook to reach a high spot;",
+		"Hide the crossbow by switching to your hands;"
 	}
 }
 
@@ -529,7 +543,8 @@ local hmcd_traitor_role_colors = {
 	traitor_cannibal = Color(175, 45, 45),
 	traitor_terrorist = Color(255, 120, 35),
 	traitor_lastmanstanding = Color(255, 220, 80),
-	traitor_stalker = Color(80, 210, 255)
+	traitor_stalker = Color(80, 210, 255),
+	traitor_hunter = Color(150, 190, 70)
 }
 
 local function get_hmcd_traitor_player_by_steamid(steamID)

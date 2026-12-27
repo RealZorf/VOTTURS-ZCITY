@@ -7,6 +7,7 @@ util.AddNetworkString("HMCD_DisarmingOther")
 util.AddNetworkString("HMCD_UpdateChemicalResistance")
 util.AddNetworkString("HMCD_ChemistNeutralizerTarget")
 util.AddNetworkString("HMCD_StalkerMarks")
+util.AddNetworkString("HMCD_HunterHeartbeats")
 util.AddNetworkString("HMCD_CannibalStacked")
 
 resource.AddFile("sound/cannibal_eating.mp3")
@@ -2806,6 +2807,32 @@ end
 		net.Send(ply)
 	end
 --
+
+timer.Create("HMCD_HunterHeartbeats", 0.25, 0, function()
+	if zb.ROUND_STATE ~= 1 or not isStalkerRoundActive() then return end
+
+	local hunters, innocents = {}, {}
+	for _, ply in player.Iterator() do
+		if not ply:Alive() or ply:Team() == TEAM_SPECTATOR then continue end
+
+		if ply.isTraitor then
+			if MODE.IsHunterRole(ply.SubRole) then hunters[#hunters + 1] = ply end
+		elseif not ply.isPolice then
+			innocents[#innocents + 1] = ply
+		end
+	end
+
+	if #hunters == 0 or #innocents > MODE.HunterSenseInnocents then return end
+
+	net.Start("HMCD_HunterHeartbeats")
+		net.WriteUInt(#innocents, 4)
+		for _, ply in ipairs(innocents) do
+			net.WriteEntity(ply)
+			net.WriteVector(hg.GetCurrentCharacter(ply):WorldSpaceCenter())
+			net.WriteUInt(math.Clamp(math.Round(ply.organism and ply.organism.heartbeat or 70), 0, 255), 8)
+		end
+	net.Send(hunters)
+end)
 
 hook.Add("PlayerPostThink", "HMCD_SubRoles_Abilities", function(ply)
 	if ply:GetNWBool("HMCD_JuggernautGrabMode", false) and not MODE.CanUseJuggernautGrabMode(ply) then

@@ -134,7 +134,7 @@ module[2] = function(owner, org, mulTime)
 			net.WriteVector(mat:GetAngles():Right() * 2 * math.Clamp(org.pulse / 70, 0.4, 1))
 			net.SendPVS(mat:GetTranslation())
 
-			ent:EmitSound("vomit/vomit5.mp3")
+			ent:EmitSound("vomit/vomit5.mp3", 75, 100, org.noisemul)
 		end
 	end
 
@@ -329,8 +329,8 @@ function hg.organism.Vomit(owner, snd)
 
 	owner:SetNetVar("vomiting", CurTime() + 1.5)
 
-	ent:EmitSound(snd or "zcitysnd/real_sonar/"..(ThatPlyIsFemale(ent) and "female" or "male").."_cough"..math.random(4)..".mp3")
-	if !on_spine then ent:EmitSound("vomit/vomit5.mp3") end
+	ent:EmitSound(snd or "zcitysnd/real_sonar/"..(ThatPlyIsFemale(ent) and "female" or "male").."_cough"..math.random(4)..".mp3", 75, 100, org.noisemul)
+	if !on_spine then ent:EmitSound("vomit/vomit5.mp3", 75, 100, org.noisemul) end
 	
 	if owner.armors and owner.armors.face and hg.armor.face[owner.armors.face].voice_change then
 		owner:SetNetVar("zableval_masku", true)
@@ -350,7 +350,7 @@ end
 function hg.organism.CoughBlood(org)
 	local ply = org.owner
 	local phr = "zcitysnd/real_sonar/" .. (ThatPlyIsFemale(ply) and "female" or "male") .. "_cough" .. math.random(4) .. ".mp3"
-	ply:EmitSound(phr)
+	ply:EmitSound(phr, 75, 100, org.noisemul)
 	ply.phrCld = CurTime() + 2
 	ply.lastPhr = phr
 
@@ -371,7 +371,7 @@ function hg.organism.CoughBlood(org)
 		net.WriteVector(mat:GetAngles():Right() * 2 * math.Clamp(org.pulse / 70, 0.4, 1))
 		net.SendPVS(mat:GetTranslation())
 
-		ent:EmitSound("vomit/vomit5.mp3")
+		ent:EmitSound("vomit/vomit5.mp3", 75, 100, org.noisemul)
 	end
 end
 

@@ -146,14 +146,7 @@ function ulx.hmcdtraitor(calling_ply, target_ply)
 		mode.Types[mode.Type].TraitorLoot(target_ply)
 	end
 
-	if mode.Type == "soe" then
-		local walkie_talkie = target_ply:Give("weapon_walkie_talkie")
-		if IsValid(walkie_talkie) and walkie_talkie.Frequencies then
-			mode.TraitorFrequency = mode.TraitorFrequency or math.random(1, #walkie_talkie.Frequencies)
-			walkie_talkie.Frequency = mode.TraitorFrequency
-			target_ply:ChatPrint("Walkie-Talkie Frequency = " .. walkie_talkie.Frequencies[mode.TraitorFrequency])
-		end
-	end
+	ZCityTraps.GiveActivator(target_ply)
 
 	local hands = target_ply:Give("weapon_hands_sh")
 	if IsValid(hands) then

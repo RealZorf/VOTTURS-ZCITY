@@ -50,8 +50,10 @@ local hg_coolcamera = ConVarExists("hg_coolcamera") and GetConVar("hg_coolcamera
 		end
 
 		if SERVER then
+			local noiseMul = ply.organism and ply.organism.noisemul or 1
+
 			if ply:GetNetVar("Armor", {})["torso"] then
-				EmitSound("arc9_eft_shared/weapon_generic_rifle_spin"..math.random(9)..".ogg", pos, ply:EntIndex(), CHAN_AUTO, changePitch(math.min(len / 100, 0.89)), 80)
+				EmitSound("arc9_eft_shared/weapon_generic_rifle_spin"..math.random(9)..".ogg", pos, ply:EntIndex(), CHAN_AUTO, changePitch(math.min(len / 100, 0.89)) * noiseMul, 80)
 			end
 
 			local Hook = hook_Run("HG_PlayerFootstep", ply, pos, foot, sound, volume, rf)
@@ -67,7 +69,7 @@ local hg_coolcamera = ConVarExists("hg_coolcamera") and GetConVar("hg_coolcamera
 				if SoundDuration(snd) <= 0 or ply.PlayerClassName == "Gordon" then
 					snd = sound
 				end
-				EmitSound(snd, pos, ply:EntIndex(), CHAN_AUTO, volume, 75, nil, changePitch(math.random(95,105)) )
+				EmitSound(snd, pos, ply:EntIndex(), CHAN_AUTO, volume * noiseMul, 75, nil, changePitch(math.random(95,105)) )
 			end
 		end
 

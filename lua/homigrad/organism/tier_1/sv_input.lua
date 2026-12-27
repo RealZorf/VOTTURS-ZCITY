@@ -1842,10 +1842,6 @@ local function velocityDamage(ent, data)
 	--print(data.HitObject:GetEntity():IsWorld())
 	local dmg = speed / 5350 * data.DeltaTime * ((IsValid(data.HitObject) && !data.HitObject:GetEntity():IsWorld()) && math.min(data.HitObject:GetMass() / 20, 1) || 1)
 	dmg = dmg * math.abs(data.OurOldVelocity:GetNormalized():Dot(data.HitNormal))
-	if !data.HitObject:GetEntity():IsWorld() && !data.HitObject:GetEntity():IsRagdoll() then
-		--dmg = dmg * math.max(data.HitObject:GetMass()*(speed/50000),5)
-	end
-	
 	if !ent.organism then return end
 	if dmg * 20 < 0.1 then return end
 	dmg = dmg * 1.5
@@ -1870,7 +1866,7 @@ local function velocityDamage(ent, data)
 	else]]
 		dmgInfo:SetDamageType(DMG_CRUSH)
 	--end
-	local att = data.HitObject:GetEntity():GetPhysicsAttacker(15)
+	local att = IsValid(data.HitObject) and data.HitObject:GetEntity():GetPhysicsAttacker(15)
 	att = IsValid(att) and att or ent:GetPhysicsAttacker(15)
 	dmgInfo:SetAttacker(IsValid(att) and att or IsValid(dmgInfo:GetAttacker()) and dmgInfo:GetAttacker() or game.GetWorld())
 	att.harm = dmgInfo:GetDamage() / 15
@@ -1881,7 +1877,7 @@ local function velocityDamage(ent, data)
 	local traceResult = GetTraceDamage(ent, data.HitPos, -(data.OurOldVelocity - data.TheirOldVelocity))
 	
 	if not bone then
-		bone = tr.PhysicsBone
+		bone = traceResult.PhysicsBone
 	end
 
 	if IsValid(att) and att:IsPlayer() and att.organism and att.organism.fear and att.organism.fear < 0 then

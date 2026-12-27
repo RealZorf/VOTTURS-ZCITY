@@ -59,6 +59,8 @@ MODE.CannibalBloodRestore = 900
 MODE.CannibalStaminaBonusPerBody = 40
 MODE.CannibalMeleeDamageBonusPerBody = 0.25
 MODE.CannibalMaxConsumedBodies = 6
+MODE.HunterSenseInnocents = 3 -- senses heartbeats once this many innocents are left
+MODE.HunterNoiseMultiplier = 0.35 -- volume of footsteps and coughing up blood
 MODE.RevenantImplantTime = 2
 MODE.RevenantPossessionTime = 32
 MODE.RevenantBootDuration = 2
@@ -103,6 +105,10 @@ end
 
 function MODE.IsCannibalRole(subrole)
 	return subrole == "traitor_cannibal" or subrole == "traitor_cannibal_soe"
+end
+
+function MODE.IsHunterRole(subrole)
+	return subrole == "traitor_hunter" or subrole == "traitor_hunter_soe"
 end
 
 function MODE.IsRevenantRole(subrole)

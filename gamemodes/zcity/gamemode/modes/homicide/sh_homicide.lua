@@ -494,6 +494,41 @@ MODE.TraitorGear = {
 			{item = "weapon_traitor_suit"},
 		},
 	},
+	traitor_hunter = {
+		{slot = "crossbow",
+			{item = "weapon_crossbowowo", setup = function(ply, wep)
+				hg.AddAttachmentForce(ply, wep, "optic2")
+				wep.NoHolster = false
+				wep.shouldntDrawHolstered = true
+				wep:SetNWBool("ZCityPocketHolster", true)
+				ply:SetAmmo(10, wep:GetPrimaryAmmoType())
+			end},
+		},
+		{slot = "melee",
+			{item = "weapon_buck200knife"},
+		},
+		{slot = "hook",
+			{item = "weapon_grapplinghook"},
+		},
+		{slot = "wedge",
+			{item = "weapon_hg_jam"},
+		},
+		{slot = "epinephrine",
+			{item = "weapon_adrenaline"},
+		},
+		{slot = "poison",
+			{item = "weapon_traitor_poison1"},
+		},
+		{slot = "suit",
+			{item = "weapon_traitor_suit"},
+		},
+		{slot = "sling",
+			{item = "hg_sling", inventory = true},
+		},
+		{slot = "flashlight",
+			{item = "hg_flashlight", inventory = true},
+		},
+	},
 	traitor_terrorist = {
 		{slot = "vest",
 			{item = "weapon_bombvest"},
@@ -647,6 +682,8 @@ MODE.TraitorGear = {
 		},
 	},
 }
+MODE.TraitorGear.traitor_hunter_soe = table.Copy(MODE.TraitorGear.traitor_hunter)
+table.insert(MODE.TraitorGear.traitor_hunter_soe, 5, {slot = "explosive", {item = "weapon_hg_pipebomb_tpik"}})
 
 function MODE.GetTraitorGearSlot(role, slot)
 	local gear = MODE.TraitorGear and MODE.TraitorGear[role]
@@ -1074,6 +1111,42 @@ The body keeps its appearance, wounds, limbs and equipment.]],
 			ply:SetNWInt("HMCD_RevenantCharges", ply.Ability_RevenantCharges)
 		end,
 	},
+	["traitor_hunter"] = {
+		Name = "Hunter",
+		Description = [[An expert tracker who hunts from a distance.
+Can see the footprints of other players. Crouch to see them from further away.
+Can sense heartbeats through walls when 3 or fewer innocents are left alive.
+Has much quieter footsteps, and coughs up blood quietly when wounded.
+Has additional stamina.
+Equipped with a scoped crossbow that stays hidden when holstered, a blade, a grappling hook, a door wedge, a poison syringe, a stimulant, a concealed suit, a sling and a flashlight.
+For people who like to play hide and seek.]],
+		Objective = "You are the Hunter. Track your prey, stay unheard and pick them off one by one.",
+		SpawnFunction = function(ply)
+			MODE.GiveTraitorGear(ply, "traitor_hunter")
+			ply.organism.noisemul = MODE.HunterNoiseMultiplier
+			ply.organism.stamina.range = 220
+			ply.organism.stamina.max = 220
+			ply.organism.stamina[1] = 220
+		end,
+	},
+	["traitor_hunter_soe"] = {
+		Name = "Hunter",
+		Description = [[An expert tracker who hunts from a distance.
+Can see the footprints of other players. Crouch to see them from further away.
+Can sense heartbeats through walls when 3 or fewer innocents are left alive.
+Has much quieter footsteps, and coughs up blood quietly when wounded.
+Has additional stamina.
+Equipped with a scoped crossbow that stays hidden when holstered, a blade, a grappling hook, a door wedge, a pipe bomb, a poison syringe, a stimulant, a concealed suit, a sling and a flashlight.
+For people who like to play hide and seek.]],
+		Objective = "You are the Hunter. Track your prey, stay unheard and pick them off one by one.",
+		SpawnFunction = function(ply)
+			MODE.GiveTraitorGear(ply, "traitor_hunter_soe")
+			ply.organism.noisemul = MODE.HunterNoiseMultiplier
+			ply.organism.stamina.range = 220
+			ply.organism.stamina.max = 220
+			ply.organism.stamina[1] = 220
+		end,
+	},
 	["traitor_terrorist"] = {
 		Name = "Terrorist",
 		Description = [[A ruthless terrorist who wants everyone dead.
@@ -1399,6 +1472,7 @@ MODE.RoleChooseRoundTypes = {
 			["traitor_lastmanstanding"] = true,
 			["traitor_stalker"] = true,
 			["traitor_revenant"] = true,
+			["traitor_hunter"] = true,
 		},
 		Professions = {
 			["medic"] = {
@@ -1481,6 +1555,7 @@ MODE.RoleChooseRoundTypes = {
 			["traitor_lastmanstanding_soe"] = true,
 			["traitor_stalker_soe"] = true,
 			["traitor_revenant_soe"] = true,
+			["traitor_hunter_soe"] = true,
 			-- ["traitor_demoman_soe"] = true,
 		},
 		Professions = {

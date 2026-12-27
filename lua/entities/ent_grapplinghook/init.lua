@@ -85,12 +85,12 @@ function ENT:PhysicsCollide(data, physobj)
 			sound.Play("snds_jack_hmcd_grapple/hard.wav", self:GetPos(), 70, math.random(90, 110))
 			local ent = data.HitEntity
 			timer.Simple(0,function()
-				if IsValid(ent) and ent:IsPlayer() and ent:Alive() then
+				if IsValid(self) and IsValid(ent) and ent:IsPlayer() and ent:Alive() then
 					hg.LightStunPlayer(ent)
-					hg.velocityDamage(ent, data)
-					if IsValid(ent.FakeRagdoll) then
-						hg.velocityDamage(ent.FakeRagdoll, data)
-					end
+					local character = hg.GetCurrentCharacter(ent)
+					local owner = self:GetOwner()
+					if IsValid(owner) then character:SetPhysicsAttacker(owner) end
+					hg.velocityDamage(character, data)
 				end
 			end)
 		else

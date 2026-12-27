@@ -67,6 +67,7 @@ hook.Add("Org Clear", "Main", function(org)
 	org.health = 100
 	org.canmove = true
 	org.recoilmul = 1
+	org.noisemul = 1
 	org.legstrength = 1
 	org.meleespeed = 1
 	org.temperature = 36.7
