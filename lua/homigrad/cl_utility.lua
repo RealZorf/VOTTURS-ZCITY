@@ -49,15 +49,15 @@ hg.ConVars = hg.ConVars or {}
 
 		net.Receive("HG_ThroatCutSound", function()
 			local snd = net.ReadString()
-			local pos = net.ReadVector()
+			local ent = net.ReadEntity()
 			local level = net.ReadUInt(8)
 			local pitch = net.ReadUInt(8)
 			local volume = net.ReadFloat()
 
 			if not throatCutSoundWhitelist[snd] then return end
-			if not isvector(pos) then return end
+			if not IsValid(ent) then return end
 
-			sound.Play(snd, pos, math.Clamp(level, 1, 255), math.Clamp(pitch, 1, 255), math.Clamp(volume, 0, 1))
+			ent:EmitSound(snd, math.Clamp(level, 1, 255), math.Clamp(pitch, 1, 255), math.Clamp(volume, 0, 1), CHAN_AUTO)
 		end)
 
 		function PrintPosParameters(ent)
@@ -934,7 +934,7 @@ players : 1 humans, 0 bots (20 max)
 		end
 
 		throatCutVoiceMul = function(talker)
-			if not IsValid(talker) then return 1 end
+			if not IsValid(talker) or talker:GetNWBool("HGDecapitated", false) then return 1 end
 
 			local time = CurTime()
 			local org = talker.organism

@@ -89,7 +89,7 @@ function hg.AddAttachment(ply,wep,att)
 
 	wep:AttachAnim()
 	timer.Simple(0.5,function()
-		if wep:IsValid() then
+		if IsValid(wep) and IsValid(ply) then
 			if not table.HasValue(ply.inventory.Attachments, att) then return end
 				
 			table.RemoveByValue(ply.inventory.Attachments, att)
@@ -187,7 +187,7 @@ net.Receive("ZB_AttachRemove", function(len, ply)
 	
 	wep:AttachAnim()
 	timer.Simple(0.5, function()
-		if IsValid(wep) then
+		if IsValid(wep) and IsValid(ply) then
 			if wep.attachments[placement][1] != att then return end
 			wep.attachments[placement] = i and wep.availableAttachments[placement][i] or {}
 			ply:SetNetVar("Inventory",ply.inventory)

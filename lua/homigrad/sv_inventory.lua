@@ -638,7 +638,7 @@ local functions = {
             ply:PickupWeapon(weapon)
         end
 
-        if not weapon.DontEquipInstantly then timer.Simple(0,function() ply:SelectWeapon(weapon:GetClass()) end) end
+        if not weapon.DontEquipInstantly then timer.Simple(0,function() if IsValid(ply) and IsValid(weapon) then ply:SelectWeapon(weapon:GetClass()) end end) end
     end,
     ["Ammo"] = function(ply, ent, ammo, amt)
         local amt2 = ent.inventory.Ammo[tonumber(ammo)]

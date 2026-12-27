@@ -104,6 +104,7 @@ function SWEP:SecondaryAttack()
 				if self:GetOwner().organism.superfighter or self:GetOwner().PlayerClassName == "sc_infiltrator" or (self:GetOwner().PlayerClassName == "furry" and tr.Entity.PlayerClassName ~= "furry") or self:GetOwner():IsBerserk() then
 					hg.LightStunPlayer(tr.Entity, 3)
 					timer.Simple(0,function()
+						if not IsValid(self) then return end
 						local rag = hg.GetCurrentCharacter(tr.Entity)
 						if IsValid(rag) and rag ~= tr.Entity then
 							self:SetCarrying(rag, tr.PhysicsBone, tr.HitPos, Dist)
@@ -227,13 +228,13 @@ function SWEP:ApplyForce()
 						if org.heartstop then
 							ply:ChatPrint("No pulse.")
 						else
-							ply:ChatPrint(org.pulse < 20 and "Barely can feel the pulse." or (org.pulse <= 50 and "Low pulse.") or (org.pulse <= 90 and "Normal pulse.") or "High pulse.")
+							ply:ChatPrint(org.pulse < 20 and "Can barely feel the pulse." or (org.pulse <= 50 and "Low pulse.") or (org.pulse <= 90 and "Normal pulse.") or "High pulse.")
 						end
 
 						if (org.last_heartbeat + 60) > CurTime() then
 							ply:ChatPrint("The body is still warm.")
 						else
-							ply:ChatPrint((org.last_heartbeat + 180) < CurTime() and "The body has been here for awhile." or "The body is slightly warm")
+							ply:ChatPrint((org.last_heartbeat + 180) < CurTime() and "The body has been here for a while." or "The body is slightly warm.")
 						end
 
 						if org.blood < 3500 then
@@ -289,7 +290,7 @@ function SWEP:ApplyForce()
 							ply:ChatPrint(org.otrub and "No reaction." or "Reaction present.")
 
 							if org.isPly and not org.otrub then
-								org.owner:ChatPrint("You were checked for reaction.")
+								org.owner:ChatPrint("You were checked for a reaction.")
 							end
 						end
 					end

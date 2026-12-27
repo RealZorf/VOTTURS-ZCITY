@@ -1070,6 +1070,7 @@ function SWEP:Attack(owner, ent, vellen, attacktype, inattackLength)
         tr.maxs = Vector(size, size, size)
 
         trace = util.TraceLine(tr)
+        if SERVER then trace = hg.TraceScaledRagdolls(trace, tr.start, tr.endpos, MASK_SOLID, tr.filter, owner) end
 
         --if SERVER then
         --    local vec = trace.Normal * math.min(self.DamagePrimary * 0.5, 20)
@@ -2135,7 +2136,7 @@ function SWEP:CustomThink()
                 dmginfo:SetInflictor(self)
                 dmginfo:SetDamage(dmg)
                 dmginfo:SetDamageForce(trace.Normal * dmg * MELEE_GLOBAL_KNOCKBACK_MUL)
-                dmginfo:SetDamageType(ent:GetClass() == "func_breakable_surf" and DMG_SLASH or self.DamageType)
+                dmginfo:SetDamageType(ent:GetClass() == "func_breakable_surf" and DMG_SLASH or self.HeavyAttackDamageType or self.DamageType)
                 dmginfo:SetDamagePosition(trace.HitPos)
                 
                 hg.AddForceRag(ent, trace.PhysicsBone or 0, trace.Normal * math.min(dmg, 25) * 400 * MELEE_GLOBAL_KNOCKBACK_MUL, 0.5)

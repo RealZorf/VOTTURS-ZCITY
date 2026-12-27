@@ -680,6 +680,7 @@ if SERVER then
 		local headBone = source:LookupBone(hg.SeveredLimbBones.head)
 		if headBone then source:ManipulateBoneScale(headBone, severedScale) end
 		dropHeadArmor(source, piece)
+		if IsValid(org.throatCutSoundEmitter) then org.throatCutSoundEmitter:StopSound(org.throatCutSound) end
 
 		local soundName = "player/zombie_head_explode_0" .. math.random(1, 6) .. ".wav"
 		local soundPitch = math.random(92, 104)

@@ -144,9 +144,9 @@ function SWEP:Step_Reload(time)
 			--print(self.FakeReloadEvents[time])
 			--if event and nextTimeEvent < time and self.FakeEventPlayed ~= event then
 			if event and self.FakeEventPlayed ~= event then
-				event( self, self.StaminaReloadMul )
-				self.FakeEventPlayed = event
+				self.FakeEventPlayed = event -- before the event, so one with an error does not run again every frame
 				self.countevent = self.countevent + 1
+				event( self, self.StaminaReloadMul )
 			end
 		end
 		

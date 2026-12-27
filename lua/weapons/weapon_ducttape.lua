@@ -426,7 +426,7 @@ function SWEP:PrimaryAttack()
 				Owner:ViewPunch(Angle(3, 0, 0))
 				self:SprayDecals()
 				Owner:PrintMessage(HUD_PRINTCENTER, "Door Sealed")
-				timer.Simple(.1, function() if self.TapeAmount <= 0 then self:Remove() end end)
+				timer.Simple(.1, function() if IsValid(self) and self.TapeAmount <= 0 then self:Remove() end end)
 				self:SetHolding(25)
 			else
 				local Strength = BindObjects(TrOne.Entity, TrOne.HitPos, TrTwo.Entity, TrTwo.HitPos, 2, TrOne.PhysicsBone, TrTwo.PhysicsBone)
@@ -440,7 +440,7 @@ function SWEP:PrimaryAttack()
 				util.Decal("hmcd_jackatape", TrTwo.HitPos + TrTwo.HitNormal, TrTwo.HitPos - TrTwo.HitNormal)
 				--Owner:PrintMessage(HUD_PRINTCENTER,"Bond strength: "..tostring(Strength))
 				Owner:ChatPrint("Bond strength: " .. tostring(Strength))
-				timer.Simple(.1, function() if self.TapeAmount <= 0 then self:Remove() end end)
+				timer.Simple(.1, function() if IsValid(self) and self.TapeAmount <= 0 then self:Remove() end end)
 				self:SetHolding(25)
 			end
 		end

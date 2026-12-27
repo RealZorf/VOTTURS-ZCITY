@@ -54,7 +54,7 @@ local function FailSafe(ply)
 end
 
 local function SafeCheck(ply, ent, dist)
-	if not IsValid(ply) or not ply:Alive() then return false end
+	if not IsValid(ply) or not ply:Alive() or not IsValid(ent) then return false end
 	if (ply:GetNetVar("carryent2") ~= ent and not IsValid(ply.FakeRagdoll)) or dist then FailSafe(ply) return false end
 
 	local org = ply.organism

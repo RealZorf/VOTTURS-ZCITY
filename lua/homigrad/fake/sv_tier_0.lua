@@ -105,11 +105,50 @@ hg.CacheFakeRagdollData = cacheFakeRagdollData
 
 local IdealMassPlayer = hg.IdealMassPlayer
 
+local scaledRagdolls = {}
+
+-- ragdolls can only be drawn bigger, their physics can't be resized
+-- so what would hit the bigger body gets traced against the normal one, scaled down the same way
+function hg.TraceScaledRagdolls(tr, start, endpos, mask, filter, owner)
+	local distance = start:Distance(tr.HitPos)
+	local length = start:Distance(endpos)
+
+	for ragdoll, scale in pairs(scaledRagdolls) do
+		if not IsValid(ragdoll) then
+			scaledRagdolls[ragdoll] = nil
+			continue
+		end
+
+		if ragdoll == filter or istable(filter) and table.HasValue(filter, ragdoll) or hg.RagdollOwner(ragdoll) == owner then continue end
+
+		local origin = ragdoll:GetPos()
+		local hit = util.TraceLine({
+			start = origin + (start - origin) / scale,
+			endpos = origin + (endpos - origin) / scale,
+			mask = mask,
+			ignoreworld = true,
+			filter = function(ent) return ent == ragdoll end
+		})
+
+		if hit.Entity ~= ragdoll or hit.StartSolid or hit.Fraction * length >= distance then continue end
+
+		local bone = ragdoll:TranslatePhysBoneToBone(hit.PhysicsBone)
+		local limb = hg.amputeetable[ragdoll:GetBoneName(math.max(bone, 0))]
+		if limb and ragdoll.organism and ragdoll.organism[limb .. "amputated"] then continue end
+
+		tr = hit
+		distance = hit.Fraction * length
+	end
+
+	return tr
+end
+
 function hg.ApplyRagdollPhysicsScale(ragdoll, scale)
 	if not IsValid(ragdoll) or not ragdoll.GetPhysicsObjectCount then return end
 
 	scale = math.Clamp(tonumber(scale) or 1, 0.1, 10)
 	ragdoll.ZCPhysicsModelScale = scale
+	scaledRagdolls[ragdoll] = scale ~= 1 and scale or nil
 	ragdoll.ZCOriginalPhysMasses = ragdoll.ZCOriginalPhysMasses or {}
 
 	local mass_mul = math.Clamp(scale * scale * scale, 0.05, 8)
@@ -866,10 +905,11 @@ function hg.Fake(ply, huyragdoll, no_freemove, force)
 	ply:AllowFlashlight(false)
 	if ply:IsOnFire() then
 		timer.Simple(0.1,function()
+			if not IsValid(ply) then return end
 			--ragdoll:Ignite(30 * ((ragdoll.shouldburn or 0) + 1),16)
 			ply:Extinguish()
 			--ragdoll.fires = ply.fires
-			if ply.fires then
+			if ply.fires and IsValid(ragdoll) then
 				for fire, pos in pairs(ply.fires) do
 					fire:Remove()
 					local fire = CreateVFire(ragdoll, ragdoll:GetPos(), vector_up, 50, ragdoll)
@@ -1076,6 +1116,7 @@ function hg.FakeUp(ply, forced, instant, preferredPos, preferredVelocity, usePre
 	
 	if IsValid(ragdoll) and ragdoll:IsOnFire() then
 		timer.Simple(0.1,function()
+			if not IsValid(ply) then return end
 			--ply.fires = ragdoll.fires
 			--ply:Ignite(30 * ((ply.shouldburn or 0) + 1),16)
 			if ragdoll.fires then

@@ -35,7 +35,7 @@ local function TryConjureTA(zone, ply)
 			PLUGIN.ShowMessage(ply, "There are no melee weapon sacrifices within the zone")
 		end
 	else
-		PLUGIN.ShowMessage(ply, "There is not enough equalizers or blood in order to conjure thaumaturgic arm")
+		PLUGIN.ShowMessage(ply, "There are not enough equalizers or blood in order to conjure a thaumaturgic arm")
 	end
 end
 --

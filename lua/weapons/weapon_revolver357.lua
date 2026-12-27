@@ -45,7 +45,7 @@ function SWEP:RevolverPostInit()
 		local vec = self.vec
 		if CLIENT and IsValid(wep) and not self:ShouldUseFakeModel() then
 			self.DrumAng = LerpFT(0.05,self.DrumAng or 0,self:GetNWInt("drumroll",0))
-			wep:ManipulateBoneAngles(43,Angle(0,-(360/6)*self.DrumAng,0))
+			wep:ManipulateBoneAngles(43,Angle(0,-(360/self.Primary.ClipSize)*self.DrumAng,0))
 			--wep:ManipulateBoneAngles(4,Angle(0,45*(1-self.shooanim) ,0))
 			--wep:ManipulateBoneAngles(2,Angle(0,0,85*-self.ReloadSlideOffset))
 		end
@@ -255,7 +255,7 @@ function SWEP:DrawPost()
 	local vec = self.vec
 	if CLIENT and IsValid(wep) then
 		self.DrumAng = LerpFT( 0.05, self.DrumAng or 0,self:GetNWInt("drumroll",0) )
-		wep:ManipulateBoneAngles(43,Angle(0,0,-(360/6)*(self.reload and 0 or self.DrumAng)))
+		wep:ManipulateBoneAngles(43,Angle(0,0,-(360/self.Primary.ClipSize)*(self.reload and 0 or self.DrumAng)))
 		--wep:ManipulateBoneAngles(5,Angle(0,45*(1-self.shooanim) ,0))
 		--wep:ManipulateBoneAngles(3,Angle(0,85*-self.ReloadSlideOffset,0))
 	end

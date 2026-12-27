@@ -452,7 +452,7 @@ local CantDoIt = {
 	"I... I can't do it...",
 	"There must be another way. This is not it!",
 	"I... Cannot bring myself to do this.",
-	"What am i even doing? I can't do this."
+	"What am I even doing? I can't do this."
 }
 --qol lmao
 function SWEP:CanPrimaryAttack()
@@ -2475,7 +2475,7 @@ function SWEP:PlayAnim(anim, data, cycling, callback, reverse, sendtoclient)
 			timer.Create(TimerName, Time * k, 1, function()
 				if not IsValid(self) then return end
 				if seq != self.seq then self:VM_RemoveAllEvents() end
-				v(self, mdl)
+				if self:GetWM() then v(self, self:GetWM()) end -- the model is removed when the gun leaves the view
 				self.VM_TimerEvents[TimerID] = nil
 			end)
 

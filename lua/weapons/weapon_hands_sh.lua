@@ -1466,13 +1466,13 @@ function SWEP:ApplyForce()
 						if org.heartstop then
 							--ply:ChatPrint("No pulse.")
 						else
-							--ply:ChatPrint(org.pulse < 20 and "Barely can feel the pulse." or (org.pulse <= 50 and "Low pulse.") or (org.pulse <= 90 and "Normal pulse.") or "High pulse.")
+							--ply:ChatPrint(org.pulse < 20 and "Can barely feel the pulse." or (org.pulse <= 50 and "Low pulse.") or (org.pulse <= 90 and "Normal pulse.") or "High pulse.")
 						end
 
 						if (org.last_heartbeat + 60) > CurTime() then
 							ply:ChatPrint("The body is still warm.")
 						else
-							ply:ChatPrint((org.last_heartbeat + 180) < CurTime() and "The body has been here for awhile." or "The body is slightly warm")
+							ply:ChatPrint((org.last_heartbeat + 180) < CurTime() and "The body has been here for a while." or "The body is slightly warm.")
 						end
 
 						if org.blood < 3500 then
@@ -1530,7 +1530,7 @@ function SWEP:ApplyForce()
 							--ply:ChatPrint(org.otrub and "No reaction." or "Reaction present.")
 
 							if org.isPly and not org.otrub then
-								org.owner:ChatPrint("You were checked for reaction.")
+								org.owner:ChatPrint("You were checked for a reaction.")
 							end
 						end
 					end

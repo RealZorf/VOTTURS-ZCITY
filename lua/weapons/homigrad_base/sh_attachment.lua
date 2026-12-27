@@ -26,7 +26,7 @@ function SWEP:ClearAttachments()
 		end
 	end
 
-	if SERVER then timer.Simple(0.2, function() self:SetNetVar("attachments",self.attachments) end) end
+	if SERVER then timer.Simple(0.2, function() if IsValid(self) then self:SetNetVar("attachments",self.attachments) end end) end
 	self:CallOnRemove("removeAtt", function()
 		self.attachments = nil
 		if self.modelAtt then

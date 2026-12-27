@@ -199,7 +199,7 @@ function SWEP:Shoot(override)
 			local cons1, cons2
 			timer.Simple(0.1,function()
 				for i = 0, 1 do
-					if not IsValid(ent) then return end
+					if not IsValid(ent) or not IsValid(self) or not IsValid(self:GetWM()) then return end
 					local ent = hg.GetCurrentCharacter(ent)
 					local phys = ent:GetPhysicsObjectNum(tr.PhysicsBone or 0)
 					local localpos, _ = WorldToLocal(tr.HitPos + tr.Normal * 5, angle_zero, IsValid(phys) and phys:GetPos() or ent:GetPos(), IsValid(phys) and phys:GetAngles() or angle_zero)
@@ -233,12 +233,13 @@ function SWEP:Shoot(override)
 			local max = math.Round(time * 80)
 			local owner = self:GetOwner()
 			timer.Create("Tasering"..ent:EntIndex(), 0.01, max,function()
+				if not IsValid(ent) then return end
 				i = i + 1
 				
                 local tasered = tasered
 				if !ragdoll.organism then return end
 				
-				if IsValid(self:GetWM()) and IsValid(owner) and owner:GetActiveWeapon() != self then
+				if IsValid(self) and IsValid(self:GetWM()) and IsValid(owner) and owner:GetActiveWeapon() != self then
 					self:GetWM():SetPos(owner:HasWeapon(self:GetClass()) and owner:EyePos() or self:GetPos())
 					self:GetWM():SetAngles(owner:HasWeapon(self:GetClass()) and owner:EyeAngles() or self:GetAngles())
 				end

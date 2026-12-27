@@ -240,15 +240,6 @@ SWEP.InspectAnimWepAng = {
 
 
 function SWEP:CanPrimaryAttack()
-	local time = CurTime()
-
-	if self.BurstNum >= 3 then
-		self.Primary.Automatic = false  
-		self.BurstNum = 0             
-		self.Primary.Next = time + 0.2  
-		return false
-	end
-	
 	self.Primary.Automatic = true
 	
 	return self.BaseClass.CanPrimaryAttack(self)
@@ -257,6 +248,12 @@ end
 
 function SWEP:PrimaryShootPost()
 	self.BurstNum = self.BurstNum + 1
+
+	if self.BurstNum >= 3 then -- stop until the trigger is pulled again
+		self.BurstNum = 0
+		self.Primary.Automatic = false
+		self.Primary.Next = CurTime() + 0.2
+	end
 	
 	if self.BaseClass.PrimaryShootPost then
 		self.BaseClass.PrimaryShootPost(self)

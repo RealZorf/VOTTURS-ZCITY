@@ -64,7 +64,8 @@ local RagdollDamageBoneMul = {
 	[HITGROUP_HEAD] = 2
 }
 
-local SLASH_LIMB_SEVER_THRESHOLD = 25
+local SLASH_LIMB_SEVER_THRESHOLD = 15
+local SWEEP_LIMB_SEVER_THRESHOLD = 4 -- for blades that split their damage over every tick of the swing
 local SLASH_HEAD_SEVER_DAMAGE_THRESHOLD = 70
 local SLASH_HEAD_SEVER_SINGLE_HIT_THRESHOLD = 90
 local SLASH_HEAD_SEVER_MIN_HITS = 2
@@ -94,7 +95,7 @@ local BLAST_TORSO_SEVER_DAMAGE_THRESHOLD = 25
 local BLAST_TORSO_SEVER_RADIUS = 85
 
 -- Chance to actually lose the body part once a hit is strong enough.
-local SLASH_LIMB_SEVER_CHANCE = 0.5
+local SLASH_LIMB_SEVER_CHANCE = 0.3
 local FIREARM_LIMB_SEVER_CHANCE = 0.5
 local BLAST_LIMB_SEVER_CHANCE = 0.35 -- for each limb
 local SLASH_TORSO_SEVER_CHANCE = 0.2
@@ -1376,7 +1377,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 		end
 	end
 
-	local hitgroup_max = slashLimbHit and SLASH_LIMB_SEVER_THRESHOLD
+	local hitgroup_max = slashLimbHit and (inf.slash and SWEEP_LIMB_SEVER_THRESHOLD or SLASH_LIMB_SEVER_THRESHOLD)
 		or firearmDamage and hitgroup == HITGROUP_HEAD and FIREARM_HEAD_GIB_THRESHOLD
 		or 100
 	local amputationAttacker = dmgInfo:GetAttacker()
@@ -1399,7 +1400,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 		dmgInfo:SetDamage(math.min(dmgInfo:GetDamage(), 1))
 	end
 
-	timer.Create("dmgstack"..org.entindex, instant and 0 or 1, 1, function()
+	timer.Create("dmgstack"..org.entindex..(slashLimbHit and "_"..hitgroup or ""), instant and 0 or 1, 1, function()
 		timer.Simple(0.01, function()
 			-- Looked up here, because dying moves the organism to the corpse and resets the player's
 			local rag = IsValid(ply) and (IsValid(ply:GetNWEntity("RagdollDeath", ply.FakeRagdoll)) and ply:GetNWEntity("RagdollDeath", ply.FakeRagdoll)) or IsValid(ent) and (ent:IsRagdoll() or ent:IsNPC()) and ent

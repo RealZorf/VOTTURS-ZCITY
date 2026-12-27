@@ -582,6 +582,7 @@ if SERVER then
 		end
 		org.owner:SetNetVar("wounds",org.wounds)
 		timer.Create("bandage_limbs"..ent:EntIndex(),0.1,1,function()
+			if not IsValid(ent) then return end
 			ent:SetNetVar("bandaged_limbs",ent.bandaged_limbs)
 			if ent:IsRagdoll() and hg.RagdollOwner(ent) and hg.RagdollOwner(ent):Alive() then
 				hg.RagdollOwner(ent):SetNetVar("bandaged_limbs",ent.bandaged_limbs)

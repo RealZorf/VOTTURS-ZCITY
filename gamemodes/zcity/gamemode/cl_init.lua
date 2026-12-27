@@ -1871,7 +1871,8 @@ function GM:ScoreboardShow()
 			x = DrawLabeledStat(x, statsY, rowH, "TIME LEFT", string.FormattedTime(left, "%02i:%02i"))
 		end
 		local ft = engine.ServerFrameTime()
-		DrawLabeledStat(x, statsY, rowH, "TICKRATE", (ft and ft > 0) and tostring(math.Round(1 / ft)) or "-")
+		x = DrawLabeledStat(x, statsY, rowH, "TICKRATE", (ft and ft > 0) and tostring(math.Round(1 / ft)) or "-")
+		DrawLabeledStat(x, statsY, rowH, "MAP", string.upper(game.GetMap()))
 	end
 
 	local toolbar = vgui.Create("DPanel", scoreBoardMenu)

@@ -181,52 +181,7 @@ local function BindObjects(ent1, pos1, ent2, pos2, power, bone1, bone2)
 	return ent1:IsWorld() and ((ent2.Nails[bone2] and ent2.Nails[bone2][2]) or 1) or ((ent1.Nails[bone1] and ent1.Nails[bone1][2]) or 1)
 end
 
-if SERVER then
-	hook.Add("Should Fake Up", "NailTaped", function(ply)
-		if ply and IsValid(ply.FakeRagdoll) then
-			local Nails = ply.FakeRagdoll.Nails
-			if Nails then
-				for i, tbl in pairs(Nails) do
-					if tbl[2] > 0 then
-						tbl[2] = tbl[2] - 0.05
-						if math.random(3) == 1 then
-							local dmginfo = DamageInfo()
-							dmginfo:SetDamage(15)
-							dmginfo:SetAttacker(ply)
-							dmginfo:SetInflictor(ply)
-							dmginfo:SetDamagePosition(ply.FakeRagdoll:GetPhysicsObjectNum(tbl[1]:GetTable()["Bone1"]):GetPos())
-							dmginfo:SetDamageType(DMG_SLASH)
-							dmginfo:SetDamageForce(vector_up)
-							ply.Penetration = 5
-							ply.FakeRagdoll:TakeDamageInfo(dmginfo)
-							ply.Penetration = nil
-						end
-
-						--ply.FakeRagdoll:EmitSound("tape_friction"..math.random(3)..".mp3",65)
-						if tbl[2] <= 0 then
-							if IsValid(Nails[i][1]) then
-								Nails[i][1]:Remove()
-								Nails[i][1] = nil
-							end
-
-							if IsValid(Nails[i][3]) then
-								Nails[i][3]:Remove()
-								Nails[i][3] = nil
-							end
-
-							Nails[i] = nil
-						end
-					end
-				end
-
-				if table.Count(Nails) > 0 then
-					ply.fakecd = CurTime() + 1
-					return false
-				end
-			end
-		end
-	end)
-end
+-- the "NailTaped" hook is in weapon_hammer, a copy here would replace it
 
 local vec1, vec2, vec3 = Vector(0, 0, .15), Vector(0, .15, 0), Vector(.15, 0, 0)
 function SWEP:SprayDecals()

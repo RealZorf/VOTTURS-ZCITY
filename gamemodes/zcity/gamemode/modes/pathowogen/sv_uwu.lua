@@ -796,7 +796,7 @@ function MODE:CanPlayerEnterVehicle(ply, ent) -- damdn i forgot about the broken
 end
 
 local killfurries = {
-	"One freak less.",
+	"One less freak.",
 	"Cleansed.",
 	"Die, scum!",
 	"Not even human!",
@@ -805,7 +805,7 @@ local killfurries = {
 	"Die! Die! Die!",
 	"Fucking hate those things.",
 	"I'll see you in hell.",
-	"I bring god's justice.",
+	"I bring God's justice.",
 	"One abomination, now dead."
 }
 
@@ -940,7 +940,7 @@ function MODE:SpawnGlideHelicopter()
 			end)
 
 			timer.Simple(5, function()
-				self:BroadcastCommander("The extraction helicopter just left the area. Sorry pal, i guess you've got left behind.")
+				self:BroadcastCommander("The extraction helicopter just left the area. Sorry pal, I guess you got left behind.")
 			end)
 		end
 	end

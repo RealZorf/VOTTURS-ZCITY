@@ -372,17 +372,17 @@ function MODE:SelectTheBestVictim()
 		self.saved.KillTime = CurTime() + 5
 	end
 
-	local victim = table.Random(alive)
+	local victim
 	local max_interest = -5
 	for i, tbl in ipairs(victims_stats) do
 		if max_interest < tbl.calculated_interest then
 			max_interest = tbl.calculated_interest
-			vicitm = tbl.ply
+			victim = tbl.ply
 		end
 		-- print(tbl.calculated_interest, tbl.ply)
 	end
 
-	return vicitm
+	return victim
 end
 
 function MODE:ReturnToRealmOfLiving(ply)

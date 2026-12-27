@@ -169,7 +169,7 @@ if CLIENT then
 		elseif self:GetPlanted() then		
 			local xrand,yrand = math.random(-1,1),math.random(-1,1)
 			draw.SimpleText( "LMB to explode.", "HomigradFontMedium", toScreen.x + 2 + xrand, toScreen.y + 26 + yrand, color_black, TEXT_ALIGN_CENTER )
-			draw.SimpleText( "LMB to explode.", "HomigradFontMedium", toScreen.x + xrand, toScreen.y + 25 + yrand, color_red, TEXT_ALIGN_CENTER )
+			draw.SimpleText( "LMB to explode.", "HomigradFontMedium", toScreen.x + xrand, toScreen.y + 25 + yrand, colred, TEXT_ALIGN_CENTER )
 		end
 	end
 end
@@ -296,6 +296,7 @@ local function ExplodeTheItem(self,ent)
 		if not IsValid(ent) then return end
 		if body then EntPos = ent:GetPos() end
 		timer.Simple(0.1,function()
+			if not IsValid(self) or not IsValid(ent) then return end
 			sendIEDFarSound(self, ent, EntPos)
 
 			if self:WaterLevel() == 0 then
@@ -319,6 +320,7 @@ local function ExplodeTheItem(self,ent)
 		end)
 
 		timer.Simple(0.2,function()
+			if not IsValid(self) then return end
 			if not IsValid(ent) then self:Remove() return end
 			util.BlastDamage(self, IsValid(self:GetOwner()) and self:GetOwner() or self, EntPos, BlastDis / 0.01905, BlastDamage * 0.1) --This function is complete crap by the way. hits through any props...
 			
@@ -561,7 +563,7 @@ if SERVER then
 				local size = minmaxs[1] + minmaxs[2] + minmaxs[3]
 				if size <= 15 then return end
 
-				bomb = Tr.Entity
+				local bomb = Tr.Entity
 				--bomb:GetPhysicsObject():SetMass(bomb:GetPhysicsObject():GetMass()+20)
 
 				self.Planted = true

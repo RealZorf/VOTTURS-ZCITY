@@ -3223,7 +3223,7 @@ function MODE.CheckLastManStandingFinalStand(excluded_ply)
 				ply.Ability_LMSFinalStand = true
 				ply:SetNWBool("HMCD_LMSFinalStand", true)
 				ply:SetNWFloat("HMCD_LMSFinalStandMultiplier", MODE.LMSFinalStandMultiplier)
-				ply:Notify("All my teammates are dead, time for the last stand", 0, "lms_final_stand", 3, nil, Color(255, 190, 60))
+				ply:Notify("All my teammates are dead. Time for my last stand.", 0, "lms_final_stand", 3, nil, Color(255, 190, 60))
 			end
 		end
 	end
