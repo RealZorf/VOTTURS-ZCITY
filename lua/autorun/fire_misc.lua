@@ -67,6 +67,7 @@ function vFireIsCharacter(ent)
 	if ent.vFireIsCharacter != nil then return ent.vFireIsCharacter end
 	local isCharacter = ent:IsRagdoll() or ent:IsNPC() or ent:IsPlayer()
 	ent.vFireIsCharacter = isCharacter
+	return isCharacter
 end
 
 function vFireIsMobile(ent)

@@ -6,7 +6,7 @@ end
 SWEP.Base = "weapon_tpik_base"
 SWEP.PrintName = "Zippo Lighter"
 SWEP.Category = "ZCity Other"
-SWEP.Instructions = "LMB to light. Hold LMB when lit to reach out."
+SWEP.Instructions = "LMB to light. Hold LMB when lit to reach out and set things on fire."
 SWEP.Spawnable = true
 SWEP.AdminOnly = false
 SWEP.Slot = 3
@@ -79,13 +79,31 @@ function SWEP:ThinkAdd()
 		return
 	end
 
-	local tr = self.Reaching and hg.eyeTrace(owner, 60)
-	if not tr or not tr.Hit then return end
+	local tr = self.Reaching and hg.eyeTrace(owner, 90)
+	if not tr or not tr.Hit then
+		self.HeatedEnt = nil
+		return
+	end
 
 	for _, v in ipairs(hg.gasolinePath) do
 		if v[2] ~= false or v[1]:DistToSqr(tr.HitPos) > 900 then continue end
 		v[2] = CurTime()
 		v[3] = owner
+	end
+
+	local ent = tr.Entity
+	if self.HeatedEnt ~= ent then
+		self.HeatedEnt = ent
+		self.IgniteTime = CurTime() + (vFireIsCharacter(ent) and 3 or 1)
+	end
+	if self.IgniteTime > CurTime() then return end
+	self.HeatedEnt = nil
+
+	if ent.OnMatches then
+		if not ent.LoopSndID then ent:OnMatches() end
+	elseif (vFireIsCharacter(ent) or string.StartsWith(ent:GetClass(), "prop_")) and not ent:IsOnFire() then
+		local fire = CreateVFire(ent, tr.HitPos, tr.HitNormal, 50, owner)
+		if IsValid(fire) then fire:SetOwner(owner) end
 	end
 end
 
