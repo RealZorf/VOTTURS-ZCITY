@@ -559,7 +559,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "DayZ Baseball Cap",
+        name = "Black Baseball Cap",
     },
 
     ["hw_beanie"] = {
@@ -571,7 +571,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Winter Beanie",
+        name = "Black Beanie",
     },
 
     ["hw_flat_cap"] = {
@@ -595,7 +595,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Tribal Headdress",
+        name = "Wolf Headdress",
     },
 
     ["hw_radar_cap"] = {
@@ -607,7 +607,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Radar Cap",
+        name = "Visor Beanie",
     },
 
     ["hw_sherpa_hat"] = {
@@ -668,7 +668,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "MHS Cap",
+        name = "EMERCOM Cap",
     },
 
     ["cap_police"] = {
@@ -728,7 +728,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Bandana",
+        name = "Green Bandana",
     },
 
     ["head_beret_blk"] = {
@@ -776,7 +776,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Bomber Hat",
+        name = "Tall Striped Beanie",
     },
 
     ["head_claus"] = {
@@ -800,7 +800,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Cowboy Hat",
+        name = "Canvas Cowboy Hat",
     },
 
     ["head_dedmoroz"] = {
@@ -824,7 +824,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Door Kicker Boonie",
+        name = "Desert Camo Boonie Hat",
     },
 
     ["head_fleece"] = {
@@ -860,7 +860,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Kotton Beanie",
+        name = "Dark Gray Beanie",
     },
 
     ["head_leather_cap"] = {
@@ -884,7 +884,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Military Hat",
+        name = "Patrol Cap (Green Camo)",
     },
 
     ["head_military2_black"] = {
@@ -896,7 +896,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Military Cap 2 (Black)",
+        name = "Patrol Cap (Black)",
     },
 
     ["head_military2_brown"] = {
@@ -908,7 +908,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Military Cap 2 (Brown)",
+        name = "Patrol Cap (Brown)",
     },
 
     ["head_military2_cadpat"] = {
@@ -920,7 +920,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Military Cap 2 (CADPAT)",
+        name = "Patrol Cap (CADPAT)",
     },
 
     ["head_military2_flora"] = {
@@ -932,7 +932,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Military Cap 2 (Flora)",
+        name = "Patrol Cap (Flora)",
     },
 
     ["head_military2_sand"] = {
@@ -944,7 +944,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Military Cap 2 (Sand)",
+        name = "Patrol Cap (Sand)",
     },
 
     ["head_military2_ucp"] = {
@@ -956,7 +956,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Military Cap 2 (UCP)",
+        name = "Patrol Cap (UCP)",
     },
 
     ["head_panama"] = {
@@ -968,7 +968,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Panama Hat",
+        name = "Khaki Boonie Hat",
     },
 
     ["head_panama_jackpyke"] = {
@@ -981,7 +981,7 @@ hg.Accessories = {
         bonemerge = true,
         placement = "head",
         fit = "cover",
-        name = "Jack Pyke Panama",
+        name = "Leafy Camo Hood",
     },
 
     ["head_panama_stichprofi"] = {
@@ -993,7 +993,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Stich Profi Panama",
+        name = "Leafy Camo Boonie Hat",
     },
 
     ["head_pompon"] = {
@@ -1018,7 +1018,7 @@ hg.Accessories = {
         bonemerge = true,
         placement = "head",
         fit = "cover",
-        name = "Slots Headwear",
+        name = "Camo Winter Hood",
     },
 
     ["head_uf_pro"] = {
@@ -1030,7 +1030,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "UF Pro Boonie",
+        name = "Green Beanie",
     },
 
     ["head_ushanka"] = {
@@ -1042,7 +1042,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         placement = "head",
-        name = "Ushanka",
+        name = "Black Ushanka",
     },
 
     ["glasses_aoron"] = {
@@ -1252,7 +1252,7 @@ hg.Accessories = {
         skin = 0,
         norender = true,
         placement = "head",
-        name = "Fedora"
+        name = "Classic Fedora"
     },
 
     ["stetson"] = {
@@ -1295,7 +1295,8 @@ hg.Accessories = {
         fempos = {Vector(2.73, -0.3, 0), Angle(0, -75.8, -90), 0.78},
         skin = 0,
         norender = true,
-        placement = "head"
+        placement = "head",
+        name = "Black and Gold Baseball Cap",
     },
 
     ["top hat"] = {
@@ -1306,7 +1307,7 @@ hg.Accessories = {
         skin = 0,
         norender = true,
         placement = "head",
-        name = "Top Hat (waffle)"
+        name = "Top Hat"
     },
 
     ["backpack"] = {
@@ -1387,7 +1388,7 @@ hg.Accessories = {
         skin = 0,
         norender = true,
         placement = "head",
-        name = "Grey Baseball Cap"
+        name = "Dark Gray Baseball Cap"
     },
 
     ["light gray cap"] = {
@@ -1734,7 +1735,7 @@ hg.Accessories = {
         skin = 5,
         norender = true,
         placement = "head",
-        name = "Black-n-Red Fedora"
+        name = "Black and Red Fedora"
     },
 
     ["blue fedora"] = {
@@ -1756,7 +1757,7 @@ hg.Accessories = {
         skin = 0,
         norender = true,
         placement = "head",
-        name = "Striped Beanie"
+        name = "Red Striped Beanie"
     },
     ["periwinkle beanie"] = {
         model = "models/modified/hat03.mdl",
@@ -1777,7 +1778,7 @@ hg.Accessories = {
         skin = 2,
         norender = true,
         placement = "head",
-        name = "Fuschia Beanie"
+        name = "Crimson Beanie"
     },
 
     ["white beanie"] = {
@@ -1799,7 +1800,7 @@ hg.Accessories = {
         skin = 4,
         norender = true,
         placement = "head",
-        name = "Gray Beanie"
+        name = "Gray Striped Beanie"
     },
     -- backpacks
     ["large red backpack"] = {
@@ -1869,7 +1870,7 @@ hg.Accessories = {
         bonemerge = true,
         placement = "head",
         vpos = Vector(0,0,0),
-        name = "China Hat"
+        name = "Conical Straw Hat"
     },
 
     ["helicopter cap"] = {
@@ -1882,7 +1883,7 @@ hg.Accessories = {
         bonemerge = true,
         placement = "head",
         vpos = Vector(0,0,69),
-        name = "Helicopter Baseball Cap"
+        name = "Propeller Cap"
     },
 
     ["welding glasses"] = {
@@ -2076,7 +2077,7 @@ hg.Accessories = {
         norender = true,
         placement = "head",
         vpos = Vector(0,0,69),
-        name = "Ushanka"
+        name = "Soviet Ushanka"
     },
     ["cap gop"] = {
         model = "models/distac/cap_gop.mdl",
@@ -2087,7 +2088,7 @@ hg.Accessories = {
         norender = true,
         placement = "head",
         vpos = Vector(0,0,69),
-        name = "Cap God"
+        name = "Gopnik Cap"
     },
     ["glasses viktor"] = {
         model = "models/distac/viktor.mdl",
@@ -2195,7 +2196,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         bSetColor = true,
-        name = "Christmas Hat"
+        name = "Colorable Santa Hat"
     },
     ["cap deeper"] = {
         model = "models/grinchfox/head_wear/caphat.mdl",
@@ -2208,7 +2209,7 @@ hg.Accessories = {
         bonemerge = true,
         bSetColor = false,
         vpos = Vector(0,0,5),
-        name = "Deeper Cap"
+        name = "Pine Tree Cap"
     },
 
     ["cap nurse"] = {
@@ -2236,7 +2237,7 @@ hg.Accessories = {
         bonemerge = true,
         bSetColor = false,
         vpos = Vector(0,0,5),
-        name = "Payot Cap"
+        name = "Black Hat with Payot"
     },
 
 	["burger king crown"] = {
@@ -2306,7 +2307,7 @@ hg.Accessories = {
         bonemerge = true,
         bSetColor = false,
         vpos = Vector(0,0,5),
-        name = "White Tophat"
+        name = "White Top Hat"
     },
 
     ["bandana groove"] = {
@@ -2410,7 +2411,7 @@ hg.Accessories = {
         bonemerge = true,
         bSetColor = false,
         vpos = Vector(0,0,5),
-        name = "Baseball Hat"
+        name = "Black and Orange Baseball Cap"
     },
 
     ["leather bag"] = {
@@ -2462,7 +2463,7 @@ hg.Accessories = {
         placement = "head",
         norender = true,
         vpos = Vector(0,0,69),
-        name = "Headphones coolPro"
+        name = "Retro Headphones"
     },
 
     ["medieval hood"] = {
@@ -2477,7 +2478,7 @@ hg.Accessories = {
         bonemerge = true,
         bSetColor = true,
         vpos = Vector(0,0,69),
-        name = "Medieval hood"
+        name = "Medieval Hood"
     },
 
     ["cap cool"] = {
@@ -2491,7 +2492,7 @@ hg.Accessories = {
         bonemerge = true,
         vpos = Vector(0,0,0),
         SubMat = "distac/41/cap_fire",
-        name = "Cool Cap"
+        name = "Flame Cap"
     },
 
     ["panama1"] = {
@@ -2504,7 +2505,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         vpos = Vector(0,0,0),
-        name = "Panama"
+        name = "Black Boonie Hat"
     },
 
     ["backpacksurvivor"] = {
@@ -2530,7 +2531,7 @@ hg.Accessories = {
         norender = true,
         bonemerge = true,
         vpos = Vector(0,0,0),
-        name = "cowboy Hat"
+        name = "Leather Cowboy Hat"
     },
 
     ["slingbag"] = {
@@ -2586,7 +2587,7 @@ hg.Accessories = {
         bonemerge = false,
         bSetColor = false,
         vpos = Vector(0,0,30),
-        name = "Balaclava Hooded Skull"
+        name = "Hooded Skull Balaclava"
     },
 
     ["balaclava2"] = {
@@ -2601,7 +2602,7 @@ hg.Accessories = {
         bonemerge = false,
         bSetColor = false,
         vpos = Vector(0,0,30),
-        name = "Balaclava Hooded"
+        name = "Hooded Balaclava"
     },
 
     ["aviatorssew"] = {
@@ -2748,7 +2749,7 @@ hg.Accessories = {
         placement = "head",
         norender = true,
         bonemerge = true,
-        name = "Carton Vietnam Helmet"
+        name = "Vietnam Helmet"
     },
 
     ["wrench_mask"] = {
@@ -2810,7 +2811,7 @@ hg.Accessories = {
         skin = 0,
         norender = true,
         placement = "head",
-        name = "Gang HeadBand"
+        name = "Black Paisley Headband"
     },
 }
 
@@ -2823,7 +2824,7 @@ if file.Exists("models/panama.001/panama.001.mdl", "GAME") then
         skin = 0,
         norender = true,
         placement = "head",
-        name = "Panama"
+        name = "Panama Hat"
     }
 end
 
