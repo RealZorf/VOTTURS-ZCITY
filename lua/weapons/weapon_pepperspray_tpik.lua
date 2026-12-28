@@ -36,12 +36,10 @@ SWEP.modelscale = 1
 SWEP.modelscale2 = 1
 SWEP.AnimList = {
     ["deploy"] = { "draw", 1, false },
-    ["idle"] = { "idle", 5, true },
     ["start_spray"] = { "startsh", 0.5, false },
-    ["stop_spray"] = { "stopsh", 0.3, false },
-    ["safety_off"] = { "safetyoff", 1, false },
-    ["safety_on"] = { "safetyon", 1, false }
+    ["stop_spray"] = { "stopsh", 0.3, false }
 }
+SWEP.DeploySnd = "PepperSpray.Shake"
 sound.Add({
     name = "PepperSpray.Loop",
     channel = CHAN_WEAPON,
@@ -59,72 +57,31 @@ sound.Add({
     sound = "weapons/pepperspray/shake.wav"
 })
 
-local function StopSpraying(self)
-    if self.IsSpraying then
-        self:PlayAnim("stop_spray")
-    end
-    self:SetNWBool("IsSpraying", false)
-    self.IsSpraying = false
-end
-
 function SWEP:PrimaryAttack()
-    if self:GetNextPrimaryFire() > CurTime() then return end
-    local owner = self:GetOwner()
-    if not IsValid(owner) then return end
-    self.SprayAmount = self.SprayAmount or sprayCapacity:GetFloat()
-    if owner:KeyDown(IN_ATTACK) then
-        if self.SprayAmount <= 0 then
-            StopSpraying(self)
-            return
-        end
-        self:SetNextPrimaryFire(CurTime() + 0.05)
+    if CLIENT or self.SprayAmount <= 0 then return end
+    self:SetNextPrimaryFire(CurTime() + 0.05)
+    self.SprayAmount = self.SprayAmount - sprayDrain:GetFloat()
+    if not self:GetNWBool("IsSpraying") then
         self:SetNWBool("IsSpraying", true)
-        if not self.IsSpraying then
-            self:PlayAnim("start_spray")
-            self.IsSpraying = true
-        end
-        if SERVER then
-            self.SprayAmount = math.max(self.SprayAmount - sprayDrain:GetFloat(), 0)
-            local tr = util.TraceLine({
-                start = owner:GetShootPos(),
-                endpos = owner:GetShootPos() + owner:GetAimVector() * sprayRange:GetFloat(),
-                filter = owner
-            })
-            local dist = tr.StartPos:Distance(tr.HitPos)
-            if tr.Hit then
-                local ent = tr.Entity
-                local org = ent.organism or (ent:IsPlayer() and IsValid(ent.FakeRagdoll) and ent.FakeRagdoll.organism)
-                if org then
-                    local isFace = false
-                    if tr.HitGroup == HITGROUP_HEAD then
-                        isFace = true
-                        local headBone = ent:LookupBone("ValveBiped.Bip01_Head1")
-                        if headBone then
-                            local bonePos, boneAng = ent:GetBonePosition(headBone)
-                            local hitPos = tr.HitPos
-                            local localHitPos = (hitPos - bonePos):GetNormalized()
-                            local dRight = localHitPos:Dot(boneAng:Right())
-                            if dRight < 0.2 then isFace = true end
-                        end
-                    end
-                    if isFace then
-                        org.painadd = (org.painadd or 0) + 1.2
-                        org.disorientation = math.min((org.disorientation or 0) + 2.5, 14)
-                        if ent:IsPlayer() then
-                            local curExposure = ent:GetNWFloat("PS_Exposure", 0)
-                            ent:SetNWFloat("PS_Exposure", curExposure + 0.09)
-                            ent:SetNWFloat("PS_LastHitTime", CurTime())
-                            local curTint = ent:GetNWFloat("PS_LingeringTint", 0)
-                            ent:SetNWFloat("PS_LingeringTint", math.min(curTint + 22, 100))
-                        end
-                    end
-                    hg.send_bareinfo(org)
-                end
-            end
-        end
-    else
-        StopSpraying(self)
+        self:PlayAnim("start_spray")
     end
+    local start, aim, filter = hg.eye(self:GetOwner(), sprayRange:GetFloat())
+    if not start then return end
+    local tr = util.TraceLine({
+        start = start,
+        endpos = start + aim,
+        filter = filter,
+        mask = MASK_SHOT
+    })
+    local ent = tr.Entity
+    local org = IsValid(ent) and ent.organism
+    local eyes = org and ent:GetAttachment(ent:LookupAttachment("eyes"))
+    if not eyes or eyes.Pos:DistToSqr(tr.HitPos) > 100 or eyes.Ang:Forward():Dot(aim) > 0 then return end
+    local armors = (hg.RagdollOwner(ent) or ent).armors or {}
+    local head, face = hg.armor.head[armors.head], hg.armor.face[armors.face]
+    if head and head.coversface or face and face.coversface then return end
+    org.painadd = (org.painadd or 0) + 1.2
+    org.disorientation = math.min((org.disorientation or 0) + 2.5, 14)
 end
 local sprays
 if CLIENT then
@@ -201,26 +158,25 @@ if CLIENT then
     end)
 end
 function SWEP:ThinkAdd()
-    local owner = self:GetOwner()
-    if not IsValid(owner) then return end
-    if self.IsSpraying and not owner:KeyDown(IN_ATTACK) then
-        StopSpraying(self)
-    end
+    if CLIENT or not self:GetNWBool("IsSpraying") then return end
+    if self.SprayAmount > 0 and self:GetOwner():KeyDown(IN_ATTACK) then return end
+    self:SetNWBool("IsSpraying", false)
+    self:PlayAnim("stop_spray")
+end
+function SWEP:OnDrop()
+    self:SetNWBool("IsSpraying", false)
+end
+function SWEP:Holster(wep)
+    if SERVER then self:OnDrop() end
+    return self.BaseClass.Holster(self, wep)
 end
 function SWEP:PreDrawViewModel(vm, wep, ply)
     if IsValid(ply) and (IsValid(ply.FakeRagdoll) or (ply.IsFirstPerson and not ply:IsFirstPerson())) then
         return true
     end
 end
-function SWEP:OnRemove()
-end
-function SWEP:SecondaryAttack()
-end
 function SWEP:Initialize()
     self:SetHold(self.HoldType)
     self.SprayAmount = sprayCapacity:GetFloat()
     if CLIENT and not table.HasValue(sprays, self) then sprays[#sprays + 1] = self end
-    self:InitAdd()
-end
-function SWEP:InitAdd()
 end
