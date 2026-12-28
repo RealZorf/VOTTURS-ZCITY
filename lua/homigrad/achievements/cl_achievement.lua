@@ -341,7 +341,7 @@ function hg.DrawAchievmentsMenu(parent)
 					draw.SimpleText(status, "ZC_MM_Tiny", right, nameY + nameH * 0.5, statusCol, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
 				end
 
-				local desc = (done and ach.unlocked_description or ach.description) .. (ach.reward and " Reward: " .. hg.PointShop.Items[ach.reward].NAME .. "." or "")
+				local desc = done and ach.unlocked_description or ach.description
 				local percent = (ach.percent or 0) .. "% of players"
 				local descY = nameY + nameH + S(3)
 				surface.SetFont("ZC_MM_Tiny")
