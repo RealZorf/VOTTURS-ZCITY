@@ -1,90 +1,67 @@
 hg.achievements = hg.achievements or {}
 hg.achievements.achievements_data = hg.achievements.achievements_data or {}
-hg.achievements.achievements_data.player_achievements = hg.achievements.achievements_data.player_achievements or {}
 hg.achievements.achievements_data.created_achevements = {}
 
-local function updatePlayer(ply)
-    local name = ply:Name()
-	local steamID64 = ply:SteamID64()
+local function loadPlayer(ply)
+    if not hg.achievements.SqlActive or ply:IsBot() then return end
 
-    if not hg.achievements.SqlActive then
-        hg.achievements.achievements_data.player_achievements[steamID64] = {}
-        return
-    end 
+    local steamID64 = ply:SteamID64()
+    local query = mysql:Select("hg_achievement_unlocks")
+        query:Select("achievement")
+        query:Where("steamid", steamID64)
+        query:Callback(function(result)
+            if not IsValid(ply) or ply.hgAchievements then return end
 
-	local query = mysql:Select("hg_achievements")
-		query:Select("achievements")
-		query:Where("steamid", steamID64)
-		query:Callback(function(result)
-            --print(result)
-            --PrintTable(result)
-			if (IsValid(ply) and istable(result) and #result > 0 and result[1].achievements) then
-				local updateQuery = mysql:Update("hg_achievements")
-					updateQuery:Update("steam_name", name)
-					updateQuery:Where("steamid", steamID64)
-				updateQuery:Execute()
+            if istable(result) and #result > 0 then
+                local data = {}
+                for i = 1, #result do
+                    local ach = hg.achievements.GetAchievementInfo(result[i].achievement)
+                    if ach then data[ach.key] = {value = ach.needed_value} end
+                end
+                ply.hgAchievements = data
+                return
+            end
 
-                hg.achievements.achievements_data.player_achievements[steamID64] = util.JSONToTable(result[1].achievements)
+            local legacy = mysql:Select("hg_achievements")
+                legacy:Select("achievements")
+                legacy:Where("steamid", steamID64)
+                legacy:Callback(function(rows)
+                    if not IsValid(ply) or ply.hgAchievements then return end
+                    ply.hgAchievements = {}
 
-                --PrintTable(hg.achievements.achievements_data.player_achievements[steamID64])
-			else
-				local insertQuery = mysql:Insert("hg_achievements")
-					insertQuery:Insert("steamid", steamID64)
-					insertQuery:Insert("steam_name", name)
-					insertQuery:Insert("achievements", util.TableToJSON({}))
-				insertQuery:Execute()
-
-				hg.achievements.achievements_data.player_achievements[steamID64] = {}
-			end
-		end)
-	query:Execute()
+                    for key, saved in pairs(istable(rows) and rows[1] and util.JSONToTable(rows[1].achievements) or {}) do
+                        local ach = hg.achievements.GetAchievementInfo(key)
+                        if ach and istable(saved) and (tonumber(saved.value) or 0) >= ach.needed_value then
+                            hg.achievements.SetPlayerAchievement(ply, key, ach.needed_value, true)
+                        end
+                    end
+                end)
+            legacy:Execute()
+        end)
+    query:Execute()
 end
 
 hook.Add("DatabaseConnected", "AchievementsCreateData", function()
-	local query
+    mysql:RawQuery("CREATE TABLE IF NOT EXISTS `hg_achievement_unlocks` (`steamid` VARCHAR(20) NOT NULL, `achievement` VARCHAR(32) NOT NULL, PRIMARY KEY (`steamid`, `achievement`))")
 
-	query = mysql:Create("hg_achievements")
-		query:Create("steamid", "VARCHAR(20) NOT NULL")
-		query:Create("steam_name", "VARCHAR(32) NOT NULL")
+    -- Old table, only read by the import above.
+    local query = mysql:Create("hg_achievements")
+        query:Create("steamid", "VARCHAR(20) NOT NULL")
+        query:Create("steam_name", "VARCHAR(32) NOT NULL")
         query:Create("achievements", "TEXT NOT NULL")
-		query:PrimaryKey("steamid")
-	query:Execute()
+        query:PrimaryKey("steamid")
+    query:Execute()
 
     hg.achievements.SqlActive = true
 
     print("Achievements SQL database connected.")
 
-    for i, ply in player.Iterator() do
-        updatePlayer(ply)
+    for _, ply in player.Iterator() do
+        loadPlayer(ply)
     end
 end)
 
-hook.Add( "PlayerInitialSpawn","hg_Exp_OnInitSpawn", updatePlayer)
-hook.Add("PlayerDisconnected", "savevalues", function(ply)
-    if !hg.achievements.SqlActive then print("Tried to save achievement data to SQL, but it is not active.") return end
-    
-    hg.achievements.SaveToSQL(ply)
-end)
-
-function hg.achievements.SaveToSQL(ply, data)
-    if not hg.achievements.SqlActive then return end
-
-    local name = ply:Name()
-	local steamID64 = ply:SteamID64()
-    local updateQuery = mysql:Update("hg_achievements")
-        updateQuery:Update("achievements", util.TableToJSON(data or hg.achievements.GetPlayerAchievements(ply) or {}) )
-        updateQuery:Update("steam_name", name)
-        updateQuery:Where("steamid", steamID64)
-    updateQuery:Execute()
-end
-
-function hg.achievements.SavePlayerAchievements()
-    if !hg.achievements.SqlActive then print("Tried to save achievement data to SQL, but it is not active.") return end
-
-    for k, ply in player.Iterator() do
-        hg.achievements.SaveToSQL(ply)
-    end
-end
+hook.Add("PlayerInitialSpawn", "hg_Exp_OnInitSpawn", loadPlayer)
 
 local replacement_img = "homigrad/vgui/models/star.png"
 
@@ -112,43 +89,34 @@ function hg.achievements.GetAchievementInfo(key)
 end
 
 
-function hg.achievements.GetPlayerAchievements(ply)
-    local steamID = ply:SteamID64()
-    hg.achievements.achievements_data.player_achievements[steamID] = hg.achievements.achievements_data.player_achievements[steamID] or {}
-    return hg.achievements.achievements_data.player_achievements[steamID]
-end
-
-
 function hg.achievements.GetPlayerAchievement(ply, key)
-    local steamID = ply:SteamID64()
-    hg.achievements.achievements_data.player_achievements[steamID] = hg.achievements.achievements_data.player_achievements[steamID] or {}
-    return hg.achievements.achievements_data.player_achievements[steamID][key] or {}
+    return ply.hgAchievements and ply.hgAchievements[key] or {}
 end
 
-
-local function isAchievementCompleted(ply, key, val)
-    local ach = hg.achievements.achievements_data.created_achevements[key]
-    return val >= ach.needed_value and (hg.achievements.achievements_data.player_achievements[ply:SteamID64()][key].value or 0) < val
-end
 
 util.AddNetworkString("hg_NewAchievement")
 
-function hg.achievements.SetPlayerAchievement(ply, key, val)
-    --print("Triggered achievement for player " .. ply:Name() .. " ; " .. ply:SteamID() .. ": " .. (key or "none") .. ", value " .. (val or "none"))
-    local steamID = ply:SteamID64()
-    hg.achievements.achievements_data.player_achievements[steamID] = hg.achievements.achievements_data.player_achievements[steamID] or {}
-    local playerAchievements = hg.achievements.achievements_data.player_achievements[steamID]
-    playerAchievements[key] = playerAchievements[key] or {}
+function hg.achievements.SetPlayerAchievement(ply, key, val, silent)
+    local data = ply.hgAchievements
+    if not data then return end
 
-    if isAchievementCompleted(ply, key, val) then
-        local ach = hg.achievements.achievements_data.created_achevements[key]
-        net.Start("hg_NewAchievement")
-            net.WriteString(ach.name)
-            net.WriteString(ach.img)
-        net.Send(ply)
-    end
+    local ach = hg.achievements.GetAchievementInfo(key)
+    if data[key] and data[key].value >= ach.needed_value then return end
 
-    playerAchievements[key].value = val
+    data[key] = {value = val}
+    if val < ach.needed_value then return end
+
+    local query = mysql:InsertIgnore("hg_achievement_unlocks")
+        query:Insert("steamid", ply:SteamID64())
+        query:Insert("achievement", key)
+    query:Execute()
+
+    if silent then return end
+
+    net.Start("hg_NewAchievement")
+        net.WriteString(ach.name)
+        net.WriteString(ach.img)
+    net.Send(ply)
 end
 
 function hg.achievements.AddPlayerAchievement(ply, key, val)
@@ -161,11 +129,11 @@ end
 util.AddNetworkString("req_ach")
 
 net.Receive("req_ach", function(len, ply)
-    if (ply.ach_cooldown or 0) > CurTime() then return end
+    if not ply.hgAchievements or (ply.ach_cooldown or 0) > CurTime() then return end
     ply.ach_cooldown = CurTime() + 2
     net.Start("req_ach")
         net.WriteTable(hg.achievements.GetAchievements())
-        net.WriteTable(hg.achievements.GetPlayerAchievements(ply))
+        net.WriteTable(ply.hgAchievements)
     net.Send(ply)
 end)
 
@@ -196,6 +164,8 @@ hook.Add("ZB_StartRound","hg_killemall_Acchivment",function()
     roundply = 0
     for k,v in player.Iterator() do
         roundply = roundply + 1
+        v.hotpotato = nil
+        if not v.hgAchievements then loadPlayer(v) end -- the query on join failed
     end
 end)
 
@@ -208,40 +178,35 @@ hook.Add("ZB_TraitorWinOrNot","hg_killemall_Acchivment",function(ply,winner)
 end)
 
 hook.Add("PlayerDeath", "hg_killemall_Acchivment", function(ply)
-    local ach = hg.achievements.GetPlayerAchievement(ply,"deadlygambling")
-    if ach["value"] ~= 10 and ach["value"] ~= 0 then
-        hg.achievements.SetPlayerAchievement(ply, "deadlygambling", 0)
+    hg.achievements.SetPlayerAchievement(ply, "deadlygambling", 0)
+
+    if not ply.isTraitor then return end
+
+    local killer, most = nil, 0
+    for attacker, harm in pairs(zb.HarmDone[ply] or {}) do
+        if harm > most then killer, most = attacker, harm end
+    end
+    if not IsValid(killer) or killer == ply then return end
+
+    if killer:Alive() and killer.organism.brain >= 0.1 then
+        hg.achievements.SetPlayerAchievement(killer, "lobotomygaming", 1)
     end
 
-    if ply.isTraitor then
-        if IsValid(ply.ZBestAttacker) and ply != ply.ZBestAttacker then
-            if ply.ZBestAttacker:Alive() and ply.ZBestAttacker.organism.brain >= 0.1 then
-                hg.achievements.SetPlayerAchievement(ply.ZBestAttacker, "lobotomygaming", 1)
-            end
-            
-            if IsValid(ply.ZBestInflictor) and ply.ZBestInflictor.ishggrenade and ply.ZBestInflictor.owner2 == ply and IsValid(ply.ZBestInflictor.owner) then
-                hg.achievements.SetPlayerAchievement(ply.ZBestInflictor.owner, "hotpotato", 1)
-            end
-        end
-
-        ply.TraitorKills = 0
-
-        return
+    if killer == ply.hotpotato then
+        hg.achievements.SetPlayerAchievement(killer, "hotpotato", 1)
     end
-
-    if IsValid(ply.ZBestAttacker) and ply.ZBestAttacker.isTraitor then
-        ply.ZBestAttacker.TraitorKills = (ply.ZBestAttacker.TraitorKills or 0) + 1
-    end
-end)
-
-hook.Add("PlayerSilentDeath","hg_TraitorKills_Reset",function(ply)
-    if ply.isTraitor then ply.TraitorKills = 0 return end
 end)
 
 hook.Add("HomigradDamage","hg_illbeback_Acchivment",function(ply, dmgInfo, hitgroup, ent, harm, hitBoxs)
     --if gmod.GetGamemode() ~= "zcity" then return end
     if not ply:IsPlayer() then return end
-    if (dmgInfo:IsDamageType(128) or dmgInfo:IsDamageType(DMG_BULLET)) and hitgroup == HITGROUP_HEAD and hg.achievements.GetPlayerAchievement(ply,"illbeback")["value"] ~= 3 then
+
+    local inflictor = dmgInfo:GetInflictor()
+    if ply.isTraitor and IsValid(inflictor) and inflictor.ishggrenade and inflictor.owner2 == ply and inflictor.owner ~= ply then
+        ply.hotpotato = inflictor.owner
+    end
+
+    if (dmgInfo:IsDamageType(128) or dmgInfo:IsDamageType(DMG_BULLET)) and hitgroup == HITGROUP_HEAD then
         hg.achievements.SetPlayerAchievement(ply,"illbeback",1)
         ply.illbeback = CurTime() + 10
     end
@@ -257,16 +222,11 @@ hook.Add("HG_OnOtrub","hg_illbeback_Acchivment",function(ply)
 end)
 
 hook.Add("PlayerDeath","hg_illbeback_Acchivment",function(ply)
-    local val = hg.achievements.GetPlayerAchievement(ply,"illbeback")["value"]
-    if val ~= 3 and val ~= 0 then
-        hg.achievements.SetPlayerAchievement(ply,"illbeback", 0)
-    end
+    hg.achievements.SetPlayerAchievement(ply,"illbeback",0)
 end)
 
 hook.Add("PlayerSilentDeath","hg_illbeback_Acchivment",function(ply)
-    if hg.achievements.GetPlayerAchievement(ply,"illbeback")["value"] ~= 3 then
-        hg.achievements.SetPlayerAchievement(ply,"illbeback",0)
-    end
+    hg.achievements.SetPlayerAchievement(ply,"illbeback",0)
 end)
 
 hook.Add("HG_OnWakeOtrub","hg_illbeback_Acchivment",function(ply)
@@ -278,27 +238,9 @@ hook.Add("HG_OnWakeOtrub","hg_illbeback_Acchivment",function(ply)
     end
 end)
 
-local tblToFind_bking = {
-    {"sir","sir"},
-    {"please","please"},
-	{"calm down","calm down"}
-}
 hook.Add("HG_PlayerSay","burgerking",function(ply, txtTbl, txt)
-    local bking = {
-        ["sir"] = false,
-        ["please"] = false,
-        ["calm down"] = false
-    }
-    for _, v in ipairs(tblToFind_bking) do
-        local found = string.find( txt:lower(), v[1] )
-        --print(found)
-        if found then
-            bking[v[2]] = true
-        end
-    end
-
-    if bking["sir"] and bking["please"] and bking["calm down"] then
+    txt = txt:lower()
+    if txt:find("sir", 1, true) and txt:find("please", 1, true) and txt:find("calm down", 1, true) then
         hg.achievements.SetPlayerAchievement(ply,"bking",1)
-		ply:PS_AddItem("burger king crown")
     end
 end)
