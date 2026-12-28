@@ -752,11 +752,7 @@ local IsValid = IsValid
 			DrawConversion(ent, self)
 		end
 		if CLIENT and hg.DrawTorsoSeparationCap then hg.DrawTorsoSeparationCap(ent, self) end
-		if IsValid(self.OldRagdoll) then
-			DrawAppearance(ent, self)
-		else
-			DrawAppearance(ent, self)
-		end
+		DrawAppearance(ent, self)
 
 		hook_Run("PostDrawAppearance", ent, self)
 		if CLIENT and forceLocalDraw then ent.ZC_LastLocalBodyRenderPass = localBodyRenderPass end

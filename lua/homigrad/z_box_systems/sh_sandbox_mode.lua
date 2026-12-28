@@ -1178,10 +1178,7 @@ if CLIENT then
     end)
 
     hook.Add("Think", "HG_SandboxCloseMenuOutsideMode", function()
-        local ply = getLocalPlayer()
-        if not IsValid(ply) or not IsValid(g_SpawnMenu) then return end
-
-        if HG_SANDBOX.ShouldHideSpawnmenu(ply) and g_SpawnMenu:IsVisible() then
+        if IsValid(g_SpawnMenu) and g_SpawnMenu:IsVisible() and HG_SANDBOX.ShouldHideSpawnmenu(LocalPlayer()) then
             g_SpawnMenu:Close()
         end
     end)

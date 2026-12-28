@@ -461,37 +461,27 @@ players : 1 humans, 0 bots (20 max)
 
 	lastcall = SysTime() - 0.01
 
-	hg.ragdolls = hg.ragdolls or {}
-
-	hook.Add("EntityRemoved", "huyasdowo", function(ent)
-		table.RemoveByValue(hg.ragdolls, ent)
-	end)
-
 	hook.Add("Think", "hg-playerthink", function()
 		local time = CurTime()
 		local dtime = SysTime() - lastcall
 		lastcall = SysTime()
 
-		if CLIENT then
-			lply = IsValid(lply) and lply or LocalPlayer()
-			local entities = hg.seenents
-			
-			for i = 1, #entities do
-				ent = entities[i]
-				
-				if not IsValid(ent) or (ent:IsPlayer() and not ent:Alive()) or IsValid(ent.FakeRagdoll) then continue end
-				--print(ent, CurTime())
-				local ply = ent:IsPlayer() and ent or IsValid(ent.ply) and ent.ply
-				-- limiter
-				--if (ent.lasttimethink or 0) > CurTime() then continue end
-				--ent.lasttimethink = CurTime() + (ply and ply == lply and 0 or 0.1)
+		lply = IsValid(lply) and lply or LocalPlayer()
+		local entities = hg.seenents
 
-				if ply and ply:IsPlayer() and ply:Alive() then
-					hook_Run("Player Think", ply, time, dtime)
-				end
+		for i = 1, #entities do
+			ent = entities[i]
+			if not IsValid(ent) or IsValid(ent.FakeRagdoll) then continue end
 
-				hook_Run("Player-Ragdoll think", ply or ent, ent, time, dtime)
+			local isPlayer = ent:IsPlayer()
+			if isPlayer and not ent:Alive() then continue end
+
+			local ply = isPlayer and ent or IsValid(ent.ply) and ent.ply
+			if ply and (isPlayer or ply:IsPlayer() and ply:Alive()) then
+				hook_Run("Player Think", ply, time, dtime)
 			end
+
+			hook_Run("Player-Ragdoll think", ply or ent, ent, time, dtime)
 		end
 	end)
 --

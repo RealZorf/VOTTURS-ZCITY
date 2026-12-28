@@ -36,10 +36,6 @@ local Angle, Vector, AngleRand, VectorRand, math, hook, util, game = Angle, Vect
 			return Vector(math.Approach(vector_from.x, vector_to.x, change), math.Approach(vector_from.y, vector_to.y, change), math.Approach(vector_from.z, vector_to.z, change))
 		end
 
-		local function approach_vector_smooth(vector_from, vector_to, lerp)
-			return Vector(Lerp(lerp, vector_from.x, vector_to.x), Lerp(lerp, vector_from.y, vector_to.y), Lerp(lerp, vector_from.z, vector_to.z))
-		end
-
 		hg.approach_vector = approach_vector
 	--
 
@@ -198,12 +194,6 @@ local Angle, Vector, AngleRand, VectorRand, math, hook, util, game = Angle, Vect
 		ply.InertiaBlend = 2000 * weightmul * (ply.organism.superfighter and 100 or 1)
 		ply.DuckingSlowdown = ply.DuckingSlowdown or 0
 		-- ply.InertiaBlend = 15 * weightmul * ply.CurrentFrictionMul
-		local inertia_blend_mul = 1
-
-		if(velLen <= slow_walk_speed)then
-			inertia_blend_mul = 1
-		end
-
 		--[[
 		if ply.WasDucking and not ply:KeyDown(IN_DUCK) then
 			ply.WasDucking = false
@@ -216,8 +206,6 @@ local Angle, Vector, AngleRand, VectorRand, math, hook, util, game = Angle, Vect
 		ply.WasDucking = ply:KeyDown(IN_DUCK)
 		ply.DuckingSlowdown = math.Approach(ply.DuckingSlowdown,0,-delta_time * 1)
 		--]]
-
-		ply.InertiaBlend = ply.InertiaBlend * inertia_blend_mul
 
 		hook.Run("HG_MovementCalc", vel, velLen, weightmul, ply, cmd, mv)
 
@@ -376,7 +364,7 @@ local Angle, Vector, AngleRand, VectorRand, math, hook, util, game = Angle, Vect
 		--
 
 		local move = ply:GetRunSpeed() * 1.1
-		k = 1 * weightmul
+		local k = weightmul
 		k = k * math.Clamp(consmul, 0.7, 1)
 		k = k * math.Clamp((org.temperature and (1 - (org.temperature - 38) * 0.25) or 1), 0.5, 1)
 		k = k * math.Clamp((org.temperature and ((org.temperature - 35) * 0.25 + 1) or 1), 0.5, 1)
@@ -393,7 +381,10 @@ local Angle, Vector, AngleRand, VectorRand, math, hook, util, game = Angle, Vect
 		k = k * limbMoveMul
 		k = k * (org.spinalMobility or 1)
 		k = k * (org.pelvis == 1 and 0.4 or 1)
-		k = k * ((IsValid(ply:GetNetVar("carryent")) or IsValid(ply:GetNetVar("carryent2"))) and math.Clamp(50 / math.max(ply:GetNetVar("carrymass", 0) + ply:GetNetVar("carrymass2", 0), 1), 0.5, 1) or 1)
+
+		local carryent, carryent2 = ply:GetNetVar("carryent"), ply:GetNetVar("carryent2")
+		local ent = IsValid(carryent) and carryent or IsValid(carryent2) and carryent2
+		k = k * (ent and math.Clamp(50 / math.max(ply:GetNetVar("carrymass", 0) + ply:GetNetVar("carrymass2", 0), 1), 0.5, 1) or 1)
 		k = k * math.Clamp(20 / ((org.pain or 0) + 1), 0.01, 1)
 		--k = k * (ishgweapon(wep) and not wep:IsPistolHoldType() and not wep:ReadyStance() and 0.75 or 1)
 
@@ -411,8 +402,6 @@ local Angle, Vector, AngleRand, VectorRand, math, hook, util, game = Angle, Vect
 			k = k * 0.25
 		end
 
-		local ent = IsValid(ply:GetNetVar("carryent")) and ply:GetNetVar("carryent") or IsValid(ply:GetNetVar("carryent2")) and ply:GetNetVar("carryent2")
-
 		if SERVER and inertia_len > 5 and runnin then
 			local mul = math.Clamp(inertia_len / 200, 0.5, 1) * 5 * (ply:Crouching() and 0.01 or 1)
 			if ply == rag then
@@ -429,12 +418,12 @@ local Angle, Vector, AngleRand, VectorRand, math, hook, util, game = Angle, Vect
 			end
 		end
 
-		if IsValid(ent) then
+		if ent then
 			local bon = ply:GetNetVar("carrybone",0) ~= 0 and ply:GetNetVar("carrybone",0) or ply:GetNetVar("carrybone2",0)
 			local bone = ent:TranslatePhysBoneToBone(bon)
 			local mat = ent:GetBoneMatrix(bone)
 			local pos = mat and mat:GetTranslation() or ent:GetPos()
-			local lpos = IsValid(ent) and ply:GetNetVar("carrypos",nil) or ply:GetNetVar("carrypos2",nil)
+			local lpos = ply:GetNetVar("carrypos") or ply:GetNetVar("carrypos2")
 
 			if lpos then
 				if not ent:IsRagdoll()then
@@ -458,9 +447,9 @@ local Angle, Vector, AngleRand, VectorRand, math, hook, util, game = Angle, Vect
 		ply.move = move
 
 		if SERVER and not IsValid(ply.FakeRagdoll) then
-			ply.eyeAnglesOld = ply.eyeAnglesOld or ply:EyeAngles()
-			local cosine = ply:EyeAngles():Forward():Dot(ply.eyeAnglesOld:Forward())
-			ply.eyeAnglesOld = ply:EyeAngles()
+			local eyeForward = ply:EyeAngles():Forward()
+			local cosine = eyeForward:Dot(ply.eyeForwardOld or eyeForward)
+			ply.eyeForwardOld = eyeForward
 
 			if (velLen > 200 and (math.random(150) == 1 or cosine <= 0.99)) then
 				local tr = {}

@@ -13,19 +13,8 @@ local hide = {
 	["CHudHistoryResource"] = true,
 }
 
-local gordon_hide = {
-	["CHudHealth"] = true,
-	["CHudBattery"] = true,
-	["CHudSecondaryAmmo"] = true,
-	["CHudCrosshair"] = true,
-	["CHudSuitPower"] = true,
-}
-
 hook.Add("HUDShouldDraw", "homigrad", function(name)
-	if not IsValid(lply) then return end
-	if hide[name] or lply.PlayerClassName and lply.PlayerClassName == "Gordon" and gordon_hide[name] then
-		return false
-	end
+	if hide[name] then return false end
 end)
 hook.Add("HUDDrawTargetID", "homigrad", function()
 	return false
@@ -827,36 +816,6 @@ function hg.BasicHudHint(ent, trace)
 		surface.DrawText(str)
 	end
 end
-
-local leg = Material("zbattle/medical/broken_bone.png", "")
-
-local white = Color(255, 255, 255, 255)
-local bkg = Color(43, 30, 30)
-hook.Add("HUDPaint","afflictionlist",function()
-	--[[if lply.organism and lply.organism.otrub then return end
-	if !lply:Alive() then return end
-	
-	local org = lply.organism
-
-	if org.lleg >= 0.99 then
-		local w, h = 200, 200
-
-		local ent = hg.GetCurrentCharacter(lply)
-		local lkp = ent:LookupBone("ValveBiped.Bip01_R_Thigh")
-		local matrix = ent:GetBoneMatrix(lkp)
-
-		if matrix then
-			local pos = matrix:GetTranslation() + matrix:GetForward() * ent:BoneLength(lkp + 1) * 0.5
-			local scrpos = pos:ToScreen()
-
-			surface.SetMaterial(leg)
-			surface.SetDrawColor(white)
-			--surface.DrawRect(sw / 2 - w / 2, sh / 2 - h / 2, w, h)
-			surface.SetDrawColor(white)
-			surface.DrawTexturedRect(scrpos.x - w / 2, scrpos.y - h / 2, w, h)
-		end
-	end--]]
-end)
 
 -- Now playable :steamhappy:
 -- No. fuc kyouy

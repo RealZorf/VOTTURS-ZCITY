@@ -352,6 +352,11 @@ local function DrawWorldModel(self, force)
 		return
 	end
 
+	if IsValid(owner) and not IsValid(owner.FakeRagdoll) and (owner:IsNPC() or owner:IsPlayer() and owner:GetActiveWeapon() == self) and not hg.ShouldTPIK(owner) then
+		if IsValid(self.worldModel) then self.worldModel:Remove() end
+		return
+	end
+
 	if not IsValid(self.worldModel) then
 		self.worldModel = self:CreateWorldModel()
 	end
@@ -623,34 +628,21 @@ end)
 
 function SWEP:WorldModel_Transform(bNoApply, bNoAdditional, model)
 	local model, owner = model or self.worldModel, self:GetOwner()
+	local held = IsValid(owner) and (owner:IsNPC() or owner:IsPlayer())
+
+	if held and not IsValid(owner.FakeRagdoll) and not hg.ShouldTPIK(owner) then
+		if IsValid(model) then model:Remove() end
+		return
+	end
+
 	if not IsValid(model) then self.worldModel = self:CreateWorldModel() model = self.worldModel end
 	
-	if IsValid(owner) and (owner:IsNPC() or owner:IsPlayer()) then
+	if held then
 		local ent = IsValid(owner.FakeRagdoll) and owner.FakeRagdoll or owner
-		local inuse = self:InUse()
 		
 		local dtime = SysTime() - (self.last_transform or SysTime())
 		self.last_transform = SysTime()
 
-		local should = hg.ShouldTPIK(owner) and not (ent ~= owner and not (inuse))
-		if not should and not IsValid(owner.FakeRagdoll) then
-			if IsValid(model) then
-				-- local ownAngs = owner:EyeAngles()
-				-- model:SetRenderAngles(ownAngs)
-				-- model:SetRenderOrigin(owner:EyePos() + ownAngs:Forward() * 15 + owner:GetUp() * -10)
-
-				model:SetModel(self.WorldModel)
-				model:AddEffects(EF_BONEMERGE)
-				model:SetParent(owner)
-				model:Remove()
-				model = nil
-			end
-
-			return
-		end
-		
-		-- if not should then ent:SetupBones() end
-		
 		local RHand = ent:LookupBone("ValveBiped.Bip01_R_Hand")
 		
 		if not RHand then return end
@@ -947,20 +939,24 @@ local table_IsEmpty = table.IsEmpty
 local string_find = string.find
 local LASER_RENDER_DIST_SQR = 1800 * 1800
 
-hook.Add("PostDrawTranslucentRenderables", "huyCock333", function()
-	hg.weapons = hg.weapons or {}
+hook.Add("PostDrawTranslucentRenderables", "huyCock333", function(depth, _, sky3d)
+	if depth or sky3d then return end
+
 	local eyePos = EyePos()
-	for i=1, #hg.weapons do
+	for i = #hg.weapons, 1, -1 do
 		local self = hg.weapons[i]
-		if not IsValid(self) then table.remove(hg.weapons,i) continue end
-		if IsValid(self:GetOwner()) and self:GetOwner().GetActiveWeapon and self:GetOwner():GetActiveWeapon() ~= self and shouldHideHolstered(self) then removeFlashlights(self) continue end
+		if not IsValid(self) then table.remove(hg.weapons, i) continue end
 		if not self.attachments then continue end
-		if not self.lasertoggle then removeFlashlights(self) end
-		if self:GetPos():DistToSqr(eyePos) > LASER_RENDER_DIST_SQR then
+
+		local owner = self:GetOwner()
+		if not self.lasertoggle or self:GetPos():DistToSqr(eyePos) > LASER_RENDER_DIST_SQR
+			or IsValid(owner) and owner.GetActiveWeapon and owner:GetActiveWeapon() ~= self and shouldHideHolstered(self) then
 			removeFlashlights(self)
 			continue
 		end
-		if self.attachments.underbarrel and not table_IsEmpty(self.attachments.underbarrel) and string_find(self.attachments.underbarrel[1], "laser") or self.laser then self:DrawLaser() end
+
+		local underbarrel = self.attachments.underbarrel
+		if underbarrel and not table_IsEmpty(underbarrel) and string_find(underbarrel[1], "laser") or self.laser then self:DrawLaser() end
 	end
 end)
 

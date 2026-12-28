@@ -51,22 +51,18 @@ end
 
 hook.Add("CalcMainActivity", "SLCAnim_Activity", function(ply, vel)
 	local str = ply:GetNWString("hg_CustomAnim", "")
+	if str == "" then return end
+
 	local num = ply:GetNWFloat("hg_CustomAnimDelay")
-	local st = ply:GetNWFloat("hg_CustomAnimStartTime")
-	local needAutoStop = ply:GetNWBool("hg_NeedAutoStop", false)
-	local autostopAdjust = ply:GetNWFloat("hg_AutoStopAdjust", 0)
-
-	if str ~= nil and str ~= "" then
-		local seqID = resolveSequenceSafe(ply, str)
-		if seqID < 0 or num <= 0 then
-			ply:PlayCustomAnims("")
-			return
-		end
-
-		ply:SetCycle((CurTime() - st) / num)
-
-		return -1, seqID
+	local seqID = resolveSequenceSafe(ply, str)
+	if seqID < 0 or num <= 0 then
+		ply:PlayCustomAnims("")
+		return
 	end
+
+	ply:SetCycle((CurTime() - ply:GetNWFloat("hg_CustomAnimStartTime")) / num)
+
+	return -1, seqID
 end)
 
 net.Receive("DynamicAnims_SendGesture", function()

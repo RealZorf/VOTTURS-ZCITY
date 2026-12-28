@@ -1062,15 +1062,6 @@ hook.Add("Org Think", "Main", function(owner, org, timeValue)
 		if org.lungsL[1] < 1 then org.lungsL[1] = math.Approach(org.lungsL[1], 0, naturalHeal) end
 	end
 
-	if org.otrub and isPly and org.owner:Alive() then
-		--org.owner:ScreenFade(SCREENFADE.PURGE, color_black, 0.5, 0)
-		--org.owner:ConCommand("soundfade 100 99999")
-	end
-
-	if not org.otrub and isPly and org.owner:Alive() then
-		--org.owner:ConCommand("soundfade 0 1")
-	end
-
 	if just_went_uncon then
 		org.owner.fullsend = true
 	end
@@ -1274,8 +1265,6 @@ concommand.Add("hg_organism_clear", function(ply, cmd, args)
 		end
 	end
 end)
-
-hook.Add("SetupMove", "hg-speed", function(ply, mv) end) --mv:SetMaxClientSpeed(100) --mv:SetMaxSpeed(100)
 
 hook.Add("StartCommand","hg_lol",function(ply,cmd)
 	if not ply.organism or not ply:Alive() then return end

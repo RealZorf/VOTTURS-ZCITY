@@ -126,15 +126,20 @@ function SWEP:PrimaryAttack()
         StopSpraying(self)
     end
 end
+local sprays
 if CLIENT then
     local emitter = nil
     local offX = CreateClientConVar("pepperspray_offset_x", "17", true, false, "Spray offset Forward")
     local offY = CreateClientConVar("pepperspray_offset_y", "3", true, false, "Spray offset Right")
     local offZ = CreateClientConVar("pepperspray_offset_z", "-6", true, false, "Spray offset Up")
     local sndDelay = CreateClientConVar("pepperspray_sound_delay", "0.04", true, false, "Delay between spray sound loops")
+    sprays = ents.FindByClass("weapon_pepperspray_tpik")
     hook.Add("Think", "PepperSprayParticles", function()
-        for _, swep in ipairs(ents.FindByClass("weapon_pepperspray_tpik")) do
-            if swep:GetNWBool("IsSpraying", false) then
+        for i = #sprays, 1, -1 do
+            local swep = sprays[i]
+            if not IsValid(swep) then
+                table.remove(sprays, i)
+            elseif swep:GetNWBool("IsSpraying", false) then
                 local owner = swep:GetOwner()
                 if not IsValid(owner) then continue end
                 if not emitter then 
@@ -214,6 +219,7 @@ end
 function SWEP:Initialize()
     self:SetHold(self.HoldType)
     self.SprayAmount = sprayCapacity:GetFloat()
+    if CLIENT and not table.HasValue(sprays, self) then sprays[#sprays + 1] = self end
     self:InitAdd()
 end
 function SWEP:InitAdd()

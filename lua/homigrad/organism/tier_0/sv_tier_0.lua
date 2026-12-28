@@ -54,28 +54,23 @@ hook.Add("PostPlayerDeath", "homigrad-organism", function(ply)
 end)
 
 local tickrate = 1 / 10
-local delay = 0
-local time, mulTime, start
-local CurTime = CurTime
+local slots = math.max(math.ceil(tickrate / engine.TickInterval()), 1)
+local lastRun = {}
 local SysTime = SysTime
-hook.Add("Think", "homigrad-organism", function()
-	time = CurTime()
-	local tickrate2 = tickrate-- / math.max(game.GetTimeScale(), 0.01)
-	--print(delay ,time + tickrate)
-	if delay + tickrate2 > time then return end
+hook.Add("Tick", "homigrad-organism", function()
+	local slot = engine.TickCount() % slots
+	local now = SysTime()
+	local mulTime = (now - (lastRun[slot] or now)) * game.GetTimeScale()
+	lastRun[slot] = now
+	if mulTime == 0 then return end
 
-	delay = time
+	for owner, org in pairs(hg.organism.list) do
+		if not IsValid(owner) then
+			hg.organism.list[owner] = nil
+			continue
+		end
 
-	if not start then
-		start = SysTime()
-		return
-	end
-	
-	mulTime = (SysTime() - start) * game.GetTimeScale()
-
-	start = SysTime()
-	for owner, org in pairs(hg.organism.list) do --Now it’s clear why corpses cause lag...
-		if org.godmode then continue end
+		if org.godmode or owner:EntIndex() % slots ~= slot then continue end
 		hook_Run("Org Think", owner, org, mulTime)
 	end
 end)

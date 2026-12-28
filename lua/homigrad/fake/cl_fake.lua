@@ -759,7 +759,6 @@ hook.Add("RagdollEntityCreated", "RagdollFinder", function(ply, ent, key)
 		ragdoll.ply = ply
 		ragdoll.organism = ply.organism
 
-		hg.ragdolls[#hg.ragdolls + 1] = ragdoll
 		
 		ragdoll:CallOnRemove("RagdollRemove",function()
 			hook.Run("RagdollRemove",ply,ragdoll)

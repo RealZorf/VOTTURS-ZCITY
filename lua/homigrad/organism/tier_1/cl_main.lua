@@ -758,6 +758,7 @@ hook.Add("radialOptions", "DislocatedJaw", function()
     end
 end)
 
+local dreamRT = GetRenderTarget("hg_dream_capture", 512, 256)
 hook.Add("PostRender", "screenshot_think", function()
 	local org = lply.organism
 	
@@ -771,15 +772,14 @@ hook.Add("PostRender", "screenshot_think", function()
 
 		if gui.IsGameUIVisible() or gui.IsConsoleVisible() or IsValid(vgui.GetHoveredPanel()) then return end
 
-		local data = render.Capture( {
-			format = "jpeg",
-			x = 0,
-			y = 0,
-			w = ScrW(),
-			h = ScrH(),
-			quality = 1,
-			--alpha = false
-		} )
+		render.UpdateScreenEffectTexture()
+		render.PushRenderTarget(dreamRT)
+			cam.Start2D()
+				render.DrawTextureToScreen(render.GetScreenEffectTexture())
+			cam.End2D()
+
+			local data = render.Capture({format = "jpeg", x = 0, y = 0, w = 512, h = 256, quality = 40})
+		render.PopRenderTarget()
 
 		if not data then return end
 
@@ -1013,13 +1013,8 @@ hook.Add("Post Post Pre Post Processing", "organism-effects", function()
 	end
 	hg_potatopc = hg_potatopc or hg.ConVars.potatopc
 	local potato = hg_potatopc:GetBool()
-	if (k1 > 0) or (k2 > 0) or (k3 > 0) or brain > 0 then
-		if !potato then
-			DrawToyTown(2, (k3 * 3 + k2 * 1 + brain * 10) * ScrH() / 2)
-		else
-
-		end
-	end
+	local blurHeight = (k3 * 3 + k2 + brain * 10) * ScrH() / 2
+	if !potato and blurHeight >= 1 then DrawToyTown(2, blurHeight) end
 
 	--DrawMaterialOverlay( "homigrad/vgui/bloodblur.png", 0)
 	local view = render.GetViewSetup()

@@ -336,308 +336,7 @@ local function cachedLookupBone(ent, boneName, cache)
     return bone == false and nil or bone
 end
 
-local developer = GetConVar("developer")
-
-local PrikolModel = {
-    ["models/male_09.mdl"] = true,
-    ["models/player/zcity/male_04.mdl"] = true
-}
-
 local vecUpX, vecUpZ, vecUpY, vecZero, angZero = Vector(1, 0, 0), Vector(0, 0, 1), Vector(0, 1, 0), Vector(0, 0, 0), Angle(0, 0, 0)
-function hg._DeprecatedDoTPIK(ply, ent, rhmat, lhmat)
-    local ent = IsValid(ent) and ent or ply
-    ply.lastTPIK = ply.lastTPIK or SysTime()
-    local dt = SysTime() - ply.lastTPIK
-    
-    local shouldfullupdate = true
-    if dt > 0.01 then
-        ply.lastTPIK = SysTime()
-
-        shouldfullupdate = true
-    end
-
-    local ply_spine_index = ply:LookupBone("ValveBiped.Bip01_Spine4")
-    if !ply_spine_index then return end
-    local ply_spine_matrix = ent:GetBoneMatrix(ply_spine_index)
-
-    local ply_head_index = ply:LookupBone("ValveBiped.Bip01_Head1")
-    if !ply_head_index then return end
-    local ply_head_matrix = ent:GetBoneMatrix(ply_head_index)
-
-	local self = ply:GetActiveWeapon()
-    local lhik2 = ((IsValid(self) and self.lhandik) or ply:InVehicle()) and hg.CanUseLeftHand(ply)
-    local rhik2 = ((IsValid(self) and self.rhandik) or ply:InVehicle()) and hg.CanUseRightHand(ply)
-    
-    ply.lerp_lh = LerpFT(0.1, ply.lerp_lh or 1, lhik2 and 1 or 0.001)
-    ply.lerp_rh = LerpFT(0.1, ply.lerp_rh or 1, rhik2 and 1 or 0.001)
-    
-    local rhik = ply.lerp_rh > 0.01
-    local lhik = ply.lerp_lh > 0.01
-    
-    if not rhik and not lhik then return end
-
-    local ply_l_upperarm_index = ply:LookupBone("ValveBiped.Bip01_L_UpperArm")
-    local ply_r_upperarm_index = ply:LookupBone("ValveBiped.Bip01_R_UpperArm")
-    local ply_l_forearm_index = ply:LookupBone("ValveBiped.Bip01_L_Forearm")
-    local ply_r_forearm_index = ply:LookupBone("ValveBiped.Bip01_R_Forearm")
-    local ply_l_hand_index = ply:LookupBone("ValveBiped.Bip01_L_Hand")
-    local ply_r_hand_index = ply:LookupBone("ValveBiped.Bip01_R_Hand")
-
-    if !ply_l_upperarm_index then return end
-    if !ply_r_upperarm_index then return end
-    if !ply_l_forearm_index then return end
-    if !ply_r_forearm_index then return end
-    if !ply_l_hand_index then return end
-    if !ply_r_hand_index then return end
-
-    local eyepos, eyeang = ply:EyePos(), ply:GetAimVector():Angle()
-    local headpos = ply_head_matrix:GetTranslation()
-
-    local ply_r_upperarm_matrix = ent:GetBoneMatrix(ply_r_upperarm_index)
-    local ply_r_forearm_matrix = ent:GetBoneMatrix(ply_r_forearm_index)
-    local ply_r_hand_matrix = ent:GetBoneMatrix(ply_r_hand_index)
-    
-    local ply_l_upperarm_matrix = ent:GetBoneMatrix(ply_l_upperarm_index)
-    local ply_l_forearm_matrix = ent:GetBoneMatrix(ply_l_forearm_index)
-    local ply_l_hand_matrix = ent:GetBoneMatrix(ply_l_hand_index)
-
-    if not ply_r_hand_matrix or not ply_l_hand_matrix then return end
-
-    local limblength = ply:BoneLength(ply_l_forearm_index)
-    local limblength2 = ply:BoneLength(ply_l_upperarm_index)
-    if !limblength or limblength == 0 then limblength = 12 end
-
-    local r_upperarm_length = limblength
-    local r_forearm_length = limblength
-    local l_upperarm_length = limblength
-    local l_forearm_length = limblength
-
-    local ply_r_upperarm_pos, ply_r_forearm_pos, ply_r_upperarm_angle, ply_r_forearm_angle
-
-    if not rhik2 then
-        local lpos, _ = WorldToLocal(ply_r_hand_matrix:GetTranslation(), angle_zero, eyepos, eyeang)
-        ply.last_rh_pos = lpos
-
-        if ply.last_rh_pos2 then
-            local pos, _ = LocalToWorld(ply.last_rh_pos2, angle_zero, eyepos, eyeang)
-            ply_r_hand_matrix:SetTranslation(Lerp(ply.lerp_rh, ply_r_hand_matrix:GetTranslation(), pos))
-        end
-    else
-        local lpos, _ = WorldToLocal(ply_r_hand_matrix:GetTranslation(), angle_zero, eyepos, eyeang)
-        ply.last_rh_pos2 = lpos
-        
-        if ply.last_rh_pos then
-            local pos, _ = LocalToWorld(ply.last_rh_pos, angle_zero, eyepos, eyeang)
-            ply_r_hand_matrix:SetTranslation(Lerp(ply.lerp_rh, pos, ply_r_hand_matrix:GetTranslation()))
-        end
-    end
-
-    local r_arm_startingpos = ply_r_upperarm_matrix:GetTranslation()
-    local offset = vector_origin
-    local r_arm_endpos = ply_r_hand_matrix:GetTranslation() + offset
-    
-    local angasd = ent:GetBoneMatrix(ent:LookupBone("ValveBiped.Bip01_Head1")):GetAngles()
-    angasd:RotateAroundAxis(angasd:Up(), -90)
-    angasd:RotateAroundAxis(angasd:Forward(), -90)
-    --debugoverlay.Line(r_arm_startingpos + vector_up * 10, r_arm_startingpos + vector_up * 10 + angasd:Right() * 10, 1, color_white)
-    --local _, angasd = LocalToWorld(vector_origin, Angle(180, 90, 90), vector_origin, angasd)
-    if shouldfullupdate or !ply.ply_r_upperarm_pos then
-        ply_r_upperarm_pos, ply_r_forearm_pos, ply_r_upperarm_angle, ply_r_forearm_angle = hg.Solve2PartIK(r_arm_startingpos, r_arm_endpos, r_upperarm_length, r_forearm_length, ply_r_upperarm_matrix, ply_r_hand_matrix, -1, ply_spine_matrix, angasd, ply_r_hand_matrix:GetAngles())
-
-        ply.ply_r_upperarm_pos, ply.ply_r_upperarm_angle = WorldToLocal(ply_r_upperarm_pos, ply_r_upperarm_angle, headpos, eyeang)
-        ply.ply_r_forearm_pos, ply.ply_r_forearm_angle = WorldToLocal(ply_r_forearm_pos, ply_r_forearm_angle, headpos, eyeang)
-    else
-        ply_r_upperarm_pos, ply_r_upperarm_angle = LocalToWorld(ply.ply_r_upperarm_pos, ply.ply_r_upperarm_angle, headpos, eyeang)
-        ply_r_forearm_pos, ply_r_forearm_angle = LocalToWorld(ply.ply_r_forearm_pos, ply.ply_r_forearm_angle, headpos, eyeang)
-    end
-    ply_r_forearm_angle:RotateAroundAxis(ply_r_forearm_angle:Forward(), -45)
-
-    ply_r_upperarm_matrix:SetAngles(LerpAngle(ply.lerp_rh, ply_r_upperarm_matrix:GetAngles(), ply_r_upperarm_angle))
-    ply_r_forearm_matrix:SetAngles(LerpAngle(ply.lerp_rh, ply_r_forearm_matrix:GetAngles(), ply_r_forearm_angle))
-    ply_r_forearm_matrix:SetTranslation(LerpVector(ply.lerp_rh, ply_r_forearm_matrix:GetTranslation(), ply_r_upperarm_pos))
-
-    if rhik then
-        hg.bone_apply_matrix(ent, ply_r_upperarm_index, ply_r_upperarm_matrix, ply_r_forearm_index)
-        hg.bone_apply_matrix(ent, ply_r_forearm_index, ply_r_forearm_matrix, ply_r_hand_index)
-        ply_r_hand_matrix:SetTranslation(ply_r_forearm_pos - offset)
-        hg.bone_apply_matrix(ent, ply_r_hand_index, ply_r_hand_matrix)
-
-        if IsValid(ply.OldRagdoll) then
-            hg.bone_apply_matrix(ply, ply_r_upperarm_index, ply_r_upperarm_matrix, ply_r_forearm_index)
-            hg.bone_apply_matrix(ply, ply_r_forearm_index, ply_r_forearm_matrix, ply_r_hand_index)
-            hg.bone_apply_matrix(ply, ply_r_hand_index, ply_r_hand_matrix)
-        end
-
-        local wrst = ent:LookupBone("ValveBiped.Bip01_R_Wrist")
-        local wmat = wrst and ent:GetBoneMatrix(wrst)
-        if wrst and wmat then
-            wmat:SetAngles(ply_r_forearm_angle)
-            ent:SetBoneMatrix(wrst, wmat)
-        end
- 
-        local wrst = ent:LookupBone("ValveBiped.Bip01_R_Ulna")
-        local wmat = wrst and ent:GetBoneMatrix(wrst)
-        if wrst and wmat then
-            wmat:SetAngles(ply_r_forearm_angle)
-            ent:SetBoneMatrix(wrst, wmat)
-        end
-    end
-
-    local ply_l_upperarm_pos, ply_l_forearm_pos, ply_l_upperarm_angle, ply_l_forearm_angle
-
-    if not lhik2 or ply.pullingTowards then
-        local lpos, _ = WorldToLocal(ply_l_hand_matrix:GetTranslation(), angle_zero, eyepos, eyeang)
-        ply.last_lh_pos = lpos
-        
-        if ply.last_lh_pos2 then
-            local pos, _ = LocalToWorld(ply.last_lh_pos2, angle_zero, eyepos, eyeang)
-            
-            local lerp = ply.lerp_lh
-            
-            if ply.pullingTowards then
-                if not IsValid(self) or not self.GetWM or not IsValid(self:GetWM()) || self != ply.pullingTowardsWeapon || (ply.pullingTowardsStart and ((ply.pullingTowardsStart + ply.pullingTowardsTime) < CurTime())) then
-                    if ply.pullingTowardsCallback and IsValid(self) and self.GetWM and IsValid(self:GetWM()) and self == ply.pullingTowardsWeapon then
-                        ply.pullingTowardsCallback(self)
-                        ply.pullingTowardsCallback = nil
-                    end
-
-                    ply.pullingTowards = nil
-                    ply.pullingTowardsStart = nil
-                    ply.pullingTowardsTime = nil
-                    ply.pullingTowardsWeapon = nil
-
-                    if IsValid(ply.pullingTowardsModel) then
-                        ply.pullingTowardsModel:Remove()
-                    end
-
-                    ply.pullingTowardsModel = nil
-                    ply.pullingTowardsOffsets = nil
-                else
-                    lerp = math.ease.InOutSine(1 - math.abs(((ply.pullingTowardsStart + ply.pullingTowardsTime - CurTime()) / ply.pullingTowardsTime) * 2 - 1))
-                    
-                    local spine2Bone = cachedLookupBone(ent, "ValveBiped.Bip01_Spine2")
-                    local spine2Matrix = spine2Bone and ent:GetBoneMatrix(spine2Bone)
-                    local pullBone = ply.pullingTowards and cachedLookupBone(ent, ply.pullingTowards)
-                    local pullMatrix = pullBone and ent:GetBoneMatrix(pullBone)
-                    if not spine2Matrix or not pullMatrix then return end
-
-                    local ang = spine2Matrix:GetAngles()
-                    ang:RotateAroundAxis(ang:Right(), -90)
-                    ang:RotateAroundAxis(ang:Up(), 90)
-                    ang:RotateAroundAxis(ang:Right(), -30)
-
-                    local pullAng = pullMatrix:GetAngles()
-                    local pullTarget = pullMatrix:GetTranslation() + pullAng:Right() * -4 + pullAng:Up() * 5
-                    ply_l_hand_matrix:SetTranslation(LerpVector(lerp, ply_l_hand_matrix:GetTranslation(), pullTarget or pos))
-                    ply_l_hand_matrix:SetAngles(LerpAngle(math.min(lerp * 2,1), ply_l_hand_matrix:GetAngles(), ang))
-
-                    if ((((ply.pullingTowardsStart + ply.pullingTowardsTime - CurTime()) / ply.pullingTowardsTime) * 2 - 1) < 0) then-- || ply.pullingMagNow then
-                        if IsValid(ply.pullingTowardsModel) and ply.pullingTowardsOffsets then
-                            local pos2, ang2 = LocalToWorld(ply.pullingTowardsOffsets[1], ply.pullingTowardsOffsets[2], ply_l_hand_matrix:GetTranslation(), ply_l_hand_matrix:GetAngles())
-                            local lerp = math.max(((((1 - (ply.pullingTowardsStart + ply.pullingTowardsTime - CurTime()) / ply.pullingTowardsTime)) - 0.5) * 2 - 0.6) / 0.4,0)
-                            
-                            local wm = self:GetWM()
-                            local pullOffsetMatrix = IsValid(wm) and wm:GetBoneMatrix(ply.pullingTowardsOffsets[3]) or nil
-                            if pullOffsetMatrix then
-                                local pos1, ang1 = LocalToWorld(ply.pullingTowardsOffsets[4], ply.pullingTowardsOffsets[5], pullOffsetMatrix:GetTranslation(), pullOffsetMatrix:GetAngles())
-                                ang1:RotateAroundAxis(ang1:Up(),-90)
-                                
-                                local pos = LerpVector(lerp, pos2, pos1)
-                                local ang = LerpAngle(lerp, ang2, ang1)
-                                
-                                ply.pullingTowardsModel:SetPos(pos)
-                                ply.pullingTowardsModel:SetAngles(ang)
-                                ply.pullingTowardsModel:DrawModel()
-                            end
-                        end
-                    end
-                end
-            else
-                local pos, _ = LocalToWorld(ply.last_lh_pos2, angle_zero, eyepos, eyeang)
-                ply_l_hand_matrix:SetTranslation(Lerp(ply.lerp_lh, ply_l_hand_matrix:GetTranslation(), pos))
-            end
-        end
-    else
-        local lpos, _ = WorldToLocal(ply_l_hand_matrix:GetTranslation(), angle_zero, eyepos, eyeang)
-        ply.last_lh_pos2 = lpos
-        
-        if ply.last_lh_pos then
-            local pos, _ = LocalToWorld(ply.last_lh_pos, angle_zero, eyepos, eyeang)
-            ply_l_hand_matrix:SetTranslation(LerpVector(ply.lerp_lh, pos, ply_l_hand_matrix:GetTranslation()))
-        end
-    end
-
-    if IsValid(self.OwOmodel) and developer:GetBool() and lply:IsSuperAdmin() and self.lmagpos3 then
-        local hand = ply_l_hand_matrix
-        local pos, ang = LocalToWorld(self.lmagpos3, self.lmagang3, hand:GetTranslation(), hand:GetAngles())
-        self.OwOmodel:SetPos(pos)
-        self.OwOmodel:SetAngles(ang)
-        self.OwOmodel:SetupBones()
-        self.OwOmodel:DrawModel()
-    end
-
-    local l_arm_startingpos = ply_l_upperarm_matrix:GetTranslation()
-    
-    local offset = vector_origin
-    local l_arm_endpos = ply_l_hand_matrix:GetTranslation() + offset
-    
-    if shouldfullupdate or !ply.ply_l_upperarm_pos then
-        ply_l_upperarm_pos, ply_l_forearm_pos, ply_l_upperarm_angle, ply_l_forearm_angle = hg.Solve2PartIK(l_arm_startingpos, l_arm_endpos, l_upperarm_length, l_forearm_length, ply_l_upperarm_matrix, ply_l_hand_matrix, 1, ply_spine_matrix, angasd, ply_l_hand_matrix:GetAngles())
-
-        ply.ply_l_upperarm_pos, ply.ply_l_upperarm_angle = WorldToLocal(ply_l_upperarm_pos, ply_l_upperarm_angle, headpos, eyeang)
-        ply.ply_l_forearm_pos, ply.ply_l_forearm_angle = WorldToLocal(ply_l_forearm_pos, ply_l_forearm_angle, headpos, eyeang)
-    else
-        ply_l_upperarm_pos, ply_l_upperarm_angle = LocalToWorld(ply.ply_l_upperarm_pos, ply.ply_l_upperarm_angle, headpos, eyeang)
-        ply_l_forearm_pos, ply_l_forearm_angle = LocalToWorld(ply.ply_l_forearm_pos, ply.ply_l_forearm_angle, headpos, eyeang)
-    end
-    ply_l_forearm_angle:RotateAroundAxis(ply_l_forearm_angle:Forward(), -45)
-    if PrikolModel[ply:GetModel()] and ply:GetBodygroup(4) == 1 then
-        local prikolAng = ply_l_hand_matrix:GetAngles()
-        prikolAng[1] = 0
-        prikolAng[2] = 0
-        prikolAng[3] =  math.max(prikolAng[3],0)  
-        ply_l_forearm_angle = ply_l_forearm_angle + prikolAng * 1.5
-        ply_l_upperarm_angle = ply_l_upperarm_angle + prikolAng * 1
-    end
-    
-    ply_l_upperarm_matrix:SetAngles(LerpAngle(ply.lerp_lh, ply_l_upperarm_matrix:GetAngles(), ply_l_upperarm_angle))
-    ply_l_forearm_matrix:SetAngles(LerpAngle(ply.lerp_lh, ply_l_forearm_matrix:GetAngles(), ply_l_forearm_angle))
-    ply_l_forearm_matrix:SetTranslation(LerpVector(ply.lerp_lh, ply_l_forearm_matrix:GetTranslation(), ply_l_upperarm_pos))
-
-    --debugoverlay.Line(l_arm_startingpos, ply_l_upperarm_pos, 1, color_white)
-    --debugoverlay.Line(ply_l_upperarm_pos, ply_l_forearm_pos, 1, color_white)
-
-    if lhik then
-        hg.bone_apply_matrix(ent, ply_l_upperarm_index, ply_l_upperarm_matrix, ply_l_forearm_index)
-        hg.bone_apply_matrix(ent, ply_l_forearm_index, ply_l_forearm_matrix, ply_l_hand_index)
-        ply_l_hand_matrix:SetTranslation(ply_l_forearm_pos - offset)
-        hg.bone_apply_matrix(ent, ply_l_hand_index, ply_l_hand_matrix)
-        
-        if IsValid(ply.OldRagdoll) then
-            hg.bone_apply_matrix(ply, ply_l_upperarm_index, ply_l_upperarm_matrix, ply_l_forearm_index)
-            hg.bone_apply_matrix(ply, ply_l_forearm_index, ply_l_forearm_matrix, ply_l_hand_index)
-            hg.bone_apply_matrix(ply, ply_l_hand_index, ply_l_hand_matrix)
-        end
-
-        local wrst = ent:LookupBone("ValveBiped.Bip01_L_Wrist")
-        local wmat = wrst and ent:GetBoneMatrix(wrst)
-        if wrst and wmat then
-            wmat:SetAngles(ply_l_forearm_angle)
-            ent:SetBoneMatrix(wrst, wmat)
-        end
-
-        local wrst = ent:LookupBone("ValveBiped.Bip01_L_Ulna")
-        local wmat = wrst and ent:GetBoneMatrix(wrst)
-        if wrst and wmat then
-           wmat:SetAngles(ply_l_forearm_angle)
-           ent:SetBoneMatrix(wrst, wmat)
-        end
-    end
-
-    self.lhandik = false
-    self.rhandik = false
-end
-
 local cached_huy = {}
 
 --local hg_coolgloves = ConVarExists("hg_coolgloves") and GetConVar("hg_coolgloves") or CreateClientConVar("hg_coolgloves", 0, true, false, "Enable cool gloves (only firstperson) (laggy)", 0, 1)
@@ -1059,7 +758,6 @@ function hg.MainTPIKFunction(ent, ply, wpn)
         hg.DoZManip(ent, ply)
         --local systime = SysTime()
         hg.DoTPIK(ply, ent)
-        --hg._DeprecatedDoTPIK(ply, ent)
         --print("DoTPIK: ", SysTime() - systime)
     end
 
@@ -1157,6 +855,7 @@ function hg.CoolGloves(ent, ply)
     --mdl:RemoveEffects(EF_BONEMERGE)
     --mdl:AddEffects(EF_BONEMERGE)
     
+    local boneCache = getTPIKBoneCache(ent)
     for bone1 = 0, mdl:GetBoneCount() - 1 do
         if not modelCache.names[bone1] then modelCache.names[bone1] = mdl:GetBoneName(bone1) end
         local bone = modelCache.names[bone1]
@@ -1172,9 +871,9 @@ function hg.CoolGloves(ent, ply)
         if !wm_bonematrix then continue end
         
         local translatedBone = TPIKBonesTranslate[bone]
-        local ply_boneindex = cachedLookupBone(ent, bone) or translatedBone and cachedLookupBone(ent, translatedBone)
+        local ply_boneindex = cachedLookupBone(ent, bone, boneCache) or translatedBone and cachedLookupBone(ent, translatedBone, boneCache)
         if !ply_boneindex then continue end
-        local ply_bonematrix = ent:GetBoneMatrix(ply_boneindex) or translatedBone and ent:GetBoneMatrix(cachedLookupBone(ent, translatedBone))
+        local ply_bonematrix = ent:GetBoneMatrix(ply_boneindex) or translatedBone and ent:GetBoneMatrix(cachedLookupBone(ent, translatedBone, boneCache))
         if !ply_bonematrix then continue end
 
         local bonepos = ply_bonematrix:GetTranslation()
@@ -1184,7 +883,7 @@ function hg.CoolGloves(ent, ply)
         if TPIKBonesTranslate[bone] == bone then
             ply_bonematrix:SetScale(vector_small2)
             --ply_bonematrix:SetTranslation(ent:GetBoneMatrix(ent:GetBoneParent(ply_boneindex)):GetTranslation())
-            ent:SetBoneMatrix(cachedLookupBone(ent, bone), ply_bonematrix)
+            ent:SetBoneMatrix(cachedLookupBone(ent, bone, boneCache), ply_bonematrix)
             ply_bonematrix:SetScale(scl)
         end
         
@@ -1550,20 +1249,15 @@ function hg.DoTPIK(ply, ent)
     ensureArmSegments( ply.segmentsl, ply_l_upperarm_matrix, ply_l_forearm_matrix, ply_l_hand_matrix, limblength )
     
     local spinepos = ply_spine_matrix:GetTranslation()
-    local spineang = ply_spine_matrix:GetAngles()
     local rootMatrix = ply_pelvis_matrix or ply_spine_matrix
     local rootPos = rootMatrix:GetTranslation()
     local rootAng = rootMatrix:GetAngles()
 
-    local up = spineang:Up()
-    local spinetan = -math.deg(math.atan2(up.x, up.y)) + 180
-    
     if lerp_rh != 0 then
         local segments = ply.segmentsr
 
         if shouldrebuild then
             if solveInterval > 0 then restoreSolverTarget(ply, "ZCTPIKInterpolationR", segments, rootPos, rootAng) end
-            local old = segments[2] and ((segments[2].Pos - segments[1].Pos):GetNormalized() * 2) or vector_origin
 
             local eyeang = -(-eyeang)
             eyeang.p = math.NormalizeAngle(eyeang.p) * 0.5
@@ -1600,28 +1294,11 @@ function hg.DoTPIK(ply, ent)
 
             local hand = ply_r_hand_matrix:GetTranslation()
 
-            if false and !ishgweapon(self) and ply.organism and ply.organism.rarm and ply.organism.rarm > 0.99 then
-                segments[3] = segments[3] or {Pos = hand, Len = limblength}
-                segments[3].Pos = LerpVector(ply.leftClicking, segments[3].Pos + (-vector_up * 0.8 + eyeang:Forward() * 0.4 + ent:GetVelocity() / 400) * 0.5, hand)
-            else
-                segments[3].Pos = Lerp(1 - lerp_rh, ply.last_rh and ply.last_rh:GetTranslation() or segments[3].Pos, ply_r_hand_matrix_old and ply_r_hand_matrix_old:GetTranslation() or hand)
-                segments[3].Len = 12
-            end
-
-            if lply:IsSuperAdmin() then
-                for i = 2, #segments do
-                    debugoverlay.Line(segments[i - 1].Pos, segments[i].Pos, 0, color_white, true)
-                end
-            end
+            segments[3].Pos = Lerp(1 - lerp_rh, ply.last_rh and ply.last_rh:GetTranslation() or segments[3].Pos, ply_r_hand_matrix_old and ply_r_hand_matrix_old:GetTranslation() or hand)
+            segments[3].Len = 12
 
             ply.ZCTPIKSolverScratchR = ply.ZCTPIKSolverScratchR or {depth = 0}
             segments = solve(segments, 4, ply.ZCTPIKSolverScratchR)
-
-            --[[if lply:IsSuperAdmin() then
-                for i = 2, #segments do
-                    debugoverlay.Line(segments[i - 1].Pos, segments[i].Pos, 0, color_white, true)
-                end
-            end--]]
 
             ply.segmentsr = segments
             if solveInterval > 0 then setInterpolationTarget(ply, "ZCTPIKInterpolationR", segments, rootPos, rootAng, solveTime, solveInterval) end
@@ -1641,10 +1318,6 @@ function hg.DoTPIK(ply, ent)
 
         local diff = (segments[2].Pos - segments[1].Pos):GetNormalized()
         local angrr = diff:Angle()
-        local angle2 = math.deg(math.atan2(-math.sqrt(diff.x * diff.x + diff.y * diff.y), diff.z)) - 90
-        local angle3 = -math.deg(math.atan2(diff.x, diff.y)) - 90
-        angle3 = math.NormalizeAngle(angle3)
-        local torsoright = eyeang.y + 120
     
         local q = Quaternion()
         q = q * Quaternion():SetAngleAxis(angrr.y, vecUpZ)
@@ -1657,10 +1330,6 @@ function hg.DoTPIK(ply, ent)
 
         local diff = (segments[3].Pos - segments[2].Pos):GetNormalized()
         local angrr = diff:Angle()
-        local angle2 = math.deg(math.atan2(-math.sqrt(diff.x * diff.x + diff.y * diff.y), diff.z)) - 90
-        local angle3 = -math.deg(math.atan2(diff.x, diff.y)) - 90
-        angle3 = math.NormalizeAngle(angle3)
-        local torsoright = eyeang.y + 120
     
         local q = Quaternion()
         q = q * Quaternion():SetAngleAxis(angrr.y, vecUpZ)
@@ -1669,12 +1338,6 @@ function hg.DoTPIK(ply, ent)
 
         local ang = q:Angle()
         ply_r_forearm_matrix:SetAngles(ang)
-
-        if false and ply.organism and ply.organism.rarm and ply.organism.rarm > 0.99 then
-            local ang = ang--qt:Angle()
-            ang:RotateAroundAxis(ang:Forward(), -95)
-            ply_r_hand_matrix:SetAngles(LerpAngle(math_Clamp(ply.leftClicking * 2, 0, 1), ang, ply_r_hand_matrix:GetAngles()))
-        end
 
         hg.bone_apply_matrix(ent, ply_r_upperarm_index, ply_r_upperarm_matrix, ply_r_forearm_index)
         hg.bone_apply_matrix(ent, ply_r_forearm_index, ply_r_forearm_matrix, ply_r_hand_index)
@@ -1710,7 +1373,6 @@ function hg.DoTPIK(ply, ent)
         
         if shouldrebuild then
             if solveInterval > 0 then restoreSolverTarget(ply, "ZCTPIKInterpolationL", segments, rootPos, rootAng) end
-            local old = segments[2] and ((segments[2].Pos - segments[1].Pos):GetNormalized() * 2) or vector_origin
             local eyeang = -(-eyeang)
             eyeang.p = math.NormalizeAngle(eyeang.p) * 0.5
             segments[1].Pos = ply_l_upperarm_matrix:GetTranslation()
@@ -1753,21 +1415,9 @@ function hg.DoTPIK(ply, ent)
                 segments[3].Len = 12
             end
 
-            if lply:IsSuperAdmin() then
-                for i = 2, #segments do
-                    debugoverlay.Line(segments[i - 1].Pos, segments[i].Pos, 0, color_white, true)
-                end
-            end
-
             ply.ZCTPIKSolverScratchL = ply.ZCTPIKSolverScratchL or {depth = 0}
             segments = solve(segments, 4, ply.ZCTPIKSolverScratchL)
 
-            --[[if lply:IsSuperAdmin() then
-                for i = 2, #segments do
-                    debugoverlay.Line(segments[i - 1].Pos, segments[i].Pos, 0, color_white, true)
-                end
-            end]]
-            
             ply.segmentsl = segments
             if solveInterval > 0 then setInterpolationTarget(ply, "ZCTPIKInterpolationL", segments, rootPos, rootAng, solveTime, solveInterval) end
         end
@@ -1785,30 +1435,22 @@ function hg.DoTPIK(ply, ent)
 
         local diff = (segments[2].Pos - segments[1].Pos):GetNormalized()
         local angrr = diff:Angle()
-        local angle2 = math.deg(math.atan2(-math.sqrt(diff.x * diff.x + diff.y * diff.y), diff.z)) - 90
-        local angle3 = -math.deg(math.atan2(diff.x, diff.y)) - 90
-        angle3 = math.NormalizeAngle(angle3)
-        local torsoright = eyeang.y + 90
     
         local q = Quaternion()
         q = q * Quaternion():SetAngleAxis(angrr.y, vecUpZ)
         q = q * Quaternion():SetAngleAxis(angrr.p, vecUpY)
-        q = q * Quaternion():SetAngleAxis(-30 + angrr.y - eyeang.y + eyeang.r, Vector(1, 0, 0))
+        q = q * Quaternion():SetAngleAxis(-30 + angrr.y - eyeang.y + eyeang.r, vecUpX)
         
         local ang = q:Angle()
         ply_l_upperarm_matrix:SetAngles(ang)
 
         local diff = (segments[3].Pos - segments[2].Pos):GetNormalized()
         local angrr = diff:Angle()
-        local angle2 = math.deg(math.atan2(-math.sqrt(diff.x * diff.x + diff.y * diff.y), diff.z)) - 90
-        local angle3 = -math.deg(math.atan2(diff.x, diff.y)) - 90
-        angle3 = math.NormalizeAngle(angle3)
-        local torsoright = eyeang.y + 180
     
         local q = Quaternion()
         q = q * Quaternion():SetAngleAxis(angrr.y, vecUpZ)
         q = q * Quaternion():SetAngleAxis(angrr.p, vecUpY)
-        q = q * Quaternion():SetAngleAxis(-60 - angrr.r + eyeang.r - math.NormalizeAngle((eyeang.y - angrr.y)) * (math.NormalizeAngle(angrr.p)) / 90, Vector(1, 0, 0))
+        q = q * Quaternion():SetAngleAxis(-60 - angrr.r + eyeang.r - math.NormalizeAngle((eyeang.y - angrr.y)) * (math.NormalizeAngle(angrr.p)) / 90, vecUpX)
 
         local ang = q:Angle()
 

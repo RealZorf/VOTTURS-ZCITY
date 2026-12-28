@@ -2676,7 +2676,7 @@ hook.Add("ShouldCollide","CustomCollisions",function(ent1,ent2)
 	if !IsValid(ent1) or !IsValid(ent2) then return end
 
 	if ent2:IsPlayer() and ent1:IsRagdoll() then
-		if (IsValid(ent2:GetNetVar("carryent")) and ent2:GetNetVar("carryent") == ent1) or (IsValid(ent2:GetNetVar("carryent2")) and ent2:GetNetVar("carryent2") == ent1) then
+		if ent2:GetNetVar("carryent") == ent1 or ent2:GetNetVar("carryent2") == ent1 then
 			return false
 		end
 	end

@@ -331,25 +331,6 @@ function HGAddView(ply, origin, angles, velLen)
 		--angles[2] = angles[2] + y * 1
 		ViewPunch4(Angle(y2, x2, x2 * 50) * 0.0005 * (ishgweapon(wep) and 1.5 or 1))
 
-		local music = hg.DynamicMusicV2.Player.GetTrack()
-
-		if music then
-			local layer = hg.DynamicMusicV2.Player.Layers[1] and hg.DynamicMusicV2.Player.Layers[1][2] or false
-
-			if layer then
-				local offset = music.Offset or 0
-				local bpm = music.BPM or 140
-				local intensity = 1 - ((layer:GetTime() - offset) / 60 * bpm)
-				intensity = (intensity - math.Round(intensity)) % 1
-				intensity = math.Clamp((intensity * 0.25 + 0.75), 0, 1)
-				intensity = math.ease.InExpo(intensity) * 1
-			
-			--angles[1] = angles[1] + intensity * 1
-			end
-		end
-
-		ply.xMove = x
-
 		if(ply.MovementInertiaAddView)then
 			angles = angles + ply.MovementInertiaAddView
 			ply.MovementInertiaAddView.r = Lerp(FrameTime() * 5, ply.MovementInertiaAddView.r, 0)
@@ -370,9 +351,6 @@ function HGAddView(ply, origin, angles, velLen)
 	return origin, angles
 end
 
-hook.Add("ShouldDrawLocalPlayer","drawlocalplayeralways",function(ply)
-	--return true
-end)
 local materialsWheelDirve = {
 	["dirt"] = true, ["sand"] = true, ["grass"] = true
 }
@@ -898,19 +876,6 @@ hook.Add( "CreateMove", "flipmove", function( cmd )
 	end
 end)
 
---local hg_norenderoverride = ConVarExists("hg_norenderoverride") and GetConVar("hg_norenderoverride") or CreateClientConVar("hg_norenderoverride", 0, true, false, "if you have lags you can try turning that on", 0, 1)
-local mapswithfog = { --We need to do it from the server side...
-	--["gm_freespace_09_super_extended_night"] = 5500,
-	--["gm_white_forest_countryside"] = 6000,
-	--["gm_york_remaster"] = 9500,
-	--["gm_city_of_silence"] = 1500,
-	----["gm_construct"] = 8000,
-	--["gm_fork"] = 9500,
-	--["rp_zapolye_v2"] = 7500
-}
---GlobalRenderOverideTickOFF = true
-local zfar = mapswithfog[game.GetMap()] or 0
-local map = game.GetMap()
 local scrw,scrh = ScrW(),ScrH()
 local entmeta = FindMetaTable("Entity")
 local eyepos = entmeta.EyePos
@@ -947,11 +912,6 @@ local function renderscene(pos, angle, fov)
 	renderView.fov = fov
 	renderView.origin = view.origin
 	renderView.angles = view.angles
-	if mapswithfog[map] then
-		renderView.zfar = zfar
-	end
-	--local cur = hg.GetCurrentCharacter(lply)
-	--if cur == lply then hg.renderOverride(cur, lply) end
 
 	lply.norender = true
 	local ok, result = pcall(render_RenderView, renderView)
@@ -975,14 +935,6 @@ local function renderscene(pos, angle, fov)
 	return true
 end
 
-
---[[cvars.AddChangeCallback( "hg_norenderoverride", function(cvar, old, new)
-	if tonumber(new) == 0 then
-		hook.Add("RenderScene", "jopa", renderscene)
-	else
-		--hook.Remove("RenderScene", "jopa")
-	end
-end, "huynuck")]]
 
 hook.Add("RenderScene", "jopa", renderscene)
 
@@ -1026,40 +978,3 @@ hook.Add("Bones","HeadTurnAway",function(ply)
 		hg.bone.Set(ply, "head", vector_origin, angle, "headturn")
 	end
 end)
-
-local n = 35
-local color = Color(render.GetFogColor())
-local fogcolor = Color(render.GetFogColor())
-local tbl = {}
-local function DrawFog(bDepth, bSkybox)
-	if not mapswithfog[map] then return end
-	--if ( bSkybox ) then return end
-
-	render.SetColorMaterial()
-
-	local view = render.GetViewSetup()
-	local pos = view.origin
-	local ang = view.angles
-
-	zfar = LerpFT(0.005, zfar, not util.IsSkyboxVisibleFromPoint( pos ) and 15000 or mapswithfog[map])
-
-	local zfar = zfar-(mapswithfog[map]/2.5)
-	for i = 1, n do
-		tbl[i] = tbl[i] or ColorAlpha(color, (i/n) * 110 )
-		--tbl[i]["r"] = fogcolor["r"]
-		--tbl[i]["g"] = fogcolor["g"]
-		--tbl[i]["b"] = fogcolor["b"]
-		render.DrawSphere( pos, -(zfar+((i-1)*(n))), 15, 15, tbl[i] )
-	end
-	--local clr1, clr2, clr3 = render.GetFogColor()
-	--fogcolor["r"] = clr1
-	--fogcolor["g"] = clr2
-	--fogcolor["b"] = clr3
-end
-hook.Add( "PreDrawTranslucentRenderables", "FPS_Fog", function( bDepth, bSkybox )
-	DrawFog(bDepth, bSkybox)
-end )
-
---hook.Add( "PreDrawOpaqueRenderables", "FPS_Fog", function( bDepth, bSkybox )
---	--DrawFog(bDepth, bSkybox)
---end )

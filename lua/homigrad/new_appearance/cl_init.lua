@@ -122,7 +122,6 @@ end)
 
 -- Render things
 
-
 local hg_firstperson_death = ConVarExists("hg_firstperson_death") and GetConVar("hg_firstperson_death") or CreateClientConVar("hg_firstperson_death", "0", "first person death", true, false, 0, 1)
 
 local function IsShadowCamouflageActiveOnEnt(ent, ply)
@@ -200,15 +199,12 @@ function RenderAccessories(ply, accessories, setup)
 		islply = not (fountains and fountains[ent])
 	end
 
-	if islply or IsShadowCamouflageActiveOnEnt(ent, ply) then
+	if islply or not ent.shouldTransmit or IsShadowCamouflageActiveOnEnt(ent, ply) then
 		ClearAccessoryModels(ply, ent)
 		return
 	end
 
-	if not ent.shouldTransmit or ent.NotSeen then
-		ClearAccessoryModels(ply, ent)
-		return
-	end
+	if ent.NotSeen then return end
 
 	if istable(accessories) then
 		for k = 1, #accessories do
@@ -536,15 +532,12 @@ function CoolRenderAccessories(ply, accessories)
 		islply = not (fountains and fountains[ent])
 	end
 
-	if islply then
+	if islply or not ent.shouldTransmit then
 		ClearAccessoryModels(ply, ent)
 		return
 	end
 
-	if not ent.shouldTransmit or ent.NotSeen then
-		ClearAccessoryModels(ply, ent)
-		return
-	end
+	if ent.NotSeen then return end
 
 	if istable(accessories) then
 		for k = 1, #accessories do

@@ -39,38 +39,31 @@ if SERVER then
 end
 
 if CLIENT then
-	local function applyFace(ply, ent)
-		if not IsValid(ent) or not ent.GetFlexIDByName then return end
+	hook.Add("PreDrawOpaqueRenderables", "HG_Face", function(depth, _, sky3d)
+		if depth or sky3d then return end
 
-		local face = expressions[ply:GetNetVar("Face", "")]
-		for flexName in pairs(allFlexes) do
-			local id = ent:GetFlexIDByName(flexName)
-			if not id then continue end
-
-			local target = face and face[flexName]
-			if target then
-				if mouthFlex[flexName] then
-					ent:SetFlexWeight(id, math.max(ent:GetFlexWeight(id), target))
-				else
-					ent:SetFlexWeight(id, target)
-				end
-			elseif not mouthFlex[flexName] then
-				ent:SetFlexWeight(id, 0)
-			end
-		end
-	end
-
-	hook.Add("PreDrawOpaqueRenderables", "HG_Face", function()
 		local viewer = LocalPlayer()
 		if not IsValid(viewer) then return end
 
 		local viewPos = viewer:GetPos()
 		for _, ply in player.Iterator() do
-			if not ply:Alive() then continue end
-
+			local face = expressions[ply:GetNetVar("Face", "")]
 			local ent = IsValid(ply.FakeRagdoll) and ply.FakeRagdoll or ply
-			if viewPos:DistToSqr(ent:GetPos()) > 1500 * 1500 then continue end
-			applyFace(ply, ent)
+			if not face and not ent.HG_FaceApplied then continue end
+			if not ply:Alive() or viewPos:DistToSqr(ent:GetPos()) > 1500 * 1500 then continue end
+
+			ent.HG_FaceApplied = face ~= nil
+			for flexName in pairs(allFlexes) do
+				local id = ent:GetFlexIDByName(flexName)
+				if not id then continue end
+
+				local target = face and face[flexName]
+				if mouthFlex[flexName] then
+					if target then ent:SetFlexWeight(id, math.max(ent:GetFlexWeight(id), target)) end
+				else
+					ent:SetFlexWeight(id, target or 0)
+				end
+			end
 		end
 	end)
 

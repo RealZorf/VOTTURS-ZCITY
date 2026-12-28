@@ -247,7 +247,11 @@ if CLIENT then
 	end)
 else
 	function hg.SyncWeapons()
-		SetNetVar("weapons",hg.weapons)
+		if timer.Exists("hg_SyncWeapons") then return end
+
+		timer.Create("hg_SyncWeapons", 0.25, 1, function()
+			SetNetVar("weapons", hg.weapons)
+		end)
 	end
 end
 
@@ -292,7 +296,7 @@ function SWEP:OnRemove()
 	if SERVER then
 		table.RemoveByValue(hg.weapons,self)
 
-		SetNetVar("weapons",hg.weapons)
+		hg.SyncWeapons()
 	end
 end
 
@@ -473,13 +477,6 @@ function SWEP:CanPrimaryAttack()
 		return false
 	end--]]
 	return true
-end
-
-if SERVER then
-	hook.Add("Player Think","huyhuy",function(ply)
-		local wep = ply:GetActiveWeapon()
-		if (!wep.ishgweapon and !wep.ismelee2) or !wep.CanSuicide then ply.suiciding = false end
-	end)
 end
 
 function SWEP:PrimaryShootPre()
@@ -1084,12 +1081,17 @@ if CLIENT then
 end
 
 hook.Add("Player Think", "suicidingaa", function(ply)
-	if SERVER then
-		ply:SetNWBool("suiciding", ply.suiciding)
-	end
-	
 	if CLIENT then
 		ply.suiciding = ply:GetNWBool("suiciding", false)
+		return
+	end
+
+	local wep = ply:GetActiveWeapon()
+	if (!wep.ishgweapon and !wep.ismelee2) or !wep.CanSuicide then ply.suiciding = false end
+	ply:SetNWBool("suiciding", ply.suiciding)
+
+	if !ishgweapon(wep) or !wep.CanSuicide or (ply:GetNWFloat("willsuicide", 0) < CurTime() - 1) then
+		ply:SetNWFloat("willsuicide", 0)
 	end
 end)
 
@@ -1109,17 +1111,15 @@ if CLIENT then
 
 	local vecSmoke = Vector(255, 255, 255)
 	function SWEP:MuzzleEffect(time_)
-		--local tr, pos, ang = self:GetTrace()
 		if self.NoMuzzleEffects then return end
+		if not IsValid(self.particleEffect) and (time_ >= 0.5 or self.SprayI ~= 0) then return end
+
 		local att = self:GetMuzzleAtt(gun, true)
 		if not att then return end
 		local pos, ang = att.Pos, att.Ang
 
 		local owner = self:GetOwner()
 
-		local lastdmg = self.dmgStack
-		local lastdmgMul = lastdmg / 100
-		
 		if time_ < 0.5 and self.SprayI == 0 then
 			if not IsValid(self.particleEffect) then
 				self.particleEffect = CreateParticleSystemNoEntity("smoke_trail_tfa", pos, ang)
@@ -1149,16 +1149,6 @@ if CLIENT then
 else
 	function SWEP:MuzzleEffect(time)
 	end
-end
-
-if SERVER then
-	hook.Add("Player Think", "removesuiciding", function(ply)
-		local wep = ply:GetActiveWeapon()
-		
-		if !ishgweapon(wep) or !wep.CanSuicide or (ply:GetNWFloat("willsuicide", 0) < CurTime() - 1) then
-			ply:SetNWFloat("willsuicide", 0)
-		end
-	end)
 end
 
 hook.Add("PlayerSwitchWeapon", "cantswitchwhenithappens", function(ply)
@@ -1221,7 +1211,7 @@ function SWEP:CoreStep()
 	end
 	
 	--if SERVER and self.UseCustomWorldModel then
-		if self == actwep and (SERVER or (self.shouldTransmit and !self.NotSeen)) then
+		if self == actwep and (SERVER or self.shouldTransmit and !owner.NotSeen and (IsValid(owner.FakeRagdoll) or hg.ShouldTPIK(owner))) then
 			self:ChangeGunPos(dtime)
 			self:GetAdditionalValues()
 		end

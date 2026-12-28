@@ -30,26 +30,6 @@ hg.bone.client_only = {
 	["l_finger41"] = "ValveBiped.Bip01_L_Finger41",
 }
 
-local PLAYER = FindMetaTable("Player")
-
-function PLAYER:MBPosition(bone, pos)
-	--if self:GetManipulateBonePosition(bone):IsEqualTol(pos, 0.01) then return end
-
-	timer.Simple(0, function()
-		if not IsValid(self) then return end
-		self:ManipulateBonePosition(bone, pos)
-	end)
-end
-
-function PLAYER:MBAngles(bone, ang)
-	--if self:GetManipulateBoneAngles(bone):IsEqualTol(ang, 0.01) then return end
-
-	timer.Simple(0, function()
-		if not IsValid(self) then return end
-		self:ManipulateBoneAngles(bone, ang)
-	end)
-end
-
 hg.bone.matrixManual_Name = tbl
 
 local matrix, matrixSet
@@ -70,20 +50,6 @@ local function reset(ply)
 	end
 	
 	ply.manipulated = {}
-end
-
-local function createLayer(ply, layer, lookup_name)
-	boneName = hg.bone.matrixManual_Name[lookup_name]
-	boneID = isnumber(lookup_name) and lookup_name or ply:LookupBone(boneName)
-	
-	if not boneID then return end
-
-	ply.manipulated = ply.manipulated or {}
-	ply.manipulated[boneID] = ply.manipulated[boneID] or {}
-	ply.manipulated[boneID].Pos = ply.manipulated[boneID].Pos or Vector(0, 0, 0)
-	ply.manipulated[boneID].Ang = ply.manipulated[boneID].Ang or Angle(0, 0, 0)
-	ply.manipulated[boneID].layers = ply.manipulated[boneID].layers or {}
-	ply.manipulated[boneID].layers[layer] = ply.manipulated[boneID].layers[layer] or {Pos = Vector(0, 0, 0), Ang = Angle(0, 0, 0)}
 end
 
 hook.Add("Player Getup", "homigrad-bones", function(ply) reset(ply) end)
@@ -121,49 +87,11 @@ end
 local hg_anims_draw_distance = ConVarExists("hg_anims_draw_distance") and GetConVar("hg_anims_draw_distance") or CreateClientConVar("hg_anims_draw_distance", 1024, true, nil, "Modify draw anims distance in hammer units (0 = infinite)", 0, 4096)
 local hg_anim_fps = ConVarExists("hg_anim_fps") and GetConVar("hg_anim_fps") or CreateClientConVar("hg_anim_fps", 66, true, nil, "Modify bone manipulate frames amount (not tpik) (0 = maximum fps available)", 0, 250)
 
-local function recursive_bones(ply, bone)
-	local children = ply:GetChildBones(bone)
-
-	local parent = ply:GetBoneParent(bone)
-	parent = parent ~= -1 and parent or 0
-
-	local matp = ply.unmanipulated[parent] or ply:GetBoneMatrix(parent)
-
-	if ply.matrixes[bone] then
-		local new_matrix = ply.matrixes[bone]
-		--print(new_matrix:GetAngles())
-		local old_matrix = ply.unmanipulated[bone]
-		
-		local lmat = old_matrix:GetInverse() * new_matrix
-		local ang = lmat:GetAngles()
-		local vec, _ = WorldToLocal(new_matrix:GetTranslation(), angle_zero, old_matrix:GetTranslation(), matp:GetAngles())
-		--print(old_matrix:GetTranslation())
-		--ply.manipulate[bone] = {vec, ang}
-
-		--ply:ManipulateBonePosition(bone, vec)
-		--ply:ManipulateBoneAngles(bone, lmat:GetAngles())
-
-		--ply:MBPosition(bone, vec)
-		--ply:MBAngles(bone, lmat:GetAngles())
-
-		--ply:MBPosition(bone, lpos)
-		--ply:MBAngles(bone, ang)
-	end
-
-	for i = 1, #children do
-		local bonec = children[i]
-
-		recursive_bones(ply, bonec)
-	end
-end
-
 local dtime
 function hg.HomigradBones(ply, dtime)
 	--if !IsValid(ply) or !ply:IsPlayer() or !ply:Alive() or IsValid(ply.FakeRagdoll) then return end
 	if !IsValid(ply) or !ply:IsPlayer() or !ply:Alive() then return end
 
-	local dist = CLIENT and LocalPlayer():GetPos():Distance(ply:GetPos()) or 0
-	local drawdistance = CLIENT and hg_anims_draw_distance:GetInt() or 0
 	local time = CurTime()
 	
 	if CLIENT and ply ~= LocalPlayer() and GetViewEntity() ~= ply and (!ply.shouldTransmit or ply.NotSeen) then return end
@@ -220,170 +148,6 @@ function hg.HomigradBones(ply, dtime)
 			end
 		end
 	end
-
-	do return end
-
-	if SERVER then return end
-
-	--[[
-	local vec = Vector(0,0,0)
-	local ang = Angle(0,50,0)
-
-	ply:MBPosition(1, vec)
-	ply:MBAngles(1, ang)
-
-	local vec = ply:GetManipulateBonePosition(1)
-	local ang = ply:GetManipulateBoneAngles(1)
-
-	local mat = ply:GetBoneMatrix(1)
-	local matp = ply:GetBoneMatrix(0)
-
-	local ang1 = matp:GetAngles()
-
-	local vec2 = ang1:Forward() * vec[1] + ang1:Right() * -vec[2] + ang1:Up() * vec[3]
-	local ang2 = mat:GetAngles()
-	--MUST BE OKAY 3 1 2!!! (roll pitch yaw)
-	ang2:RotateAroundAxis(ang2:Forward(), -ang[3])
-	ang2:RotateAroundAxis(ang2:Right(), ang[1])
-	ang2:RotateAroundAxis(ang2:Up(), -ang[2])
-
-	mat:SetTranslation(mat:GetTranslation() - vec2)
-	mat:SetAngles(ang2)
-
-	print(mat:GetTranslation(), mat:GetAngles(), 1)
-	
-	local ang2 = mat:GetAngles()
-	local mat = ply:GetBoneMatrix(10)
-
-	local ang1 = mat:GetAngles()
-
-	ang1:RotateAroundAxis(ang2:Forward(), -ang[3])
-	ang1:RotateAroundAxis(ang2:Right(), ang[1])
-	ang1:RotateAroundAxis(ang2:Up(), -ang[2])
-
-	mat:SetTranslation(mat:GetTranslation() - vec2)
-	mat:SetAngles(ang1)
-
-	print(mat:GetTranslation(), mat:GetAngles(), 2, "\n")
-	--the problem is that it does not take into account that the position of the bone changes when it is rotated...
-	--]]
-
-	--better version, takes into account here
-	--[[
-	local vec = Vector(0,0,0)
-	local ang = Angle(0,0,0)
-
-	ply:MBPosition(1, vec)
-	ply:MBAngles(1, ang)
-
-	local vec = ply:GetManipulateBonePosition(1)
-	local ang = ply:GetManipulateBoneAngles(1)
-
-	local mat = ply:GetBoneMatrix(1)
-	local matp = ply:GetBoneMatrix(0)
-
-	local ang1 = matp:GetAngles()
-
-	local vec2 = ang1:Forward() * vec[1] + ang1:Right() * -vec[2] + ang1:Up() * vec[3]
-	local ang2 = mat:GetAngles()
-	--MUST BE OKAY 3 1 2!!! (roll pitch yaw)
-	ang2:RotateAroundAxis(ang2:Forward(), -ang[3])
-	ang2:RotateAroundAxis(ang2:Right(), ang[1])
-	ang2:RotateAroundAxis(ang2:Up(), -ang[2])
-
-	mat:SetTranslation(mat:GetTranslation() - vec2)
-	mat:SetAngles(ang2)
-
-	print(mat:GetTranslation(), mat:GetAngles(), 1)
-	
-	local mat2 = ply:GetBoneMatrix(10)
-
-	local mats = mat * (ply:GetBoneMatrix(1):GetInverse() * mat2)
-
-	print(mats:GetTranslation(), mats:GetAngles(), 2, "\n")
-	--]]
-
-	if not ply.matrixes then return end
-	--ply:MBAngles(ply:LookupBone("ValveBiped.Bip01_Spine2"), Angle(0,0,0))
-
-	--[[
-	--oh yes.
-
-	--ply:MBAngles(ply:LookupBone("ValveBiped.Bip01_R_UpperArm"), Angle(50,50,50))
-	--ply:MBAngles(ply:LookupBone("ValveBiped.Bip01_R_Forearm"), Angle(50,50,50))
-
-	--print(ply.unmanipulated[ply:LookupBone("ValveBiped.Bip01_R_Hand")]:GetTranslation())
-	--reset(ply)
-
-	
-	local arm = ply:LookupBone("ValveBiped.Bip01_R_Forearm")
-	local uparm = ply:LookupBone("ValveBiped.Bip01_R_UpperArm")
-	local mat = ply:GetBoneMatrix(arm)
-	local unmanip = ply.unmanipulated[arm]
-
-	mat:SetTranslation(unmanip:GetTranslation() + vector_up * 10)
-	mat:SetAngles(ply:EyeAngles())
-
-	local lmat = unmanip:GetInverse() * mat
-	--print(lmat:GetAngles(),lmat:GetTranslation())
-
-	local vec = mat:GetTranslation() - unmanip:GetTranslation()
-	local matp = ply.unmanipulated[uparm]
-	local vec, _ = WorldToLocal(mat:GetTranslation(), angle_zero, unmanip:GetTranslation(), matp:GetAngles())
-
-	--vec:Rotate(ang)
-
-	--ply:ManipulateBonePosition(arm, vec)
-	--ply:ManipulateBoneAngles(arm, lmat:GetAngles())
-	--]]
-	
-	--recursive_bones(ply, 0)
-
-	--[[for i = 0, ply:GetBoneCount() - 1 do
-		if not ply.manipulate[i] then continue end
-		hg.bone.Set(ply, i, ply.manipulate[i][1], ply.manipulate[i][2], "huy", 1, dtime, true)
-	end--]]
-end
-
-function hg.get_unmanipulated_bones(ply, bone, matmodify)--set bone to 0 for the 1-st recurse
-	ply.unmanipulated = ply.unmanipulated or {}
-	matmodify = matmodify or Matrix()
-
-	local vec = ply:GetManipulateBonePosition(bone)
-	local ang = ply:GetManipulateBoneAngles(bone)
-
-	local parent = ply:GetBoneParent(bone)
-	parent = parent != -1 and parent or 0
-	local mat = ply:GetBoneMatrix(bone)
-	local matp = ply:GetBoneMatrix(parent)
-
-	local ang1 = matp:GetAngles()
-
-	local vec2 = ang1:Forward() * vec[1] + ang1:Right() * -vec[2] + ang1:Up() * vec[3]
-	local ang2 = mat:GetAngles()
-	--MUST BE OKAY 3 1 2!!! (roll pitch yaw)
-	ang2:RotateAroundAxis(ang2:Forward(), -ang[3])
-	ang2:RotateAroundAxis(ang2:Right(), ang[1])
-	ang2:RotateAroundAxis(ang2:Up(), -ang[2])
-
-	mat:SetTranslation(mat:GetTranslation() - vec2)
-	mat:SetAngles(ang2)
-
-	if matmodify then
-		mat = matmodify * mat
-	end
-
-	ply.unmanipulated[bone] = mat
-
-	local children = ply:GetChildBones(bone)
-
-	local modify = mat * ply:GetBoneMatrix(bone):GetInverse()
-	
-	for i = 1, #children do
-		local bonec = children[i]
-
-		hg.get_unmanipulated_bones(ply, bonec, modify)
-	end
 end
 
 hook.Add("Player Think", "homigrad-bones", function(ply, time, dtime)
@@ -399,27 +163,33 @@ function hg.bone.Set(ply, lookup_name, vec, ang, layer, lerp, dtime2)
 	
 	layer = layer or "unspecified"
 
-	if layer and layer != "all" then
-		createLayer(ply, layer, boneID)
-		
-		if lerp then
-			vec = LerpVector(hg.lerpFrameTime(lerp, dtime), ply.manipulated[boneID].layers[layer].Pos, vec)
-			ang = LerpAngle(hg.lerpFrameTime(lerp, dtime), ply.manipulated[boneID].layers[layer].Ang, ang)
-		end
-		
-		local oldpos, oldang = hg.bone.Get(ply, boneID)
-		--print(oldang)
-		local setPos = oldpos - ply.manipulated[boneID].layers[layer].Pos + vec
-		local setAng = oldang - ply.manipulated[boneID].layers[layer].Ang + ang
+	if layer == "all" then return end
 
-		hg.bone.SetRaw(ply, boneID, setPos, setAng)
-
-		--print(layer, lookup_name, oldang, ply.layers[layer][lookup_name].Ang, ang, setAng)
-
-		ply.manipulated[boneID].layers[layer].Pos = -(-vec)
-		ply.manipulated[boneID].layers[layer].Ang = -(-ang)
-		ply.manipulated[boneID].layers[layer].lastset = CurTime()
+	ply.manipulated = ply.manipulated or {}
+	local data = ply.manipulated[boneID]
+	if not data then
+		data = {Pos = Vector(0, 0, 0), Ang = Angle(0, 0, 0), layers = {}}
+		ply.manipulated[boneID] = data
 	end
+
+	data.layers = data.layers or {}
+	local state = data.layers[layer]
+	if not state then
+		state = {Pos = Vector(0, 0, 0), Ang = Angle(0, 0, 0)}
+		data.layers[layer] = state
+	end
+
+	if lerp then
+		local fraction = hg.lerpFrameTime(lerp, dtime)
+		vec = LerpVector(fraction, state.Pos, vec)
+		ang = LerpAngle(fraction, state.Ang, ang)
+	end
+
+	hg.bone.SetRaw(ply, boneID, data.Pos - state.Pos + vec, data.Ang - state.Ang + ang)
+
+	state.Pos = -(-vec)
+	state.Ang = -(-ang)
+	state.lastset = CurTime()
 end
 --PrintTable(Player(3).manipulated)
 function hg.bone.SetRaw(ply, boneID, vec, ang)

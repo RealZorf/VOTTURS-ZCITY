@@ -507,18 +507,21 @@ if SERVER then
         table.Empty(baselineRecipients)
         table.Empty(deltaRecipients)
 
+        local hasWounds = next(state.entries) ~= nil
         for i = 1, #players do
             local viewer = players[i]
-            if isRelevant(viewer, state) then
-                if not state.viewers[viewer] then
-                    state.viewers[viewer] = true
-                    state.knownViewers[viewer] = true
-                    baselineRecipients[#baselineRecipients + 1] = viewer
-                elseif delta then
+            if state.viewers[viewer] then
+                if not delta then continue end
+
+                if isRelevant(viewer, state) then
                     deltaRecipients[#deltaRecipients + 1] = viewer
+                else
+                    state.viewers[viewer] = nil
                 end
-            else
-                state.viewers[viewer] = nil
+            elseif (hasWounds or state.knownViewers[viewer]) and isRelevant(viewer, state) then
+                state.viewers[viewer] = true
+                state.knownViewers[viewer] = true
+                baselineRecipients[#baselineRecipients + 1] = viewer
             end
         end
 

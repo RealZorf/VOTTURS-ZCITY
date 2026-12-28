@@ -1096,14 +1096,14 @@ if CLIENT then
 		end
 	end
 
-	function SWEP:DrawWorldModel2()
+	function SWEP:DrawWorldModel2(poseOnly)
 		if not IsValid(self:GetOwner()) then
 			self:SetSkin(0)
 			self:DrawModel()
 			return
 		end
 
-		self.BaseClass.DrawWorldModel2(self)
+		self.BaseClass.DrawWorldModel2(self, poseOnly)
 	end
 
 	hook.Add("Think", "PAT_Cigarette_ClientEffects", function()

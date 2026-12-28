@@ -111,11 +111,6 @@ local function callbackBullet(self, tr, dmg, force, bullet, penetration)
 			Penetrated = penetration
 		end
 
-		if CLIENT and Penetrated then
-			hg.addBulletHoleEffect(hitPos)
-			hg.addBulletHoleEffect(hit.HitPos)
-		end
-
 		if Penetrated then
 			util.Decal("Impact.Concrete",SearchPos + dir*5, SearchPos - dir*15)
 			timer.Simple(0.15,function()
@@ -209,17 +204,10 @@ local function callbackBullet(self, tr, dmg, force, bullet, penetration)
 						table.remove(hg.bulletholes, 1)
 						table.remove(hg.bulletholes, 1)
 					end
+
+					SetNetVar("BulletHoles", hg.bulletholes, nil, true)
 				end
-
-				SetNetVar("BulletHoles", hg.bulletholes, nil, true)
 			end
-
-			local tr = util.TraceLine( {
-				start = SearchPos + dir,
-				endpos = SearchPos + dir * 10000,
-				mask = MASK_SHOT
-			} )
-
 		end
 	elseif ApproachAngle < MaxRicAngle * 0.7 then --previosly 0.2, made 1 for fun
 		--if CLIENT then return end
@@ -258,14 +246,7 @@ local function callbackBullet(self, tr, dmg, force, bullet, penetration)
 		self.bullet = tBullet
 
 		self:FireLuaBullets( tBullet )
-		
-		local tr = util.TraceLine( {
-			start = hitPos + hitNormal,
-			endpos = hitPos + hitNormal + -NewVec * 10000,
-			mask = MASK_SHOT
-		} )
 	elseif math.random(2) == 1 then
-		if CLIENT then return end
 		local effectdata1 = EffectData()
 		effectdata1:SetOrigin(hitPos)
 		effectdata1:SetNormal(tr.Normal)

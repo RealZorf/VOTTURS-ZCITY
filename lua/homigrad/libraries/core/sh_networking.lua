@@ -325,7 +325,7 @@ else
     end
 
     function entityMeta:GetNetVar(key, default)
-		if hg.WoundNet and hg.WoundNet.GetLegacyValue then
+		if (key == "wounds" or key == "arterialwounds") and hg.WoundNet and hg.WoundNet.GetLegacyValue then
 			local handled, value = hg.WoundNet.GetLegacyValue(self, key)
 			if handled then return value != nil and value or default end
 		end
@@ -372,8 +372,10 @@ else
 
     function entityMeta:ClearNetVars(receiver)
 		if hg.WoundNet and hg.WoundNet.EntityRemoved then hg.WoundNet.EntityRemoved(self) end
+    	local networked = zb.net.list[self] or zb.net.locals[self] or self:IsRagdoll()
     	zb.net.list[self] = nil
     	zb.net.locals[self] = nil
+    	if not networked then return end
 
     	net.Start("zbNetVarDelete")
     	net.WriteUInt(self:EntIndex(), 16)

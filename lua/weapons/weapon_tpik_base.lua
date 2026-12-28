@@ -172,7 +172,7 @@ if CLIENT then
         end
     end
 
-	function SWEP:DrawWorldModel2()
+	function SWEP:DrawWorldModel2(poseOnly)
 		local owner = self:GetOwner()
 
         if not IsValid(self.worldModel) then
@@ -277,7 +277,7 @@ if CLIENT then
 					WorldModel:SetBoneMatrix(hiddenBone,matrix)
 				end
 			end
-			WorldModel:DrawModel()
+			if not poseOnly then WorldModel:DrawModel() end
         end
 
 		if IsValid(self.worldModel) and self.WorldModelExchange then
@@ -311,7 +311,7 @@ if CLIENT then
             self.worldModel2:SetRenderAngles(ang)
             self.worldModel2:SetupBones()
             --print(self.worldModel:GetManipulateBoneScale(self.basebone or 1))
-            if self.worldModel:GetManipulateBoneScale(self.basebone or 1) != vector_origin then
+            if not poseOnly and self.worldModel:GetManipulateBoneScale(self.basebone or 1) != vector_origin then
                 self.worldModel2:DrawModel()
             end
         end
@@ -338,21 +338,12 @@ if CLIENT then
 	end
 end
 SWEP.isTPIKBase = true
---hook.Add("PostDrawPlayerRagdoll","ragdollhuytpik",function(ent,ply)
-function hg.RenderTPIKBase(ent, ply, wep)
-    if wep.DrawWorldModel2 then
-        wep:DrawWorldModel2()
-    else
-        wep:DrawWorldModel()
-    end
-end
---end)
 
 local host_timescale = game.GetTimeScale
 
 function SWEP:Camera(eyePos, eyeAng, view, vellen)
     self:SetHandPos()
-    self:DrawWorldModel2()
+    self:DrawWorldModel2(true)
 
     local owner = self:GetOwner()
 

@@ -270,7 +270,7 @@ if CLIENT then
 
     SWEP.Current = 1
 
-	function SWEP:DrawWorldModel2()
+	function SWEP:DrawWorldModel2(poseOnly)
 		local owner = self:GetOwner()
         
         if not IsValid(self.worldModel) then
@@ -404,6 +404,8 @@ if CLIENT then
                 WorldModel:SetBoneMatrix(i, mata)
             end
         end
+
+        if poseOnly then return end
 
         if not self.WorldModelExchange then
             WorldModel:DrawModel()
@@ -676,21 +678,11 @@ SWEP.FakeViewBobBone = "ValveBiped.Bip01_R_Hand"
 SWEP.FakeVPShouldUseHand = false
 SWEP.FakeViewBobBaseBone = "ValveBiped.Bip01_R_Forearm"
 
---hook.Add("PostDrawPlayerRagdoll","ragdollhuymelee",function(ent,ply)
-function hg.RenderMelees(ent, ply, wep)
-    if wep.DrawWorldModel2 then
-        wep:DrawWorldModel2()
-    else
-        wep:DrawWorldModel()
-    end
-end
---end)
 
 local host_timescale = game.GetTimeScale
 
 function SWEP:Camera(eyePos, eyeAng, view, vellen)
-    --self:SetHandPos()
-    self:DrawWorldModel2()
+    self:DrawWorldModel2(true)
 
     local WorldModel = self.worldModel
 

@@ -621,13 +621,6 @@ local function InputIsBlocked()
 	return IsValid(vgui.GetKeyboardFocus())
 end
 
-local function IsActionContextValid(action, ply)
-	local fake = IsPlayerFake(ply)
-	if action.context == "fake" and not fake then return false end
-	if action.context == "standing" and fake then return false end
-	return true
-end
-
 local function IsChordDown(chord)
 	if not chord or #chord == 0 then return false end
 	for _, key in ipairs(chord) do
@@ -672,9 +665,10 @@ hook.Add("CreateMove", "ZC_Keybinds_Runtime", function(cmd)
 		return
 	end
 
+	local fake = IsPlayerFake(ply)
 	local matches = {}
 	for _, action in ipairs(ACTIONS) do
-		if IsActionContextValid(action, ply) then
+		if not (action.context == "fake" and not fake or action.context == "standing" and fake) then
 			local chord = GetActiveChord(action)
 			if chord and not (action.id == "search_loot" and SearchConflictsWithControls(ply))
 				and (not action.canActivate or action.canActivate(ply)) then
@@ -694,7 +688,7 @@ hook.Add("CreateMove", "ZC_Keybinds_Runtime", function(cmd)
 
 	local activeNow = {}
 	local buttons = cmd:GetButtons()
-	if IsPlayerFake(ply) then
+	if fake then
 		buttons = bit.band(buttons, bit.bnot(FAKE_HAND_INPUT_BITS))
 	end
 

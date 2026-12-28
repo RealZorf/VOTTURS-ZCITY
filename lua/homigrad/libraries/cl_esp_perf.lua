@@ -40,6 +40,25 @@ function ESPPerf.ShouldDrawHUDThisFrame()
 	return true
 end
 
+function ESPPerf.DrawLabel(text, x, y, color)
+	surface.SetFont("TargetIDSmall")
+	local w, h = surface.GetTextSize(text)
+	x, y = math.ceil(x - w / 2), math.ceil(y - h / 2)
+
+	surface.SetTextColor(0, 0, 0, 255)
+	for ox = -1, 1 do
+		for oy = -1, 1 do
+			if ox == 0 and oy == 0 then continue end
+			surface.SetTextPos(x + ox, y + oy)
+			surface.DrawText(text)
+		end
+	end
+
+	surface.SetTextColor(color.r, color.g, color.b, color.a)
+	surface.SetTextPos(x, y)
+	surface.DrawText(text)
+end
+
 function ESPPerf.GetDistanceMeters(origin, ent)
 	if not IsValid(ent) then return 0 end
 	return math.floor(origin:Distance(ent:WorldSpaceCenter()) / METERS_TO_UNITS)

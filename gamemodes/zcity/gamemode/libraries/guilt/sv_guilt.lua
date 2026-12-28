@@ -1133,7 +1133,7 @@ hook.Add("Player Think", "karmagain", function(ply)
 
     ply.Karma = math.Clamp(ply.Karma + (ply.KarmaGain or c.KarmaRegenDefault), c.MinKarma, GetPlayerKarmaCap(ply))
     
-    ply:SetNetVar("Karma", ply.Karma)
+    if ply:GetNetVar("Karma") ~= ply.Karma then ply:SetNetVar("Karma", ply.Karma) end
     --ply:guilt_SetValue( ply.Karma or 100 )
 end)
 
@@ -1155,14 +1155,15 @@ local seizuremsgs = {
 }
 hook.Add("Org Think", "Its_Karma_Bro",function(owner, org, timeValue)
     if not owner or not owner:IsPlayer() or org.otrub or not org.isPly then return end
-    if not owner:IsPlayer() or not owner:Alive() then return end
-    if IsBanImmune(owner) then return end
+    if not owner:Alive() then return end
     
     local ply = owner
     local c = cfg()
+    local karma = ply.Karma or c.DefaultKarma
+    if karma >= c.SeizureKarmaBelow and karma >= c.VomitKarmaBelow or IsBanImmune(ply) then return end
     
-    if (ply.Karma or c.DefaultKarma) < c.SeizureKarmaBelow then
-        if ((math.random(math.Clamp((ply.Karma or c.DefaultKarma),20,zb.MaxKarma) * 300) == 1 or org.start_shaking)) then
+    if karma < c.SeizureKarmaBelow then
+        if ((math.random(math.Clamp(karma,20,zb.MaxKarma) * 300) == 1 or org.start_shaking)) then
             hg.StunPlayer(ply)
             local time = c.SeizureDuration
             
@@ -1186,7 +1187,7 @@ hook.Add("Org Think", "Its_Karma_Bro",function(owner, org, timeValue)
         end
 	end
 
-    if (ply.Karma or c.DefaultKarma) < c.VomitKarmaBelow then
+    if karma < c.VomitKarmaBelow then
         if math.random(c.VomitChance) == 1 then
             hg.organism.Vomit(owner)
         end

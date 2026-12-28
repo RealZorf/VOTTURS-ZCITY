@@ -1638,14 +1638,7 @@ hook.Add("Org Think", "BodyTemperature", function(owner, org, timeValue) --rebui
 
 	org.temperature = org.temperature or 36.7
 
-	local currentPulse = org.pulse or 70
-	local pulseHeat = 0
 	local temp = sf2_get_temp and sf2_get_temp() or hg.MapTemps[game.GetMap()] or 20
-
-	if currentPulse > 80 then
-		local pulseMultiplier = math.min((currentPulse - 70) / 100, 1.2)
-		pulseHeat = timeValue / 50 * pulseMultiplier * 0.2
-	end -- unused
 
 	local warming = org.stamina.sub > 0 and 0.5 or 0
 	local ownerpos = owner:GetPos()
@@ -1748,58 +1741,38 @@ hook.Add("Org Think", "BodyTemperature", function(owner, org, timeValue) --rebui
 end)
 
 hook.Add("SetupMove","hg_FallSound",function(ply)
-	--if not ply then return end
+	local org = ply.organism
+	if !org then return end
+
 	local ent = IsValid(ply.FakeRagdoll) and ply.FakeRagdoll or ply
-	local vel = ent:GetVelocity():Length()
-	if ent:GetVelocity():Length() > 1000 and (ent:IsRagdoll() or !ply:OnGround()) and (ent:IsRagdoll() and !ent:IsConstrained() or ply:GetMoveType() != MOVETYPE_NOCLIP) and ply:Alive() and !ply:InVehicle() then
-		if ply.organism and ply.organism.adrenaline < 2.5 then
-			ply:AddNaturalAdrenaline(0.02)
-		end
-	end
+	local vel = ent:GetVelocity():LengthSqr()
+	if vel <= 1000 * 1000 then return end
 
 	if ply:InVehicle() then
-		local vehicle = ply:GetVehicle()
-		if IsValid(vehicle) then
-			vel = ent:GetVelocity():Length()
-			if vel > 1050 and ply.organism then
-				ply:AddNaturalAdrenaline(0.0005)
-			end
-		end
+		if vel > 1050 * 1050 then ply:AddNaturalAdrenaline(0.0005) end
+	elseif ply:Alive() and org.adrenaline < 2.5 and (ent:IsRagdoll() or !ply:OnGround()) and (ent:IsRagdoll() and !ent:IsConstrained() or ply:GetMoveType() != MOVETYPE_NOCLIP) then
+		ply:AddNaturalAdrenaline(0.02)
 	end
 end)
 
 -- Takin from https://steamcommunity.com/sharedfiles/filedetails/?id=2845033629&searchtext=better+movement
 hook.Add("SetupMove", "bm_force_foosteps", function(ply, mv)
-
 	if ply:InVehicle() then return end
 
-	local should_play = false
-	local moving = (ply:KeyDown(IN_FORWARD) or ply:KeyDown(IN_BACK) or ply:KeyDown(IN_MOVELEFT) or ply:KeyDown(IN_MOVERIGHT))
-
 	ply.bm_fsteptime = math.max((ply.bm_fsteptime or 0) - 1000 * FrameTime(), 0)
-	local fmaxspeed = ply:GetVelocity():Length()
+	if ply.bm_fsteptime > 0 or !ply:OnGround() then return end
+	if !(ply:KeyDown(IN_FORWARD) or ply:KeyDown(IN_BACK) or ply:KeyDown(IN_MOVELEFT) or ply:KeyDown(IN_MOVERIGHT)) then return end
+
 	-- https://github.com/lua9520/source-engine-2018-hl2_src/blob/3bf9df6b2785fa6d951086978a3e66f49427166a/game/shared/baseplayer_shared.cpp#L770
-	if ply:Crouching() then
-		should_play = fmaxspeed < 70
-	else
-		should_play = fmaxspeed < 90
-	end
+	local speed = ply:GetVelocity():Length()
+	if speed == 0 or speed >= (ply:Crouching() and 70 or 90) then return end
 
-	if moving and ply:OnGround() and should_play and ply.bm_fsteptime <= 0 then
-		local exp = 0.6
-		local mult = 2600
-		local offset = 0
-		local fsteptime = (fmaxspeed ^ exp / fmaxspeed) * mult + offset
+	local fsteptime = (speed ^ 0.6 / speed) * 2600
+	if fsteptime < 100 then return end
 
-		if !fsteptime then return end
-		if fsteptime != fsteptime then return end
-		if fsteptime < 100 then return end
+	ply:PlayStepSound(0.25)
 
-
-		ply:PlayStepSound(0.25)
-
-		ply.bm_fsteptime = fsteptime
-	end
+	ply.bm_fsteptime = fsteptime
 end)
 
 local hg_fallonsideland = CreateConVar("hg_fallonsideland", "0", {FCVAR_ARCHIVE, FCVAR_NOTIFY, FCVAR_REPLICATED},"Toggle fall from side landing (if player land direction != player eye direction)")

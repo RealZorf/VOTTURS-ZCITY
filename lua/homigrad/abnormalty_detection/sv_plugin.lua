@@ -118,14 +118,12 @@ util.AddNetworkString("Abnormalties(SendOpenedPage)")
 	end
 
 	function PLUGIN.GetPlayerStat(ply, stat_name)
-		if(!PLUGIN.PlayerStats[ply:SteamID64()])then
-			return nil
-		else
-			return PLUGIN.PlayerStats[ply:SteamID64()][stat_name]
-		end
+		local stats = PLUGIN.PlayerStats[ply:SteamID64()]
+		
+		return stats and stats[stat_name]
 	end
 
-	hook.Add("Think", "Abnormalties_SQLSave", function()
+	timer.Create("Abnormalties_SQLSave", 1, 0, function()
 		for steam_id_64, stats in pairs(PLUGIN.PlayerStats) do
 			local ply = PLUGIN.PlayerStatsPlayers[steam_id_64]
 			

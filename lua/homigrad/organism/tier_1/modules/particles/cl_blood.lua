@@ -77,40 +77,25 @@ local function addNosebleedDrip(ply, pos, ang, activeFrac)
 	hg.addBloodPart(pos, vel, nil, 1.8, 1.8, false, false, ply)
 end
 
-local function drawNosebleedForPlayer(ply, eyePos, maxDistanceSqr)
-	local bleedUntil = ply:GetNWFloat("ZCity_NosebleedUntil", 0)
+hook.Add("Think", "ZCity_NosebleedFaceRun", function()
 	local now = CurTime()
-	if bleedUntil <= now then return end
 
-	local character = getNosebleedCharacter(ply)
-	if not IsValid(character) then return end
-	if character:GetPos():DistToSqr(eyePos) > maxDistanceSqr then return end
+	for _, ply in player.Iterator() do
+		local remaining = ply:GetNWFloat("ZCity_NosebleedUntil", 0) - now
+		if remaining <= 0 then continue end
 
-	local matrix = getNosebleedHead(character)
-	if not matrix then return end
+		local maxDistance = math_min(hg_blood_draw_distance:GetInt(), 900)
+		if maxDistance <= 0 then return end
 
-	local pos = matrix:GetTranslation()
-	local ang = matrix:GetAngles()
-	local remaining = bleedUntil - now
-	local activeFrac = math.Clamp(remaining / 45, 0.1, 1)
+		local character = getNosebleedCharacter(ply)
+		if character:GetPos():DistToSqr(EyePos()) > maxDistance * maxDistance then continue end
 
-	local nostril = pos + ang:Right() * 2.7 + ang:Forward() * 3.4 - ang:Up() * 4.9
-	addNosebleedDrip(ply, nostril, ang, activeFrac)
-end
+		local matrix = getNosebleedHead(character)
+		if not matrix then continue end
 
-hook.Add("PostDrawTranslucentRenderables", "ZCity_NosebleedFaceRun", function()
-	local lply = LocalPlayer()
-	if not IsValid(lply) then return end
-
-	local maxDistance = math.min(hg_blood_draw_distance:GetInt(), 900)
-	if maxDistance <= 0 then return end
-
-	local eyePos = EyePos()
-	local maxDistanceSqr = maxDistance * maxDistance
-
-	for _, ply in ipairs(player.GetAll()) do
-		if not IsValid(ply) or not ply:IsPlayer() then continue end
-		drawNosebleedForPlayer(ply, eyePos, maxDistanceSqr)
+		local ang = matrix:GetAngles()
+		local nostril = matrix:GetTranslation() + ang:Right() * 2.7 + ang:Forward() * 3.4 - ang:Up() * 4.9
+		addNosebleedDrip(ply, nostril, ang, math.Clamp(remaining / 45, 0.1, 1))
 	end
 end)
 

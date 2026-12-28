@@ -196,10 +196,12 @@ if CLIENT then
 		end
 		
 	
-		if not ent.shouldTransmit or ent.NotSeen then
+		if not ent.shouldTransmit then
 			clearArmorModels(ent)
 			return
 		end
+
+		if ent.NotSeen then return end
 
 		if not islply and EyePos():DistToSqr(ent:GetPos()) > ARMOR_RENDER_DIST_SQR then
 			return
@@ -287,7 +289,7 @@ if CLIENT then
 			model:SetRenderOrigin(pos)
 			model:SetRenderAngles(ang)
 
-			model:SetParent(ent, armorBone)
+			if model:GetParent() ~= ent then model:SetParent(ent, armorBone) end
 			
 			--model:SetupBones()
 			

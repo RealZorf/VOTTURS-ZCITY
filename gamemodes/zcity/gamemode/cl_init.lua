@@ -672,8 +672,8 @@ hook.Add("HUDPaint", "ZB_SpectatorESP_HUD", function()
 
 		local distance = zb.ESPPerf.GetDistanceMeters(origin, ent)
 
-		draw.SimpleTextOutlined(target:Nick(), "TargetIDSmall", screen.x, screen.y - 10, col, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, color_black)
-		draw.SimpleTextOutlined(distance .. " m", "TargetIDSmall", screen.x, screen.y + 5, spectatorESPTextColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, color_black)
+		zb.ESPPerf.DrawLabel(target:Nick(), screen.x, screen.y - 10, col)
+		zb.ESPPerf.DrawLabel(distance .. " m", screen.x, screen.y + 5, spectatorESPTextColor)
 	end
 end)
 

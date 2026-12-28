@@ -262,14 +262,18 @@ timer.Create(CHANNEL .. "_sample", 0.16, 0, function()
     for org, s in pairs(sources) do sample(org, s, now) end
 end)
 
-timer.Create(CHANNEL .. "_sync", 0.3, 0, function()
-    local now = CurTime()
-    for i, m in pairs(marks) do
-        if m.expires <= now then marks[i] = nil end
+local syncSlots, syncSlot = 6, 0
+timer.Create(CHANNEL .. "_sync", 0.3 / syncSlots, 0, function()
+    syncSlot = (syncSlot + 1) % syncSlots
+    if syncSlot == 0 then
+        local now = CurTime()
+        for i, m in pairs(marks) do
+            if m.expires <= now then marks[i] = nil end
+        end
     end
     if not next(marks) then return end
     for _, ply in player.Iterator() do
-        if not ply:IsBot() then
+        if ply:EntIndex() % syncSlots == syncSlot and not ply:IsBot() then
             local known = sent[ply] or {}
             sent[ply] = known
             local observer = ply:GetObserverTarget()

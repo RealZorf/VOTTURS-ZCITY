@@ -451,12 +451,6 @@ hook.Add("Think", "Fake", function()
 		local org = ply.organism
 		local wep = ply:GetActiveWeapon()
 
-		local tr = {}
-		tr.start = ply:GetPos()
-		tr.endpos = ply:GetPos() - vector_up * 10
-		tr.filter = {ply,ragdoll}
-		local tracehuy = util.TraceLine(tr)
-		
 		local power = org.pain and ((org.pain > 50 or org.blood < 2900 or org.o2[1] < 5) and 0.3) or ((org.pain > 20 or org.blood < 4200 or org.o2[1] < 10) and 0.5) or 1
 		power = power * org.consciousness
 		local model_scale = ragdoll.GetNWFloat and math.Clamp(ragdoll:GetNWFloat("ZCModelScale", 1), 0.1, 10) or 1
@@ -470,9 +464,17 @@ hook.Add("Think", "Fake", function()
 			hg.SetFreemove(ply, false)
 		end
 
-		if (org.lightstun < CurTime()) and (tracehuy.Hit or ply.FakeRagdoll ~= ragdoll) and org.spine1 < hg.organism.fake_spine1 and org.canmove and ((ply.lastFake and (ply.lastFake) > CurTime()) or ply.FakeRagdoll ~= ragdoll) and !ply.jumpedfake then
-			local power = 1
+		if (org.lightstun < CurTime()) and org.spine1 < hg.organism.fake_spine1 and org.canmove and !ply.jumpedfake and (ply.FakeRagdoll ~= ragdoll or (ply.lastFake and ply.lastFake > CurTime() and util_TraceLine({
+			start = ply:GetPos(),
+			endpos = ply:GetPos() - vector_up * 10,
+			filter = {ply, ragdoll}
+		}).Hit)) then
 			inmove = true
+
+			local forceMul = ragdollcombat and 1 or 0.25
+			local dampMul = ragdollcombat and 1 or 0.75
+			local jumping = ragdollcombat and ply:KeyDown(IN_JUMP)
+			local p = {secondstoarrive = 0.01, teleportdistance = 0}
 			
 			local ragbonecount = ragdoll.ZCPhysicsObjectCount or ragdoll:GetPhysicsObjectCount()
 			for i = 0, ragbonecount - 1 do
@@ -481,32 +483,20 @@ hook.Add("Think", "Fake", function()
 				local bonepos, boneang = ply:GetBonePosition(bone)
 				if bonepos and boneang then
 					local physobj = ragdoll:GetPhysicsObjectNum(i)
-					local mass = physobj:GetMass() / 5
-					
-					local name = ragdoll:GetBoneName(bone)
 
 					if IsValid(physobj) then
-						if isDislocatedPhysicsBone(ragdoll, i, org) then
-							physobj:Wake()
-							continue
-						end
+						physobj:Wake()
+						if isDislocatedPhysicsBone(ragdoll, i, org) then continue end
 
-						local bone_impulse = ply.HitBones and ply.HitBones[bonename] or CurTime()
-						local amt_impulse = (2 - math.Clamp(bone_impulse - CurTime(),0,2)) / 2
-						
-						local p = {}
-						p.secondstoarrive = 0.01
+						local mass = physobj:GetMass() / 5
 						p.pos = bonepos
 						p.angle = boneang
-						p.maxangular = 250 * (ragdollcombat and 1 or 0.25) * mass * power * amt_impulse
-						p.maxangulardamp = 100 * (ragdollcombat and 1 or 0.75) * mass * power * amt_impulse
-						p.maxspeed = 250 * (ragdollcombat and 1 or 0.25) * mass * power * amt_impulse
-						p.maxspeeddamp = 100 * (ragdollcombat and 1 or 0.75) * mass * amt_impulse
-						p.teleportdistance = 0
-
-						physobj:Wake()
+						p.maxangular = 250 * forceMul * mass
+						p.maxangulardamp = 100 * dampMul * mass
+						p.maxspeed = 250 * forceMul * mass
+						p.maxspeeddamp = 100 * dampMul * mass
 						
-						if hg.RagdollCombatInUse(ply) and ply:KeyDown(IN_JUMP) then
+						if jumping then
 							if !ply.jumpedfake then
 								ply.jumpedfake = true
 
@@ -546,11 +536,7 @@ hook.Add("Think", "Fake", function()
 		if eyesAttachment then
 			local att = ragdoll:GetAttachment(eyesAttachment)
 			if att then
-				local vecpos = angles:Forward() * 10000
-				local dist = (angles:Forward() * 10000):Distance(vecpos)
-				local distmod = math.Clamp(1 - (dist / 20000), 0.35, 1)
-				local lookat = LerpVector(distmod, att.Ang:Forward() * 10000, vecpos)
-				local LocalPos, LocalAng = WorldToLocal(lookat, angles, att.Pos, att.Ang)
+				local _, LocalAng = WorldToLocal(vector_origin, angles, att.Pos, att.Ang)
 				LocalAng[1] = math.Clamp(LocalAng[1], -30, 30)
 				LocalAng[2] = math.Clamp(LocalAng[2], -30, 30)
 				
@@ -564,7 +550,6 @@ hook.Add("Think", "Fake", function()
 			end
 		end
 
-		local model = ragdoll:GetModel()
 		ang:Set(angles)
 		
 		if ishgweapon(wep) and !wep:IsPistolHoldType() then
@@ -676,7 +661,7 @@ hook.Add("Think", "Fake", function()
 				end
 			end
 
-			local on_ground = util.TraceLine({
+			local on_ground = (IsValid(ragdoll.ConsLH) or IsValid(ragdoll.ConsRH)) and util_TraceLine({
 					start = spine:GetPos(),
 					endpos = spine:GetPos() - vector_up * 58,
 					filter = {ply, ragdoll},
@@ -799,6 +784,7 @@ hook.Add("Think", "Fake", function()
 			
 			local choking = (IsValid(ragdoll.ConsRH) and IsValid(ragdoll.ConsRH.choking) and ragdoll.ConsRH.choking) or (IsValid(ragdoll.ConsLH) and IsValid(ragdoll.ConsLH.choking) and ragdoll.ConsLH.choking)
 			local chokinghead = false
+			local tr = {}
 
 			if ply:KeyDown(IN_SPEED) and ply:KeyDown(IN_WALK) then
 				local trace

@@ -361,17 +361,17 @@ function ESP:SetupHooks()
 
 			local distance = zb.ESPPerf.GetDistanceMeters(origin, ent)
 
-			draw.SimpleTextOutlined(target:Nick(), "TargetIDSmall", topScreen.x, topScreen.y - 10, col, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, color_black)
-			draw.SimpleTextOutlined(distance .. " m", "TargetIDSmall", topScreen.x, topScreen.y + 5, adminESPTextColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, color_black)
+			zb.ESPPerf.DrawLabel(target:Nick(), topScreen.x, topScreen.y - 10, col)
+			zb.ESPPerf.DrawLabel(distance .. " m", topScreen.x, topScreen.y + 5, adminESPTextColor)
 
 			local bottomScreen = GetAdminESPLabelBottomPos(ent):ToScreen()
 			if not bottomScreen.visible then continue end
 
 			if roleLabel then
-				draw.SimpleTextOutlined(roleLabel, "TargetIDSmall", bottomScreen.x, bottomScreen.y - 10, col, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, color_black)
+				zb.ESPPerf.DrawLabel(roleLabel, bottomScreen.x, bottomScreen.y - 10, col)
 			end
 
-			draw.SimpleTextOutlined(GetAdminESPWeaponLabel(target:GetActiveWeapon()), "TargetIDSmall", bottomScreen.x, bottomScreen.y + 5, adminESPWeaponColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, color_black)
+			zb.ESPPerf.DrawLabel(GetAdminESPWeaponLabel(target:GetActiveWeapon()), bottomScreen.x, bottomScreen.y + 5, adminESPWeaponColor)
 		end
 
 
@@ -382,8 +382,8 @@ function ESP:SetupHooks()
 			if not screen.visible then continue end
 
 			local distance = math.floor(math.sqrt(entry.distSqr) / adminESPMetersToUnits)
-			draw.SimpleTextOutlined(entry.ply:Nick() .. " [spectator]", "TargetIDSmall", screen.x, screen.y - 10, adminESPSpectatorColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, color_black)
-			draw.SimpleTextOutlined(GetAdminESPSpectatorStatus(entry.ply) .. " | " .. distance .. " m", "TargetIDSmall", screen.x, screen.y + 5, adminESPSpectatorTextColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, color_black)
+			zb.ESPPerf.DrawLabel(entry.ply:Nick() .. " [spectator]", screen.x, screen.y - 10, adminESPSpectatorColor)
+			zb.ESPPerf.DrawLabel(GetAdminESPSpectatorStatus(entry.ply) .. " | " .. distance .. " m", screen.x, screen.y + 5, adminESPSpectatorTextColor)
 		end
 	end)
 end
