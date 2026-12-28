@@ -31,27 +31,17 @@ local function rebuildSpaceCloseFont()
     })
 end
 
-local function isTextEntryFocused(panel)
+local function isTextEntryFocused()
     local focus = vgui.GetKeyboardFocus()
     if not IsValid(focus) then return false end
 
     local className = focus.GetClassName and string.lower(focus:GetClassName() or "") or ""
-    if string.find(className, "textentry", 1, true) == nil and string.find(className, "numberwang", 1, true) == nil then
-        return false
-    end
-
-    local current = focus
-    while IsValid(current) do
-        if current == panel then return true end
-        current = current:GetParent()
-    end
-
-    return false
+    return string.find(className, "textentry", 1, true) ~= nil or string.find(className, "numberwang", 1, true) ~= nil
 end
 
 local function getTopmostSpaceCloseFooter()
     local topmost
-    local topmostSerial = -1
+    local topmostSerial = -math.huge
 
     for footer, serial in pairs(spaceCloseFooters) do
         if IsValid(footer) and serial > topmostSerial then
@@ -66,6 +56,13 @@ local function getTopmostSpaceCloseFooter()
     return topmost
 end
 
+function hg.MakeBackPopup(panel)
+    panel.BackPopup = true
+    panel:MakePopup()
+    panel:SetKeyboardInputEnabled(false)
+    panel:MoveToBack()
+end
+
 function hg.AddSpaceCloseFooter(panel, closeCallback, options)
     if not IsValid(panel) then return end
     if IsValid(panel.ZCSpaceCloseFooter) then return panel.ZCSpaceCloseFooter end
@@ -75,7 +72,7 @@ function hg.AddSpaceCloseFooter(panel, closeCallback, options)
 
     local footer = vgui.Create("DPanel")
     spaceCloseSerial = spaceCloseSerial + 1
-    spaceCloseFooters[footer] = spaceCloseSerial
+    spaceCloseFooters[footer] = spaceCloseSerial - (panel.BackPopup and 1e6 or 0)
     panel.ZCSpaceCloseFooter = footer
     footer.TargetPanel = panel
     footer.SpaceCloseSerial = spaceCloseSerial
@@ -104,7 +101,7 @@ function hg.AddSpaceCloseFooter(panel, closeCallback, options)
 
     footer.OnKeyCodePressed = function(self, keyCode)
         local target = self.TargetPanel
-        if keyCode == KEY_SPACE and getTopmostSpaceCloseFooter() == self and IsValid(target) and not isTextEntryFocused(target) then
+        if keyCode == KEY_SPACE and getTopmostSpaceCloseFooter() == self and IsValid(target) and not isTextEntryFocused() then
             self:CloseTarget()
             return true
         end
@@ -112,7 +109,7 @@ function hg.AddSpaceCloseFooter(panel, closeCallback, options)
 
     local oldOnKeyCodePressed = panel.OnKeyCodePressed
     panel.OnKeyCodePressed = function(self, keyCode)
-        if keyCode == KEY_SPACE and getTopmostSpaceCloseFooter() == footer and not isTextEntryFocused(self) then
+        if keyCode == KEY_SPACE and getTopmostSpaceCloseFooter() == footer and not isTextEntryFocused() then
             footer:CloseTarget()
             return true
         end
@@ -167,7 +164,7 @@ function hg.AddSpaceCloseFooter(panel, closeCallback, options)
         self:SetDrawOnTop(true)
         if isTopmost then
             self:MoveToFront()
-            if show and not self.WasTopmost and not isTextEntryFocused(target) then
+            if show and not self.WasTopmost and not isTextEntryFocused() then
                 self:RequestFocus()
             end
         end
@@ -178,7 +175,7 @@ function hg.AddSpaceCloseFooter(panel, closeCallback, options)
             spaceClosePressConsumed = false
         end
 
-        if isTopmost and spaceDown and not self.SpaceWasDown and not spaceClosePressConsumed and not isTextEntryFocused(target) then
+        if isTopmost and spaceDown and not self.SpaceWasDown and not spaceClosePressConsumed and not isTextEntryFocused() then
             self:CloseTarget()
             return
         end
@@ -197,7 +194,7 @@ hook.Add("PlayerBindPress", "ZC_SpaceCloseModal", function(_, bind, pressed)
     if not IsValid(footer) then return end
 
     local target = footer.TargetPanel
-    if not IsValid(target) or isTextEntryFocused(target) then return end
+    if not IsValid(target) or isTextEntryFocused() then return end
 
     footer:CloseTarget()
     return true
@@ -210,7 +207,7 @@ hook.Add("CreateMove", "ZC_BlockModalSpaceJump", function(command)
     if not IsValid(footer) then return end
 
     local target = footer.TargetPanel
-    if not IsValid(target) or isTextEntryFocused(target) then return end
+    if not IsValid(target) or isTextEntryFocused() then return end
 
     command:RemoveKey(IN_JUMP)
 end)

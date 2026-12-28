@@ -796,7 +796,7 @@ function MENU:Init()
 	else
 		self:SetSize(math.min(ScrW() * 0.86, S(1280)), math.min(ScrH() * 0.82, S(820)))
 		self:Center()
-		self:MakePopup()
+		hg.MakeBackPopup(self)
 		if hg.AddSpaceCloseFooter then hg.AddSpaceCloseFooter(self) end
 	end
 

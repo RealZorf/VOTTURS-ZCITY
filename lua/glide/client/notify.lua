@@ -74,7 +74,7 @@ end
 local notifications = Glide.notifications or {}
 Glide.notifications = notifications
 
-hook.Add( "PostRenderVGUI", "Glide.RenderNotifications", function()
+hook.Add( "HUDPaint", "Glide.RenderNotifications", function()
     if active then
         RenderNotification()
 

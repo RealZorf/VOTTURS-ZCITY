@@ -217,8 +217,7 @@ CreateEndMenu = function()
 
 	hmcdEndMenu:SetPos(posX, posY)
 	hmcdEndMenu:SetSize(sizeX, sizeY)
-	hmcdEndMenu:MakePopup()
-	hmcdEndMenu:SetKeyboardInputEnabled(false)
+	hg.MakeBackPopup(hmcdEndMenu)
 	hmcdEndMenu:ShowCloseButton(false)
 
 	local closebutton = vgui.Create("DButton", hmcdEndMenu)

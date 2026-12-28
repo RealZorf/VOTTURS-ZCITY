@@ -12,6 +12,8 @@ function SolidMapVote.open( maps, endTime, length )
     gui.EnableScreenClicker( SolidMapVote.isOpen )
 
     SolidMapVote.Menu = vgui.Create( 'SolidMapVote' )
+    hg.MakeBackPopup( SolidMapVote.Menu )
+    if IsValid( hmcdEndMenu ) then hmcdEndMenu:MoveToBack() end
     SolidMapVote.Menu:SetMaps( maps )
     if endTime and length then
         SolidMapVote.Menu:SetTime( endTime, length )

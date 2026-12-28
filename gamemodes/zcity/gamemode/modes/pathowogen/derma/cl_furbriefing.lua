@@ -54,6 +54,7 @@ function PANEL:Init()
 
 	self:RequestFocus()
 	self:MakePopup()
+	self:MoveToBack()
 
 	self:SetKeyboardInputEnabled(true)
 	self:SetMouseInputEnabled(false)

@@ -369,7 +369,7 @@ if CLIENT then
 		end
 	end
 
-	hook.Add("DrawOverlay", "HGNotificationsThink", NotificationsDraw)
+	hook.Add("HUDPaint", "HGNotificationsThink", NotificationsDraw)
 	hook.Add("Think", "HGNotificationsThink", NotificationsThink)
 else
 	concommand.Add("hg_notify", function(ply, cmd, args)
