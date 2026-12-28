@@ -1849,6 +1849,8 @@ function MODE.FinishCannibalConsume(ply, corpse, victim)
 		corpse:SetNWBool("HMCD_CannibalConsumed", true)
 	end
 
+	hg.achievements.AddPlayerAchievement(ply, "wisconsin", 1)
+
 	local max_health = math.max(ply:GetMaxHealth(), 100)
 	ply:SetHealth(math.min(max_health, ply:Health() + (MODE.CannibalHealthRestore or 30)))
 

@@ -297,7 +297,7 @@ function hg.DrawAchievmentsMenu(parent)
 			row:DockMargin(0, 0, S(8), S(6))
 			row:SetPaintBackground(false)
 			row.Ach = ach
-			row.Hay = string.lower((ach.name or "") .. " " .. (ach.description or "") .. " " .. ach.key)
+			row.Hay = string.lower(ach.name .. " " .. (select(4, AchState(ach)) and ach.unlocked_description or ach.description))
 			row.Paint = function(self, w, h)
 				local val, need, frac, done = AchState(ach)
 				local hover = self:IsHovered()
@@ -310,15 +310,15 @@ function hg.DrawAchievmentsMenu(parent)
 					surface.DrawRect(0, 0, 3, h)
 				end
 
-				local icon = math.min(S(44), h - S(16))
-				local ix, iy = S(12), math.floor((h - icon) * 0.5)
+				local icon = h - S(10)
+				local ix, iy = S(10), S(5)
 				surface.SetDrawColor(color_bezel)
 				surface.DrawRect(ix, iy, icon, icon)
 				local mat = AchMaterial(ach.img)
 				if mat then
 					surface.SetDrawColor(255, 255, 255, done and 255 or 120)
 					surface.SetMaterial(mat)
-					surface.DrawTexturedRect(ix + S(4), iy + S(4), icon - S(8), icon - S(8))
+					surface.DrawTexturedRect(ix + S(2), iy + S(2), icon - S(4), icon - S(4))
 				end
 
 				local textX = ix + icon + S(12)
@@ -327,7 +327,7 @@ function hg.DrawAchievmentsMenu(parent)
 				local status, statusCol = "", color_text
 				if done then
 					status, statusCol = "DONE", color_live
-				elseif need > 1 then
+				elseif need > 1 and (ach.save_progress or not ach.unlocked_description) then
 					status = math.floor(val) .. " / " .. math.floor(need)
 				end
 				surface.SetFont("ZC_MM_Tiny")
@@ -341,20 +341,23 @@ function hg.DrawAchievmentsMenu(parent)
 					draw.SimpleText(status, "ZC_MM_Tiny", right, nameY + nameH * 0.5, statusCol, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
 				end
 
-				local desc = string.Trim(string.gsub(ach.description or "", "%s+", " "))
+				local desc = (done and ach.unlocked_description or ach.description) .. (ach.reward and " Reward: " .. hg.PointShop.Items[ach.reward].NAME .. "." or "")
+				local percent = (ach.percent or 0) .. "% of players"
+				local descY = nameY + nameH + S(3)
 				surface.SetFont("ZC_MM_Tiny")
+				local descW = maxW - surface.GetTextSize(percent) - S(10)
+				draw.SimpleText(percent, "ZC_MM_Tiny", right, descY, color_idle_dim, TEXT_ALIGN_RIGHT, TEXT_ALIGN_TOP)
 				local line, rest = desc, ""
-				if surface.GetTextSize(desc) > maxW then
+				if surface.GetTextSize(desc) > descW then
 					line = ""
 					for word in string.gmatch(desc, "%S+") do
 						local trial = line == "" and word or (line .. " " .. word)
-						if line ~= "" and surface.GetTextSize(trial) > maxW then break end
+						if line ~= "" and surface.GetTextSize(trial) > descW then break end
 						line = trial
 					end
 					rest = string.Trim(string.sub(desc, #line + 1))
 				end
-				line, rest = clip(line, maxW), clip(rest, maxW)
-				local descY = nameY + nameH + S(3)
+				line, rest = clip(line, descW), clip(rest, descW)
 				draw.SimpleText(line, "ZC_MM_Tiny", textX, descY, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
 				if rest ~= "" then
 					draw.SimpleText(rest, "ZC_MM_Tiny", textX, descY + tinyH, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)

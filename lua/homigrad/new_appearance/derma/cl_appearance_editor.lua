@@ -232,7 +232,7 @@ local lastCreated = 0
 local function UnownedText(key, name)
 	local item = APmodule.PointshopItem(key)
 	if not item or APmodule.PlayerOwnsItem(LocalPlayer(), key) then return end
-	if not item.PRICE then return "Unowned." end
+	if not item.PRICE then return item.ACHIEVEMENT and "Unowned. Unlock \"" .. item.ACHIEVEMENT .. "\" to wear it." or "Unowned." end
 	if item.NAME and name and item.NAME ~= name then return "Unowned. Buy the " .. item.NAME .. " in the Pointshop." end
 	return "Unowned. Buy it in the Pointshop."
 end
@@ -880,11 +880,13 @@ function PANEL:FillCategory()
 		for id, strMat in SortedPairs(APmodule.Clothes[female and 2 or 1]) do
 			local desc, other = APmodule.ClothesDesc[id] or {}, APmodule.OtherClothesDesc[id] or {}
 			local name = desc.name or other[1] or string.NiceName(id)
+			local unowned = UnownedText(id, name)
 			self:AddTile(layout, {
 				name = name,
 				search = id .. " " .. name,
 				link = desc.link,
-				text = function()
+				unowned = unowned,
+				text = unowned or function()
 					local tint = Material(strMat):GetInt("$blendtintbybasealpha") == 1
 					return (other[2] and (other[2] .. " ") or "") .. (desc.desc or "") .. (tint and " Takes your color." or " Fixed colors.")
 				end,

@@ -26,6 +26,30 @@ hg.PointShop.Items["burger king crown"] = {
 	NAME = "Burger King Crown",
 }
 
+for id, info in pairs({
+	vottur = {"Vottur's Z-City Shirt", "Glorp"},
+	facecover_halloween_slander = {"Slander Mask", "I Want to Believe"},
+	facecover_halloween_jason = {"Jason Mask", "Called Shotgun"},
+	["straw hat"] = {"Straw Hat", "Pat's Last Commit"},
+	["welding glasses"] = {"Welding Glasses", "Head of the House"},
+	hw_headdress = {"Tribal Headdress", "Feral"},
+	aviators = {"Aviators", "Flight School"},
+	headband = {"Headband", "Deadly Gambling"},
+	fe_mime_mask = {"Mime Mask", "Tragedy"},
+	["bandana ghost"] = {"Ghost Bandana", "Tryhard"},
+	["medieval hood"] = {"Medieval Hood", "Tis But A Scratch"},
+	["cap nurse"] = {"Nurse Cap", "Staying Alive"},
+	phoenix_balaclava = {"Phoenix Balaclava", "Hostile Intent"},
+	arctic_balaclava = {"Arctic Balaclava", "Countermeasure"},
+	head_cowboy = {"Cowboy Hat", "Best in the West"},
+	["headband kamikadze"] = {"Kamikaze Headband", "Banzai!"},
+	warmcap = {"Warmcap", "A Real Hero"},
+	facecover_halloween_vampire = {"Vampire Mask", "Welcome to Wisconsin"},
+	["leather bag"] = {"Leather Bag", "Go Outside"},
+}) do
+	hg.PointShop.Items[id] = {ID = id, NAME = info[1], ACHIEVEMENT = info[2]}
+end
+
 if CLIENT then
 	local pending = {}
 

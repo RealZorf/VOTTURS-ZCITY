@@ -255,7 +255,7 @@ end
 
 local function ForceApplyAppearance(ply, tbl, noModelChange)
     if !istable(tbl) then return end
-    APmodule.ClearUnownedItems(ply, tbl)
+    if !noModelChange then APmodule.ClearUnownedItems(ply, tbl) end
     APmodule.NormalizeAppearance(tbl)
 
     local tMdl = APmodule.GetModelData(tbl.AModel)

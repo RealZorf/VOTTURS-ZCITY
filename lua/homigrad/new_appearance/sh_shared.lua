@@ -60,6 +60,10 @@ function APmodule.ClearUnownedItems(ply, tbl)
 		end
 	end
 
+	for strSlot, strName in pairs(istable(tbl.AClothes) and tbl.AClothes or {}) do
+		if not APmodule.PlayerOwnsItem(ply, strName) then tbl.AClothes[strSlot] = nil end
+	end
+
 	for i, uid in ipairs(istable(tbl.AAttachments) and tbl.AAttachments or {}) do
 		if not APmodule.PlayerOwnsItem(ply, uid) then tbl.AAttachments[i] = "none" end
 	end

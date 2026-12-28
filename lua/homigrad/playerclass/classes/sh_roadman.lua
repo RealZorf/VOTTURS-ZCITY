@@ -68,7 +68,7 @@ local function ApplyRoadmanLook(ply)
 	}
 
 	if hg.Appearance and hg.Appearance.ForceApplyAppearance then
-		hg.Appearance.ForceApplyAppearance(ply, appearance)
+		hg.Appearance.ForceApplyAppearance(ply, table.Copy(appearance))
 	end
 
 	local clr = appearance.AColor

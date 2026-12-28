@@ -268,7 +268,7 @@ function MODE:ShouldRoundEnd()
 		endRound = true
 		winner = self.CopsArrived and 0 or 1
 	else
-		endRound, winner = zb:CheckWinner(aliveTeams)
+		endRound, winner = table.Count(aliveTeams[1]) + table.Count(aliveTeams[2]) == 0, 2
 	end
 
 	if endRound then
@@ -582,6 +582,9 @@ function MODE:EndRound()
 		if ply:Team() == winner then
 			ply:GiveExp(math.random(15, 30))
 			ply:GiveSkill(math.Rand(0.1, 0.15))
+			if winner == 2 and not self.CopsArrived then
+				hg.achievements.AddPlayerAchievement(ply, "tragedy", 1)
+			end
 		else
 			ply:GiveSkill(-math.Rand(0.05, 0.1))
 		end

@@ -537,6 +537,10 @@ hook.Add("ZB_InventoryChecked", "LootSpawn", function(ply, ent)
 
 	ent.was_opened = true
 
+	if IsValid(ply) then
+		hg.achievements.AddPlayerAchievement(ply, "hoarder", 1)
+	end
+
 	local chance = hg.loot_amount[lootBoxData[1]] or {0,1}
 	local amount = math.random(chance[1],chance[2])
 	

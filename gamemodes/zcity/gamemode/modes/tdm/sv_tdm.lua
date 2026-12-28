@@ -162,6 +162,7 @@ function MODE:EndRound()
 		if ply:Team() == winner then
 			ply:GiveExp(math.random(15,30))
 			ply:GiveSkill(math.Rand(0.1,0.15))
+			hg.achievements.AddPlayerAchievement(ply, winner == 1 and "countermeasure" or "hostileintent", 1)
 			--print("give",ply)
 		else
 			--print("take",ply)
