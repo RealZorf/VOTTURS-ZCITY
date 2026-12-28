@@ -665,6 +665,12 @@ hook.Add("NetworkEntityCreated", "HG_GiveRenderOverride", function(ragdoll)
 			end
 		end
 
+		for _, ply in player.Iterator() do
+			if ply.FakeRagdoll ~= ragdoll and ply:GetNWEntity("FakeRagdoll") == ragdoll then
+				hook.Run("RagdollEntityCreated", ply, ragdoll, "FakeRagdoll")
+			end
+		end
+
 		for _, v in ipairs(ents.FindInSphere(ragdoll:GetPos(),16)) do
 			if IsValid(v) and v:IsPlayer() and v:GetModel() == ragdoll:GetModel() then
 				--ragdoll:SetNWString("PlayerName", v:Name())

@@ -31,14 +31,6 @@ function IsAiming(ply)
 end
 
 local rtsize = 512
-local rtmat = GetRenderTargetEx("huy-glass22",
-	rtsize, rtsize,
-	RT_SIZE_NO_CHANGE,
-	MATERIAL_RT_DEPTH_SHARED,
-	bit.bor(2, 256),
-	0,
-	IMAGE_FORMAT_BGR888
-)
 local mat = Material("huy-glass")
 local mat2 = Material("huy-glass")
 SWEP.scopemat = Material("decals/scope.png")
@@ -97,7 +89,6 @@ local hg_optimise_scopes = GetConVar("hg_optimise_scopes") or CreateClientConVar
 local hg_show_hitposmuzzle = ConVarExists("hg_show_hitposmuzzle") and GetConVar("hg_show_hitposmuzzle") or CreateClientConVar("hg_show_hitposmuzzle", "0", false, false, "shows weapons crosshair, work only witch admin rank or sv_cheats 1")
 
 local angaddhuy = Angle(0,0,0)
-local scrw, scrh = ScrW(), ScrH() --retarded
 function SWEP:DoRT()
 	LOW_RENDER = nil
 	
@@ -131,6 +122,14 @@ function SWEP:DoRT()
 	local scope_pos = WorldToLocal(point, angle_zero, pos, view.angles)
 	local mat = self.mat or mat2
 	
+	local rtmat = GetRenderTargetEx("huy-glass22",
+		rtsize, rtsize,
+		RT_SIZE_NO_CHANGE,
+		MATERIAL_RT_DEPTH_SHARED,
+		bit.bor(2, 256),
+		0,
+		IMAGE_FORMAT_BGR888
+	)
 	mat:SetTexture("$basetexture", rtmat)
 	
 	if hg_show_hitposmuzzle:GetBool() then
@@ -173,8 +172,11 @@ function SWEP:DoRT()
 	--debugoverlay.Axis(rt.origin,rt.angles,5,1)
 	--render.RenderView(rt)
 
-	local scr1 = pos:ToScreen()
-	local scr2 = point:ToScreen()
+	local scrw, scrh = ScrW(), ScrH()
+	cam.Start3D()
+		local scr1 = pos:ToScreen()
+		local scr2 = point:ToScreen()
+	cam.End3D()
 	local diffa = Vector((scr1.x-scr2.x) / scrw,(scr1.y-scr2.y) / scrh)
 
 	render.PushRenderTarget(rtmat, 0, 0, rtsize, rtsize)
@@ -223,9 +225,7 @@ function SWEP:DoRT()
 
 		local distMul = math.min(15, 1.2 * 2.5 * (15 / self.ZoomFOV))
 		
-		local dist = math.sqrt(((x - scrw / 2) * distMul)^2 + ((y - scrh / 2) * distMul)^2)
-		
-		if dist > 2048 then
+		if math.Distance(x, y, scrw / 2, scrh / 2) * distMul > scrw * 1.1 then
 			render.Clear(0, 0, 0, 255)
 		end
 

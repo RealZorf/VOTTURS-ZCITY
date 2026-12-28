@@ -81,7 +81,7 @@ SWEP.CarryWeight=3500
 
 -- Explosion properties
 SWEP.BlastDis = 16
-SWEP.BlastDamage = 150
+SWEP.BlastDamage = 200
 SWEP.KABOOM = false
 
 -- Explosion sounds
@@ -127,6 +127,7 @@ local function ExplodeBombVest(self, ent)
 
 		timer.Simple(0.1, function()
 			if not IsValid(self) or not IsValid(ent) then return end
+			EntPos = hg.GetCurrentCharacter(ent):WorldSpaceCenter()
 			net.Start("projectileFarSound")
 				net.WriteString(table.Random(self.Sound))
 				net.WriteString(table.Random(self.SoundFar))
