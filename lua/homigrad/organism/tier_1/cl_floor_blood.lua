@@ -29,7 +29,9 @@ end
 local reflectionMesh, lastCount
 local reflections = {}
 local sheenTime = 0
+local wallFrame, wallViewer, wallCursor, wallGeneration = nil, nil, 0, 0
 local function clear()
+    wallFrame, wallViewer, wallCursor = nil, nil, 0
     if reflectionMesh then reflectionMesh:Destroy() end
     reflectionMesh, lastCount = nil, nil
     sheenTime = 0
@@ -70,7 +72,9 @@ net.Receive(CHANNEL .. "_v2", function()
                     seed = id * 1.73, nextBuild = 0, plane = pos:Dot(normal)}
                 marks[id] = m
             end
+            if size ~= m.target then m.wallGeneration = nil end
             m.radius = yaw and 9 or tail and (pos:Distance(tail) + size * 2 + 4) or (size * 1.85 + 4)
+            m.closeDist2 = (96 + m.radius) ^ 2
             if size ~= m.target or expires ~= m.expires then m.nextBuild = 0 end
             m.target, m.expires = size, expires
         end
@@ -483,7 +487,101 @@ local function drawSheen(m)
     end
 end
 
-local visible, trails, prints = {}, {}, {}
+local candidates, visible, trails, prints = {}, {}, {}, {}
+local wallEnabled, wallChecks, wallDelay, wallHideDelay
+local wallOrigin, wallTarget = Vector(), Vector()
+local wallTrace = {mask = MASK_VISIBLE, filter = {}, output = {}, endpos = wallTarget}
+local wallSpan = {mask = MASK_VISIBLE, filter = wallTrace.filter, output = {}, start = Vector(), endpos = Vector()}
+local wallNormal = Vector()
+local tracesLeft
+
+local function wallHit()
+    tracesLeft = tracesLeft - 1
+    local tr = util.TraceLine(wallTrace)
+    if not tr or not tr.HitWorld or tr.StartSolid or tr.HitSky or tr.HitNoDraw
+        or tr.HitTexture == "**studio**" or tr.HitTexture == "**displacement**"
+        or tr.MatType == MAT_GLASS or tr.HitPos:DistToSqr(wallTarget) <= 4 then return end
+    return tr
+end
+
+local function behindWall(m)
+    wallTarget:Set(m.pos)
+    wallTarget:Add(m.normal)
+    local center = wallHit()
+    if not center then return false end
+    wallNormal:Set(center.HitNormal)
+    local plane = wallNormal:Dot(center.HitPos)
+
+    if not m.wallSide then
+        m.wallSide = m.normal:Angle():Right()
+        m.wallAcross = m.normal:Cross(m.wallSide)
+    end
+    local side, across, radius = m.wallSide, m.wallAcross, m.radius
+    for diagonal = -1, 1, 2 do
+        for x = -1, 1, 2 do
+            local y = diagonal * x
+            wallTarget.x = m.pos.x + m.normal.x + (side.x * x + across.x * y) * radius
+            wallTarget.y = m.pos.y + m.normal.y + (side.y * x + across.y * y) * radius
+            wallTarget.z = m.pos.z + m.normal.z + (side.z * x + across.z * y) * radius
+            local hit = wallHit()
+            if not hit or hit.HitNormal:Dot(wallNormal) < 0.999
+                or math.abs(hit.HitPos:Dot(wallNormal) - plane) > 0.5 then return false end
+            local endpoint = x < 0 and wallSpan.start or wallSpan.endpos
+            endpoint:Set(hit.HitPos)
+            endpoint:Sub(wallNormal)
+        end
+        tracesLeft = tracesLeft - 1
+        local span = util.TraceLine(wallSpan)
+        if not span or not span.HitWorld or not span.AllSolid then return false end
+    end
+    return true
+end
+
+local function checkWalls(count, eye, now, frame)
+    if not wallEnabled then
+        wallChecks = GetConVar("hg_player_occlusion_checks")
+        wallDelay = GetConVar("hg_player_occlusion_delay")
+        wallHideDelay = GetConVar("hg_player_occlusion_hide_delay")
+        wallEnabled = wallChecks and wallDelay and wallHideDelay and GetConVar("hg_player_occlusion")
+    end
+    if not wallEnabled or not wallEnabled:GetBool() then
+        if wallViewer then wallGeneration, wallViewer = wallGeneration + 1, nil end
+        return false
+    end
+    local viewer = GetViewEntity()
+    if wallFrame == frame then return viewer == wallViewer and wallOrigin == eye end
+    if viewer ~= wallViewer or wallOrigin:DistToSqr(eye) > 512 * 512 then
+        wallGeneration = wallGeneration + 1
+    end
+    wallFrame, wallViewer = frame, viewer
+    wallOrigin:Set(eye)
+    wallTrace.start = wallOrigin
+    wallTrace.filter[1], wallTrace.filter[2] = LocalPlayer(), viewer
+    local limit = min(6, wallChecks:GetInt())
+    tracesLeft = 30
+    local delay, hideDelay = wallDelay:GetFloat(), wallHideDelay:GetFloat()
+    for i = 1, count do
+        wallCursor = wallCursor % count + 1
+        local m = candidates[wallCursor]
+        if m.viewDist2 > m.closeDist2 then
+            local fresh = m.wallGeneration == wallGeneration
+            if not fresh or (now >= m.nextWallCheck and (m.wallEye ~= eye or now >= m.wallRefresh)) then
+                if not fresh then m.wallSince = nil end
+                m.wallEye = m.wallEye or Vector()
+                m.wallEye:Set(eye)
+                m.wallGeneration = wallGeneration
+                m.nextWallCheck = now + max(delay, m.viewDist2 < 700 * 700 and 0.03 or 0.07)
+                m.wallSince = behindWall(m) and (m.wallSince or now) or nil
+                m.wallHidden = m.wallSince and now - m.wallSince >= hideDelay
+                m.wallRefresh = m.wallSince and not m.wallHidden and m.wallSince + hideDelay or now + 0.5
+                limit = limit - 1
+                if limit <= 0 or tracesLeft < 7 then break end
+            end
+        end
+    end
+    return true
+end
+
 local distance
 local budgetFrame, budget, remaining, reserved
 local forward, right, up, slope, padding
@@ -527,8 +625,7 @@ hook.Add("PostDrawOpaqueRenderables", CHANNEL, function(depth, sky, sky3d)
         budgetFrame, budget, remaining = frame, 3, 0.0015 - reserved
         sheenTime = 0
     end
-    local count, trailCount, printCount, reflectionCount = 0, 0, 0, 0
-    local changed = false
+    local candidateCount = 0
     for id, m in pairs(marks) do
         local dist2 = m.pos:DistToSqr(eye)
         if now >= m.expires then
@@ -536,6 +633,20 @@ hook.Add("PostDrawOpaqueRenderables", CHANNEL, function(depth, sky, sky3d)
             marks[id] = nil
         elseif range > 0 and dist2 <= range2 and inView(m)
             and eye:Dot(m.normal) > m.plane then
+            candidateCount = candidateCount + 1
+            candidates[candidateCount] = m
+            m.viewDist2 = dist2
+        end
+    end
+    local cull = forward and candidateCount > 0 and checkWalls(candidateCount, eye, now, frame)
+    local count, trailCount, printCount, reflectionCount = 0, 0, 0, 0
+    local changed = false
+    for i = 1, candidateCount do
+        local m = candidates[i]
+        candidates[i] = nil
+        local dist2 = m.viewDist2
+        if not cull or not m.wallHidden or m.wallGeneration ~= wallGeneration
+            or dist2 <= m.closeDist2 or m.wallEye ~= eye then
             if budget > 0 and remaining > 0 and now >= m.nextBuild then
                 local start = SysTime()
                 local age = now + (m.tail and 180 or 240) - m.expires
@@ -565,7 +676,6 @@ hook.Add("PostDrawOpaqueRenderables", CHANNEL, function(depth, sky, sky3d)
                 visible[count] = m.mesh
                 if m.sheen > 0.04 and dist2 < 420 * 420 then
                     reflectionCount = reflectionCount + 1
-                    m.sheenDistance = dist2
                     if reflections[reflectionCount] ~= m then changed = true end
                     reflections[reflectionCount] = m
                 end
@@ -580,7 +690,7 @@ hook.Add("PostDrawOpaqueRenderables", CHANNEL, function(depth, sky, sky3d)
     local sheenStart = SysTime()
     for i = 1, reflectionCount do
         local m = reflections[i]
-        if updateSheen(m, eye, m.sheenDistance) then changed = true end
+        if updateSheen(m, eye, m.viewDist2) then changed = true end
     end
     if changed or reflectionCount ~= lastCount then
         if reflectionMesh then
