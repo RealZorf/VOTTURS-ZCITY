@@ -2632,6 +2632,17 @@ hook.Add("HG_MovementCalc_2", "moveWithWeapon", function(mul, ply, cmd, mv)
 	local wep = ply:GetActiveWeapon()
 
     if ishgweapon(wep) then
+		if wep.SlowReload and wep.reload then
+			mul[1] = 0.5
+
+			for _, move in ipairs({cmd, mv}) do
+				move:RemoveKey(IN_MOVELEFT)
+				move:RemoveKey(IN_MOVERIGHT)
+				move:RemoveKey(IN_JUMP)
+				if ply:Crouching() then move:AddKey(IN_DUCK) end
+			end
+		end
+
         if wep:IsResting() then
             local restent = wep:GetNWEntity("RestEntity")
 

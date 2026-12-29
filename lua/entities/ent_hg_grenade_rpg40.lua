@@ -1,0 +1,21 @@
+if SERVER then AddCSLuaFile() end
+ENT.Base = "ent_hg_grenade_impact"
+ENT.Model = "models/weapons/comradebear/ww2/w_rpg40_proj.mdl"
+ENT.timeToBoom = 5000
+ENT.Fragmentation = 25
+ENT.BlastDis = 20
+ENT.Penetration = 8
+ENT.spoon = false
+ENT.BlastDamage = 80
+ENT.WreckBuildings = true
+ENT.ExplosionEffect = "pcf_jack_groundsplode_medium"
+ENT.DisorientMul = 3
+ENT.ShrapnelForce = 100
+ENT.ShrapnelDamage = 850
+ENT.ShakeAmount = 80
+ENT.ShakeTime = 1.5
+ENT.ShakeRadius = 4000
+ENT.Sound = {"weapons/c4/c4_detonate_01.wav", "weapons/c4/c4_detonate_02.wav", "weapons/c4/c4_detonate_03.wav"}
+ENT.SoundFar = {"weapons/c4/c4_detonate_far_dist_01.wav", "weapons/c4/c4_detonate_far_dist_02.wav", "weapons/c4/c4_detonate_far_dist_03.wav"}
+ENT.SoundWater = "weapons/c4/c4_water_detonate_01.wav"
+ENT.DebrisSounds = {"snd_jack_hmcd_explosion_debris.mp3"}

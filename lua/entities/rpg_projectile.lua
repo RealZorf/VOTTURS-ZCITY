@@ -20,9 +20,14 @@ ENT.UseType = SIMPLE_USE
 
 
 ENT.SafetyDistance = 7 * 52.49
+ENT.AmmoEnt = "ent_ammo_rpg-7projectile"
+ENT.AmmoType = "RPG_Round"
+ENT.AmmoCount = 1
+
+local base = baseclass.Get("projectile_base")
 
 function ENT:Initialize()
-    self.BaseClass.Initialize(self)
+    base.Initialize(self)
     
     if SERVER then
         self:SetUseType(SIMPLE_USE)
@@ -171,8 +176,8 @@ function ENT:PhysicsCollide2(data, physobj)
             timer.Simple(0, function()
                 if not IsValid(self) then return end
 
-                local ent = ents.Create("ent_ammo_rpg-7projectile")
-                ent.AmmoCount = 1
+                local ent = ents.Create(self.AmmoEnt)
+                ent.AmmoCount = self.AmmoCount
                 function ent:Use()
                 end
                 ent:SetPos(embedPos)
@@ -211,11 +216,12 @@ function ENT:PhysicsCollide2(data, physobj)
             else
                 self.toremove = true
                 timer.Simple(0, function()
-                    local ent = ents.Create("ent_ammo_rpg-7projectile")
-                    ent.AmmoCount = 1
+                    local ent = ents.Create(self.AmmoEnt)
+                    ent.AmmoCount = self.AmmoCount
                     ent:SetPos(self:GetPos())
                     ent:SetAngles(self:GetAngles())
                     ent:Spawn()
+                    ent:SetModel(self:GetModel())
 
                     local newPhys = ent:GetPhysicsObject()
                     if IsValid(newPhys) then
@@ -237,7 +243,7 @@ function ENT:OnTakeDamage(damage)
         return
     end
     
-    self.BaseClass.OnTakeDamage(self, damage)
+    base.OnTakeDamage(self, damage)
 end
 
 local doubt_phrases = {
@@ -268,7 +274,7 @@ function ENT:Use(ply)
             return
         end
         
-        ply:GiveAmmo(1, "RPG_Round", true)
+        ply:GiveAmmo(self.AmmoCount, self.AmmoType, true)
         self:Remove()
         return
     end
@@ -326,7 +332,7 @@ function ENT:Use(ply)
                             ply:ChatPrint(relief_phrase)
                         end
                         
-                        ply:GiveAmmo(1, "RPG_Round", true)
+                        ply:GiveAmmo(self.AmmoCount, self.AmmoType, true)
                         
                         self:Remove()
                     end
@@ -405,7 +411,7 @@ function ENT:Detonate()
         self.NoExplosionSound = true 
     end
     
-    self.BaseClass.Detonate(self)
+    base.Detonate(self)
 end
 
 local ProblematicNPCs = {
@@ -460,5 +466,5 @@ function ENT:Think()
         end
     end
     
-    self.BaseClass.Think(self)
+    base.Think(self)
 end

@@ -1,0 +1,209 @@
+SWEP.Base = "homigrad_base"
+SWEP.Spawnable = true
+SWEP.AdminOnly = false
+SWEP.PrintName = "FN Model D"
+SWEP.Author = "FN Herstal"
+SWEP.Instructions = "The FN Model D is a light machine gun of Belgian origin. The weapon is a derivative of the M1918 BAR and the most developed variant made. This one is chambered in 7.62x51 mm\n\nRate of fire 700 rounds per minute"
+SWEP.Category = "Weapons - Machineguns"
+SWEP.Slot = 2
+SWEP.SlotPos = 10
+SWEP.ViewModel = ""
+SWEP.WorldModel = "models/weapons/w_snip_awp.mdl"
+SWEP.WorldModelFake = "models/weapons/v_ww2_fn1930.mdl"
+SWEP.FakeScale = 1
+SWEP.FakePos = Vector(-11.5, 4.3, 8.7)
+SWEP.FakeAng = Angle(0.0, 0, 0)
+SWEP.AttachmentPos = Vector(-0,0.7,0.2)
+SWEP.AttachmentAng = Angle(0,0,0)
+SWEP.FakeEjectBrassATT = "2"
+
+SWEP.FakeVPShouldUseHand = true
+SWEP.AnimList = {
+	["idle"] = "base_idle",
+	["reload"] = "base_reload",
+	["reload_empty"] = "base_reloadempty",
+}
+
+SWEP.FakeViewBobBone = "ValveBiped.Bip01_R_Hand"
+SWEP.FakeViewBobBaseBone = "ValveBiped.Bip01_R_UpperArm"
+SWEP.ViewPunchDiv = 90
+
+SWEP.FakeReloadSounds = {
+	[0.16] = "weapons/m249/m249_shoulder.wav",
+	[0.3] = "weapons/arccw_ud/mini14/magout.ogg",
+	[0.45] = "weapons/ak47/ak47_magout_rattle.wav",
+	[0.75] = "weapons/arccw_ud/mini14/magin.ogg",
+	[0.95] = "weapons/arccw_ur/ak/bonk.ogg",
+	[1.05] = "weapons/m249/m249_shoulder.wav"
+}
+
+SWEP.FakeEmptyReloadSounds = {
+	[0.16] = "weapons/m249/m249_shoulder.wav",
+	[0.25] = "weapons/fnfal/fnfal_boltback.wav",
+	[0.3] = "weapons/fnfal/fnfal_boltrelease.wav",
+
+	[0.5] = "weapons/arccw_ud/mini14/magout.ogg",
+	[0.56] = "weapons/ak47/ak47_magout_rattle.wav",
+	[0.85] = "weapons/arccw_ud/mini14/magin.ogg",
+	[1] = "weapons/arccw_ur/ak/bonk.ogg",
+	[1.1] = "weapons/m249/m249_shoulder.wav"
+}
+SWEP.MagModel = "models/weapons/zcity/w_glockmag.mdl"
+
+SWEP.RestPosition = Vector(21, 2, 8.5)
+SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ww2_fnmodeld")
+SWEP.IconOverride = "vgui/hud/tfa_ww2_fnmodeld"
+
+SWEP.CustomShell = "762x51"
+SWEP.ShellEject = "EjectBrass_762Nato"
+
+SWEP.CanSuicide = false
+
+SWEP.ScrappersSlot = "Primary"
+
+SWEP.weight = 4.5
+
+SWEP.LocalMuzzlePos = Vector(24.9,2.0,6.6)
+SWEP.LocalMuzzleAng = Angle(0,0,0)
+SWEP.WeaponEyeAngles = Angle(0,0,0)
+SWEP.ShockMultiplier = 2
+
+SWEP.weaponInvCategory = 1
+SWEP.Primary.ClipSize = 20
+SWEP.Primary.DefaultClip = 20
+SWEP.Primary.Automatic = true
+SWEP.Primary.Ammo = "7.62x51 mm"
+SWEP.Primary.Cone = 0
+SWEP.Primary.Damage = 65
+SWEP.Primary.Spread = 0
+SWEP.Primary.Force = 65
+SWEP.Primary.Sound = {"zcitysnd/sound/weapons/rpk/rpk_tp.wav", 75, 100, 110}
+SWEP.Primary.SoundEmpty = {"zcitysnd/sound/weapons/ak47/handling/ak47_empty.wav", 75, 100, 105, CHAN_WEAPON, 2}
+SWEP.Primary.Wait = 0.085
+SWEP.ReloadTime = 7.5
+SWEP.ReloadSoundes = {
+	"none",
+	"none",
+	"pwb/weapons/m249/coverup.wav",
+	"none",
+	"none",
+	"pwb/weapons/m249/boxout.wav",
+	"none",
+	"pwb/weapons/m249/boxin.wav",
+	"none",
+	"none",
+	"none",
+	"none",
+	"none",
+	"none",
+	"none"
+}
+
+SWEP.PPSMuzzleEffect = "muzzleflash_m24"
+
+SWEP.DeploySnd = {"homigrad/weapons/draw_hmg.mp3", 55, 100, 110}
+SWEP.HolsterSnd = {"homigrad/weapons/hmg_holster.mp3", 55, 100, 110}
+SWEP.HoldType = "rpg"
+SWEP.holsteredPos = Vector(-2, 10.8, -7)
+SWEP.holsteredAng = Angle(-25, 180, 0)
+SWEP.ZoomPos = Vector(0, 1.9875, 7.7192)
+SWEP.RHandPos = Vector(-5, -2, 0)
+SWEP.LHandPos = Vector(7, -2, -2)
+SWEP.RHPos = Vector(7,-7,5)
+SWEP.RHAng = Angle(0,0,90)
+SWEP.LHPos = Vector(8.5,-2,-6)
+SWEP.LHAng = Angle(-20,0,-90)
+SWEP.Spray = {}
+for i = 1, 20 do
+	SWEP.Spray[i] = Angle(-0.04 - math.cos(i) * 0.03, math.cos(i * i) * 0.06, 0) * 0.25
+end
+
+SWEP.Ergonomics = 0.75
+SWEP.OpenBolt = true
+SWEP.Penetration = 20
+SWEP.WorldPos = Vector(4, -0.5, 1)
+SWEP.WorldAng = Angle(0, 0, 0)
+SWEP.UseCustomWorldModel = true
+SWEP.attPos = Vector(0, -0.0, 0.0)
+SWEP.attAng = Angle(-0, -0.2, 0)
+SWEP.AimHands = Vector(0, 1.65, -3.65)
+SWEP.lengthSub = 15
+SWEP.DistSound = "m249/m249_dist.wav"
+SWEP.availableAttachments = {
+}
+
+SWEP.punchmul = 3
+SWEP.punchspeed = 2
+
+SWEP.RecoilMul = 0.25
+
+SWEP.bipodAvailable = true
+SWEP.bipodsub = 15
+SWEP.stupidgun = false
+
+SWEP.ReloadAnimLH = {
+	Vector(0,0,0),
+	Vector(-4,-6,1),
+	Vector(0,-7,-5),
+	Vector(0,-9,1),
+	Vector(-4,-6,1),
+	Vector(-4,2,2),
+	Vector(-4,4,2),
+	Vector(-4,15,-15),
+	Vector(-4,4,2),
+	Vector(-4,4,2),
+	Vector(-4,2,2),
+	Vector(0,-9,1),
+	Vector(0,-7,-5),
+	Vector(-4,-6,1),
+	Vector(-2,-3,1),
+	"reloadend",
+	Vector(0,0,0),
+}
+
+SWEP.ReloadAnimRH = {
+	Vector(0,0,0),
+	Vector(0,0,0),
+}
+
+SWEP.ReloadAnimLHAng = {
+	Angle(0,0,0),
+	Angle(0,0,190),
+	Angle(0,0,190),
+	Angle(0,0,190),
+	Angle(0,0,120),
+	Angle(0,0,190),
+	Angle(0,0,190),
+	Angle(0,0,190),
+	Angle(0,0,0),
+}
+
+SWEP.ReloadAnimRHAng = {
+	Angle(0,0,0),
+}
+
+SWEP.ReloadAnimWepAng = {
+	Angle(0,0,0),
+	Angle(10,0,0),
+	Angle(10,0,0),
+	Angle(0,15,0),
+	Angle(5,15,0),
+	Angle(-15,15,0),
+	Angle(-15,15,0),
+	Angle(0,0,0),
+}
+
+SWEP.InspectAnimWepAng = {
+	Angle(0,0,0),
+	Angle(4,4,15),
+	Angle(10,15,25),
+	Angle(10,15,25),
+	Angle(10,15,25),
+	Angle(-6,-15,-15),
+	Angle(1,15,-45),
+	Angle(15,25,-55),
+	Angle(15,25,-55),
+	Angle(15,25,-55),
+	Angle(0,0,0),
+	Angle(0,0,0)
+}

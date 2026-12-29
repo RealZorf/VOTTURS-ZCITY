@@ -1,23 +1,4 @@
-local sourceCache = {}
-local function noReload() end
 local mechanicalPatchVersion = 3
-
--- Legacy packs encode disposal in client callbacks, without shared weapon metadata.
--- Inspect those callbacks only when definitions load; retain their animation timings.
-local function callbackSource(fn)
-	if not isfunction(fn) then return "" end
-	local info = debug.getinfo(fn, "S")
-	if info.what ~= "Lua" then return "" end
-	local path = string.sub(info.source, 2)
-	local lines = sourceCache[path]
-	if not lines then
-		local text = file.Read(path, "GAME") or file.Read(path, "LUA")
-		if not text then return "" end
-		lines = string.Explode("\n", text)
-		sourceCache[path] = lines
-	end
-	return table.concat(lines, "\n", info.linedefined, math.min(info.lastlinedefined, #lines))
-end
 
 local function isHomigradWeapon(swep)
 	local seen = {}
@@ -155,32 +136,6 @@ local function dropSpentTube(self)
 	return true
 end
 
-local function patchDisposableEvents(swep)
-	if not swep.Primary or swep.Primary.ClipSize ~= 1 or not swep.MagModel or not swep.AnimsEvents then return end
-	for animation, events in pairs(swep.AnimsEvents) do
-		local removeAt
-		for fraction, callback in pairs(events) do
-			local body = callbackSource(callback)
-			if isnumber(fraction) and string.find(body, 'net.Start%s*%(%s*["\']RemoveWeapon["\']') then
-				removeAt = fraction
-			end
-		end
-		if removeAt then
-			swep.Reload = noReload
-			swep.ReloadStart = noReload
-			swep.ReloadEnd = noReload
-			swep.HG_DiscardAnimations = swep.HG_DiscardAnimations or {}
-			swep.HG_DiscardAnimations[animation] = removeAt
-			for fraction, callback in pairs(events) do
-				local body = callbackSource(callback)
-				if fraction == removeAt or string.find(body, "hg%.CreateMag%s*%(") then
-					events[fraction] = noReload
-				end
-			end
-		end
-	end
-end
-
 function hg.ScheduleWeaponDiscard(self, animation, duration, start)
 	local times = self.HG_DiscardAnimations
 	local fraction = times and (times[animation] or times[(self.AnimList or {})[animation]])
@@ -194,22 +149,14 @@ function hg.ScheduleWeaponDiscard(self, animation, duration, start)
 end
 
 local function patchRegistered()
-	sourceCache = {}
 	for _, entry in ipairs(weapons.GetList()) do
 		if weapons.IsBasedOn(entry.ClassName, "homigrad_base") then
 			local swep = weapons.GetStored(entry.ClassName)
-			if swep then
-				patchDisposableEvents(swep)
-				patchMechanicalEvents(swep)
-			end
+			if swep then patchMechanicalEvents(swep) end
 		end
 	end
-	sourceCache = {}
 end
 
-hook.Add("PreRegisterSWEP", "HG_DisposableWeaponCompatibility", function(swep)
-	patchDisposableEvents(swep)
-	patchMechanicalEvents(swep)
-end)
+hook.Add("PreRegisterSWEP", "HG_DisposableWeaponCompatibility", patchMechanicalEvents)
 hook.Add("OnReloaded", "HG_DisposableWeaponCompatibility", patchRegistered)
 patchRegistered()

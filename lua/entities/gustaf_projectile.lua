@@ -1,0 +1,19 @@
+if SERVER then AddCSLuaFile() end
+ENT.Base = "rpg_projectile"
+ENT.PrintName = "Carl Gustaf Rocket"
+ENT.Spawnable = true
+ENT.AdminOnly = true
+ENT.Model = "models/Items/AR2_Grenade.mdl"
+ENT.Sound = "weapons/c4/c4_detonate_01.wav"
+ENT.SoundFar = "weapons/c4/c4_detonate_far_dist_01.wav"
+ENT.SoundWater = "weapons/c4/c4_water_detonate_01.wav"
+ENT.Speed = 5000
+ENT.TruhstTime = 0.1
+ENT.ExplosionEffect = "pcf_jack_groundsplode_medium"
+ENT.BlastDamage = 250
+ENT.BlastDis = 15
+ENT.SafetyDistance = 15 * 52.49
+ENT.LoopSound = false
+ENT.TrailEffect = false
+ENT.AmmoEnt = "ent_ammo_84x245mm"
+ENT.AmmoType = "84 x 245 mm"

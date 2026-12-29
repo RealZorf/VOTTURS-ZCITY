@@ -7,6 +7,7 @@ AddParticles("particles/muzzleflashes_test_b.pcf")
 AddParticles("particles/pcfs_jack_muzzleflashes.pcf")
 AddParticles("particles/ar2_muzzle.pcf")
 AddParticles( "particles/nmrih_extinguisher.pcf" )
+AddParticles("particles/gaus.pcf")
 
 local toPrecache = {
     "muzzleflash_SR25",
@@ -32,7 +33,16 @@ local toPrecache = {
     "muzzleflash_MINIMI",
     "muzzleflash_svd",
     "new_ar2_muzzle",
-    "NMRIH_EXTINGUISHER"
+    "NMRIH_EXTINGUISHER",
+    "gauss_gun_raiden_0",
+    "gauss_gun_raiden_1",
+    "gauss_gun_raiden_2",
+    "gauss_gun_raiden_3",
+    "gauss_gun_raiden_4",
+    "gauss_gun_raiden_5",
+    "gauss_muzzle",
+    "gauss_muzzle_glow",
+    "matin_ga_warp"
 }
 
 for k, v in ipairs(toPrecache) do

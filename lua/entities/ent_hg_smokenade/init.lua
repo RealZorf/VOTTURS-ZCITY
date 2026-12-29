@@ -37,15 +37,15 @@ function ENT:DoParticle()
 
 	local pos = self:GetPos()
 	self.Burn = (self.Burn or 0) + 1
-	if self.Burn == 24 then self:StopLoopingSound(self.snd or 0) end
+	if self.Burn == self.BurnTime - 1 then self:StopLoopingSound(self.snd or 0) end
 	ParticleEffect("pcf_jack_smokebomb3", pos, -vector_up:Angle())
 end
 
 function ENT:Explode()
 	self.Exploded = true
-	self.snd = self:StartLoopingSound("Weapon_FlareGun.Burn")
+	self.snd = self:StartLoopingSound(self.BurnSound)
 	--self:DoParticle()
-	timer.Create("smokenade" .. self:EntIndex(), 1, 25, function()
+	timer.Create("smokenade" .. self:EntIndex(), 1, self.BurnTime, function()
 		if IsValid(self) then
 			self:DoParticle()
 		end

@@ -19,6 +19,7 @@ ENT.BlastDamage = 80
 ENT.BlastDis = 30
 
 
+ENT.LoopSound = "weapons/ins2rpg7/rpg_rocket_loop.wav"
 ENT.ThrustEffect = "eff_jack_rockettrust"
 ENT.TrailEffect = "eff_jack_rockettrail"
 ENT.ExplosionEffect = "pcf_jack_airsplode_medium"
@@ -74,7 +75,7 @@ if SERVER then
 		if phys:IsValid() then
 			phys:SetMass(20)
 			phys:Wake()
-			self.snd = self:StartLoopingSound("weapons/ins2rpg7/rpg_rocket_loop.wav")
+			if self.LoopSound then self.snd = self:StartLoopingSound(self.LoopSound) end
 		end
 		
 		self:CallOnRemove("RemoveSound",function()
@@ -136,11 +137,13 @@ if SERVER then
 		AeroDrag(self, self:GetAngles():Forward(), .75)
 		if self.Osejka then self:StopSound("weapons/ins2rpg7/rpg_rocket_loop.wav") return end
 		self.Truhst = self.Truhst or CurTime() + self.TruhstTime
-		local Eff = EffectData()
-		Eff:SetOrigin(self:GetPos())
-		Eff:SetNormal(-self:GetAngles():Forward())
-		Eff:SetScale(0.5)
-		util.Effect(self.TrailEffect, Eff, true, true)
+		if self.TrailEffect then
+			local Eff = EffectData()
+			Eff:SetOrigin(self:GetPos())
+			Eff:SetNormal(-self:GetAngles():Forward())
+			Eff:SetScale(0.5)
+			util.Effect(self.TrailEffect, Eff, true, true)
+		end
 		if self.Truhst >= CurTime() then
         	self:GetPhysicsObject():SetVelocity( self:GetVelocity() + (self.dragvec or self:GetAngles():Forward()) * self.Speed )
         	self:NextThink(CurTime() + 0.0)

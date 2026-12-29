@@ -160,6 +160,30 @@ end
 
 function SWEP:DrawPost() end
 
+function SWEP:DrawBoneMerge(mdl)
+	self.BoneMerged = self.BoneMerged or {}
+	local ent = self.BoneMerged[mdl]
+
+	if not IsValid(ent) then
+		local wm = self:GetWeaponEntity()
+		if not IsValid(self:GetOwner()) or not IsValid(wm) then return end
+
+		ent = ClientsideModel(mdl, RENDERGROUP_VIEWMODEL)
+		if not IsValid(ent) then return end
+
+		ent:SetPos(wm:GetPos())
+		ent:SetAngles(wm:GetAngles())
+		ent:AddEffects(EF_BONEMERGE)
+		ent:SetNoDraw(true)
+		ent:SetParent(wm)
+		wm:CallOnRemove("bonemerge" .. mdl, function() SafeRemoveEntity(ent) end)
+		self.BoneMerged[mdl] = ent
+	end
+
+	ent:SetupBones()
+	ent:DrawModel()
+end
+
 --[[ 
 	self.WepPosOffset
 	self.WepAngOffset

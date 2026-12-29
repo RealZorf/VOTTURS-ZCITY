@@ -252,7 +252,7 @@ function ENT:Explode()
 		--if line.Hit then
 		--	ParticleEffect("pcf_jack_groundsplode_small3",selfPos,-vector_up:Angle())
 		--else
-			ParticleEffect("pcf_jack_airsplode_small3",selfPos,-vector_up:Angle())
+			ParticleEffect(self.ExplosionEffect,selfPos,-vector_up:Angle())
 		--end
 	else
 		local effectdata = EffectData()
@@ -314,7 +314,11 @@ function ENT:Explode()
 		EmitSound(self.DebrisSounds[math.random(#self.DebrisSounds)], self:GetPos(), self:EntIndex(), CHAN_AUTO, 1, 80)
 	end
 
-	util.BlastDamage(self, IsValid(self.owner) and self.owner or self, selfPos, self.BlastDis / 0.01905, 35)
+	util.BlastDamage(self, IsValid(self.owner) and self.owner or self, selfPos, self.BlastDis / 0.01905, self.BlastDamage)
+	if self.WreckBuildings then
+		hgWreckBuildings(self, selfPos, 0.8, self.BlastDis / 6, false)
+		hgBlastDoors(self, selfPos, 0.8, self.BlastDis / 6, false)
+	end
 
 	local dis = self.BlastDis / 0.01905
 	local disorientation_dis = 6 / 0.01905
@@ -362,7 +366,7 @@ function ENT:Explode()
 			local behindwall = tr.Entity != enta and tr.MatType != MAT_GLASS
 			if IsValid(enta.organism.owner) and enta.organism.owner:IsPlayer() and not behindwall then
 				disorientationTargets = disorientationTargets + 1
-				hg.ExplosionDisorientation(enta, 5 * frac, 6 * frac)
+				hg.ExplosionDisorientation(enta, 5 * frac * self.DisorientMul, 6 * frac * self.DisorientMul)
 				hg.RunZManipAnim(enta.organism.owner, "shieldexplosion")
 			end
 		end
@@ -437,8 +441,8 @@ function ENT:Explode()
 					bullet.Diameter = ammotype.Diameter or 1
 					bullet.Src = selfPos
 					bullet.Spread = vecCone
-					bullet.Force = 20
-					bullet.Damage = 40
+					bullet.Force = self.ShrapnelForce
+					bullet.Damage = self.ShrapnelDamage
 					bullet.AmmoType = ammo
 					bullet.Attacker = self.owner
 					bullet.Inflictor = self
@@ -478,7 +482,7 @@ function ENT:Explode()
 			self:ExplodeAdd()
 		end
 	end)
-	util.ScreenShake( selfPos, 35, 1, 1, 1000, true )
+	util.ScreenShake( selfPos, self.ShakeAmount, self.ShakeTime, self.ShakeTime, self.ShakeRadius, true )
 	hg.EmitAISound(self:GetPos(), 300, 3, bit.bor(1, 33554432))
 end
 
