@@ -164,6 +164,8 @@ hook.Add("PlayerDisconnected", "hg_achievements_save", savePlayer)
 
 hook.Add("ZB_EndRound", "hg_achievements_save", function()
     for _, ply in player.Iterator() do
+        if ply.hgPeaceful and ply:Alive() and ply:Team() ~= TEAM_SPECTATOR then hg.achievements.AddPlayerAchievement(ply, "pacifist", 1) end
+        ply.hgPeaceful = nil
         savePlayer(ply)
     end
 end)
@@ -286,6 +288,7 @@ hg.achievements.CreateAchievementType("feral", 100, "Feral", "Kill 100 people wi
 hg.achievements.CreateAchievementType("graveyard", 1, "Welcome to the Graveyard", "Everybody ends up here eventually.", "Die for the first time.")
 hg.achievements.CreateAchievementType("firstblood", 1, "First Blood", "You never forget your first.", "Kill somebody for the first time.")
 hg.achievements.CreateAchievementType("hoarder", 10000, "Hoarder", "Search 10,000 containers.", nil, true)
+hg.achievements.CreateAchievementType("pacifist", 100, "Wouldn't Hurt a Fly", "Survive 100 rounds without killing anyone.", nil, true)
 
 local roundply = 0
 
@@ -302,6 +305,7 @@ hook.Add("ZB_StartRound","hg_killemall_Acchivment",function()
     for k,v in player.Iterator() do
         roundply = roundply + 1
         v.hotpotato = nil
+        v.hgPeaceful = true
         if not v.hgAchievements then loadPlayer(v) end -- the query on join failed
 
         local ownAchievement = victimAchievements[v:SteamID64()]
@@ -332,6 +336,7 @@ hook.Add("PlayerDeath", "hg_killemall_Acchivment", function(ply)
 
     local hurtWith = ply.hurtWith or {}
     ply.hurtWith = nil
+    ply.hgPeaceful = nil
 
     local killer, most = nil, 0
     for attacker, harm in pairs(zb.HarmDone[ply] or {}) do
@@ -339,6 +344,7 @@ hook.Add("PlayerDeath", "hg_killemall_Acchivment", function(ply)
     end
     if not IsValid(killer) or killer == ply then return end
 
+    killer.hgPeaceful = nil
     hg.achievements.SetPlayerAchievement(killer, "firstblood", 1)
     hg.achievements.AddPlayerAchievement(killer, "tryhard", 1)
 
@@ -371,6 +377,10 @@ hook.Add("PlayerDeath", "hg_killemall_Acchivment", function(ply)
     elseif not killer.isTraitor then
         hg.achievements.SetPlayerAchievement(killer, "realhero", 1)
     end
+end)
+
+hook.Add("OnNPCKilled", "hg_pacifist_Acchivment", function(_, attacker)
+    if IsValid(attacker) then attacker.hgPeaceful = nil end
 end)
 
 hook.Add("InitPostEntity", "hg_stayingalive_Acchivment", function()
