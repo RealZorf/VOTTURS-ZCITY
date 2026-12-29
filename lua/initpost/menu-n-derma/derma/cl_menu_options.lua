@@ -96,6 +96,7 @@ hg.settings:AddOpt("Blood", "hg_old_blood", "Old blood splats", nil, nil, nil, "
 hg.settings:AddOpt("Blood", "hg_blood_sprites", "Sprite blood", nil, nil, nil, "Unused. Does not change blood right now")
 
 hg.settings:AddOpt("Optimization", "hg_potatopc", "Lighter effects", nil, nil, nil, "Turns off extra blur and shell effects. Does not change GMod graphics")
+hg.settings:AddOpt("Optimization", "hg_lite_particles", "Lite particles", nil, nil, "bool", "Simpler explosions, muzzle flashes, bullet hits and blood mist. Helps FPS in fights")
 hg.settings:AddOpt("Optimization", "hg_low_graphics", "Low graphics", nil, nil, nil, "Lowers shadows, details, and effects. Restores them when off. Can freeze")
 hg.settings:AddOpt("Optimization", "hg_multicore", "Multicore rendering", nil, nil, nil, "Uses extra CPU threads for rendering. Can crash")
 hg.settings:AddOpt("Optimization", "hg_anims_draw_distance", "Body animation range", true, nil, "int", "How far you see other players' body animations. 0 = unlimited")

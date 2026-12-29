@@ -41,7 +41,7 @@ net.Receive("hg_booom",function()
         effectPerMSec = 0
     end
     if effectPerMSec < 10 then
-        ParticleEffect(ExplosiveSound[type].Effect,pos,vector_up:Angle())
+        hg.ExplosionParticle(ExplosiveSound[type].Effect,pos,vector_up:Angle())
         effectPerMSec = effectPerMSec + 1
         effectCDCurTime = CurTime() + 0.2
     end

@@ -1112,7 +1112,7 @@ if CLIENT then
 	local vecSmoke = Vector(255, 255, 255)
 	function SWEP:MuzzleEffect(time_)
 		if self.NoMuzzleEffects then return end
-		if not IsValid(self.particleEffect) and (time_ >= 0.5 or self.SprayI ~= 0) then return end
+		if not IsValid(self.particleEffect) and (time_ >= 0.5 or self.SprayI ~= 0 or hg.ConVars.lite_particles:GetBool()) then return end
 
 		local att = self:GetMuzzleAtt(gun, true)
 		if not att then return end

@@ -19,6 +19,7 @@ local lowGraphicsProfile = {
 	r_flashlightdepthtexture = 0,
 	props_break_max_pieces = 0,
 	hg_potatopc = 1,
+	hg_lite_particles = 1,
 	hg_shells_enable = 0,
 	hg_weaponshotblur_enable = 0,
 	hg_optimise_scopes = 2,

@@ -792,7 +792,15 @@ function SWEP:FireBullet()
 		mul = mul * (self.Supressor and 0.25 or 1)
 
 		if mul > 0 then
-			if not self.Supressor then 
+			if hg.ConVars.lite_particles:GetBool() then
+				if not self.Supressor then
+					local flash = EffectData()
+					flash:SetOrigin(pos)
+					flash:SetAngles(ang)
+					flash:SetScale(mul)
+					util.Effect("MuzzleEffect", flash)
+				end
+			elseif not self.Supressor then
 				ParticleEffect(self.PPSMuzzleEffect, pos, ang, self)
 			else
 				ParticleEffect(self.PPSMuzzleEffectSuppress, pos, ang, self)
