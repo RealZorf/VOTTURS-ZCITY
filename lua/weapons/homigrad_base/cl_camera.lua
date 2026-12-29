@@ -377,39 +377,6 @@ function SWEP:Camera(eyePos, eyeAng, view, vellen, ply)
 	return view
 end
 
-hook.Add( "Think", "DOFThink", function()
-
-end)
-
-hook.Add( "Think", "DOFThink2", function()
-	do return end
-	local wep = lply:GetActiveWeapon()
-	
-	if !ishgweapon(wep) then return end
-
-	local k = 1 - math.ease.InOutCubic(wep.k * 1)
-	if k > 0.9 then k = 0 end
-
-	DOF_SPACING = Lerp(k, 512, 112)
-	DOF_OFFSET = Lerp(k, 512, 40)
-
-	if k > 0.05 then
-		if !DOF_ENABLED then
-			DOF_ENABLED = true
-
-			DOF_Start()
-		end
-	else
-		if DOF_ENABLED then
-			timer.Simple(0, function()
-				DOF_Kill()
-			end)
-
-			DOF_ENABLED = false
-		end
-	end
-end)
-
 function SWEP:GetCameraSprayValues()
 	local owner = self:GetOwner()
 	local spray = self.EyeSpray + GetViewPunchAngles2() * 0.25 + GetViewPunchAngles3() * 0.25

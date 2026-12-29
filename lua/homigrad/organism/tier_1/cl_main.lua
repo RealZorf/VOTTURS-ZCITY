@@ -960,7 +960,7 @@ hook.Add("Post Post Pre Post Processing", "organism-effects", function()
 	k2 = (30 - (o2 or 30)) / 30 + (1 - (consciousnessLerp or 1)) * 1 + brainOxygenStress * 0.75-- + brain * 2
 	k3 = math.max(((5000 / math.max(blood, 1000)) - 1) * 1.5, perfusionStress * 1.15)
 
-	DrawSharpen(k1 * 2, k1 * 1)
+	if k1 > 0.01 then DrawSharpen(k1 * 2, k1) end
 	local lowpulse = math.max((70 - pulse) / 70, 0) + math.max(3000 * ((math.cos(CurTime()/2) + 1) / 2 * 0.1 + 1) - (blood * adrenK - 300),0) / 400 + perfusionStress * 0.85
 
 	if (lply.PlayerClassName == "headcrabzombie" or lply.PlayerClassName == "fastzombie" or lply.PlayerClassName == "poisonzombie" or lply:GetNetVar("headcrab")) and lply:Alive() then
@@ -1017,7 +1017,6 @@ hook.Add("Post Post Pre Post Processing", "organism-effects", function()
 	if !potato and blurHeight >= 1 then DrawToyTown(2, blurHeight) end
 
 	--DrawMaterialOverlay( "homigrad/vgui/bloodblur.png", 0)
-	local view = render.GetViewSetup()
 	--RenderSuperDoF(view.origin,view.angles,0)
 	if analgesia > 1 then
 		DrawMaterialOverlay( "particle/warp4_warp_noz", -(analgesia - 0.5) * math.sin(CurTime()) * 5 / 150 )
@@ -1053,7 +1052,9 @@ hook.Add("Post Post Pre Post Processing", "organism-effects", function()
 	--DrawBloom( 0.80, 2, 9, 9, 1, 1, 1, 1, 1 )
 	--DrawColorModify(tab)
 	
-	DrawColorModify(tabblood)
+	if math.abs(tabblood["$pp_colour_colour"] - 1) > 0.004 or math.abs(tabblood["$pp_colour_brightness"]) > 0.002 or math.abs(tabblood["$pp_colour_addb"]) > 0.002 then
+		DrawColorModify(tabblood)
+	end
 	drawPerfusionVisuals(perfusionStress, brainOxygenStress, pulse)
 
 	local ent = IsValid(lply.FakeRagdoll) and lply.FakeRagdoll or lply

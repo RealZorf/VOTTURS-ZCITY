@@ -50,9 +50,15 @@ end
 
 local addtiveLayer = postprs.addtiveLayer
 local tab = {
+	["$pp_colour_addr"] = 0,
+	["$pp_colour_addg"] = 0,
+	["$pp_colour_addb"] = 0,
 	["$pp_colour_brightness"] = 0,
 	["$pp_colour_contrast"] = 1,
-	["$pp_colour_colour"] = 1
+	["$pp_colour_colour"] = 1,
+	["$pp_colour_mulr"] = 0,
+	["$pp_colour_mulg"] = 0,
+	["$pp_colour_mulb"] = 0
 }
 
 --local potatopc = GetConVar("hg_potatopc") or CreateClientConVar("hg_potatopc", "0", true, false, "enable this if you are noob", 0, 1)
@@ -74,8 +80,10 @@ hook.Add("RenderScreenspaceEffects", "homigrad", function()
 	--DrawSharpen(addtiveLayer.sharpen, addtiveLayer.sharpen_dist)
 	--if not brain_motionblur then DrawMotionBlur(addtiveLayer.blur_addalpha, addtiveLayer.blur_drawalpha, addtiveLayer.blur_delay) end
 	--DrawToyTown(addtiveLayer.toytown, addtiveLayer.toytown_h * ScrH())
-	tab["$pp_colour_brightness"] = addtiveLayer.brightness
-	DrawColorModify(tab)
+	if addtiveLayer.brightness ~= 0 then
+		tab["$pp_colour_brightness"] = addtiveLayer.brightness
+		DrawColorModify(tab)
+	end
 
 	hook_Run("Post Pre Post Processing")
 
@@ -503,7 +511,7 @@ hook.Add("Post Post Processing", "ItHurts", function()
 	local tempo = math.Clamp((5 - (tempLerp - 29)) * 0.5 - 5 * (org.heartbeat < 1 and 1 or 0), 0, 5)
 	tempolerp = LerpFT(0.01, tempolerp, tempo)
 	
-	if (tempolerp > 0) then
+	if (tempolerp > 0.01) then
 		render.UpdateScreenEffectTexture()
 
 		coldMat:SetFloat("$c0_y", tempolerp)

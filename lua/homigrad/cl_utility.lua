@@ -1332,28 +1332,34 @@ players : 1 humans, 0 bots (20 max)
 			return 
 		end
 		-- Fall
-		if fallSndStation:GetState() != GMOD_CHANNEL_PLAYING and fallSnd_Volume > 0.01 then
-			fallSndStation:Play()
-		end
+		local playing = fallSndStation:GetState() == GMOD_CHANNEL_PLAYING
+		if fallsnd or playing or fallSnd_Volume > 0.01 then
+			if not playing and fallSnd_Volume > 0.01 then
+				fallSndStation:Play()
+			end
 
-		fallSnd_Volume = LerpFT(0.05, fallSnd_Volume, fallsnd and 1 or 0)
-		fallSndStation:SetVolume(fallSnd_Volume)
+			fallSnd_Volume = LerpFT(0.05, fallSnd_Volume, fallsnd and 1 or 0)
+			fallSndStation:SetVolume(fallSnd_Volume)
 
-		if fallSnd_Volume < 0.01 then
-			fallSndStation:Pause()
-			fallSndStation:SetTime(0)
+			if fallSnd_Volume < 0.01 then
+				fallSndStation:Pause()
+				fallSndStation:SetTime(0)
+			end
 		end
 		-- Wind
-		if windSndStation:GetState() != GMOD_CHANNEL_PLAYING and windSnd_Volume > 0.01 then
-			windSndStation:Play()
-		end
+		playing = windSndStation:GetState() == GMOD_CHANNEL_PLAYING
+		if windsnd or playing or windSnd_Volume > 0.01 then
+			if not playing and windSnd_Volume > 0.01 then
+				windSndStation:Play()
+			end
 
-		windSnd_Volume = LerpFT(0.05, windSnd_Volume, windsnd and windSnd_VolumeSpeed or 0)
-		windSndStation:SetVolume(windSnd_Volume)
+			windSnd_Volume = LerpFT(0.05, windSnd_Volume, windsnd and windSnd_VolumeSpeed or 0)
+			windSndStation:SetVolume(windSnd_Volume)
 
-		if windSnd_Volume < 0.01 then
-			windSndStation:Pause()
-			windSndStation:SetTime(0)
+			if windSnd_Volume < 0.01 then
+				windSndStation:Pause()
+				windSndStation:SetTime(0)
+			end
 		end
 	end)
 --
@@ -1423,7 +1429,17 @@ players : 1 humans, 0 bots (20 max)
 	end)
 
 	hg.flashes = {}
-	local tab = {}
+	local tab = {
+		["$pp_colour_addr"] = 0,
+		["$pp_colour_addg"] = 0,
+		["$pp_colour_addb"] = 0,
+		["$pp_colour_brightness"] = 0,
+		["$pp_colour_contrast"] = 1,
+		["$pp_colour_colour"] = 1,
+		["$pp_colour_mulr"] = 0,
+		["$pp_colour_mulg"] = 0,
+		["$pp_colour_mulb"] = 0
+	}
 
 	local blackout_mat = Material("sprites/mat_jack_hmcd_narrow")
 

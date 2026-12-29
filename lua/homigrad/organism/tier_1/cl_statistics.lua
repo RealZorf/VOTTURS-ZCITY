@@ -290,14 +290,14 @@ local weight = 200
 local developer = GetConVar("developer")
 local hg_stats = GetConVar("hg_stats") or CreateClientConVar("hg_stats", 1, true, false, "show stats", 0, 1)
 hook.Add("HUDPaint", "homigrad-organism-debug", function()
-	
+	if not developer:GetBool() then return end
+
 	local spect = IsValid(lply:GetNWEntity("spect")) and lply:GetNWEntity("spect")
 	local organism = lply:Alive() and lply.organism or (viewmode == 1 and IsValid(spect) and spect.organism) or {}
 	local new_organism = lply:Alive() and lply.new_organism or (viewmode == 1 and IsValid(spect) and spect.new_organism) or {}
 	
 	--LerpVariables(FrameTime(),organism,new_organism)
 	if !organism then return end
-	if not developer:GetBool() then return end
 	if not LocalPlayer():IsAdmin() then return end
 	if !hg_stats:GetBool() then return end
 	local textList = getTextTable(organism)
