@@ -181,21 +181,18 @@ zb.ROUND_TIME = zb.ROUND_TIME or 300
 
 function zb:ShouldRoundEnd()
 	local mode = CurrentRound()
-	local time = (mode and mode.ROUND_TIME) or zb.ROUND_TIME or 300
-	local shouldroundend = mode and mode:ShouldRoundEnd()
-	local boringround = (zb.ROUND_START + time) < CurTime()
 
-	if boringround and mode and mode.BoringRoundFunction then
-		PrintMessage(HUD_PRINTTALK, "Stopping round because it was TOO boring.")
+	if zb.ROUND_START + (mode.ROUND_TIME or zb.ROUND_TIME) <= CurTime() then
+		if mode.BoringRoundFunction then
+			PrintMessage(HUD_PRINTTALK, "Stopping round because it was TOO boring.")
 
-		mode:BoringRoundFunction()
+			mode:BoringRoundFunction()
+		end
+
+		return true
 	end
 
-	if shouldroundend == false then
-		return boringround or false
-	end
-
-	return (shouldroundend and true) or boringround
+	return mode:ShouldRoundEnd()
 end
 
 function zb:EndRoundThink()
@@ -273,6 +270,8 @@ hook.Add("PlayerInitialSpawn", "zb_SendRoundInfo", function(ply)
 		net.Send(ply)
 	end
 
+	hg.UpdateRoundTime()
+
 	if ply.SyncVars then ply:SyncVars() end
 end)
 
@@ -281,8 +280,8 @@ function zb:Think(time)
 	if (zb.thinkTime or CurTime()) > time then return end
 	zb.thinkTime = time + 1
 	zb:PreRound()
-	zb:RoundThink()
 	zb:EndRoundThink()
+	zb:RoundThink()
 end
 
 hook.Add("Think", "zb-think", function() zb:Think(CurTime()) end)

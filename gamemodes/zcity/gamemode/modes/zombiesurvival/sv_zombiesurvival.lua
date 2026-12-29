@@ -1413,7 +1413,7 @@ function MODE:RoundStart()
 	self.InfectionStarted = false
 	self.InfectionFailed = false
 	self.InfectionAt = CurTime() + self.InfectionDelay
-	self.RoundEndsAt = CurTime() + self.ROUND_TIME
+	self.RoundEndsAt = zb.ROUND_START + self.ROUND_TIME
     self:SetupExtraction()
 	self.NextZombieAbilityUpdate = 0
 	self.NextPatientZeroCheck = 0
