@@ -2,57 +2,85 @@ hg.achievements = hg.achievements or {}
 hg.achievements.achievements_data = hg.achievements.achievements_data or {}
 hg.achievements.achievements_data.created_achevements = {}
 
+local unlockedPlayers = 0
+
+local function updatePercents()
+    for _, ach in pairs(hg.achievements.GetAchievements()) do
+        ach.percent = math.Round((ach.unlocks or 0) / math.max(unlockedPlayers, 1) * 100, 1)
+    end
+end
+
 local function loadPlayer(ply)
     if not hg.achievements.SqlActive or ply:IsBot() then return end
 
     local steamID64 = ply:SteamID64()
-    mysql:RawQuery("SELECT `achievement`, 2147483647 AS `value` FROM `hg_achievement_unlocks` WHERE `steamid` = '" .. steamID64 .. "' UNION ALL SELECT `achievement`, `value` FROM `hg_achievement_progress` WHERE `steamid` = '" .. steamID64 .. "'", function(result)
-        if not IsValid(ply) or ply.hgAchievements then return end
+    local query = mysql:Select("hg_achievements")
+        query:Select("achievements")
+        query:Where("steamid", steamID64)
+        query:Callback(function(rows)
+            if not IsValid(ply) or ply.hgAchievements then return end
 
-        if istable(result) and #result > 0 then
-            local data = {}
-            for i = 1, #result do
-                local ach = hg.achievements.GetAchievementInfo(result[i].achievement)
-                if ach then
-                    data[ach.key] = {value = math.min(math.max(data[ach.key] and data[ach.key].value or 0, tonumber(result[i].value)), ach.needed_value)}
+            local row = istable(rows) and rows[1]
+            local saved = util.JSONToTable(row and row.achievements or "{}")
+            if not saved then
+                ErrorNoHalt("[Achievements] Broken achievements in the row of " .. steamID64 .. ", not loading or saving them.\n")
+                return
+            end
+
+            if not row then
+                local insert = mysql:InsertIgnore("hg_achievements")
+                    insert:Insert("steamid", steamID64)
+                    insert:Insert("steam_name", "")
+                    insert:Insert("achievements", "{}")
+                insert:Execute()
+            end
+
+            local update = mysql:Update("hg_achievements")
+                update:Update("steam_name", ply:Name())
+                update:Where("steamid", steamID64)
+            update:Execute()
+
+            ply.hgAchievements = {}
+            for key, value in pairs(saved) do
+                local ach = hg.achievements.GetAchievementInfo(key)
+                if isnumber(value) then
+                    ply.hgAchievements[key] = {value = ach and math.min(value, ach.needed_value) or value}
+                elseif ach and istable(value) and (tonumber(value.value) or 0) >= ach.needed_value then
+                    hg.achievements.SetPlayerAchievement(ply, key, ach.needed_value, true)
                 end
             end
-            ply.hgAchievements = data
-            return
-        end
-
-        local legacy = mysql:Select("hg_achievements")
-            legacy:Select("achievements")
-            legacy:Where("steamid", steamID64)
-            legacy:Callback(function(rows)
-                if not IsValid(ply) or ply.hgAchievements then return end
-                ply.hgAchievements = {}
-
-                for key, saved in pairs(istable(rows) and rows[1] and util.JSONToTable(rows[1].achievements) or {}) do
-                    local ach = hg.achievements.GetAchievementInfo(key)
-                    if ach and istable(saved) and (tonumber(saved.value) or 0) >= ach.needed_value then
-                        hg.achievements.SetPlayerAchievement(ply, key, ach.needed_value, true)
-                    end
-                end
-            end)
-        legacy:Execute()
-    end)
+        end)
+    query:Execute()
 end
 
-local function loadPercents()
-    mysql:RawQuery("SELECT `achievement`, ROUND(COUNT(*) * 100.0 / (SELECT COUNT(DISTINCT `steamid`) FROM `hg_achievement_unlocks`), 1) AS `percent` FROM `hg_achievement_unlocks` GROUP BY `achievement`", function(result)
-        for _, row in ipairs(result or {}) do
-            local ach = hg.achievements.GetAchievementInfo(row.achievement)
-            if ach then ach.percent = tonumber(row.percent) end
+local function start()
+    hg.achievements.SqlActive = true
+    print("Achievements SQL database connected.")
+
+    mysql:RawQuery("SELECT `achievements` FROM `hg_achievements`", function(rows)
+        unlockedPlayers = 0
+        for _, ach in pairs(hg.achievements.GetAchievements()) do ach.unlocks = 0 end
+
+        for _, row in ipairs(rows or {}) do
+            local unlockedAny = 0
+            for key, value in pairs(util.JSONToTable(row.achievements) or {}) do
+                local ach = hg.achievements.GetAchievementInfo(key)
+                if ach and isnumber(value) and value >= ach.needed_value then
+                    ach.unlocks = ach.unlocks + 1
+                    unlockedAny = 1
+                end
+            end
+            unlockedPlayers = unlockedPlayers + unlockedAny
         end
+        updatePercents()
     end)
+
+    for _, ply in player.Iterator() do
+        loadPlayer(ply)
+    end
 end
 
 hook.Add("DatabaseConnected", "AchievementsCreateData", function()
-    mysql:RawQuery("CREATE TABLE IF NOT EXISTS `hg_achievement_unlocks` (`steamid` VARCHAR(20) NOT NULL, `achievement` VARCHAR(32) NOT NULL, PRIMARY KEY (`steamid`, `achievement`))")
-    mysql:RawQuery("CREATE TABLE IF NOT EXISTS `hg_achievement_progress` (`steamid` VARCHAR(20) NOT NULL, `achievement` VARCHAR(32) NOT NULL, `value` INT NOT NULL, PRIMARY KEY (`steamid`, `achievement`))")
-
-    -- Old table, only read by the import above.
     local query = mysql:Create("hg_achievements")
         query:Create("steamid", "VARCHAR(20) NOT NULL")
         query:Create("steam_name", "VARCHAR(32) NOT NULL")
@@ -60,34 +88,84 @@ hook.Add("DatabaseConnected", "AchievementsCreateData", function()
         query:PrimaryKey("steamid")
     query:Execute()
 
-    hg.achievements.SqlActive = true
-
-    print("Achievements SQL database connected.")
-
-    loadPercents()
-    for _, ply in player.Iterator() do
-        loadPlayer(ply)
+    if file.Exists("zbattle/achievements_merged.txt", "DATA") then
+        start()
+        return
     end
+
+    if mysql.module == "mysqloo" then mysql:RawQuery("ALTER TABLE `hg_achievements` MODIFY `achievements` TEXT NOT NULL") end
+    mysql:RawQuery("CREATE TABLE IF NOT EXISTS `hg_achievement_unlocks` (`steamid` VARCHAR(20) NOT NULL, `achievement` VARCHAR(32) NOT NULL, PRIMARY KEY (`steamid`, `achievement`))")
+    mysql:RawQuery("CREATE TABLE IF NOT EXISTS `hg_achievement_progress` (`steamid` VARCHAR(20) NOT NULL, `achievement` VARCHAR(32) NOT NULL, `value` INT NOT NULL, PRIMARY KEY (`steamid`, `achievement`))")
+
+    mysql:RawQuery("SELECT `steamid`, `achievements` FROM `hg_achievements`", function(existing)
+        local current = {}
+        for _, row in ipairs(existing or {}) do current[row.steamid] = util.JSONToTable(row.achievements) end
+
+        mysql:RawQuery("SELECT `steamid`, `achievement`, 2147483647 AS `value` FROM `hg_achievement_unlocks` UNION ALL SELECT `steamid`, `achievement`, `value` FROM `hg_achievement_progress`", function(rows)
+            local players = {}
+            for _, row in ipairs(rows or {}) do
+                local ach = hg.achievements.GetAchievementInfo(row.achievement)
+                if not ach then continue end
+
+                local data = players[row.steamid]
+                if not data then
+                    data = {}
+                    players[row.steamid] = data
+                    for key, value in pairs(current[row.steamid] or {}) do
+                        if isnumber(value) then data[key] = value end
+                    end
+                end
+                data[ach.key] = math.max(data[ach.key] or 0, math.min(tonumber(row.value), ach.needed_value))
+            end
+
+            local left = table.Count(players)
+            print("Merging the achievements of " .. left .. " players into hg_achievements.")
+            for steamID64, data in pairs(players) do
+                local insert = mysql:InsertIgnore("hg_achievements")
+                    insert:Insert("steamid", steamID64)
+                    insert:Insert("steam_name", "")
+                    insert:Insert("achievements", "{}")
+                insert:Execute()
+
+                local update = mysql:Update("hg_achievements")
+                    update:Update("achievements", util.TableToJSON(data))
+                    update:Where("steamid", steamID64)
+                    update:Callback(function()
+                        left = left - 1
+                        if left == 0 then file.Write("zbattle/achievements_merged.txt", "hg_achievement_unlocks and hg_achievement_progress were merged into hg_achievements") end
+                    end)
+                update:Execute()
+            end
+
+            start()
+        end)
+    end)
 end)
 
 hook.Add("PlayerInitialSpawn", "hg_Exp_OnInitSpawn", loadPlayer)
 
-local function saveProgress(ply)
+local function savePlayer(ply)
     if not ply.hgAchievementsChanged then return end
-
-    for key in pairs(ply.hgAchievementsChanged) do
-        mysql:RawQuery(string.format("REPLACE INTO `hg_achievement_progress` (`steamid`, `achievement`, `value`) VALUES ('%s', '%s', %d)", ply:SteamID64(), key, ply.hgAchievements[key].value))
-    end
     ply.hgAchievementsChanged = nil
+
+    local data = {}
+    for key, saved in pairs(ply.hgAchievements) do
+        local ach = hg.achievements.GetAchievementInfo(key)
+        if not ach or ach.save_progress or saved.value >= ach.needed_value then data[key] = saved.value end
+    end
+
+    local query = mysql:Update("hg_achievements")
+        query:Update("achievements", util.TableToJSON(data))
+        query:Where("steamid", ply:SteamID64())
+    query:Execute()
 end
 
-hook.Add("PlayerDisconnected", "hg_achievements_save", saveProgress)
+hook.Add("PlayerDisconnected", "hg_achievements_save", savePlayer)
 
 hook.Add("ZB_EndRound", "hg_achievements_save", function()
     for _, ply in player.Iterator() do
-        saveProgress(ply)
+        savePlayer(ply)
     end
-    loadPercents()
 end)
 
 function hg.achievements.CreateAchievementType(key, needed_value, name, description, unlocked_description, save_progress, reward)
@@ -128,19 +206,24 @@ function hg.achievements.SetPlayerAchievement(ply, key, val, silent)
     local ach = hg.achievements.GetAchievementInfo(key)
     if data[key] and data[key].value >= ach.needed_value then return end
 
-    data[key] = {value = val}
     if val < ach.needed_value then
-        if ach.save_progress then
-            ply.hgAchievementsChanged = ply.hgAchievementsChanged or {}
-            ply.hgAchievementsChanged[key] = true
-        end
+        data[key] = {value = val}
+        if ach.save_progress then ply.hgAchievementsChanged = true end
         return
     end
 
-    local query = mysql:InsertIgnore("hg_achievement_unlocks")
-        query:Insert("steamid", ply:SteamID64())
-        query:Insert("achievement", key)
-    query:Execute()
+    local first = 1
+    for other, saved in pairs(data) do
+        local info = hg.achievements.GetAchievementInfo(other)
+        if info and saved.value >= info.needed_value then first = 0 break end
+    end
+    unlockedPlayers = unlockedPlayers + first
+    ach.unlocks = (ach.unlocks or 0) + 1
+    updatePercents()
+
+    data[key] = {value = val}
+    ply.hgAchievementsChanged = true
+    savePlayer(ply)
 
     if ach.reward then ply:PS_AddItem(ach.reward) end
 
