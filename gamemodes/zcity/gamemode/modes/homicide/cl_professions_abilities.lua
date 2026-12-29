@@ -59,6 +59,8 @@ end
 --
 
 hook.Add("PostDrawTranslucentRenderables", "HMCD_Professions_Abilities", function()
+	if(not MODE.IsRoundTypeSuitableForProfessions() or LocalPlayer().Profession != "huntsman")then return end
+
 	local view = render.GetViewSetup(true)
 	local ply_pos = view.origin
 	local ply_angs = view.angles
@@ -105,28 +107,26 @@ hook.Add("PostDrawTranslucentRenderables", "HMCD_Professions_Abilities", functio
 		coroutine.resume(MODE.CoroutineFootStepsArrangement)
 	end
 
-	if(MODE.IsRoundTypeSuitableForProfessions() and LocalPlayer().Profession == "huntsman")then
-		local frame_time = FrameTime()
-		
-		if(LocalPlayer():Crouching())then
-			MODE.FootStepsCurDrawDistanceSqr = Lerp(frame_time * 3, MODE.FootStepsCurDrawDistanceSqr, MODE.FootStepsDrawDistanceCrouchedSqr)
-		else
-			MODE.FootStepsCurDrawDistanceSqr = Lerp(frame_time * 3, MODE.FootStepsCurDrawDistanceSqr, MODE.FootStepsDrawDistanceSqr)
-		end
-		
-		cam.Start3D(ply_pos, ply_angs)
-			for footstep_key, footstep_info in ipairs(MODE.ArrangedFootSteps) do
-				local length = 20
-				
-				render.SetMaterial(footMat)
-				
-				local dist_sqr = footstep_info.Pos:DistToSqr(ply_pos)
-				footstep_info.Color.a = math.max((1 - (dist_sqr / MODE.FootStepsCurDrawDistanceSqr)), 0) * 255
-				
-				render.DrawQuadEasy(footstep_info.Pos, footstep_info.Normal, 10, length, footstep_info.Color, footstep_info.Ang)
-			end
-		cam.End3D()
+	local frame_time = FrameTime()
+	
+	if(LocalPlayer():Crouching())then
+		MODE.FootStepsCurDrawDistanceSqr = Lerp(frame_time * 3, MODE.FootStepsCurDrawDistanceSqr, MODE.FootStepsDrawDistanceCrouchedSqr)
+	else
+		MODE.FootStepsCurDrawDistanceSqr = Lerp(frame_time * 3, MODE.FootStepsCurDrawDistanceSqr, MODE.FootStepsDrawDistanceSqr)
 	end
+	
+	cam.Start3D(ply_pos, ply_angs)
+		for footstep_key, footstep_info in ipairs(MODE.ArrangedFootSteps) do
+			local length = 20
+			
+			render.SetMaterial(footMat)
+			
+			local dist_sqr = footstep_info.Pos:DistToSqr(ply_pos)
+			footstep_info.Color.a = math.max((1 - (dist_sqr / MODE.FootStepsCurDrawDistanceSqr)), 0) * 255
+			
+			render.DrawQuadEasy(footstep_info.Pos, footstep_info.Normal, 10, length, footstep_info.Color, footstep_info.Ang)
+		end
+	cam.End3D()
 end)
 
 hook.Add("Think", "HMCD_Professions_Abilities", function()

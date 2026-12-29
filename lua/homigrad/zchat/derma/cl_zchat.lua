@@ -113,6 +113,8 @@ function PANEL:Paint(width, height)
 		return
 	end
 
+	if newAlpha <= 0 then return end
+
 	DisableClipping(true)
 		local history = hg.chat.history
 		local clipX, clipY = hg.chat:GetPos()
@@ -399,6 +401,7 @@ function PANEL:Paint(w, h)
 	surface.SetAlphaMultiplier(1)
 		self.history:PaintManual()
 		self.history:GetVBar():SetAlpha(self:GetAlpha())
+	if not active then return end
 	surface.SetAlphaMultiplier(self:GetAlpha() / 255)
 
 	DisableClipping(true)
@@ -439,9 +442,7 @@ function PANEL:Paint(w, h)
 		end
 	DisableClipping(false)
 
-	if self.bActive then
-		self:SetAlpha(self.alpha - (255 - self.realAlpha))
-	end
+	self:SetAlpha(self.alpha - (255 - self.realAlpha))
 
 	surface.SetAlphaMultiplier(1)
 end

@@ -369,6 +369,9 @@ hook.Add("HUDPaint", "DrawTraitorPanel", function()
 		return
 	end
 
+	local w = S(307)
+	if not panel.visible and panel.slide > w + S(32) then return end
+
 	local isMain = ply.MainTraitor
 	local rows = {}
 	if isMain then
@@ -393,7 +396,6 @@ hook.Add("HUDPaint", "DrawTraitorPanel", function()
 	end
 
 	local bezel, pad, headerH, rowH = S(3), S(4), S(24), S(22)
-	local w = S(307)
 	local innerW = w - (bezel + pad) * 2
 	local bodyH = pad + S(14) + rowH * 2 + S(10)
 	if isMain then

@@ -532,6 +532,7 @@ hook.Add("Think", "ZB_AdminVoicePanelClientWatchdog", function()
 end)
 
 hook.Add("HUDPaint", "ZB_AdminVoicePanelHUD", function()
+	if not next(slots) then return end
 	local lply = LocalPlayer()
 	if not canSeeVoicePanelsInRound(lply) then return end
 
