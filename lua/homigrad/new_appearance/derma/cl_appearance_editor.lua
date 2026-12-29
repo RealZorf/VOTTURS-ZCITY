@@ -878,8 +878,8 @@ function PANEL:FillCategory()
 		local slots = def.slot and {def.slot} or {"main", "pants", "boots"}
 		local layout = grid(nil, not def.slot and 1.7)
 		for id, strMat in SortedPairs(APmodule.Clothes[female and 2 or 1]) do
-			local desc, other = APmodule.ClothesDesc[id] or {}, APmodule.OtherClothesDesc[id] or {}
-			local name = desc.name or other[1] or string.NiceName(id)
+			local desc = APmodule.ClothesDesc[id] or {}
+			local name = desc.name or string.NiceName(id)
 			local unowned = UnownedText(id, name)
 			self:AddTile(layout, {
 				name = name,
@@ -888,7 +888,7 @@ function PANEL:FillCategory()
 				unowned = unowned,
 				text = unowned or function()
 					local tint = Material(strMat):GetInt("$blendtintbybasealpha") == 1
-					return (other[2] and (other[2] .. " ") or "") .. (desc.desc or "") .. (tint and " Takes your color." or " Fixed colors.")
+					return (desc.desc or "") .. (tint and " Takes your color." or " Fixed colors.")
 				end,
 				equipped = function(look)
 					for _, slot in ipairs(slots) do
