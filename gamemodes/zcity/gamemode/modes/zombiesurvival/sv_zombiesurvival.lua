@@ -34,7 +34,8 @@ MODE.LootTable = {
 		{4, "weapon_walkie_talkie"},
 		{3, "weapon_hg_extinguisher"},
 		{2, "weapon_matches"},
-		{2, "weapon_zippo_tpik"}
+		{1.3, "weapon_zippo_tpik"},
+		{1.3, "weapon_pepperspray_tpik"}
 	}},
 	{24, {
 		{10, "weapon_bat"},

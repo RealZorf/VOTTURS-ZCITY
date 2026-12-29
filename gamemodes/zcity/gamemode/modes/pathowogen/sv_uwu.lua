@@ -688,6 +688,8 @@ MODE.LootTable = {
 		{0.65,"ent_armor_mask2"},
 
 		{1,"weapon_matches"},--for dumbasses
+		{0.7,"weapon_zippo_tpik"},
+		{0.7,"weapon_pepperspray_tpik"},
 
 		{0.5,"weapon_hg_crowbar"},
 		{0.4,"weapon_tomahawk"},

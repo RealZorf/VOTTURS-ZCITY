@@ -28,6 +28,7 @@ SWEP.Ignites = 5
 SWEP.HoldPos = Vector(-7, 0, 0)
 SWEP.DeploySnd = "zippoopen.mp3"
 
+local ignitable = {cardboard = true, paper = true, papercup = true, carpet = true}
 local toIdle = CLIENT and function(self) self:PlayAnim("idle") end or nil
 
 SWEP.AnimList = {
@@ -141,7 +142,7 @@ function SWEP:ThinkAdd()
 				ent:OnMatches()
 				self.Ignited = true
 			end
-		elseif (vFireIsCharacter(ent) or string.StartsWith(ent:GetClass(), "prop_")) and not ent:IsOnFire() then
+		elseif (vFireIsCharacter(ent) or string.StartsWith(ent:GetClass(), "prop_physics") and (tr.MatType == MAT_WOOD or ignitable[util.GetSurfacePropName(tr.SurfaceProps)])) and not ent:IsOnFire() then
 			local fire = CreateVFire(ent, tr.HitPos, tr.HitNormal, 50, owner)
 			if IsValid(fire) then
 				fire:SetOwner(owner)

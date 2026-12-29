@@ -40,6 +40,8 @@ MODE.LootTable = {
 		{4,"weapon_medkit_sh"},
 
 		{1.2,"weapon_matches"},
+		{0.8,"weapon_zippo_tpik"},
+		{0.8,"weapon_pepperspray_tpik"},
 
 		{0.4,"weapon_morphine"},
 		{0.4,"weapon_mannitol"},
@@ -203,6 +205,8 @@ MODE.LootTableStandard = {
 		{4,"weapon_medkit_sh"},
 
 		{1.2,"weapon_matches"},
+		{0.8,"weapon_zippo_tpik"},
+		{0.8,"weapon_pepperspray_tpik"},
 
 		{0.3,"weapon_morphine"},
 		{0.3,"weapon_mannitol"},

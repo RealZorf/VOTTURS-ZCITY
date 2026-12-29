@@ -293,7 +293,8 @@ MODE.LootTable = {
 	{100, {
 		{10,"weapon_ducttape"},
 		{10,"weapon_matches"},
-		{10,"weapon_zippo_tpik"},
+		{7,"weapon_zippo_tpik"},
+		{7,"weapon_pepperspray_tpik"},
 		{10,"weapon_bigconsumable"},
 		{10,"weapon_smallconsumable"},
 		{8,"weapon_painkillers"},
