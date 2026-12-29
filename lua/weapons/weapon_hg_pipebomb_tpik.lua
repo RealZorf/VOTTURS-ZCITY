@@ -254,6 +254,7 @@ function SWEP:DrawPostPostModel()
 	if self.Burn and (!self.sparkThink or self.sparkThink < CurTime()) then
 		local Spark = EffectData()
 		local att = self:GetWM():GetAttachment(2)
+		if not att then return end
 		Spark:SetOrigin(att.Pos)
 		Spark:SetScale(2)
 		Spark:SetNormal(vector_up)
