@@ -963,7 +963,7 @@ local CurTime = CurTime
 
 hook.Add("PreCleanupMap","VSEM_VSTAT",function()
 	for i, ply in player.Iterator() do
-		hg.FakeUp(ply)
+		hg.FakeUp(ply, true, true, ply:GetPos(), nil, true)
 	end
 end)
 
