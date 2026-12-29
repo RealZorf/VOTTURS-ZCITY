@@ -46,9 +46,8 @@ function ESPPerf.DrawLabel(text, x, y, color)
 	x, y = math.ceil(x - w / 2), math.ceil(y - h / 2)
 
 	surface.SetTextColor(0, 0, 0, 255)
-	for ox = -1, 1 do
-		for oy = -1, 1 do
-			if ox == 0 and oy == 0 then continue end
+	for ox = -1, 1, 2 do
+		for oy = -1, 1, 2 do
 			surface.SetTextPos(x + ox, y + oy)
 			surface.DrawText(text)
 		end

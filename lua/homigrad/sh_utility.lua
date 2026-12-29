@@ -732,6 +732,7 @@ local IsValid = IsValid
 		ent = IsValid(ent) and ent or self
 		if ent:GetMaterial() == "NULL" then ent:DrawShadow( false ) return end
 		if not IsValid(ent) then return end
+		if CLIENT and IsValid(outline.RenderedEntity()) then ent:DrawModel() return end
 
 		--local drawornot = hook_Run("PreDrawPlayer2", ent, self) // true means nodraw
 		--if drawornot then return end
