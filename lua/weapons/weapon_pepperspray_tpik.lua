@@ -41,14 +41,6 @@ SWEP.AnimList = {
 }
 SWEP.DeploySnd = "PepperSpray.Shake"
 sound.Add({
-    name = "PepperSpray.Loop",
-    channel = CHAN_WEAPON,
-    volume = 1.0,
-    level = 60,
-    pitch = {95, 105},
-    sound = "weapons/pepperspray/spray_loop.wav"
-})
-sound.Add({
     name = "PepperSpray.Shake",
     channel = CHAN_WEAPON,
     volume = 1.0,
@@ -81,7 +73,7 @@ function SWEP:PrimaryAttack()
     local head, face = hg.armor.head[armors.head], hg.armor.face[armors.face]
     if head and head.coversface or face and face.coversface then return end
     org.painadd = (org.painadd or 0) + 1.2
-    org.disorientation = math.min((org.disorientation or 0) + 2.5, 14)
+    org.disorientation = math.max(org.disorientation or 0, 5)
 end
 local sprays
 if CLIENT then
@@ -89,7 +81,6 @@ if CLIENT then
     local offX = CreateClientConVar("pepperspray_offset_x", "17", true, false, "Spray offset Forward")
     local offY = CreateClientConVar("pepperspray_offset_y", "3", true, false, "Spray offset Right")
     local offZ = CreateClientConVar("pepperspray_offset_z", "-6", true, false, "Spray offset Up")
-    local sndDelay = CreateClientConVar("pepperspray_sound_delay", "0.04", true, false, "Delay between spray sound loops")
     sprays = ents.FindByClass("weapon_pepperspray_tpik")
     hook.Add("Think", "PepperSprayParticles", function()
         for i = #sprays, 1, -1 do
@@ -148,10 +139,9 @@ if CLIENT then
                         end
                     end
                 end
-                swep.NextSoundPlayCL = swep.NextSoundPlayCL or 0
-                if swep.NextSoundPlayCL < CurTime() then
-                    swep:EmitSound("PepperSpray.Loop", 65, 100, 1, CHAN_WEAPON)
-                    swep.NextSoundPlayCL = CurTime() + sndDelay:GetFloat()
+                if (swep.NextSoundPlayCL or 0) < CurTime() then
+                    owner:EmitSound("weapons/pepperspray/spray_loop.wav", 80, 100, 1, CHAN_WEAPON)
+                    swep.NextSoundPlayCL = CurTime() + 0.1
                 end
             end
         end

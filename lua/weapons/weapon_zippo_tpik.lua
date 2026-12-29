@@ -6,7 +6,7 @@ end
 SWEP.Base = "weapon_tpik_base"
 SWEP.PrintName = "Zippo Lighter"
 SWEP.Category = "ZCity Other"
-SWEP.Instructions = "LMB to light. Hold LMB when lit to reach out and set things on fire."
+SWEP.Instructions = "LMB to light. Hold LMB when lit to reach out and set things on fire. R to close it."
 SWEP.Spawnable = true
 SWEP.AdminOnly = false
 SWEP.Slot = 3
@@ -22,8 +22,9 @@ if CLIENT then
 	SWEP.IconOverride = "vgui/zippo.png"
 end
 
-SWEP.MaxFuel = 80
-SWEP.Fuel = 80
+SWEP.MaxFuel = 100
+SWEP.Fuel = 100
+SWEP.Ignites = 5
 SWEP.HoldPos = Vector(-7, 0, 0)
 SWEP.DeploySnd = "zippoopen.mp3"
 
@@ -36,15 +37,36 @@ SWEP.AnimList = {
 	["ignite_fail"] = {"Ignite_Fail", 0.67, false, false, toIdle},
 	["reach_start"] = {"Reach_out_Start", 0.67, false, false, CLIENT and function(self) self:PlayAnim("reach_idle") end or nil},
 	["reach_idle"] = {"Reach_out_Idle", 22.84, true},
-	["reach_end"] = {"Reach_out_End", 0.63, false, false, toIdle}
+	["reach_end"] = {"Reach_out_End", 0.63, false, false, toIdle},
+	["close"] = {"Holster", 0.5},
+	["open"] = {"Holster", 0.5, false, true, toIdle}
 }
+
+function SWEP:CustomTiming()
+	if self.anim ~= "close" and self.anim ~= "open" then return end
+	local left = math.Clamp((self.animtime - CurTime()) / self.animspeed, 0, 1)
+	return 0.65 * (self.anim == "open" and left or 1 - left)
+end
 
 function SWEP:PrimaryAttack()
 	if CLIENT or self.Reaching then return end
 	self:SetNextPrimaryFire(CurTime() + 0.7)
 
+	if self.Closed then
+		self.Closed = false
+		self:PlayAnim("open")
+		self:GetOwner():EmitSound("zippoopen.mp3", 65)
+		return
+	end
+
 	if self:GetNWBool("IsLit") then
+		if self.Ignites <= 0 then
+			self:GetOwner():ChatPrint("This lighter is too worn out to set anything else on fire.")
+			return
+		end
+
 		self.Reaching = true
+		self.Ignited = false
 		self:PlayAnim("reach_start")
 		return
 	end
@@ -61,11 +83,24 @@ function SWEP:PrimaryAttack()
 	end)
 end
 
+function SWEP:Reload()
+	if CLIENT or self.Closed or self.Reaching or self:GetNextPrimaryFire() > CurTime() then return end
+	self.Closed = true
+	self:SetNextPrimaryFire(CurTime() + 0.7)
+	self:PlayAnim("close")
+
+	timer.Simple(0.35, function()
+		if not IsValid(self) or not IsValid(self:GetOwner()) then return end
+		self:SetNWBool("IsLit", false)
+		self:GetOwner():EmitSound("zippoclose.mp3", 65)
+	end)
+end
+
 function SWEP:ThinkAdd()
 	if CLIENT then return end
 	local owner = self:GetOwner()
 
-	if self.Reaching and not owner:KeyDown(IN_ATTACK) and self:GetNextPrimaryFire() <= CurTime() then
+	if self.Reaching and (self.Ignited or not owner:KeyDown(IN_ATTACK)) and self:GetNextPrimaryFire() <= CurTime() then
 		self.Reaching = false
 		self:PlayAnim("reach_end")
 		self:SetNextPrimaryFire(CurTime() + 0.7)
@@ -79,7 +114,7 @@ function SWEP:ThinkAdd()
 		return
 	end
 
-	local tr = self.Reaching and hg.eyeTrace(owner, 90)
+	local tr = self.Reaching and not self.Ignited and hg.eyeTrace(owner, 90)
 	if not tr or not tr.Hit then
 		self.HeatedEnt = nil
 		return
@@ -89,6 +124,7 @@ function SWEP:ThinkAdd()
 		if v[2] ~= false or v[1]:DistToSqr(tr.HitPos) > 900 then continue end
 		v[2] = CurTime()
 		v[3] = owner
+		self.Ignited = true
 	end
 
 	local ent = tr.Entity
@@ -96,26 +132,45 @@ function SWEP:ThinkAdd()
 		self.HeatedEnt = ent
 		self.IgniteTime = CurTime() + (vFireIsCharacter(ent) and 3 or 1)
 	end
-	if self.IgniteTime > CurTime() then return end
-	self.HeatedEnt = nil
 
-	if ent.OnMatches then
-		if not ent.LoopSndID then ent:OnMatches() end
-	elseif (vFireIsCharacter(ent) or string.StartsWith(ent:GetClass(), "prop_")) and not ent:IsOnFire() then
-		local fire = CreateVFire(ent, tr.HitPos, tr.HitNormal, 50, owner)
-		if IsValid(fire) then fire:SetOwner(owner) end
+	if self.IgniteTime <= CurTime() then
+		self.HeatedEnt = nil
+
+		if ent.OnMatches then
+			if not ent.LoopSndID then
+				ent:OnMatches()
+				self.Ignited = true
+			end
+		elseif (vFireIsCharacter(ent) or string.StartsWith(ent:GetClass(), "prop_")) and not ent:IsOnFire() then
+			local fire = CreateVFire(ent, tr.HitPos, tr.HitNormal, 50, owner)
+			if IsValid(fire) then
+				fire:SetOwner(owner)
+				self.Ignited = true
+			end
+		end
 	end
+
+	if self.Ignited then self.Ignites = self.Ignites - 1 end
+end
+
+function SWEP:GetInfo()
+	return {self.Fuel, self.Ignites}
+end
+
+function SWEP:SetInfo(info)
+	if istable(info) then self.Fuel, self.Ignites = info[1], info[2] end
 end
 
 function SWEP:OnDrop()
 	self.Reaching = false
+	self.Closed = false
 	self:SetNWBool("IsLit", false)
 end
 
 function SWEP:Holster(wep)
 	if SERVER then
+		if not self.Closed and IsValid(self:GetOwner()) then self:GetOwner():EmitSound("zippoclose.mp3", 65) end
 		self:OnDrop()
-		if IsValid(self:GetOwner()) then self:GetOwner():EmitSound("zippoclose.mp3", 65) end
 	end
 	return self.BaseClass.Holster(self, wep)
 end
