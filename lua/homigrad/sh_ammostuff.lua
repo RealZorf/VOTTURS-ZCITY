@@ -326,6 +326,12 @@ local function onstopped_explosive(self, last_unsure_penetration_pos, reason, tr
 		end
 	end
 end
+
+local function hit_explosive(self, trace)
+	self.Pos = trace.HitPos
+	self:OnStopped(nil, "hit", trace)
+	self:Die()
+end
 --=//
 --//
 
@@ -2700,6 +2706,7 @@ hg.ammotypes = {
 		BulletFunctions = {
 			Draw = draw_explosive,
 			OnStopped = onstopped_explosive,
+			Hit = hit_explosive,
 			PreRemove = preremove_explosive,
 		},
 	},
@@ -3106,6 +3113,7 @@ hg.ammotypes = {
 		BulletFunctions = {
 			Draw = draw_explosive,
 			OnStopped = onstopped_explosive,
+			Hit = hit_explosive,
 			PreRemove = preremove_explosive,
 		},
 	},
@@ -3139,6 +3147,7 @@ hg.ammotypes = {
 		BulletFunctions = {
 			Draw = draw_explosive,
 			OnStopped = onstopped_explosive,
+			Hit = hit_explosive,
 			PreRemove = preremove_explosive,
 		},
 	},
@@ -3210,6 +3219,7 @@ hg.ammotypes = {
 		BulletFunctions = {
 			Draw = draw_explosive,
 			OnStopped = onstopped_explosive,
+			Hit = hit_explosive,
 			PreRemove = preremove_explosive,
 		},
 	},

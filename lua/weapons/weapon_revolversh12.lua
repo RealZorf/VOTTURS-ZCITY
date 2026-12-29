@@ -1,5 +1,4 @@
-SWEP.Base = "weapon_revolver2"
-SWEP.MagIndex = false
+SWEP.Base = "weapon_drum_base"
 SWEP.Spawnable = true
 SWEP.AdminOnly = false
 SWEP.PrintName = "RSh-12"

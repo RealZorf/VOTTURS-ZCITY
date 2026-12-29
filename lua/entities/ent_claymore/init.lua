@@ -55,6 +55,32 @@ function ENT:Initialize()
 	end
 end
 
+function ENT:Think()
+	self:NextThink(CurTime() + 0.1)
+	if not self.MotionTriggerIsActivated or self.Exploded then return true end
+
+	local pos, ang = LocalToWorld(self.offsetPos, self.offsetAng, self:GetPos(), self:GetAngles())
+	ang:RotateAroundAxis(ang:Up(), -self.DetectionAngle / 2)
+
+	for i = 1, self.DetectionRays do
+		local ent = util.TraceLine({
+			start = pos,
+			endpos = pos + ang:Forward() * self.DetectionDistance,
+			filter = self,
+			mask = MASK_SHOT
+		}).Entity
+
+		if IsValid(ent) and (ent:IsPlayer() or ent:IsNPC() or ent:IsRagdoll() and ent:GetVelocity():LengthSqr() > 1) then
+			self:ActivateExplosive()
+			break
+		end
+
+		ang:RotateAroundAxis(ang:Up(), self.DetectionAngle / (self.DetectionRays - 1))
+	end
+
+	return true
+end
+
 function ENT:PhysicsCollide(data, phys)
 	if self.CanBeKnockedOver and data.Speed > 80 then
 		phys:EnableMotion(true)
@@ -75,7 +101,6 @@ function ENT:Use(activator)
 	end
 end
 
-local vec_huy = Vector(0,0,0)
 function ENT:ActivateExplosive()
 	if self.Exploded then return end
 	self.Exploded = true
@@ -101,13 +126,15 @@ function ENT:ActivateExplosive()
 			local dir = (ang + Angle(math.Rand(-10, 3), math.Rand(-28, 28), 0)):Forward()
 			dir:Normalize()
 
-			local tr = util.TraceLine({
-				start = pos,
-				endpos = pos + dir * bullet.Distance,
-				filter = bullet.Filter,
-				mask = MASK_SHOT
-			})
-			if i > 100 and tr.Entity == game.GetWorld() then util.Decal("ExplosiveGunshot",tr.HitPos+tr.HitNormal,tr.HitPos-tr.HitNormal) continue end
+			if i > 100 then
+				local tr = util.TraceLine({
+					start = pos,
+					endpos = pos + dir * bullet.Distance,
+					filter = bullet.Filter,
+					mask = MASK_SHOT
+				})
+				if tr.Entity == game.GetWorld() then util.Decal("ExplosiveGunshot",tr.HitPos+tr.HitNormal,tr.HitPos-tr.HitNormal) continue end
+			end
 
 			bullet.Src = pos
 			bullet.Dir = dir

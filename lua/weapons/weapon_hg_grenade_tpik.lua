@@ -477,7 +477,7 @@ function SWEP:DrawPostWorldModel()
 		local IDItem = IDItems[i]
 		for j = 1, #self.ItemsBones[ IDItem ] do
 			local item = self.ItemsBones[ IDItem ][ j ]
-			self:GetWM():ManipulateBoneScale( item, self[ "GetShow"..IDItem ]() and vec_show or vec_remove )
+			if item then self:GetWM():ManipulateBoneScale( item, self[ "GetShow"..IDItem ]() and vec_show or vec_remove ) end
 		end
 	end
 	self:DrawPostPostModel()

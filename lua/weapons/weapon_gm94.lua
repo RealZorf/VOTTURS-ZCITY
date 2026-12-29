@@ -102,14 +102,8 @@ SWEP.holsteredPos = Vector(6, 8, -9)
 SWEP.holsteredAng = Angle(210, 0, 180)
 SWEP.UsePhysBullets = true
 SWEP.OpenBolt = false
-SWEP.Primary.Ammo = "Grenade VGM-93 Rubber Slug"
+SWEP.Primary.Ammo = "Grenade VGM-93 HE"
 
-SWEP.AmmoTypes2 = {
-	["Grenade VGM-93 Rubber Slug"] = {
-		[1] = {"Grenade VGM-93 Rubber Slug"},
-		[2] = {"Grenade VGM-93 HE"},
-	},
-}
 
 SWEP.AnimList = {
 	["idle"] = "idle",

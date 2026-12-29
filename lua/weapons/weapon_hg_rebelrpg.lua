@@ -90,7 +90,7 @@ end
 
 SWEP.NoIdleLoop = true
 SWEP.AnimList = {
-	["idle"] = "idle01",
+	["idle"] = "idle1",
 	["reload"] = "reload",
 	["reload_empty"] = "reload",
 }

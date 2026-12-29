@@ -43,8 +43,8 @@ function SWEP:ApplyAmmoChanges(type_)
 	self.Primary.Ammo = ammo[1]
 	self.newammotype = type_
 	self.RealAmmoType = ammo[1]
-	self.Primary.Damage = ammotype.Damage
-	self.Penetration = ammotype.Penetration
+	self.Primary.Damage = ammotype.Damage or self.Primary.Damage
+	self.Penetration = ammotype.Penetration or self.Penetration
 	self.NumBullet = ammotype.NumBullet
 	--self.Primary.Force = ammotype.Force
 

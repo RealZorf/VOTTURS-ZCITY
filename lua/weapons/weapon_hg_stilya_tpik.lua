@@ -56,6 +56,8 @@ SWEP.ENT = "ent_hg_grenade_steilhandgren"
 
 SWEP.AnimsEvents = {
 	["pullbackhigh"] = {
+		[0.35] = false,
+		[0.55] = false,
 		[0.3] = function(self)
 			self:EmitSound("comradebear/wpn/generic/explosives/m24_screwcap.wav",65)
 		end,
@@ -64,6 +66,8 @@ SWEP.AnimsEvents = {
 		end,
 	},
 	["pullbacklow"] = {
+		[0.35] = false,
+		[0.55] = false,
 		[0.3] = function(self)
 			self:EmitSound("comradebear/wpn/generic/explosives/m24_screwcap.wav",65)
 		end,
@@ -158,8 +162,8 @@ SWEP.traceLen = 5
 
 SWEP.ItemsBones = {
 	["Grenade"] = {92,88,89,90,91},
-	["Spoon"] = {},
-	["Pin"] = {93},
+	["Spoon"] = {false},
+	["Pin"] = {93, false, false},
 }
 
 SWEP.spoon = "models/weapons/arc9/darsu_eft/skobas/m67_skoba.mdl"

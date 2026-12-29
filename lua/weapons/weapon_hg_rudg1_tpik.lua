@@ -46,6 +46,8 @@ SWEP.ENT = "ent_hg_grenade_rdg1smoke"
 
 SWEP.AnimsEvents = {
 	["pullbackhigh"] = {
+		[0.35] = false,
+		[0.55] = false,
 		[0.2] = function(self)
 			self:EmitSound("weapons/mk18/mk18_fireselect.wav",65)
 		end,
@@ -61,6 +63,7 @@ SWEP.AnimsEvents = {
 		end,
 	},
 	["pullbacklow"] = {
+		[0.35] = false,
 		[0.25] = function(self)
 			self:EmitSound("weapons/mk18/mk18_fireselect.wav",65)
 		end,
@@ -168,8 +171,8 @@ end
 
 SWEP.ItemsBones = {
 	["Grenade"] = {39,41,42,43},
-	["Spoon"] = {},
-	["Pin"] = {40},
+	["Spoon"] = {false},
+	["Pin"] = {40, false, false},
 }
 
 SWEP.spoon = false

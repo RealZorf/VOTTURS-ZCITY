@@ -658,6 +658,7 @@ function SWEP:PlayAnim(anim,time,cycling,callbackFuncName,reverse,sendtoclient)
     if events then
 		local Time = self.animspeed
 		for k,v in pairs(events) do
+			if not isfunction(v) then continue end
 			self.VM_TimerEvents = self.VM_TimerEvents or {}
 
 			local TimerName = "VM_Events_ZC-Base" .. self:EntIndex() .. self.seq .. k

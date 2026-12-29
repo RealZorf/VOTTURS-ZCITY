@@ -115,8 +115,11 @@ end
 local offsetPos,offsetAng = Vector(3,0,0),Angle(180,90,90)
 
 if CLIENT then
-    local csent = ClientsideModel(SWEP.WorldModel)
-    csent:SetNoDraw(true)
+    function SWEP:OnRemove()
+        SafeRemoveEntity(self.model)
+    end
+
+    local csent
     function SWEP:DrawHUD()
         if self:GetPlaced() then return end
         if not IsValid(csent) then
@@ -125,9 +128,7 @@ if CLIENT then
         end
         local ply = self:GetOwner()
         local tr = hg.eyeTrace(ply)
-        if not tr.Hit or tr.HitSky then return end
-		if not IsValid(tr.Entity) then return end 
-		if tr.Entity and tr.Entity:IsPlayer() then return end
+        if not tr or not tr.Hit or tr.HitSky or tr.Entity:IsPlayer() or tr.Entity:IsNPC() or tr.Entity:IsRagdoll() then return end
         if tr.HitNormal:Dot(vector_up) < math.cos(math.rad(30)) then return end
         local pos,ang = tr.HitPos,tr.HitNormal:Angle()
         ang[3] = ply:EyeAngles()[2]-ang[2]
@@ -145,9 +146,7 @@ end
 function SWEP:PrimaryAttack()
     local ply = self:GetOwner()
 
-    if not self:GetPlaced() then
-
-    else
+    if self:GetPlaced() then
         if self:GetHolding() > 0 then return end
         if not IsValid(self:GetClaymore()) then if SERVER and IsValid(self) then self:Remove() end return end
         if self.activated then return end
@@ -157,11 +156,10 @@ function SWEP:PrimaryAttack()
 
         if SERVER then
             timer.Simple(0.5,function()
-                if IsValid(self) then
-                    self:GetClaymore():ActivateExplosive()
-                    self:Remove()
-                    ply:SelectWeapon("weapon_hands_sh")
-                end
+                if not IsValid(self) then return end
+                if IsValid(self:GetClaymore()) then self:GetClaymore():ActivateExplosive() end
+                self:Remove()
+                if IsValid(ply) then ply:SelectWeapon("weapon_hands_sh") end
             end)
         end
     end
@@ -172,7 +170,7 @@ function SWEP:SecondaryAttack()
     
     if not self:GetPlaced() then
         local tr = hg.eyeTrace(ply)
-        if not tr.Hit or tr.HitSky then return end
+        if not tr or not tr.Hit or tr.HitSky or tr.Entity:IsPlayer() or tr.Entity:IsNPC() or tr.Entity:IsRagdoll() then return end
 
         self:SetHolding(math.min(self:GetHolding() + 6,100))
 
