@@ -488,7 +488,7 @@ if IsValid(scoreBoardMenu) then
 end
 
 hook.Add("Player Disconnected","retrymenu",function(data)
-	if IsValid(scoreBoardMenu) and scoreBoardMenu.RefreshLists then
+	if IsValid(scoreBoardMenu) and scoreBoardMenu:IsVisible() and scoreBoardMenu.RefreshLists then
 		scoreBoardMenu.RefreshLists()
 	end
 end)
@@ -2156,23 +2156,21 @@ function GM:ScoreboardShow()
 		end
 	end
 
-	RebuildLists()
-
-	local lastSig = GetScoreboardSig()
+	local menu = scoreBoardMenu
+	local lastSig, lastMode
 	local nextCheck = 0
-	scoreBoardMenu.RefreshLists = function()
-		if not IsValid(scoreBoardMenu) then return end
+	menu.RefreshLists = function()
+		if menu ~= scoreBoardMenu or not IsValid(menu) or menu.Closing or not menu:IsVisible() then return end
+		nextCheck = RealTime() + 0.25
 		local sig = GetScoreboardSig()
-		if sig == lastSig then return end
-		lastSig = sig
+		if sig == lastSig and lastMode == zb.CROUND then return end
 		RebuildLists()
+		lastSig, lastMode = sig, zb.CROUND
 	end
-	scoreBoardMenu.Think = function()
-		local now = RealTime()
-		if now < nextCheck then return end
-		nextCheck = now + 0.25
-		scoreBoardMenu.RefreshLists()
+	menu.Think = function(self)
+		if self:IsVisible() and RealTime() >= nextCheck then self.RefreshLists() end
 	end
+	menu.RefreshLists()
 
 	return true
 end
