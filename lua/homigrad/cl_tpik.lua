@@ -495,6 +495,7 @@ local function setInterpolationTarget(ply, key, segments, rootPos, rootAng, now,
 
     state.started = now
     state.duration = duration
+    state.displayFrame = nil
 end
 
 local function restoreSolverTarget(ply, key, segments, rootPos, rootAng)
@@ -510,10 +511,17 @@ local function restoreSolverTarget(ply, key, segments, rootPos, rootAng)
     end
 end
 
-local function getInterpolatedSegments(ply, key, source, rootPos, rootAng, now)
+local function getInterpolatedSegments(ply, key, source, rootPos, rootAng, now, reuse)
     local state = ply[key]
     if not state then return source end
 
+    local frame = reuse and FrameNumber()
+    if frame and state.displayFrame == frame and state.displayTime == now
+        and state.rootPos == rootPos and state.rootAng == rootAng then
+        return state.display, state
+    end
+    state.displayFrame = nil
+    state.upperAngle = nil
     for i = 1, 3 do
         local localPos = state.sample[i] or Vector()
         state.sample[i] = localPos
@@ -526,6 +534,11 @@ local function getInterpolatedSegments(ply, key, source, rootPos, rootAng, now)
         end
     end
 
+    if frame then
+        state.displayFrame, state.displayTime = frame, now
+        state.rootPos, state.rootAng = rootPos, rootAng
+        return state.display, state
+    end
     return state.display
 end
 
@@ -1067,17 +1080,12 @@ local function getCachedBoneLength(ply, ent, bone)
 end
 
 local function ensureArmSegments( segments, upperarmMatrix, forearmMatrix, handMatrix, limbLength )
-    local upperPos = upperarmMatrix:GetTranslation()
-    local forearmPos = forearmMatrix:GetTranslation()
-    local handPos = handMatrix:GetTranslation()
-
-    segments[1] = segments[1] or {Pos = upperPos, Len = limbLength}
-    segments[2] = segments[2] or {Pos = forearmPos, Len = limbLength}
-    segments[3] = segments[3] or {Pos = handPos, Len = 12}
-
-    segments[1].Pos = segments[1].Pos or upperPos
-    segments[2].Pos = segments[2].Pos or forearmPos
-    segments[3].Pos = segments[3].Pos or handPos
+    segments[1] = segments[1] or {}
+    segments[2] = segments[2] or {}
+    segments[3] = segments[3] or {}
+    segments[1].Pos = segments[1].Pos or upperarmMatrix:GetTranslation()
+    segments[2].Pos = segments[2].Pos or forearmMatrix:GetTranslation()
+    segments[3].Pos = segments[3].Pos or handMatrix:GetTranslation()
     segments[1].Len = segments[1].Len or limbLength
     segments[2].Len = segments[2].Len or limbLength
     segments[3].Len = segments[3].Len or 12
@@ -1089,6 +1097,34 @@ local function discardArmPose(ply, ent)
         ent:InvalidateBoneCache()
         ent:SetupBones()
     end
+end
+
+local rotation, axisRotation
+local function armRotation(direction, roll)
+    if not rotation then rotation, axisRotation = Quaternion(), Quaternion() end
+    rotation:SetAngleAxis(direction.y, vecUpZ)
+    rotation:Mul(axisRotation:SetAngleAxis(direction.p, vecUpY))
+    rotation:Mul(axisRotation:SetAngleAxis(roll, vecUpX))
+    return rotation:Angle()
+end
+
+local function armAngles(segments, eye, upperOffset, forearmOffset, cache)
+    if cache and cache.upperAngle and cache.yaw == eye.y and cache.roll == eye.r then
+        local lower = cache.forearmAngle
+        return cache.upperAngle, Angle(lower.p, lower.y, lower.r)
+    end
+    local upper = (segments[2].Pos - segments[1].Pos):GetNormalized():Angle()
+    local lower = (segments[3].Pos - segments[2].Pos):GetNormalized():Angle()
+    local upperAngle = armRotation(upper, upperOffset + upper.y - eye.y + eye.r)
+    local forearmAngle = armRotation(lower, forearmOffset - lower.r + eye.r
+        - math.NormalizeAngle(eye.y - lower.y) * math.NormalizeAngle(lower.p) / 90)
+    if cache then
+        cache.yaw, cache.roll = eye.y, eye.r
+        cache.upperAngle = upperAngle
+        cache.forearmAngle = cache.forearmAngle or Angle()
+        cache.forearmAngle:Set(forearmAngle)
+    end
+    return upperAngle, forearmAngle
 end
 
 function hg.DoTPIK(ply, ent)
@@ -1112,8 +1148,6 @@ function hg.DoTPIK(ply, ent)
     if !ply_pelvis_index then return end
     local ply_pelvis_matrix = ent:GetBoneMatrix(ply_pelvis_index)
 
-    local ply_l_clavicle_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_Clavicle", boneCache)
-    local ply_r_clavicle_index = cachedLookupBone(ent, "ValveBiped.Bip01_R_Clavicle", boneCache)
     local ply_l_upperarm_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_UpperArm", boneCache)
     local ply_r_upperarm_index = cachedLookupBone(ent, "ValveBiped.Bip01_R_UpperArm", boneCache)
     local ply_l_forearm_index = cachedLookupBone(ent, "ValveBiped.Bip01_L_Forearm", boneCache)
@@ -1139,25 +1173,11 @@ function hg.DoTPIK(ply, ent)
     local ply_r_forearm_matrix = ent:GetBoneMatrix(ply_r_forearm_index)
     local ply_r_hand_matrix = ent:GetBoneMatrix(ply_r_hand_index)
     local ply_r_hand_matrix_old = ply.rhold
-    local ply_r_clavicle_matrix = ent:GetBoneMatrix(ply_r_clavicle_index)
-    local ply_r_ulna_matrix 
-    local ply_r_wrist_matrix
-    if ply_r_ulna_index and ply_r_wrist_index then
-        ply_r_ulna_matrix = ent:GetBoneMatrix(ply_r_ulna_index)
-        ply_r_wrist_matrix = ent:GetBoneMatrix(ply_r_wrist_index)
-    end
 
     local ply_l_upperarm_matrix = ent:GetBoneMatrix(ply_l_upperarm_index)
     local ply_l_forearm_matrix = ent:GetBoneMatrix(ply_l_forearm_index)
     local ply_l_hand_matrix = ent:GetBoneMatrix(ply_l_hand_index)
     local ply_l_hand_matrix_old = ply.lhold
-    local ply_l_clavicle_matrix = ent:GetBoneMatrix(ply_l_clavicle_index)
-    local ply_l_ulna_matrix 
-    local ply_l_wrist_matrix
-    if ply_l_ulna_index and ply_l_wrist_index then
-        ply_l_ulna_matrix = ent:GetBoneMatrix(ply_l_ulna_index)
-        ply_l_wrist_matrix = ent:GetBoneMatrix(ply_l_wrist_index)
-    end
 
     ply.lhold = nil 
     ply.rhold = nil
@@ -1197,6 +1217,8 @@ function hg.DoTPIK(ply, ent)
     forceRebuild = handTargetJumped(ply, "ZCTPIKLastHandTargetR", ply_r_hand_matrix_old or ply_r_hand_matrix) or forceRebuild
 
     local solveInterval, tierChanged = getTPIKSolveInterval(ply, ent)
+    local reuse = solveInterval > 0 and ent == ply and not ragdoll and not IsValid(ply.OldRagdoll)
+        and not IsValid(ply.FakeRagdoll) and not ply:InVehicle()
     forceRebuild = forceRebuild or tierChanged
     local solveTime = CurTime()
     local shouldrebuild = solveInterval <= 0 or forceRebuild or (ply.nextrebuild or 0) <= solveTime
@@ -1248,10 +1270,10 @@ function hg.DoTPIK(ply, ent)
     ply.segmentsl = ply.segmentsl or {}
     ensureArmSegments( ply.segmentsl, ply_l_upperarm_matrix, ply_l_forearm_matrix, ply_l_hand_matrix, limblength )
     
-    local spinepos = ply_spine_matrix:GetTranslation()
+    local spinepos = shouldrebuild and ply_spine_matrix:GetTranslation()
     local rootMatrix = ply_pelvis_matrix or ply_spine_matrix
-    local rootPos = rootMatrix:GetTranslation()
-    local rootAng = rootMatrix:GetAngles()
+    local rootPos = solveInterval > 0 and rootMatrix:GetTranslation()
+    local rootAng = solveInterval > 0 and rootMatrix:GetAngles()
 
     if lerp_rh != 0 then
         local segments = ply.segmentsr
@@ -1304,39 +1326,18 @@ function hg.DoTPIK(ply, ent)
             if solveInterval > 0 then setInterpolationTarget(ply, "ZCTPIKInterpolationR", segments, rootPos, rootAng, solveTime, solveInterval) end
         end
 
-        if solveInterval > 0 then segments = getInterpolatedSegments(ply, "ZCTPIKInterpolationR", segments, rootPos, rootAng, solveTime) end
+        local cache
+        if solveInterval > 0 then segments, cache = getInterpolatedSegments(ply, "ZCTPIKInterpolationR", segments, rootPos, rootAng, solveTime, reuse) end
         if not validSegmentChain(segments, maxArmSegment, ragdoll and ply_r_upperarm_matrix:GetTranslation()) then
             discardArmPose(ply, ent)
             return
         end
-        local new = -(-segments[3].Pos)
-
         ply_r_upperarm_matrix:SetTranslation(segments[1].Pos)
         ply_r_forearm_matrix:SetTranslation(segments[2].Pos)
-        ply_r_hand_matrix:SetTranslation(new)
+        ply_r_hand_matrix:SetTranslation(segments[3].Pos)
 
-
-        local diff = (segments[2].Pos - segments[1].Pos):GetNormalized()
-        local angrr = diff:Angle()
-    
-        local q = Quaternion()
-        q = q * Quaternion():SetAngleAxis(angrr.y, vecUpZ)
-        q = q * Quaternion():SetAngleAxis(angrr.p, vecUpY)
-        q = q * Quaternion():SetAngleAxis(-120 + angrr.y - eyeang.y + eyeang.r, vecUpX)
-
-        local ang = q:Angle()
-
-        ply_r_upperarm_matrix:SetAngles(ang)
-
-        local diff = (segments[3].Pos - segments[2].Pos):GetNormalized()
-        local angrr = diff:Angle()
-    
-        local q = Quaternion()
-        q = q * Quaternion():SetAngleAxis(angrr.y, vecUpZ)
-        q = q * Quaternion():SetAngleAxis(angrr.p, vecUpY)
-        q = q * Quaternion():SetAngleAxis(-120 - angrr.r + eyeang.r - math.NormalizeAngle((eyeang.y - angrr.y)) * (math.NormalizeAngle(angrr.p)) / 90, vecUpX)
-
-        local ang = q:Angle()
+        local upperAngle, ang = armAngles(segments, eyeang, -120, -120, cache)
+        ply_r_upperarm_matrix:SetAngles(upperAngle)
         ply_r_forearm_matrix:SetAngles(ang)
 
         hg.bone_apply_matrix(ent, ply_r_upperarm_index, ply_r_upperarm_matrix, ply_r_forearm_index)
@@ -1349,7 +1350,8 @@ function hg.DoTPIK(ply, ent)
             hg.bone_apply_matrix(ply, ply_r_hand_index, ply_r_hand_matrix)
         end
 
-        local angrotate = math.NormalizeAngle(-eyeang.r + ply_r_hand_matrix:GetAngles().r + math.NormalizeAngle((eyeang.y - ply_r_hand_matrix:GetAngles().y)) * (math.NormalizeAngle(ply_r_hand_matrix:GetAngles().p)) / 90 + -90)
+        local handAngle = ply_r_hand_matrix:GetAngles()
+        local angrotate = math.NormalizeAngle(-eyeang.r + handAngle.r + math.NormalizeAngle((eyeang.y - handAngle.y)) * (math.NormalizeAngle(handAngle.p)) / 90 + -90)
         
         local wrst = ply_r_ulna_index
         local wmat = wrst and ent:GetBoneMatrix(wrst)
@@ -1405,7 +1407,6 @@ function hg.DoTPIK(ply, ent)
             end
 
             local hand = ply_l_hand_matrix:GetTranslation()
-            local add = (hand - segments[1].Pos):GetNormalized() * 5 + eyeang:Right() * -5 + eyeang:Forward() * ((ply.lerp_hand or 0) - 0.5) * 10
 
             if ply.organism and ply.organism.larm and ply.organism.larm > 0.99 and ishgweapon(self) and !self.reload and ishgweapon(self) then
                 segments[3] = segments[3] or {Pos = hand, Len = limblength}
@@ -1422,38 +1423,18 @@ function hg.DoTPIK(ply, ent)
             if solveInterval > 0 then setInterpolationTarget(ply, "ZCTPIKInterpolationL", segments, rootPos, rootAng, solveTime, solveInterval) end
         end
 
-        if solveInterval > 0 then segments = getInterpolatedSegments(ply, "ZCTPIKInterpolationL", segments, rootPos, rootAng, solveTime) end
+        local cache
+        if solveInterval > 0 then segments, cache = getInterpolatedSegments(ply, "ZCTPIKInterpolationL", segments, rootPos, rootAng, solveTime, reuse) end
         if not validSegmentChain(segments, maxArmSegment, ragdoll and ply_l_upperarm_matrix:GetTranslation()) then
             discardArmPose(ply, ent)
             return
         end
-        local new = -(-segments[3].Pos)
-
         ply_l_upperarm_matrix:SetTranslation(segments[1].Pos)
         ply_l_forearm_matrix:SetTranslation(segments[2].Pos)
-        ply_l_hand_matrix:SetTranslation(new)
+        ply_l_hand_matrix:SetTranslation(segments[3].Pos)
 
-        local diff = (segments[2].Pos - segments[1].Pos):GetNormalized()
-        local angrr = diff:Angle()
-    
-        local q = Quaternion()
-        q = q * Quaternion():SetAngleAxis(angrr.y, vecUpZ)
-        q = q * Quaternion():SetAngleAxis(angrr.p, vecUpY)
-        q = q * Quaternion():SetAngleAxis(-30 + angrr.y - eyeang.y + eyeang.r, vecUpX)
-        
-        local ang = q:Angle()
-        ply_l_upperarm_matrix:SetAngles(ang)
-
-        local diff = (segments[3].Pos - segments[2].Pos):GetNormalized()
-        local angrr = diff:Angle()
-    
-        local q = Quaternion()
-        q = q * Quaternion():SetAngleAxis(angrr.y, vecUpZ)
-        q = q * Quaternion():SetAngleAxis(angrr.p, vecUpY)
-        q = q * Quaternion():SetAngleAxis(-60 - angrr.r + eyeang.r - math.NormalizeAngle((eyeang.y - angrr.y)) * (math.NormalizeAngle(angrr.p)) / 90, vecUpX)
-
-        local ang = q:Angle()
-
+        local upperAngle, ang = armAngles(segments, eyeang, -30, -60, cache)
+        ply_l_upperarm_matrix:SetAngles(upperAngle)
         ply_l_forearm_matrix:SetAngles(ang)
 
         if ply.organism and ply.organism.larm and ply.organism.larm > 0.99 and ishgweapon(self) and !self.reload and ishgweapon(self) then
@@ -1472,7 +1453,8 @@ function hg.DoTPIK(ply, ent)
             hg.bone_apply_matrix(ply, ply_l_hand_index, ply_l_hand_matrix)
         end
 
-        local angrotate = math.NormalizeAngle(-eyeang.r + ply_l_hand_matrix:GetAngles().r + math.NormalizeAngle((eyeang.y - ply_l_hand_matrix:GetAngles().y)) * (math.NormalizeAngle(ply_l_hand_matrix:GetAngles().p)) / 90 - 45)
+        local handAngle = ply_l_hand_matrix:GetAngles()
+        local angrotate = math.NormalizeAngle(-eyeang.r + handAngle.r + math.NormalizeAngle((eyeang.y - handAngle.y)) * (math.NormalizeAngle(handAngle.p)) / 90 - 45)
 
         local wrst = ply_l_ulna_index
         local wmat = wrst and ent:GetBoneMatrix(wrst)

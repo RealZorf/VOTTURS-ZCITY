@@ -28,9 +28,11 @@ end
 
 local reflectionMesh, lastCount
 local reflections = {}
+local sheenTime = 0
 local function clear()
     if reflectionMesh then reflectionMesh:Destroy() end
     reflectionMesh, lastCount = nil, nil
+    sheenTime = 0
     reflections = {}
     for _, m in pairs(marks) do release(m) end
     marks = {}
@@ -75,8 +77,11 @@ net.Receive(CHANNEL .. "_v2", function()
     end
 end)
 
+local probe = {mask = MASK_SOLID_BRUSHONLY, output = {}}
 local function supported(pos, normal)
-    local tr = util.TraceLine({start = pos + normal * 2, endpos = pos - normal * 2, mask = MASK_SOLID_BRUSHONLY})
+    local offset = normal * 2
+    probe.start, probe.endpos = pos + offset, pos - offset
+    local tr = util.TraceLine(probe)
     return tr.HitWorld and not tr.StartSolid and tr.HitPos:DistToSqr(pos) < 0.36 and tr.HitNormal:Dot(normal) > 0.98
 end
 
@@ -132,7 +137,7 @@ end
 local function trimPool(m)
     if m.checked and m.checked >= m.target then return end
     m.checked = min(m.target + 4, 31)
-    local limits = {}
+    local limits = m.limits or {}
     for i = 1, segments, probeStep do
         local dir = m.outline[i].dir
         local high, low = m.checked * 1.85, 0
@@ -198,21 +203,43 @@ local function density(ray, distance, seed)
     return math.Clamp((n - 0.35) * 0.8, 0, 1)
 end
 
-local rim = {}
+local rim, tints, radialPositions = {}, {}, {}
 for i = 1, segments do rim[i] = {} end
+
+local function radialPoint(center, dir, radius, color, alpha)
+    local index = pointCount + 1
+    local pos = radialPositions[index]
+    if not pos then
+        pos = Vector()
+        radialPositions[index] = pos
+    end
+    pos:Set(dir)
+    pos:Mul(radius)
+    pos:Add(center)
+    return point(pos, color, alpha)
+end
 
 local function pool(m, center, brightness, wet)
     m.outline = m.outline or poolOutline(m)
     trimPool(m)
     local seed, size = m.seed, m.size
     local light = brightness * 1.73
+    local tintCount = 0
     local function tint(r, g, b)
-        return Color(min(255, r * light), min(255, g * light), min(255, b * light))
+        tintCount = tintCount + 1
+        local c = tints[tintCount]
+        if not c then
+            c = {}
+            tints[tintCount] = c
+        end
+        c.r, c.g, c.b = min(255, r * light), min(255, g * light), min(255, b * light)
+        return c
     end
     local red = tint(42 + wet * 14, 10 - wet * 6, 5)
     local shine = wet * wet * (1 - m.absorb)
     m.sheen = size >= 5 and shine * brightness or 0
     m.center = center
+    m.centerU, m.centerV = center.x / 14, center.y / 14
     m.lastEye, m.centerAlpha = nil, nil
     local function film(ray, distance)
         local depth = density(ray, distance, seed)
@@ -234,20 +261,22 @@ local function pool(m, center, brightness, wet)
         if (i - 1) % probeStep == 0 then
             ray.inner = center + dir * (deep * 0.68)
             ray.outer = center + dir * (deep * 0.98)
+            ray.innerU, ray.innerV = ray.inner.x / 14, ray.inner.y / 14
+            ray.outerU, ray.outerV = ray.outer.x / 14, ray.outer.y / 14
         end
         local band = min((reach - deep) * 0.42, 0.18 + grain * 0.46)
         local row = rim[i]
         for j = 1, rings do
             local dist = deep * (j + 0.22 * (grain - 0.5)) / (rings + 1)
-            row[j] = point(center + dir * dist, film(ray, dist), 255)
+            row[j] = radialPoint(center, dir, dist, film(ray, dist), 255)
         end
-        row[rings + 1] = point(center + dir * deep, film(ray, deep), 255)
+        row[rings + 1] = radialPoint(center, dir, deep, film(ray, deep), 255)
         local thin = tint(32 + 10 * edgeWet + 5 * grain, 9 - 6 * edgeWet, 4)
-        row[rings + 2] = point(center + dir * (reach - band * 2), thin, 255)
+        row[rings + 2] = radialPoint(center, dir, reach - band * 2, thin, 255)
         local seep = min(m.limits[i], reach + min(size, 11) * ray.seep * m.absorb)
         local fade = min(band + seep - reach, 0.22 + grain * (0.22 + 0.38 * m.absorb))
-        row[rings + 3] = point(center + dir * (seep - fade), glint, 255)
-        row[rings + 4] = point(center + dir * seep, red, 0)
+        row[rings + 3] = radialPoint(center, dir, seep - fade, glint, 255)
+        row[rings + 4] = radialPoint(center, dir, seep, red, 0)
         if grain > 0.53 then
             local radius = 0.27 + 1.26 * noise(seed - i) ^ 3
             local dist = 2 + 36 * noise(seed + i * 2)
@@ -287,9 +316,8 @@ local function trail(m, center, dark, red)
     end
     local strength = min(1, m.size / 3.5)
     local steps = math.ceil(length / 2) + 2
-    local sections = {}
+    local extension = min(1.35, length * 0.32)
     for j = 0, steps do
-        local extension = min(1.35, length * 0.32)
         local t = math.Clamp((j - 1) / (steps - 2), 0, 1)
         local along = (length - extension) * (2 * t - 1)
         if j == 0 then along = -length - extension elseif j == steps then along = length + extension end
@@ -297,7 +325,6 @@ local function trail(m, center, dark, red)
         local fade = (j == 0 or j == steps) and 0 or 1
         local pressure = 0.7 + 0.2 * sin(pos.x * 0.17 + pos.y * 0.11) + 0.1 * cos(pos.y * 0.38 - pos.x * 0.19)
         local width = m.width * (0.46 + 0.61 * pressure)
-        local lanes = {}
         for i = 1, 9 do
             local phase = pos.x * (0.23 + i * 0.013) + pos.y * (0.36 - i * 0.09) + i * 31
             local streak = sin(phase) * cos(phase * 1.63)
@@ -306,22 +333,18 @@ local function trail(m, center, dark, red)
             local cross = side * (width * (i == 1 and 0.94 or (0.28 - i * 0.022) * (1 + 0.52 * streak)))
             local alpha = fade * strength * pressure * (i == 1 and (152 + 72 * streak) or max(0, 196 - i * 15 + 230 * streak))
             local u, v = along / 108 + m.seed, shift * 0.19 + 0.35
-            lanes[i] = {
-                point(offset - cross, red, 0, u, v - 0.08),
-                point(offset, i < 5 and dark or red, min(255, alpha), u, v),
-                point(offset + cross, red, 0, u, v + 0.08)
-            }
+            point(offset - cross, red, 0, u, v - 0.08)
+            point(offset, i < 5 and dark or red, min(255, alpha), u, v)
+            point(offset + cross, red, 0, u, v + 0.08)
         end
-        sections[j] = lanes
     end
     local count = math.floor(length * 0.46)
     mesh.Begin(m.mesh, MATERIAL_TRIANGLES, 36 * steps + count * 7)
-    for j = 1, steps do
-        for i = 1, 9 do
-            local a, b = sections[j - 1][i], sections[j][i]
-            quad(a[1], a[2], b[2], b[1])
-            quad(a[2], a[3], b[3], b[2])
-        end
+    local stride = 9 * 3
+    for a = 1, steps * stride, 3 do
+        local b = a + stride
+        quad(points[a], points[a+1], points[b+1], points[b])
+        quad(points[a+1], points[a+2], points[b+2], points[b+1])
     end
     for i = 1, count do
         local s = m.seed + i * 2.13
@@ -412,17 +435,21 @@ local function build(m, now, stage)
     end
 end
 
-local function sheenVertex(pos, alpha)
+local function sheenVertex(pos, u, v, alpha)
     position(pos)
-    texCoord(0, pos.x / 14, pos.y / 14)
+    texCoord(0, u, v)
     vertexColor(214, 206, 194, alpha)
     advance()
 end
 
+local sheenView = Vector()
 local function updateSheen(m, eye, dist2)
     if m.lastEye == eye then return false end
     m.lastEye = eye
-    local view = (eye - m.pos):GetNormalized()
+    local view = sheenView
+    view:Set(eye)
+    view:Sub(m.pos)
+    view:Normalize()
     local facing = math.Clamp(view:Dot(m.normal), 0, 1)
     local fade = min(1, (420 * 420 - dist2) / (420 * 420 - 240 * 240))
     local strength = m.sheen * fade * (32 + 100 * (1 - facing) ^ 3)
@@ -444,21 +471,21 @@ local function drawSheen(m)
     local centerAlpha = m.centerAlpha
     for i = 1, segments, probeStep do
         local a, b = m.outline[i], m.outline[(i + probeStep - 1) % segments + 1]
-        sheenVertex(m.center, centerAlpha)
-        sheenVertex(a.inner, a.highlight)
-        sheenVertex(b.inner, b.highlight)
-        sheenVertex(a.inner, a.highlight)
-        sheenVertex(a.outer, 0)
-        sheenVertex(b.outer, 0)
-        sheenVertex(b.outer, 0)
-        sheenVertex(b.inner, b.highlight)
-        sheenVertex(a.inner, a.highlight)
+        sheenVertex(m.center, m.centerU, m.centerV, centerAlpha)
+        sheenVertex(a.inner, a.innerU, a.innerV, a.highlight)
+        sheenVertex(b.inner, b.innerU, b.innerV, b.highlight)
+        sheenVertex(a.inner, a.innerU, a.innerV, a.highlight)
+        sheenVertex(a.outer, a.outerU, a.outerV, 0)
+        sheenVertex(b.outer, b.outerU, b.outerV, 0)
+        sheenVertex(b.outer, b.outerU, b.outerV, 0)
+        sheenVertex(b.inner, b.innerU, b.innerV, b.highlight)
+        sheenVertex(a.inner, a.innerU, a.innerV, a.highlight)
     end
 end
 
 local visible, trails, prints = {}, {}, {}
 local distance
-local budgetFrame, budget, remaining
+local budgetFrame, budget, remaining, reserved
 local forward, right, up, slope, padding
 local eyeDepth, eyeRight, eyeUp
 local function inView(m)
@@ -496,7 +523,9 @@ hook.Add("PostDrawOpaqueRenderables", CHANNEL, function(depth, sky, sky3d)
     end
     local frame = FrameNumber()
     if budgetFrame ~= frame then
-        budgetFrame, budget, remaining = frame, 3, 0.0015
+        reserved = min(sheenTime, 0.00075)
+        budgetFrame, budget, remaining = frame, 3, 0.0015 - reserved
+        sheenTime = 0
     end
     local count, trailCount, printCount, reflectionCount = 0, 0, 0, 0
     local changed = false
@@ -536,7 +565,8 @@ hook.Add("PostDrawOpaqueRenderables", CHANNEL, function(depth, sky, sky3d)
                 visible[count] = m.mesh
                 if m.sheen > 0.04 and dist2 < 420 * 420 then
                     reflectionCount = reflectionCount + 1
-                    if updateSheen(m, eye, dist2) or reflections[reflectionCount] ~= m then changed = true end
+                    m.sheenDistance = dist2
+                    if reflections[reflectionCount] ~= m then changed = true end
                     reflections[reflectionCount] = m
                 end
             end
@@ -546,6 +576,11 @@ hook.Add("PostDrawOpaqueRenderables", CHANNEL, function(depth, sky, sky3d)
     for i = 1, count do
         visible[i]:Draw()
         visible[i] = nil
+    end
+    local sheenStart = SysTime()
+    for i = 1, reflectionCount do
+        local m = reflections[i]
+        if updateSheen(m, eye, m.sheenDistance) then changed = true end
     end
     if changed or reflectionCount ~= lastCount then
         if reflectionMesh then
@@ -560,7 +595,7 @@ hook.Add("PostDrawOpaqueRenderables", CHANNEL, function(depth, sky, sky3d)
         render.SetMaterial(wetFilm)
         if not reflectionMesh then
             local triangles = reflectionCount * 3 * segments / probeStep
-            if changed then
+            if changed or remaining + reserved <= SysTime() - sheenStart then
                 mesh.Begin(MATERIAL_TRIANGLES, triangles)
             else
                 reflectionMesh = Mesh()
@@ -570,6 +605,10 @@ hook.Add("PostDrawOpaqueRenderables", CHANNEL, function(depth, sky, sky3d)
             mesh.End()
         end
         if reflectionMesh then reflectionMesh:Draw() end
+        local elapsed = SysTime() - sheenStart
+        sheenTime = sheenTime + elapsed
+        remaining = remaining + reserved - elapsed
+        reserved = 0
     end
     if printCount > 0 then render.SetMaterial(printMaterial) end
     for i = 1, printCount do

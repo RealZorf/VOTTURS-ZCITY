@@ -235,6 +235,36 @@ local function ShouldHideAccessoryInFirstPerson(accessData, islply)
 	return accessData.bone == "ValveBiped.Bip01_Head1"
 end
 
+local function accessoryFit(model, ent, data, fem, force)
+	local frame, body = FrameNumber(), ent:GetModel()
+	local fit = hg.Appearance.AccessoryFit[body]
+	local accessPos = data[fem and "fempos" or "malepos"]
+	local cached = model.ZCFit
+	if not force and cached and cached.frame == frame and cached.body == body and cached.data == data
+		and cached.accessPos == accessPos and cached.fit == fit and cached.model == model:GetModel() then
+		return cached
+	end
+
+	cached = cached or {}
+	model.ZCFit = cached
+	cached.frame, cached.body, cached.data = not force and frame, body, data
+	cached.accessPos, cached.fit, cached.model = accessPos, fit, model:GetModel()
+	cached.flex = model:GetFlexIDByName(fit and fit.shape or string.StripExtension(string.GetFileFromFilename(body)))
+	if fit and data.bone == "ValveBiped.Bip01_Head1" then
+		local kind = data.fit or data.placement == "face" and "glasses" or "head"
+		if model:GetFlexIDByName(fem and "female_01" or "male_01") then kind = "shaped_" .. kind end
+		fit = fit[data.model] or fit[kind]
+	else
+		fit = nil
+	end
+	cached.scale = accessPos[3] * (fit and fit[3] or 1)
+	cached.pos, cached.ang = accessPos[1], accessPos[2]
+	if fit then
+		cached.pos, cached.ang = LocalToWorld(cached.pos * fit[3], cached.ang, fit[1], fit[2])
+	end
+	return cached
+end
+
 function DrawAccesories(ply, ent, accessories,accessData, islply, force, setup)
 	if not accessories then return end
 	if not accessData then return end
@@ -283,22 +313,13 @@ function DrawAccesories(ply, ent, accessories,accessData, islply, force, setup)
 	local model = ply.modelAccess[accessories]
 
 	-- some accessories have a builtin shape for every standard head
-	local fit = hg.Appearance.AccessoryFit[ent:GetModel()] or {}
-	local flex = model:GetFlexIDByName(fit.shape or string.StripExtension(string.GetFileFromFilename(ent:GetModel())))
+	local fit = accessoryFit(model, ent, accessData, fem, force)
+	local flex = fit.flex
 	if model.shapeFlex and model.shapeFlex != flex then model:SetFlexWeight(model.shapeFlex, 0) end
 	model.shapeFlex = flex
 	if flex then model:SetFlexWeight(flex, 1) end
 
-	if accessData.bone != "ValveBiped.Bip01_Head1" then
-		fit = nil
-	else
-		local kind = accessData.fit or accessData.placement == "face" and "glasses" or "head"
-		if model:GetFlexIDByName(fem and "female_01" or "male_01") then kind = "shaped_" .. kind end
-		fit = fit[accessData.model] or fit[kind]
-	end
-
-	local accessPos = accessData[fem and "fempos" or "malepos"]
-	local scale = accessPos[3] * (fit and fit[3] or 1)
+	local scale = fit.scale
 	if model.fitScale != scale then
 		model.fitScale = scale
 		model:SetModelScale(scale)
@@ -329,11 +350,7 @@ function DrawAccesories(ply, ent, accessories,accessData, islply, force, setup)
 
 		local bonePos, boneAng = matrix:GetTranslation(), matrix:GetAngles()
 
-		local pos, ang = accessPos[1], accessPos[2]
-		if fit then
-			pos, ang = LocalToWorld(pos * fit[3], ang, fit[1], fit[2])
-		end
-		pos, ang = LocalToWorld(pos, ang, bonePos, boneAng)
+		local pos, ang = LocalToWorld(fit.pos, fit.ang, bonePos, boneAng)
 
 		--model:SetupBones()
 		model:SetRenderOrigin(pos)
@@ -385,8 +402,8 @@ function DrawAppearance(ent, ply, setup)
 		return
 	end
 	
-	local inv = ply:GetNetVar("Inventory",{})
-	if not inv["Weapons"] or not inv["Weapons"]["hg_flashlight"] then
+	local inv = ply:GetNetVar("Inventory")
+	if not inv or not inv["Weapons"] or not inv["Weapons"]["hg_flashlight"] then
 		if ply.flashlight then
 			ply.flashlight:Remove()
 			ply.flashlight = nil
