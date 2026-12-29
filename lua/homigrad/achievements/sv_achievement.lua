@@ -225,8 +225,6 @@ function hg.achievements.SetPlayerAchievement(ply, key, val, silent)
     ply.hgAchievementsChanged = true
     savePlayer(ply)
 
-    if ach.reward then ply:PS_AddItem(ach.reward) end
-
     if not silent then
         net.Start("hg_NewAchievement")
             net.WriteString(ach.name)

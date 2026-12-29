@@ -144,16 +144,25 @@ function plyMeta:PS_AddItem(uid)
 end
 
 function plyMeta:PS_HasItem(uid)
-	local vars = self:GetPointshopVars()
-	return vars.items[uid] or false
+	if self:GetPointshopVars().items[uid] then return true end
+
+	for key, ach in pairs(hg.achievements.GetAchievements()) do
+		if ach.reward == uid then return (hg.achievements.GetPlayerAchievement(self, key).value or 0) >= ach.needed_value end
+	end
+	return false
 end
 
 util.AddNetworkString("hg_pointshop_net")
 util.AddNetworkString("hg_pointshop_send_notificate")
 
 function PLUGIN:NET_SendPointShopVars(ply)
+	local vars = table.Copy(ply:GetPointshopVars())
+	for uid in pairs(PLUGIN.Items) do
+		vars.items[uid] = ply:PS_HasItem(uid) or nil
+	end
+
 	net.Start("hg_pointshop_net")
-		net.WriteTable(ply:GetPointshopVars())
+		net.WriteTable(vars)
 	net.Send(ply)
 end
 
