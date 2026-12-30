@@ -23,7 +23,7 @@ if SERVER then
 		if VFIRE_DISABLED then return end
 
 		-- Just to make sure
-		if vFireIsVFireEnt(parent) then return end
+		if vFireIsVFireEnt(parent) or IsValid(parent) and parent.organism and parent.organism.godmode then return end
 		
 		-- Handle information regarding our spreader
 		local owner = parent

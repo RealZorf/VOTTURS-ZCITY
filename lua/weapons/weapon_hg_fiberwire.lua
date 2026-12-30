@@ -129,7 +129,7 @@ local function IsFiberwireStrangled(ply)
 end
 
 local function StartStrangle(self, victim)
-    if CLIENT or self:GetStrangling() then return end
+    if CLIENT or self:GetStrangling() or IsValid(victim) and victim.organism and victim.organism.godmode then return end
     local owner = self:GetOwner()
     if not IsValid(owner) or not owner:IsPlayer() then return end
     if IsValid(owner.FakeRagdoll) then return end

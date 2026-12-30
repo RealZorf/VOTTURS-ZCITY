@@ -51,6 +51,7 @@ if SERVER then
 
 	local oldIgnite = entMeta.Ignite
 	entMeta.Ignite = function(ent, time, radius)
+		if IsValid(ent) and ent.organism and ent.organism.godmode then return end
 
 		-- Should we override ignite behavior?
 		if vFireGetIgniteOverride() then -- We should

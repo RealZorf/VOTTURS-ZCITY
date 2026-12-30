@@ -86,7 +86,7 @@ timer.Create("ZC_Killzone_Check", 0.5, 0, function()
 
 	local z = ZC_Killzone.Z
 	for _, ply in player.Iterator() do
-		if not IsValid(ply) or not ply:Alive() or ply:Team() == TEAM_SPECTATOR then continue end
+		if not IsValid(ply) or not ply:Alive() or ply:Team() == TEAM_SPECTATOR or ply.organism and ply.organism.godmode then continue end
 		if (ply.ZC_KillzoneNextKill or 0) > CurTime() then continue end
 
 		local ent = (hg and hg.GetCurrentCharacter and hg.GetCurrentCharacter(ply)) or ply

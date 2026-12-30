@@ -60,6 +60,8 @@ local function enforceVortRoundRestrictions(ply)
 		ply:Give(VORT_ALLOWED_WEAPON)
 	end
 
+	if ply.organism and ply.organism.godmode then return end
+
 	for _, wep in ipairs(ply:GetWeapons()) do
 		local class = IsValid(wep) and wep:GetClass()
 		if class and class ~= VORT_ALLOWED_WEAPON then
@@ -538,7 +540,7 @@ end
 
 hook.Add("PlayerCanPickupWeapon", "ZC_HL3_VortWeaponLock", function(ply, wep)
 	if not isActiveHL3Round() then return end
-	if not IsValid(ply) or ply:Team() ~= VORT_TEAM then return end
+	if not IsValid(ply) or ply:Team() ~= VORT_TEAM or ply.organism and ply.organism.godmode then return end
 	if not IsValid(wep) then return false end
 
 	return wep:GetClass() == VORT_ALLOWED_WEAPON

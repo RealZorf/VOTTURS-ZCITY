@@ -375,7 +375,7 @@ function SWEP:FindObjects()
 		end
 	end
 
-	if TrOne and TrTwo then
+	if TrOne and TrTwo and not (TrOne.Entity.organism and TrOne.Entity.organism.godmode or TrTwo.Entity.organism and TrTwo.Entity.organism.godmode) then
 		return true, TrOne, TrTwo
 	else
 		return false, nil, nil
@@ -465,7 +465,7 @@ function SWEP:SecondaryAttack()
 	local tr = hg.eyeTrace(owner, 90)
 	if not tr or not tr.Hit then return end
 	local victim = hg.RagdollOwner(tr.Entity)
-	if not IsValid(victim) or victim == owner or not victim:Alive() or victim:GetNWBool("MouthTaped") then return end
+	if not IsValid(victim) or victim == owner or not victim:Alive() or victim:GetNWBool("MouthTaped") or victim.organism.godmode then return end
 
 	local bone = tr.Entity:LookupBone("ValveBiped.Bip01_Head1")
 	if not bone then return end

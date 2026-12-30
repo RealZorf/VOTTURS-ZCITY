@@ -500,7 +500,7 @@ function hg.organism.CutThroat(ent, dmgInfo, hitPos, dir, severity)
 	if not IsValid(owner) or not owner.organism then return false end
 
 	local org = owner.organism
-	if not org.alive or org.superfighter then return false end
+	if not org.alive or org.superfighter or org.godmode then return false end
 
 	local character = hg.GetCurrentCharacter and hg.GetCurrentCharacter(owner) or owner
 	if not IsValid(character) then character = owner end

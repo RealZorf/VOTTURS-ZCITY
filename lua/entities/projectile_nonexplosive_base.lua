@@ -83,7 +83,7 @@ if SERVER then
 		self.phys_bone_id = phys_bone_id
 		self.Hit = true
 
-		if org then
+		if org and not org.godmode then
 			org.LodgedEntities = org.LodgedEntities or {}
 			org.LodgedEntities[#org.LodgedEntities + 1] = {
 				PhysBoneID = self.phys_bone_id,

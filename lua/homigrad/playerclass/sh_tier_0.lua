@@ -147,6 +147,7 @@ hook.Add("PostDrawAppearance", "PlayerClass", function(ent,ply) end)
 if CLIENT then
 	hook.Add("Player Think", "ClassPlyThink", function(ply, time, dtime)
 		CheckClassVisualTransition(ply)
+		if ply:GetNWBool("ZCGod") then return end
 		ply:PlayerClassEvent("Think", time, dtime)
 	end)
 end

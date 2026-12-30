@@ -82,6 +82,7 @@ hook.Add("PostPostPlayerDeath", "PlayerClass", function(ply, ragdoll)
 end)
 
 hook.Add("Player Think", "ClassPlyThink", function(ply, time, dtime)
+	if ply.organism and ply.organism.godmode then return end
 	ply:PlayerClassEvent("Think", time, dtime)
 end)
 

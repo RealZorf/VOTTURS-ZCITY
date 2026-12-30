@@ -44,6 +44,7 @@ local function canThiefSearchLive(ply, ent)
 end
 
 local function canSearchPlayerInventory(ply, ent)
+	if IsValid(ent) and ent.organism and ent.organism.godmode then return false end
 	if not IsValid(ent) or not ent:IsPlayer() then return true end
 	if not IsValid(ent.FakeRagdoll) then return canThiefSearchLive(ply, ent) end
 	return true

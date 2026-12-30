@@ -67,7 +67,7 @@ function MODE:StartZombieDrag(ply, hands)
     end
     local rag = tr and tr.Entity
     local victim = IsValid(rag) and (rag:IsPlayer() and rag or hg.RagdollOwner(rag))
-    if not IsValid(victim) or not victim:Alive() or victim.ZSIsZombie or victim == ply then return end
+    if not IsValid(victim) or not victim:Alive() or victim.ZSIsZombie or victim == ply or victim.organism.godmode then return end
     if victim:Team() == TEAM_SPECTATOR or victim:Team() == TEAM_UNASSIGNED or IsValid(rag.ZSDragger) then return end
     local bone = tr.PhysicsBone or 0
     if rag:IsPlayer() then

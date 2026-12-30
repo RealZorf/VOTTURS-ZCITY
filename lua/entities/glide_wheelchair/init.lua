@@ -1162,7 +1162,7 @@ net.Receive( "GlideWheelchair.SeatFakeTarget", function( _, helper )
 
     if not IsValid( target ) or not target:IsPlayer() or target == helper then return end
     if not target:Alive() or target:InVehicle() or target.FakeRagdoll ~= ragdoll then return end
-    if target.WheelchairFakeEntryPending then return end
+    if target.WheelchairFakeEntryPending or target.organism.godmode then return end
 
     local helperPos = helper:GetPos()
     local bodyPos = ragdoll:WorldSpaceCenter()

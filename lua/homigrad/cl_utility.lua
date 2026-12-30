@@ -1444,6 +1444,7 @@ players : 1 humans, 0 bots (20 max)
 	local blackout_mat = Material("sprites/mat_jack_hmcd_narrow")
 
 	function hg.AddFlash(eyepos, dot, pos, time, size)
+		if LocalPlayer():GetNWBool("ZCGod") then return end
 		time = time or 20
 		size = size or 1000--pixels
 		size = size / math.max(pos:Distance(eyepos) / 64,0.01) * (dot^2)

@@ -174,7 +174,7 @@ local function GetFastZombieAnimationState(ply, velocity)
 end
 
 local function IsFastZombie(ply)
-	return IsValid(ply) and ply.PlayerClassName == "fastzombie"
+	return IsValid(ply) and ply.PlayerClassName == "fastzombie" and not ply:GetNWBool("ZCGod")
 end
 
 local function GetZombieBase()

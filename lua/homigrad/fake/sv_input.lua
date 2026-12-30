@@ -6,7 +6,7 @@ concommand.Add("fake", function(ply)
 	if ply:IsFlagSet( FL_FROZEN ) then return end
 	--ply.fakecd = CurTime() + cooldown
 	if not IsValid(ply.FakeRagdoll) then
-		hg.Fake(ply)
+		hg.Fake(ply, nil, nil, ply.organism.godmode and not ply:InVehicle())
 	else
 		ply.HG_FakeUpRequestedByPlayer = true
 		hg.FakeUp(ply)
@@ -51,7 +51,7 @@ hook.Add("OnPlayerHitGround","fallStun",function(ply,inwater,onfloater,speed)
 		return
 	end
 
-	if (ply.PlayerClassName == "furry" and speed > 350 or speed > 250) and tr.Entity:IsPlayer() then
+	if (ply.PlayerClassName == "furry" and speed > 350 or speed > 250) and tr.Entity:IsPlayer() and not tr.Entity.organism.godmode then
 		hg.drop(tr.Entity)
 		hg.LightStunPlayer(tr.Entity,2)
 		--tr.Entity:TakeDamage(speed / 5,ply,ply)

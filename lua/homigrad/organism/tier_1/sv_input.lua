@@ -187,7 +187,7 @@ local sounds = {
 
 local ents_Create = ents.Create
 function hg.organism.AmputateLimb(org, limb, attacker, damageContext)
-	if CurrentRound and CurrentRound() and CurrentRound().DisableDismemberment then return end
+	if org.godmode or CurrentRound and CurrentRound() and CurrentRound().DisableDismemberment then return end
 	if org[limb.."amputated"] == nil or org[limb.."amputated"] then return end
 	if org.torsoamputated and (limb == "lleg" or limb == "rleg") then return end -- they went with the lower half
 	if istable(damageContext) then
@@ -670,7 +670,7 @@ function hg.AddHarm(ply, harm, reason)
 end
 
 function hg.ExplodeHead(ent, gibForce)
-	if !IsValid(ent) then return end
+	if !IsValid(ent) or ent.organism and ent.organism.godmode then return end
 	if ent.headexploded or ent.IsSeveredPart or ent:GetNWBool("IsSeveredPart", false) then return end
 
 	local ply = ent:IsRagdoll() and hg.RagdollOwner(ent) or ent
@@ -711,6 +711,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
     local mode = CurrentRound and CurrentRound()
     if mode and mode.BlockZombieFriendlyDamage and mode:BlockZombieFriendlyDamage(ent, dmgInfo) then return true end
 	if not IsValid(ent) or ent.IsSeveredPart or ent.IsSeveredLimb then return end
+	if ent.organism and ent.organism.godmode then return true end
 	if dmgInfo:IsDamageType(DMG_DISSOLVE) then return end
 
 	local attacker = dmgInfo:GetAttacker()
@@ -788,8 +789,6 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 
 	org.isPly = IsValid(ply)
 	
-	if org.godmode then return true end
-
 	if ent == ply and IsValid(ply.FakeRagdoll) and dmgInfo:IsDamageType(DMG_BURN) then
 		return true
 	end
@@ -1983,7 +1982,7 @@ local function velocityDamage(ent, data)
 end
 
 function hg.BreakNeck(ent)
-	if !IsValid(ent) then return end
+	if !IsValid(ent) or ent.organism and ent.organism.godmode then return end
 
 	local ply = ent:IsRagdoll() and hg.RagdollOwner(ent) or ent
 	if ply:Alive() then ply:Kill() end

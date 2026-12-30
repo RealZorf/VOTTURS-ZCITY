@@ -115,7 +115,7 @@ function ENT:PhysicsCollide(data, phys)
 		self:EmitSound(self.AttackHitFlesh, 65)
 	end
 
-	if (data.HitEntity.organism) and ((self.DamageType or DMG_SLASH) == DMG_SLASH) and !self.shouldntlodge then
+	if (data.HitEntity.organism) and not data.HitEntity.organism.godmode and ((self.DamageType or DMG_SLASH) == DMG_SLASH) and !self.shouldntlodge then
 
 		local pos, ang = self:GetPos(), self:GetAngles()
 

@@ -473,7 +473,7 @@ function MODE.ValidateNeckBreakInteraction(ply, victim, action, require_keys)
 	if not SERVER then return false end
 	if not MODE.IsNeckBreakRoundActive() or not MODE.IsNeckBreakerRole(ply) then return false end
 	if not IsValid(ply) or not ply:Alive() or not ply.organism or ply.organism.otrub or ply:InVehicle() then return false end
-	if not IsValid(victim) or not victim:IsPlayer() or victim == ply or not victim:Alive() then return false end
+	if not IsValid(victim) or not victim:IsPlayer() or victim == ply or not victim:Alive() or victim.organism.godmode then return false end
 	if require_keys and (not ply:KeyDown(IN_WALK) or not ply:KeyDown(IN_USE)) then return false end
 
 	action = action or "neck_break"
@@ -797,6 +797,7 @@ function MODE.CanPlayerDisarmOtherPly(ply, other_ply)
 end
 
 function MODE.CanPlayerDisarmOther(ply, aim_ent)
+	if(aim_ent.organism and aim_ent.organism.godmode)then return false end
 	if(aim_ent:IsRagdoll())then
 		local bone_id = aim_ent:LookupBone("ValveBiped.Bip01_Spine2")
 		

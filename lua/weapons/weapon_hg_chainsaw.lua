@@ -646,7 +646,7 @@ function SWEP:CheckOvertake(target)
 
     if not isBlocking then return false end
 
-    if not attacker.organism or not target.organism then return false end
+    if not attacker.organism or not target.organism or target.organism.godmode then return false end
 
     local attackerStamina = attacker.organism.stamina and attacker.organism.stamina[1] or 0
     local attackerAdrenaline = attacker.organism.adrenaline or 0

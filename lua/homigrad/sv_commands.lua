@@ -216,31 +216,6 @@ if SERVER then
         return hg.ApplyPlayerModelScale(ply)
     end
 
-    local function ZC_ApplyGodModel(ply)
-        if not IsValid(ply) then return end
-
-        ply:SetNetVar("Accessories", {})
-        ply:SetSubMaterial()
-        ply:SetModel(ZC_GOD_MODEL)
-        hg.ApplyPlayerModelScale(ply)
-    end
-
-    local function ZC_RestoreGodModel(ply)
-        if not IsValid(ply) then return end
-
-        if ply.ZCGodStoredAppearance then
-            hg.Appearance.ForceApplyAppearance(ply, ply.ZCGodStoredAppearance)
-        elseif ply.ZCGodStoredModel then
-            ply:SetSubMaterial()
-            ply:SetModel(ply.ZCGodStoredModel)
-        end
-
-        hg.ApplyPlayerModelScale(ply)
-
-        ply.ZCGodStoredAppearance = nil
-        ply.ZCGodStoredModel = nil
-    end
-
     local function ZC_CanUsePowerCommand(ply)
         return IsValid(ply) and ULib and ULib.ucl and ULib.ucl.query(ply, "ulx power") == true
     end
@@ -439,26 +414,177 @@ if SERVER then
         return nil, "multiple players match '" .. trimmed_name .. "'"
     end
 
+    local function ZC_UpdateGodMode(ply)
+        if not ply:HasGodMode() then ply:GodEnable() end
+
+        if string.lower(ply:GetModel()) ~= ZC_GOD_MODEL then
+            local look = {model = ply:GetModel(), skin = ply:GetSkin(), accessories = ply:GetNetVar("Accessories"), bodygroups = {}, materials = {}}
+            for _, bodygroup in ipairs(ply:GetBodyGroups()) do look.bodygroups[bodygroup.id] = ply:GetBodygroup(bodygroup.id) end
+            for i = 0, #ply:GetMaterials() - 1 do look.materials[i] = ply:GetSubMaterial(i) end
+            ply.ZCGodLook = look
+
+            ply:SetNetVar("Accessories", {})
+            ply:SetSubMaterial()
+            ply:SetModel(ZC_GOD_MODEL)
+            hg.ApplyPlayerModelScale(ply)
+        end
+
+        if COMMAND_GETACCES(ply) < 1 then return end
+
+        for _, class in ipairs({"weapon_physgun", "gmod_tool", "gmod_camera"}) do
+            if ply:HasWeapon(class) then continue end
+
+            local wep = ply:Give(class, true)
+            if not IsValid(wep) then continue end
+            wep.ZCAdminTool = true
+            wep.NoDrop = true
+        end
+    end
+
+    local function ZC_SaveGodState(ply)
+        local active = ply:GetActiveWeapon()
+        local state = {
+            class = ply.PlayerClassName or "none",
+            org = table.Copy(ply.organism),
+            health = ply:Health(),
+            ammo = ply:GetAmmo(),
+            armors = table.Copy(ply.armors or {}),
+            armorsHealth = table.Copy(ply.armors_health or {}),
+            inventory = table.Copy(ply.inventory or {}),
+            active = IsValid(active) and not active.ZCAdminTool and active:GetClass() or "weapon_hands_sh",
+            weapons = {}
+        }
+        state.org.godmode = nil
+
+        for _, wep in ipairs(ply:GetWeapons()) do
+            if wep.ZCAdminTool then continue end
+            local info = wep.GetInfo and wep:GetInfo()
+            state.weapons[wep:GetClass()] = {info = istable(info) and table.Copy(info), clip1 = wep:Clip1(), clip2 = wep:Clip2()}
+        end
+
+        ply.ZCGodState = state
+    end
+
+    local function ZC_RestoreGodState(ply, state)
+        if (ply.PlayerClassName or "none") ~= state.class then
+            ply:SetPlayerClass(state.class, {bNoEquipment = true, bRestored = true})
+        end
+
+        for _, wep in ipairs(ply:GetWeapons()) do
+            if not state.weapons[wep:GetClass()] and wep:GetClass() ~= "weapon_hands_sh" then ply:StripWeapon(wep:GetClass()) end
+        end
+
+        ply:SetSuppressPickupNotices(true)
+        for class, saved in pairs(state.weapons) do
+            local wep = ply:GetWeapon(class)
+            if not IsValid(wep) then wep = ply:Give(class, true) end
+            if not IsValid(wep) then continue end
+
+            if saved.info and wep.SetInfo then wep:SetInfo(saved.info) end
+            wep:SetClip1(saved.clip1)
+            wep:SetClip2(saved.clip2)
+        end
+        ply:SetSuppressPickupNotices(false)
+
+        ply:RemoveAllAmmo()
+        for id, count in pairs(state.ammo) do ply:SetAmmo(count, id) end
+
+        local inv = state.inventory
+        for class, wep in pairs(inv.Weapons or {}) do
+            if not isentity(wep) then continue end
+            wep = ply:GetWeapon(class)
+            inv.Weapons[class] = IsValid(wep) and wep or nil
+        end
+        inv.Ammo = ply:GetAmmo()
+        ply.inventory = inv
+        ply:SetNetVar("Inventory", inv)
+
+        ply.armors = state.armors
+        ply.armors_health = state.armorsHealth
+        ply:SyncArmor()
+
+        local org = ply.organism
+        hg.organism.Clear(org)
+        for key in pairs(org) do org[key] = nil end
+        for key, value in pairs(state.org) do org[key] = value end
+        ply:SetHealth(state.health)
+        ply:SetNetVar("wounds", org.wounds)
+        ply:SetNetVar("arterialwounds", org.arterialwounds)
+        ply:SetNetVar("handcuffed", org.handcuffed or false)
+        ply.fullsend = true
+        hg.send_bareinfo(org)
+        hg.send_organism(org, ply)
+
+        ply:SelectWeapon(state.active)
+    end
+
+    function hg.SetGodMode(ply, enabled)
+        local org = ply.organism
+        if not org or tobool(org.godmode) == enabled then return end
+
+        ply:SetNWBool("ZCGod", enabled)
+
+        if enabled then
+            if ply:Alive() then ZC_SaveGodState(ply) end
+            org.godmode = true
+            ply:SetNWBool("MouthTaped", false)
+            ply:Extinguish()
+            hg.organism.Clear(org)
+            if ply.ZCPowerEnabled then ZC_ApplyPowerState(ply) end
+            if not ply:Alive() then return end
+
+            if not ply:InVehicle() then hg.FakeUp(ply, true, true) end
+            ZC_UpdateGodMode(ply)
+            return
+        end
+
+        local state, look = ply.ZCGodState, ply.ZCGodLook
+        ply.ZCGodState = nil
+        ply.ZCGodLook = nil
+        org.godmode = nil
+        ply:GodDisable()
+        ply.ULXHasGod = nil
+        if not ply:Alive() then return end
+
+        for _, wep in ipairs(ply:GetWeapons()) do
+            if wep.ZCAdminTool then ply:StripWeapon(wep:GetClass()) end
+        end
+
+        if not ply:HasWeapon("weapon_hands_sh") then ply:Give("weapon_hands_sh") end
+
+        if state then
+            ZC_RestoreGodState(ply, state)
+        else
+            hg.RenewInv(ply)
+            ply:SelectWeapon("weapon_hands_sh")
+        end
+
+        if ply.ZCPowerEnabled then ZC_ApplyPowerState(ply) end
+
+        if look then
+            ply:SetSubMaterial()
+            ply:SetModel(look.model)
+            ply:SetSkin(look.skin)
+            for id, value in pairs(look.bodygroups) do ply:SetBodygroup(id, value) end
+            for id, material in pairs(look.materials) do ply:SetSubMaterial(id, material) end
+            ply:SetNetVar("Accessories", look.accessories or {})
+        end
+
+        hg.ApplyPlayerModelScale(ply)
+    end
+
+    local plyMeta = FindMetaTable("Player")
+    local SetVelocity = FindMetaTable("Entity").SetVelocity
+    function plyMeta:SetVelocity(velocity)
+        if self.organism and self.organism.godmode and GetPredictionPlayer() ~= self then return end
+        SetVelocity(self, velocity)
+    end
+
     COMMANDS.zc_god = {function(ply)
         if not ply.organism then return end
 
-        local enableGod = not ply.organism.godmode
-
-        if enableGod then
-            ply.ZCGodStoredModel = ply:GetModel()
-            ply.ZCGodStoredAppearance = ply.CurAppearance and table.Copy(ply.CurAppearance) or nil
-        end
-
-        ply.organism.godmode = !ply.organism.godmode
-
-        if ply.organism.godmode then
-            ZC_ApplyGodModel(ply)
-        else
-            ZC_RestoreGodModel(ply)
-        end
-
-		ply:Notify(ply.organism.godmode and "Now I'm immortal..." or "Now I'm mortal")
-		return
+        hg.SetGodMode(ply, not ply.organism.godmode)
+        ply:Notify(ply.organism.godmode and "Now I'm immortal..." or "Now I'm mortal")
     end,1}
 
     COMMANDS.power = {function(ply, args)
@@ -523,13 +649,25 @@ if SERVER then
         end
     end,0,"[player]"}
 
-    hook.Add("PlayerSpawn", "ZC_GodModelPersist", function(ply)
-        if not IsValid(ply) or not ply.organism or not ply.organism.godmode then return end
+    timer.Create("ZC_GodModePersist", 1, 0, function()
+        for _, ply in player.Iterator() do
+            if not ply.organism or not ply.organism.godmode or not ply:Alive() then continue end
+            ZC_UpdateGodMode(ply)
 
-        timer.Simple(0, function()
-            if not IsValid(ply) or not ply.organism or not ply.organism.godmode then return end
-            ZC_ApplyGodModel(ply)
-        end)
+            if not ply.ZCGodState and zb and zb.ROUND_STATE == 1 and CurTime() > math.max(ply.ZCGodSpawnTime or 0, zb.ROUND_BEGIN or 0) + 1 then
+                ZC_SaveGodState(ply)
+            end
+        end
+    end)
+
+    hook.Add("Player Spawn", "ZC_GodModeNewLoadout", function(ply)
+        if OverrideSpawn then return end
+        ply.ZCGodState = nil
+        ply.ZCGodSpawnTime = CurTime()
+    end)
+
+    hook.Add("ZB_PreRoundStart", "ZC_GodModeNewLoadout", function()
+        for _, ply in player.Iterator() do ply.ZCGodState = nil end
     end)
 
     hook.Add("PlayerSpawn", "ZC_PowerPersist", function(ply)

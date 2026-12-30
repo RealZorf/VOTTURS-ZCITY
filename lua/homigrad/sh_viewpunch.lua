@@ -286,6 +286,7 @@ local IsValid = IsValid
 		util.AddNetworkString("ViewPunch")
 
 		function PLAYER:ViewPunch(ang)
+			if self.organism and self.organism.godmode and GetPredictionPlayer() ~= self then return end
 			net.Start("ViewPunch")
 			net.WriteAngle(ang)
 			net.Send(self)

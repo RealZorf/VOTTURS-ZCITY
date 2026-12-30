@@ -851,7 +851,7 @@ local o = {
 function SWEP:NotAllowedClass(ent)
     if not IsValid(ent) then return false end
     local u = ent:GetClass()
-    if o[u] then
+    if o[u] or ent.organism and ent.organism.godmode then
         return true
     else
         return false
@@ -1314,7 +1314,7 @@ function SWEP:SecondaryAttack()
     local w = nil
     w = v
     self:CloseClaws(false)
-    if not IsValid(w) then return end
+    if not IsValid(w) or w.organism and w.organism.godmode then return end
     local styleCvar = false
     if ConVarExists("scgg_style") then styleCvar = GetConVar("scgg_style"):GetBool() end
     if (not styleCvar) and ((w:IsNPC() or w:IsNextBot() or w:IsPlayer()) and w:Health() > self:GetMaxTargetHealth()) or (w:IsNPC() and w:GetClass() == "npc_bullseye") or ((w:IsNPC() or w:IsNextBot() or w:IsPlayer() or w:IsRagdoll()) and not util.IsValidRagdoll(w:GetModel()) and not util.IsValidProp(w:GetModel())) then return end
@@ -1340,7 +1340,7 @@ function SWEP:SecondaryAttack()
     end
 
     if SERVER and not self:NotAllowedClass(w) and not self:AllowedClass(w) and y < x then
-        if w:IsPlayer() and w:HasGodMode() == true then return end
+        if w:IsPlayer() and w:HasGodMode() then return end
         if w:IsNPC() or w:IsNextBot() or w:IsPlayer() then
             q(self, w, u.HitPos, false)
             if w:Health() >= 1 then return end

@@ -348,13 +348,13 @@ end)
 
 -- Can't pickup weapons and use doors
 hook.Add("PlayerCanPickupWeapon", "ZombCantPickup", function(ply, ent)
-	if IsValid(ply) and ply.PlayerClassName == "headcrabzombie" and ent:GetClass() ~= "weapon_hands_sh" then
+	if IsValid(ply) and ply.PlayerClassName == "headcrabzombie" and ent:GetClass() ~= "weapon_hands_sh" and not ply:GetNWBool("ZCGod") then
 		return false
 	end
 end)
 
 hook.Add("PlayerUse", "ZombCantPickup", function(ply, ent)
-	if IsValid(ply) and ply.PlayerClassName == "headcrabzombie" and ent:GetClass() ~= "func_button" then
+	if IsValid(ply) and ply.PlayerClassName == "headcrabzombie" and ent:GetClass() ~= "func_button" and not ply:GetNWBool("ZCGod") then
 		return false
 	end
 end)
@@ -603,7 +603,7 @@ end)
 
 -- Zombie animations
 hook.Add("CalcMainActivity", "ZombAnims", function(ply, vel)
-	if ply.PlayerClassName == "headcrabzombie" then
+	if ply.PlayerClassName == "headcrabzombie" and not ply:GetNWBool("ZCGod") then
 		local anim = ACT_HL2MP_RUN_ZOMBIE
 		if vel:LengthSqr() <= 0 then
 			anim = ACT_HL2MP_IDLE_ZOMBIE

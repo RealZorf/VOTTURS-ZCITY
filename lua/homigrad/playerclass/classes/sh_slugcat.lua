@@ -46,7 +46,7 @@ function CLASS.FallDmgFunc(self, speed, tr)
     end
     
     if speed > 250 then
-        if tr.Entity:IsPlayer() then
+        if tr.Entity:IsPlayer() and not tr.Entity.organism.godmode then
             hg.drop(tr.Entity)
 		    hg.LightStunPlayer(tr.Entity,2)
 		    tr.Entity:TakeDamage(speed / 5 * (self.scug == "gourm" and 100 or 1),self,self)

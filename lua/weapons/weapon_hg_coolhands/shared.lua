@@ -75,6 +75,7 @@ function SWEP:CanPickup(ent)
 	if ent:IsNPC() then return false end
 	if ent:IsPlayer() then return false end
 	if ent:IsWorld() then return false end
+	if ent.organism and ent.organism.godmode then return false end
 	local class = ent:GetClass()
 	if pickupWhiteList[class] then return true end
 	if CLIENT then return true end

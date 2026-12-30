@@ -95,6 +95,7 @@ SWEP.SoundWater = "iedins/water/ied_water_detonate_01.wav"
 
 -- Explosion disorientation function
 function hg.ExplosionDisorientation(enta, tinnitus, disorientation)
+	if enta.organism.godmode then return end
 	enta.organism.owner:AddTinnitus(tinnitus)
 	enta.organism.disorientation = enta.organism.disorientation + (disorientation)
 

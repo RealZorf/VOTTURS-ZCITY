@@ -159,7 +159,7 @@ function SWEP:Shoot(override)
             local ent = tr.Entity
 			
 			if not ent:IsPlayer() and not ent:IsRagdoll() then return end
-            if IsValid(ent.FakeRagdoll) then return end
+            if IsValid(ent.FakeRagdoll) or ent.organism and ent.organism.godmode then return end
             
 			--if ent == hg.GetCurrentCharacter( self:GetOwner() ) then return end
 			local d = DamageInfo()

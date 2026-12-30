@@ -4,7 +4,7 @@ local VirusModule = {}
 hg.organism.module.virus = VirusModule
 
 function VirusModule.InfectPlayer(ply)
-    if ply.Virus and ply.Virus.Infected then return end
+    if ply.Virus and ply.Virus.Infected or ply.organism and ply.organism.godmode then return end
     ply.Virus = {
         Infected = true,
         Stage = 1,

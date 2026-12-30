@@ -192,7 +192,7 @@ local function oldExplosionDisorientation(enta, tinnitus, disorientation)
 end
 
 function hg.ExplosionDisorientation(enta, tinnitus, disorientation)
-	if not IsValid(enta) or not enta.organism then return end
+	if not IsValid(enta) or not enta.organism or enta.organism.godmode then return end
 
 	local owner = enta.organism.owner
 	if not IsValid(owner) or not owner:IsPlayer() then return end

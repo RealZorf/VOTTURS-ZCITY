@@ -1367,7 +1367,7 @@ local IsValid = IsValid
 --
 --\\ AddForceRag
 	function hg.AddForceRag(ply, physbone, force, time)
-		if !IsValid(ply) or !ply:IsPlayer() then return end
+		if !IsValid(ply) or !ply:IsPlayer() or ply.organism and ply.organism.godmode then return end
 		if ply:IsRagdoll() then
 			local phys = ply:GetPhysicsObjectNum(physbone)
 

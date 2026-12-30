@@ -64,7 +64,7 @@ local function SyncPoisonZombieNestCount(ply, count)
 end
 
 local function IsPoisonZombie(ply)
-	return IsValid(ply) and ply.PlayerClassName == "poisonzombie"
+	return IsValid(ply) and ply.PlayerClassName == "poisonzombie" and not ply:GetNWBool("ZCGod")
 end
 
 local function HasPoisonZombieCriticalSupportFailure(ply)

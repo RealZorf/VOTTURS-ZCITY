@@ -589,7 +589,7 @@ local function CaptureFakeUpLoadout(ply)
 		if not IsValid(wep) then continue end
 
 		local class = wep:GetClass()
-		if fakeUpWeaponBlacklist[class] then continue end
+		if fakeUpWeaponBlacklist[class] or wep.ZCAdminTool then continue end
 
 		local weaponData = wep.GetInfo and wep:GetInfo() or nil
 		if istable(weaponData) then
@@ -836,7 +836,7 @@ function hg.ApplyPoses(ply)
 end
 
 function hg.Fake(ply, huyragdoll, no_freemove, force)
-	if not IsValid(ply) then return end
+	if not IsValid(ply) or not force and ply.organism and ply.organism.godmode then return end
 	if ply.PlayerClassEvent and ply:PlayerClassEvent("CanFake", huyragdoll, no_freemove, force) == false then return end
 	ply.switchingseat = nil
 	if ply:GetMoveType() == 0 then return end
