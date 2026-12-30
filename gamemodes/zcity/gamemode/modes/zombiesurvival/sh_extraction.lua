@@ -146,8 +146,9 @@ else
         local pos = (mins + maxs) / 2
         local screen = pos:ToScreen()
         local x = math.Clamp(screen.x, 130, ScrW() - 130)
-        local y = math.Clamp(screen.y, 150, ScrH() - 170)
-        if not screen.visible then x, y = ScrW() / 2, ScrH() - 170 end
+        local bottom = ScrH() * 0.92 - 200
+        local y = math.Clamp(screen.y, 150, bottom)
+        if not screen.visible then x, y = ScrW() / 2, bottom end
         local remaining = GetGlobalFloat("ZS_RoundEndsAt") - CurTime()
         local status = remaining > MODE.ExtractionOpenTime and ("OPENS IN " .. math.ceil(remaining - MODE.ExtractionOpenTime) .. "s") or "OPEN — HOLD 5s INSIDE"
         local distance = math.Round(ply:EyePos():Distance(pos) * 0.0254)

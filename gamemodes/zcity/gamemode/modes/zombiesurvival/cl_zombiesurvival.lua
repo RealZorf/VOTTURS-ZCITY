@@ -327,7 +327,7 @@ local function DrawRespawnTimer(ply, accent, isPatientZero)
 	local duration = isPatientZero and MODE.FastZombieRespawnDelay or MODE.ZombieRespawnDelay
 	local progress = spawnReady and 1 or 1 - math.Clamp(remaining / math.max(duration, 0.1), 0, 1)
 	local centerX = math.floor(ScrW() * 0.5)
-	local centerY = ScrH() - 88
+	local centerY = math.floor(ScrH() * 0.92) - 50
 	local radius = 38
 	local ringAccent = spawnReady and (IsCurrentSpawnLocationValid() and survivorAccent or zombieAccent) or accent
 	local rejectionText = spawnLocationStatus == 1 and "Too close to survivors"

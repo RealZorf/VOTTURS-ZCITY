@@ -683,7 +683,7 @@ hook.Add("HUDPaint", "ZCITY_GUILT_Prompt", function()
     surface.SetFont(FONT_MED)
     local tw, th = surface.GetTextSize(text)
     local boxW, boxH = tw + S(28), th + S(16)
-    local x, y = ScrW() * 0.5 - boxW * 0.5, math.floor(ScrH() * 0.9 - boxH * 0.5)
+    local x, y = ScrW() * 0.5 - boxW * 0.5, math.floor(ScrH() * 0.73 - boxH * 0.5)
     DrawCRTFrame(x, y, boxW, boxH, true)
     draw.SimpleText(text, FONT_MED, x + boxW * 0.5, y + boxH * 0.5, color_text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 

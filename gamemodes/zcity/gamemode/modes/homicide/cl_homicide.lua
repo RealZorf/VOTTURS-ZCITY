@@ -1465,7 +1465,7 @@ local function HMCDCreateTraitorSummary(summary)
 	local cardHeight = HMCDSummaryUI(218)
 	local cardGap = HMCDSummaryUI(14)
 	local sideMargin = HMCDSummaryUI(28)
-	local bottomMargin = HMCDSummaryUI(20)
+	local bottomMargin = HMCDSummaryUI(90)
 	local headerHeight = HMCDSummaryUI(32)
 	local layoutX = sideMargin
 	local layoutWidth = ScrW() - sideMargin * 2
@@ -1726,7 +1726,7 @@ CreateEndMenu = function(traitor)
 
 	local margin = HMCDSummaryUI(24)
 	local sizeX = math.min(HMCDSummaryUI(640), ScrW() - margin * 2)
-	local sizeY = math.min(HMCDSummaryUI(680), ScrH() - HMCDSummaryUI(270))
+	local sizeY = math.min(HMCDSummaryUI(680), ScrH() - HMCDSummaryUI(340))
 	sizeY = math.max(HMCDSummaryUI(390), sizeY)
 	local posX = ScrW() - sizeX - margin
 	local posY = HMCDSummaryUI(32)
