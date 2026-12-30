@@ -129,6 +129,11 @@ local check_playerspawns = function(SpawnPos, ply, tolerance)
 end
 
 function zb:GetRandomSpawn(target, spawns)
+	if !spawns then
+		local round = CurrentRound()
+		spawns = round and round.randomSpawns and round.DynamicSpawnPoints
+	end
+
 	if !spawns or table.IsEmpty(spawns) then
 		if #spawners == 0 then getRandSpawn() end
 		spawns = spawners

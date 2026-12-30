@@ -83,7 +83,7 @@ local function canWalk(a, b, filter)
 	return true
 end
 
-local function collectReachable(filter)
+local function collectReachable(filter, randomOnly)
 	local points, pending, seen = {}, {}, {}
 	local function add(list, raw)
 		local pos = safePoint(extractSpawnPoint(raw), filter)
@@ -113,6 +113,7 @@ local function collectReachable(filter)
 	shuffle(generated)
 	for i = 1, math.min(#generated, 500) do add(pending, generated[i]) end
 	shuffle(points)
+	local mapSpawns = #points
 
 	local tests = 0
 	local index = 1
@@ -151,6 +152,7 @@ local function collectReachable(filter)
 			if #points >= 12 then break end
 		end
 	end
+	if randomOnly and #points - mapSpawns >= 12 then return {unpack(points, mapSpawns + 1)} end
 	return points
 end
 
@@ -422,7 +424,7 @@ function Dynamic.Start(mode, players, finish)
 	if not mode.UseDynamicSpawning then return finish(true) end
 
 	local function plan()
-		local points = collectReachable(#active > 0 and active or player.GetAll())
+		local points = collectReachable(#active > 0 and active or player.GetAll(), mode.randomSpawns)
 		local placements = #active == 0 and {} or planOpening(active, points)
 		return placements, points
 	end

@@ -51,7 +51,7 @@ local function appendAudit(line)
 end
 
 local function isTrustedPlayer(ply)
-    return zb.HasAccess(ply, "spawnmenu explosives")
+    return zb.CROUND == "sandbox" or zb.HasAccess(ply, "spawnmenu explosives")
 end
 
 local function logSpawnRequest(ply, class, result)
@@ -93,7 +93,7 @@ hook.Add("PlayerGiveSWEP", "ZCityBlockExplosiveGiveRequest", function(ply, class
 end)
 
 hook.Add("OnEntityCreated", "ZCityExplosiveSpawnAudit", function(ent)
-    if not IsValid(ent) or not isExplosiveEntity(ent:GetClass()) then return end
+    if zb.CROUND == "sandbox" or not IsValid(ent) or not isExplosiveEntity(ent:GetClass()) then return end
 
     local class = ent:GetClass()
     local trace = debug and debug.traceback and debug.traceback("", 2):gsub("[\r\n]+", " <- ") or "unavailable"

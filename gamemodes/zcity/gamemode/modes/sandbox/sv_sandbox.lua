@@ -6,9 +6,16 @@ local MAX_LOOSE_ITEMS = 150
 local MAX_PROP_RADIUS = 600
 local CORPSE_DELAY = 3
 local BLOOD_RADIUS = 250
+local LOOSE_WEAPON_TIME = 8
+local MAX_DUPE_ENTITIES = 80
+local MAX_DUPE_CONSTRAINTS = 150
+
+MODE.UseDynamicSpawning = true
 
 local cooldowns = {
 	PlayerSpawnProp = 0.25,
+	PlayerSpawnEffect = 0.25,
+	PlayerSpawnRagdoll = 1,
 	PlayerGiveSWEP = 0.5,
 	PlayerSpawnSWEP = 1,
 	PlayerSpawnSENT = 1,
@@ -16,111 +23,140 @@ local cooldowns = {
 	PlayerSpawnVehicle = 3
 }
 
-local blockedClasses = {
-	gmod_tool = true,
-	weapon_physcannon = true,
-	weapon_hg_gravitygun = true,
-	weapon_spawnmenu_pda = true,
-	weapon_vfirethrower = true,
-	weapon_bombvest = true,
-	weapon_frag = true,
-	weapon_slam = true,
-	weapon_rpg = true,
-	npc_swarm = true,
-	npc_swarm_mother = true,
-	npc_swarm_sentinel = true,
-	npc_swarm_sentry = true,
-	npc_helicopter = true,
-	npc_combinegunship = true,
-	npc_combinedropship = true,
-	npc_strider = true,
-	nextbot_fear = true,
-	bot_fear = true,
-	zbox_lootbox = true,
-	glide_gtav_akula = true,
-	glide_gtav_annihilator = true,
-	glide_gtav_avenger = true,
-	glide_gtav_buzzard2 = true,
-	glide_gtav_blimp = true,
-	glide_gtav_blimp2 = true,
-	glide_gtav_hunter = true,
-	glide_gtav_savage = true,
-	gtav_airbus = true,
-	gtav_jb700 = true,
-	gtav_rhino = true,
-	gtav_lazer = true,
-	gtav_strikeforce = true,
-	gtav_insurgent = true,
-	glide_ruscars_vaz2107 = true,
-	td_militaryapc1_glide = true,
-	td2_policeapc01_glide = true,
-	td2_armoredhumvee01_glide = true
-}
-
-local blockedCategories = {"explosive", "grenade launcher", "drone", "armed vehicle", "zcity clothes"}
-
 local tickLoad, lastTick, nextPurge, lastPurge = 1, 0, 0, -60
+local adminOnly, looseWeapons = {}, {}
 
-local function isBlocked(class, data)
-	if blockedClasses[class] or hg.expItems[class] then return true end
+local function isMine(ply, ent)
+	return ent:GetCreator() == ply or zb.HasAccess(ply, "staff no limits")
+end
 
-	local category = string.lower(istable(data) and data.Category or scripted_ents.GetMember(class, "Category") or "")
-	for _, blocked in ipairs(blockedCategories) do
-		if string.find(category, blocked, 1, true) then return true end
-	end
+local function isBusy(ply)
+	if tickLoad <= 1.5 and ents.GetEdictCount() <= MAX_EDICTS then return false end
+	ply:ChatPrint("The server is too busy to spawn anything right now.")
+	return true
 end
 
 for hookName, cooldown in pairs(cooldowns) do
 	MODE[hookName] = function(self, ply, class, data)
-		local now, admin = CurTime(), zb.HasAccess(ply, "staff no limits")
 		if zb.ROUND_STATE ~= 1 or ply.organism and ply.organism.otrub then return false end
 
-		if (ply.SandboxNextSpawn or 0) > now and not (admin and ply.SandboxLastSpawn == now) then
+		if self.Restricted[class] or self.Restricted[data] then
+			ply:ChatPrint("You can't spawn that in Sandbox.")
+			return false
+		end
+
+		local now, staff = CurTime(), zb.HasAccess(ply, "staff no limits")
+		local sameSpawn = ply.SandboxToolTime == now or hookName == "PlayerSpawnVehicle" and ply.SandboxLastSpawn == now
+		if not staff and not sameSpawn and (ply.SandboxNextSpawn or 0) > now then
 			ply.__lastLimitHitTime = engine.TickCount()
 			return false
 		end
 
 		ply.SandboxLastSpawn = now
 		ply.SandboxNextSpawn = now + cooldown
+		if isBusy(ply) then return false end
 
-		if tickLoad > 1.5 or ents.GetEdictCount() > MAX_EDICTS then
-			ply:ChatPrint("The server is too busy to spawn anything right now.")
-			return false
-		end
-
-		if not admin and isBlocked(class, data) then
-			ply:ChatPrint("You can't spawn that in Sandbox.")
-			return false
-		end
-
-		if hookName == "PlayerGiveSWEP" and #ply:GetWeapons() >= MAX_WEAPONS and not ply:HasWeapon(class) then
+		local owned = hookName == "PlayerGiveSWEP" and ply:HasWeapon(class)
+		if hookName == "PlayerGiveSWEP" and not owned and #ply:GetWeapons() >= MAX_WEAPONS then
 			ply:ChatPrint("You can't carry more weapons.")
 			return false
 		end
+
+		if staff or owned or not self.Launchers[class] and not self.Launchers[data] then return end
+
+		local left = (ply.SandboxNextLauncher or 0) - now
+		if left > 0 then
+			ply:ChatPrint("You can spawn another rocket launcher or rockets in " .. math.ceil(left) .. " seconds.")
+			return false
+		end
+		ply.SandboxNextLauncher = now + self.LauncherCooldown
 	end
 end
 
-function MODE:PlayerCheckLimit(ply, name)
-	if name == "glide_vehicles" then name = "vehicles" end
+function MODE:CanTool(ply, trace, tool, _, button)
+	if zb.ROUND_STATE ~= 1 or ply.organism and ply.organism.otrub then return false end
 
-	if not self.Limits[name] then
-		if zb.HasAccess(ply, "staff no limits") then return end
+	if self.Restricted[tool] then
+		ply:ChatPrint("You can't use that tool in Sandbox.")
 		return false
 	end
 
+	local ent, staff = trace.Entity, zb.HasAccess(ply, "staff no limits")
+	if IsValid(ent) and not isMine(ply, ent) and not zb.HasAccess(ply, "tool gun") and not (tool == "duplicator" and button == 1) and tool ~= "creator" then return false end
+	if tool == "creator" then return end
+	if button == 1 and isBusy(ply) then return false end
+
+	if tool == "duplicator" and button == 1 and ply.CurrentDupe then
+		if (ply.SandboxNextPaste or 0) > CurTime() then return false end
+		ply.SandboxNextPaste = CurTime() + 3
+
+		local sents, launchers = 0, 0
+		for _, data in pairs(ply.CurrentDupe.Entities) do
+			local class = data.Class
+			if self.Restricted[class] or self.Restricted[data.Equipment] then
+				ply:ChatPrint("That dupe has something you can't spawn in Sandbox.")
+				return false
+			end
+			if self.Launchers[class] or self.Launchers[data.Equipment] then launchers = launchers + 1 end
+			if scripted_ents.GetStored(class) and not duplicator.FindEntityClass(class) then sents = sents + 1 end
+		end
+
+		if not staff and (launchers > 0 or table.Count(ply.CurrentDupe.Entities) > MAX_DUPE_ENTITIES or table.Count(ply.CurrentDupe.Constraints) > MAX_DUPE_CONSTRAINTS or sents > 0 and ply:GetCount("sents") + sents > self.Limits.sents) then
+			ply:ChatPrint(launchers > 0 and "You can't paste rocket launchers." or "That dupe is too big.")
+			return false
+		end
+
+		timer.Simple(0, function()
+			if not IsValid(ply) then return end
+			for _, pasted in pairs((cleanup.GetList()[ply:UniqueID()] or {}).duplicates or {}) do
+				if IsValid(pasted) and not IsValid(pasted:GetCreator()) then
+					pasted:SetCreator(ply)
+					ply:AddCount("sents", pasted)
+				end
+			end
+		end)
+	end
+
+	ply.SandboxToolTime = CurTime()
+end
+
+function MODE:CanProperty(ply, property, ent)
+	if zb.ROUND_STATE ~= 1 or self.Restricted[property] then return false end
+	local access = zb.ContextProperties[property]
+	if IsValid(ent) and not isMine(ply, ent) and not (access and zb.HasAccess(ply, access)) then return false end
+end
+
+function MODE:OnEntityCreated(ent)
+	if not IsValid(ent) then return end
+
+	if self.Restricted[ent:GetClass()] then
+		timer.Simple(0, function() SafeRemoveEntity(ent) end)
+	elseif ent:IsWeapon() then
+		looseWeapons[ent] = CurTime()
+	end
+end
+
+function MODE:PlayerCanPickupWeapon(ply, wep)
+	if self.Restricted[wep:GetClass()] or wep:IsFlagSet(FL_DISSOLVING) then return false end
+end
+
+function MODE:PlayerCheckLimit(ply, name)
+	if name == "glide_vehicles" or name == "glide_trailers" then name = "vehicles" end
+
+	local limit = self.Limits[name] or self.Limits.other
 	local own, total = 0, 0
 	for _, other in player.Iterator() do
-		local count = other:GetCount(name) + (name == "vehicles" and other:GetCount("glide_vehicles") or 0)
+		local count = other:GetCount(name)
 		total = total + count
 		if other == ply then own = count end
 	end
 
-	if total >= self.ServerLimits[name] then
+	if total >= (self.ServerLimits[name] or limit * 10) then
 		ply:ChatPrint("The server limit for this is full.")
 		return false
 	end
 
-	return own < self.Limits[name]
+	if self.Limits[name] or not zb.HasAccess(ply, "staff no limits") then return own < limit end
 end
 
 local function settleProp(ent)
@@ -155,13 +191,13 @@ function MODE:PlayerSpawnedProp(ply, model, ent)
 		return
 	end
 
+	if not IsValid(ent:GetCreator()) then ent:SetCreator(ply) end
 	ent.ExplProof = true
 	timer.Simple(0, function() settleProp(ent) end)
 end
 
 function MODE:PhysgunPickup(ply, ent)
-	if zb.HasAccess(ply, "staff no limits") then return end
-	return ent:GetClass() == "prop_physics" and ent:GetCreator() == ply
+	if not isMine(ply, ent) then return false end
 end
 
 function MODE:OnPhysgunPickup(ply, ent)
@@ -174,12 +210,12 @@ function MODE:PhysgunDrop(ply, ent)
 	if ent:GetClass() == "prop_physics" and IsValid(ent:GetCreator()) then settleProp(ent) end
 end
 
-function MODE:CanPlayerUnfreeze()
-	return false
+function MODE:CanPlayerUnfreeze(ply, ent)
+	if not isMine(ply, ent) then return false end
 end
 
 function MODE:CanEditVariable(ent, ply)
-	if not zb.HasAccess(ply, "staff no limits") then return false end
+	if not isMine(ply, ent) then return false end
 end
 
 local function dissolveCorpse(rag)
@@ -204,13 +240,6 @@ function MODE:CreateEntityRagdoll(ent, rag)
 	if ent:IsNPC() then dissolveCorpse(rag) end
 end
 
-function MODE:OnNPCKilled(npc)
-	local wep = npc:GetActiveWeapon()
-	timer.Simple(CORPSE_DELAY, function()
-		if IsValid(wep) and not IsValid(wep:GetOwner()) then wep:Remove() end
-	end)
-end
-
 function MODE:PlayerDisconnected(ply)
 	for _, list in pairs(g_SBoxObjects[ply:UniqueID()] or {}) do
 		for _, ent in pairs(list) do
@@ -230,20 +259,21 @@ function MODE:Tick()
 
 	for _, lists in pairs(g_SBoxObjects) do
 		for kind, list in pairs(lists) do
-			if kind == "props" then continue end
-
 			for _, ent in pairs(list) do
 				if not IsValid(ent) or ent:IsWeapon() and IsValid(ent:GetOwner()) then continue end
-				found = true
 
-				if remove then
+				if remove and kind ~= "props" then
+					found = true
 					ent:Remove()
 					continue
 				end
 
 				for i = 0, ent:GetPhysicsObjectCount() - 1 do
 					local phys = ent:GetPhysicsObjectNum(i)
-					if IsValid(phys) then phys:Sleep() end
+					if not IsValid(phys) or not phys:IsMotionEnabled() then continue end
+
+					found = true
+					if kind == "props" then phys:EnableMotion(false) else phys:Sleep() end
 				end
 			end
 		end
@@ -260,6 +290,8 @@ local function giveLoadout(ply)
 	ply:SetSuppressPickupNotices(true)
 	ply:Give("weapon_hands_sh")
 	ply:Give("weapon_physgun")
+	ply:Give("gmod_tool")
+	ply:Give("gmod_camera")
 	ply:SelectWeapon("weapon_hands_sh")
 	ply:SetSuppressPickupNotices(false)
 	zb.GiveRole(ply, "Sandbox Player", Color(244, 197, 66))
@@ -270,11 +302,24 @@ function MODE:CanLaunch()
 end
 
 function MODE:Intermission()
+	looseWeapons = {}
 	game.CleanUpMap()
 
-	for _, ply in player.Iterator() do
-		if ply:Team() ~= TEAM_SPECTATOR then ply:SetupTeam(0) end
+	for _, name in ipairs({"Weapon", "SpawnableEntities", "NPC", "Vehicles"}) do
+		for _, data in pairs(list.GetForEdit(name)) do
+			if data.AdminOnly then adminOnly[#adminOnly + 1] = data end
+		end
 	end
+	for _, stored in pairs(scripted_ents.GetList()) do
+		if stored.t.AdminOnly then adminOnly[#adminOnly + 1] = stored.t end
+	end
+	for _, data in ipairs(adminOnly) do data.AdminOnly = false end
+
+	zb.DynamicSpawns.Start(self, {}, function()
+		for _, ply in player.Iterator() do
+			if ply:Team() ~= TEAM_SPECTATOR then ply:SetupTeam(0) end
+		end
+	end)
 end
 
 function MODE:GiveEquipment()
@@ -286,7 +331,19 @@ end
 
 function MODE:RoundThink()
 	for _, ply in player.Iterator() do
-		ply:GetCount("glide_vehicles")
+		ply:GetCount("vehicles")
+	end
+
+	for wep, since in pairs(looseWeapons) do
+		if not IsValid(wep) then
+			looseWeapons[wep] = nil
+		elseif IsValid(wep:GetOwner()) or IsValid(wep:GetParent()) or wep:GetVelocity():LengthSqr() > 100 then
+			looseWeapons[wep] = CurTime()
+		elseif CurTime() - since >= LOOSE_WEAPON_TIME then
+			looseWeapons[wep] = nil
+			wep:Dissolve()
+			SafeRemoveEntityDelayed(wep, 3)
+		end
 	end
 
 	if (self.saved.nextItemCheck or 0) > CurTime() then return end
@@ -311,6 +368,8 @@ function MODE:ShouldRoundEnd()
 end
 
 function MODE:EndRound()
+	for _, data in ipairs(adminOnly) do data.AdminOnly = true end
+	adminOnly = {}
 end
 
 function MODE:CanSpawn()

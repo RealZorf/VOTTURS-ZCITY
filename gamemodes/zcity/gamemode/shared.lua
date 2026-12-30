@@ -86,7 +86,7 @@ zb.ContextProperties = {
 hook.Add("CanProperty", "AntiExploit", function(ply, property)
 	if game.SinglePlayer() then return end
 	local access = zb.ContextProperties[property]
-	if access and zb.HasAccess(ply, access) then return end
+	if zb.CROUND == "sandbox" or access and zb.HasAccess(ply, access) then return end
 	return false
 end)
 
@@ -108,12 +108,13 @@ hook.Add("CanTool", "ZC_ToolgunAccess", function(ply, _, toolname)
 		if zb.HasAccess(ply, "tool gun") then return true end
 		return
 	end
+	if zb.CROUND == "sandbox" then return end
 	if zb.HasAccess(ply, "tool gun") then return true end
 	if SERVER then return false end
 end)
 
 hook.Add("CanArmDupe", "ZC_ToolgunAccess", function(ply)
-	if game.SinglePlayer() or zb.HasAccess(ply, "tool gun") then return end
+	if game.SinglePlayer() or zb.CROUND == "sandbox" or zb.HasAccess(ply, "tool gun") then return end
 	return false
 end)
 

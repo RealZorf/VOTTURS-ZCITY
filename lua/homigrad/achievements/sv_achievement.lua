@@ -203,7 +203,7 @@ util.AddNetworkString("hg_NewAchievement")
 
 function hg.achievements.SetPlayerAchievement(ply, key, val, silent)
     local data = ply.hgAchievements
-    if not data then return end
+    if not data or zb.CROUND == "sandbox" and val > 0 and not silent then return end
 
     local ach = hg.achievements.GetAchievementInfo(key)
     if data[key] and data[key].value >= ach.needed_value then return end

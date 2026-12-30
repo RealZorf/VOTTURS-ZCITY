@@ -462,7 +462,7 @@ hook.Add("PlayerBindPress", "PlayerBindPressExample2huy", function(ply, bind, pr
 			else
 				PressRadialMenu(1)
 			end
-		elseif game.SinglePlayer() or zb.HasAccess(lply, "context open") then
+		elseif game.SinglePlayer() or zb.CROUND == "sandbox" or zb.HasAccess(lply, "context open") then
 			return
 		end
 
