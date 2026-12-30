@@ -1,5 +1,9 @@
-﻿if SERVER then AddCSLuaFile() end
+if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.BlockImpactSound = "physics/wood/wood_plank_impact_hard1.wav"
+SWEP.MeleeMaterial = "wood"
+SWEP.BlockTier = 3
+SWEP.ImpaleBonus = 1.35
 SWEP.PrintName = "Pitchfork"
 SWEP.Instructions = "A Traditional pitchfork used for farming."
 SWEP.Category = "Weapons - Melee"
@@ -27,10 +31,6 @@ SWEP.ViewPunch1 = Angle(1,2,0)
 SWEP.Attack2Time = 0.7
 SWEP.AnimTime2 = 2.1
 SWEP.WaitTime2 = 1.4
-SWEP.ViewPunch2 = Angle(0,0,-2)
-
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 94
 
@@ -40,7 +40,6 @@ SWEP.weaponAng = Angle(180,200,0)
 SWEP.DamageType = DMG_SLASH
 SWEP.DamagePrimary = 35
 SWEP.DamageSecondary = 15
-SWEP.ThroatCutChance = 0.05
 
 SWEP.BreakBoneMul = 1.4
 
@@ -75,14 +74,11 @@ SWEP.setlh = true
 SWEP.setrh = true
 SWEP.AnimAlwaysBack = true
 
-
 SWEP.AttackHit = "Concrete.ImpactHard"
 SWEP.Attack2Hit = "Concrete.ImpactHard"
 SWEP.AttackHitFlesh = "snd_jack_hmcd_axehit.wav"
 SWEP.Attack2HitFlesh = "snd_jack_hmcd_axehit.wav"
 SWEP.DeploySnd = "physics/wood/wood_plank_impact_soft2.wav"
-
-SWEP.AttackPos = Vector(0,0,0)
 
 SWEP.AttackTimeLength = 0.05
 SWEP.Attack2TimeLength = 0.1
@@ -90,18 +86,12 @@ SWEP.Attack2TimeLength = 0.1
 SWEP.AttackRads = 0
 SWEP.AttackRads2 = 0
 
-SWEP.BlockHoldPos = Vector(-15, 7, -6)
-SWEP.BlockHoldAng = Angle(-5, 0, -45)
-
 SWEP.SwingAng = -90
 SWEP.SwingAng2 = 0
 
-SWEP.holsteredBone = "ValveBiped.Bip01_Pelvis" -- Different attachment point
-SWEP.holsteredPos = Vector(3.5, -14, -5.3) -- Adjust position
-SWEP.holsteredAng = Angle(205, 75, 230) -- Adjust rotation
-SWEP.Concealed = false -- wont show up on the body
-SWEP.HolsterIgnored = false -- the holster system will ignore
-
+SWEP.holsteredBone = "ValveBiped.Bip01_Pelvis"
+SWEP.holsteredPos = Vector(3.5, -14, -5.3)
+SWEP.holsteredAng = Angle(205, 75, 230)
 
 function SWEP:CanSecondaryAttack()
     local owner = self:GetOwner()
@@ -110,10 +100,5 @@ function SWEP:CanSecondaryAttack()
     if org and org.stamina and org.stamina[1] < self.StaminaSecondary then return false end
     return true
 end
-
-function SWEP:CanPrimaryAttack()
-    return true
-end
-
 
 SWEP.MinSensivity = 0.65

@@ -1,5 +1,7 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.BlockImpactSound = "physics/concrete/concrete_impact_hard1.wav"
+SWEP.MeleeMaterial = "none"
 SWEP.PrintName = "Brick"
 SWEP.Instructions = "A heavy construction brick, that can be used as a deadly weapon.\n\nLMB to attack.\nRMB to block.\nRMB + LMB to throw."
 SWEP.Category = "Weapons - Melee"
@@ -102,7 +104,6 @@ function SWEP:CustomAttack2()
         phys:AddAngleVelocity(VectorRand() * 300)
     end
 
-    --ply:EmitSound("weapons/slam/throw.wav",50,math.random(95,105))
     ply:ViewPunch(Angle(0, 0, -8))
     ply:SelectWeapon("weapon_hands_sh")
 
@@ -111,16 +112,8 @@ function SWEP:CustomAttack2()
     return true
 end
 
-function SWEP:CustomBlockAnim(addPosLerp, addAngLerp)
-    addPosLerp.z = addPosLerp.z + (self:GetBlocking() and 12 or 0)
-    addPosLerp.x = addPosLerp.x + (self:GetBlocking() and 25 or 0)
-    addPosLerp.y = addPosLerp.y + (self:GetBlocking() and -3 or 0)
-    addAngLerp.r = addAngLerp.r + (self:GetBlocking() and -15 or 0)
-    addAngLerp.y = addAngLerp.y + (self:GetBlocking() and -90 or 0)
-    addAngLerp.p = addAngLerp.p + (self:GetBlocking() and 90 or 0)
-    
-    return true
-end
+SWEP.BlockPos = Vector(25, -3, 12)
+SWEP.BlockAng = Angle(90, -90, -15)
 
 SWEP.AttackTimeLength = 0.15
 SWEP.Attack2TimeLength = 0.001

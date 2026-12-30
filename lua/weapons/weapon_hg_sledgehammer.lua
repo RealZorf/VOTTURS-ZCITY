@@ -1,4 +1,4 @@
-﻿if SERVER then AddCSLuaFile() end
+if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
 SWEP.PrintName = "Sledgehammer"
 SWEP.Instructions = "The Sledgehammer is a two-handed tool which can be used as a melee weapon.\n\nLMB to attack.\nRMB to block.\nE+LMB to charge up a heavy attack."
@@ -15,7 +15,7 @@ SWEP.ViewModel = ""
 
 SWEP.HoldType = "revolver"
 
-SWEP.weight = 3.5 
+SWEP.weight = 3.5
 
 SWEP.HoldPos = Vector(-14,-2,1)
 SWEP.HoldAng = Angle(0,0,0)
@@ -28,14 +28,10 @@ SWEP.ViewPunch1 = Angle(1,2,0)
 SWEP.Attack2Time = 0.3
 SWEP.AnimTime2 = 1
 SWEP.WaitTime2 = 0.8
-SWEP.ViewPunch2 = Angle(0,0,-2)
-
-SWEP.attack_ang = Angle(0,0,-15)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 94
 
-SWEP.weaponPos = Vector(0,0,0)
+SWEP.weaponPos = Vector(0, -0.32, 0)
 SWEP.weaponAng = Angle(0,-90,0)
 SWEP.modelscale = 0.89
 
@@ -92,27 +88,24 @@ SWEP.HitFleshExtra = {
 SWEP.HitFleshExtraPitch = 115
 SWEP.SwingSoundPitch = {85, 95}
 
-SWEP.AttackPos = Vector(0,0,0)
-
 SWEP.Attack_Charge_Begin = "Attack_Charge_Begin"
 SWEP.Attack_Charge_Idle = "Attack_Charge_Idle"
 SWEP.Attack_Charge_End = "Attack_Charge_End"
 
-SWEP.HeavyAttackDamageMul = 2.1 -- Max damage multiplier at full charge
-SWEP.HeavyAttackWaitTime = 3 -- Time before you can attack again
-SWEP.HeavyAttackAnimTimeBegin = 1.0 -- Duration of the wind-up/start animation
-SWEP.HeavyAttackAnimTimeIdle = 1 -- Duration of the idle loop
-SWEP.HeavyAttackAnimTimeEnd = 1.85 -- Duration of the attack animation
-SWEP.HeavyAttackDelay = 0.45 -- Time delay before the hit actually connects (during attack anim)
-SWEP.HeavyAttackTimeLength = 0.4 -- Duration of the active hit window
-SWEP.HeavyAttackViewPunch = Angle(5, 0, 0) -- View punch angle on hit
-SWEP.HeavyAttackMaxChargeTime = 3 -- Time in seconds to reach max damage/shake
-SWEP.HeavyAttackSwingAng = -90 -- Custom swing angle for heavy attack
-SWEP.HeavyAttackRads = 95 -- Custom radius/arc for heavy attack
+SWEP.HeavyAttackDamageMul = 2.1
+SWEP.HeavyAttackWaitTime = 3
+SWEP.HeavyAttackAnimTimeBegin = 1.0
+SWEP.HeavyAttackAnimTimeIdle = 1
+SWEP.HeavyAttackAnimTimeEnd = 1.85
+SWEP.HeavyAttackDelay = 0.26
+SWEP.HeavyAttackTimeLength = 0.14
+SWEP.HeavyAttackMaxChargeTime = 3
+SWEP.HeavyAttackSwingAng = -95
+SWEP.HeavyAttackRads = 95
 SWEP.HeavyChargeHoldPos = Vector(5,1,1)
 
-
-SWEP.CanHeavyAttack = true -- Set to true to enable
+SWEP.CanHeavyAttack = true
+SWEP.HeavyAttackDamageType = DMG_CLUB
 
 SWEP.BlockTier = 5
 SWEP.MeleeMaterial = "wood"
@@ -138,15 +131,8 @@ function SWEP:PrimaryAttackAdd(ent)
     end
 end
 
-function SWEP:CustomBlockAnim(addPosLerp, addAngLerp)
-    addPosLerp.z = addPosLerp.z + (self:GetBlocking() and -2 or 0)
-    addPosLerp.x = addPosLerp.x + (self:GetBlocking() and 2 or 0)
-    addPosLerp.y = addPosLerp.y + (self:GetBlocking() and -5 or 0)
-    addAngLerp.p = addAngLerp.p + (self:GetBlocking() and 15 or 0)
-    addAngLerp.r = addAngLerp.r + (self:GetBlocking() and 45 or 0)
-
-    return true
-end
+SWEP.BlockPos = Vector(2, -5, -2)
+SWEP.BlockAng = Angle(15, 0, 45)
 
 SWEP.NoHolster = true
 

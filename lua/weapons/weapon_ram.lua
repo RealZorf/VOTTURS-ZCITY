@@ -1,5 +1,6 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.BlockTier = 4
 SWEP.PrintName = "Battering Ram"
 SWEP.Instructions = "A powerful and heavy weapon that can crush doors. Use it to break down barricades and get through tight spaces.\n\nLMB to attack.\nRMB to block."
 SWEP.Category = "Weapons - Melee"
@@ -36,9 +37,6 @@ SWEP.WaitTime1 = 1
 SWEP.AttackLen1 = 60
 SWEP.ViewPunch1 = Angle(1,2,0)
 
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
-
 SWEP.basebone = 94
 
 SWEP.weaponPos = Vector(0,0,-6)
@@ -67,15 +65,8 @@ SWEP.AttackHitFlesh = "Flesh.ImpactHard"
 SWEP.Attack2HitFlesh = "Flesh.ImpactHard"
 SWEP.DeploySnd = "physics/wood/wood_plank_impact_soft2.wav"
 
-SWEP.AttackPos = Vector(0,0,0)
-
-function SWEP:CustomBlockAnim(addPosLerp, addAngLerp)
-	addPosLerp.z = addPosLerp.z + (self:GetBlocking() and 5 or 0)
-	addPosLerp.x = addPosLerp.x + (self:GetBlocking() and -4 or 0)
-	addPosLerp.y = addPosLerp.y + (self:GetBlocking() and 2 or 0)
-	addAngLerp.r = addAngLerp.r + (self:GetBlocking() and -30 or 0)
-    return true
-end
+SWEP.BlockPos = Vector(-4, 2, 5)
+SWEP.BlockAng = Angle(0, 0, -30)
 
 function SWEP:SecondaryAttack()
 end
@@ -90,7 +81,7 @@ function SWEP:PrimaryAttackAdd(ent,trace)
 	if phys and not ent:IsRagdoll() then
         local pushvec = trace.Normal * 1000
         local pushpos = trace.HitPos
-        
+
         phys:ApplyForceOffset(pushvec, pushpos)
     end
 
@@ -99,13 +90,6 @@ function SWEP:PrimaryAttackAdd(ent,trace)
         ent:EmitSound("physics/wood/wood_furniture_break"..math.random(1,2)..".wav")
     end
 end
-
---function SWEP:DrawPostWorldModel()
---    local model = self:GetWM()
---    
---    if not IsValid(model) then return end--
-
---end
 
 SWEP.AttackTimeLength = 0.01
 SWEP.Attack2TimeLength = 0.1

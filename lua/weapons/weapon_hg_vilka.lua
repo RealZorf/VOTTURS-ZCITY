@@ -89,7 +89,6 @@ function SWEP:CanSecondaryAttack()
 	return false
 end
 
-SWEP.AttackPos = Vector(-3,8,-20)
 function SWEP:PrimaryAttackAdd(ent, trace)
 end
 

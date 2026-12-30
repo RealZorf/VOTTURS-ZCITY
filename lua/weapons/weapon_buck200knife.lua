@@ -1,5 +1,7 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.StabModes = true
+SWEP.ThroatCutChance = 0.35
 SWEP.PrintName = "Buck 120 General"
 SWEP.Instructions = "Large hunting knife, has a blood drain, which allows you to make stabs with strong bleeding. Used in the movie Scream as the killer's primary weapon.\n\nLMB to attack.\nR + LMB to change attack mode.\nRMB to block."
 SWEP.Category = "Weapons - Melee"
@@ -19,7 +21,6 @@ SWEP.SuicideCutVec = Vector(1, -5, 4)
 SWEP.SuicideCutAng = Angle(10, 0, 0)
 SWEP.SuicideTime = 0.5
 SWEP.CanSuicide = true
-SWEP.SuicidePunchAng = Angle(-5, -15, 0)
 
 SWEP.BleedMultiplier = 1.3
 SWEP.PainMultiplier = 1.5
@@ -36,17 +37,11 @@ SWEP.basebone = 76
 SWEP.HoldPos = Vector(-2,-5,-5)
 SWEP.HoldAng = Angle(-15,20,-10)
 
-SWEP.AttackPos = Vector(0,0,0)
-SWEP.AttackingPos = Vector(0,0,0)
-
 SWEP.weaponPos = Vector(-1,0,0)
 SWEP.weaponAng = Angle(90,-90,0)
 
 SWEP.HoldType = "knife"
 
---SWEP.InstantPainMul = 0.25
-
---models/weapons/gleb/c_knife_t.mdl
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/icons/ico_buck120.png")
 	SWEP.IconOverride = "vgui/icons/ico_buck120.png"
@@ -55,14 +50,11 @@ end
 
 SWEP.BreakBoneMul = 0.5
 SWEP.ImmobilizationMul = 0.45
-SWEP.StaminaMul = 0.5
-SWEP.HadBackBonus = true
 
 SWEP.BlockTier = 2
 SWEP.MeleeMaterial = "metal"
 SWEP.BlockImpactSound = "physics/metal/metal_solid_impact_bullet1.wav"
 
-SWEP.attack_ang = Angle(0,0,0)
 function SWEP:Initialize()
     self.attackanim = 0
     self.sprintanim = 0
@@ -91,41 +83,8 @@ SWEP.AnimList = {
     ["attack2"] = "midslash1",
 }
 
-function SWEP:Reload()
-    if SERVER then
-        if self:GetOwner():KeyPressed(IN_ATTACK) then
-            self:SetNetVar("mode", not self:GetNetVar("mode"))
-            self:GetOwner():ChatPrint("Changed mode to "..(self:GetNetVar("mode") and "slash." or "stab."))
-        end
-    end
-end
-
-function SWEP:CanPrimaryAttack()
-    if self:GetOwner():KeyDown(IN_RELOAD) then return end
-    if not self:GetNetVar("mode") then
-        return true
-    else
-        self.allowsec = true
-        self:SecondaryAttack(true)
-        self.allowsec = nil
-        return false
-    end
-end
-
-function SWEP:CustomBlockAnim(addPosLerp, addAngLerp)
-    addPosLerp.z = addPosLerp.z + (self:GetBlocking() and -4 or 0)
-    addPosLerp.x = addPosLerp.x + (self:GetBlocking() and 15 or 0)
-    addPosLerp.y = addPosLerp.y + (self:GetBlocking() and -7 or 0)
-    addAngLerp.r = addAngLerp.r + (self:GetBlocking() and 60 or 0)
-    addAngLerp.y = addAngLerp.y + (self:GetBlocking() and 90 or 0)
-	addAngLerp.x = addAngLerp.x + (self:GetBlocking() and -60 or 0)
-    
-    return true
-end
-
-function SWEP:CanSecondaryAttack()
-    return self.allowsec and true or false
-end
+SWEP.BlockPos = Vector(15, -7, -4)
+SWEP.BlockAng = Angle(-60, 90, 60)
 
 SWEP.AttackTimeLength = 0.15
 SWEP.Attack2TimeLength = 0.1

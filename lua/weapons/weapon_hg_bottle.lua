@@ -1,5 +1,7 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.BlockImpactSound = "physics/glass/glass_bottle_impact_hard1.wav"
+SWEP.MeleeMaterial = "none"
 SWEP.PrintName = "Bottle"
 SWEP.Instructions = "A glass beer bottle. Will break if hit too hard.\n\nLMB to attack.\nRMB to block.\nRMB + LMB to throw."
 SWEP.Category = "Weapons - Melee"
@@ -27,8 +29,6 @@ SWEP.AnimList = {
 SWEP.AnimTime1 = 1.2
 SWEP.AttackTime = 0.3
 SWEP.WaitTime1 = 0.9
-
-SWEP.AttackPos = Vector(-2,-5,-10)
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/icons/ico_botle.png")
@@ -102,7 +102,6 @@ function SWEP:CustomAttack2()
         phys:AddAngleVelocity(VectorRand() * 500)
     end
 
-    --ply:EmitSound("weapons/slam/throw.wav",50,math.random(95,105))
     ply:ViewPunch(Angle(0, 0, -8))
     ply:SelectWeapon("weapon_hands_sh")
 
@@ -136,10 +135,6 @@ function SWEP:PrimaryAttackAdd(ent,trace)
         owner:SelectWeapon("weapon_hg_bottlebroken")
         self:Remove()
     end
-end
-
-function SWEP:CanSecondaryAttack()
-    return true
 end
 
 function SWEP:SecondaryAttackAdd(ent,trace)

@@ -43,14 +43,8 @@ SWEP.LoopAttackAnim = "misscenter3"
 SWEP.Attack2Time = 0.3
 SWEP.AnimTime2 = 1
 SWEP.WaitTime2 = 0.8
-SWEP.ViewPunch2 = Angle(0,0,-4)
-
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 94
-
-
 
 SWEP.DamageType = DMG_CLUB
 SWEP.DamagePrimary = 14
@@ -78,7 +72,6 @@ SWEP.AnimList = {
     ["attack_loop"] = "misscenter3",
 }
 
-
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/nunchucks.png")
 	SWEP.IconOverride = "vgui/nunchucks.png"
@@ -103,23 +96,6 @@ SWEP.HitFleshExtra = {
 SWEP.BlockTier = 2
 SWEP.MeleeMaterial = "metal"
 SWEP.BlockImpactSound = "Plastic_Box.ImpactHard"
-
-SWEP.AttackPos = Vector(0,0,0)
---[[
-function SWEP:CanSecondaryAttack()
-    self.DamageType = DMG_CLUB
-    self.AttackHit = "Canister.ImpactHard"
-    self.Attack2Hit = "Canister.ImpactHard"
-    return true
-end
-
-function SWEP:CanPrimaryAttack()
-    self.DamageType = DMG_CLUB
-    self.AttackHit = "Concrete.ImpactHard"
-    self.Attack2Hit = "Concrete.ImpactHard"
-    return true
-end
-]]
 
 function SWEP:CanSecondaryAttack()
     return false

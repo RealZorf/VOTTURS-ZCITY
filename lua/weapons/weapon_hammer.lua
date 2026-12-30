@@ -9,8 +9,19 @@ if SERVER then
 	resource.AddFile("materials/models/weapons/nail/nail.vmt")
 end
 SWEP.Base = "weapon_melee"
+SWEP.CanHeavyAttack = true
+SWEP.HeavyAttackMaxChargeTime = 1.5
+SWEP.HeavyAttackStamina = 22
+SWEP.HeavyAttackDamageMul = 2
+SWEP.HeavyAttackWaitTime = 1.4
+SWEP.HeavyAttackAnimTimeBegin = 0.7
+SWEP.HeavyAttackRads = 80
+SWEP.HeavyAttackSwingAng = -65
+SWEP.HeavyAttackTimeLength = 0.16
+SWEP.HeavyAttackDelay = 0.15
+SWEP.HeavyAttackAnimTimeEnd = 1.4
 SWEP.PrintName = "Hammer"
-SWEP.Instructions = "A regular household hammer, which has a blunt and a sharp side. Use it to block off paths or restrict someone from moving.\n\nLMB to attack.\nR + LMB to change attack mode.\nRMB to block.\nRMB + LMB to nail or throw."
+SWEP.Instructions = "A regular household hammer, which has a blunt and a sharp side. Use it to block off paths or restrict someone from moving.\n\nLMB to attack.\nR + LMB to change attack mode.\nRMB to block.\nRMB + LMB to nail or throw.\nE+LMB to charge up a heavy attack."
 SWEP.Category = "Weapons - Melee"
 SWEP.Spawnable = true
 SWEP.AdminOnly = false
@@ -29,7 +40,6 @@ SWEP.SuicideTime = 0.5
 SWEP.SuicideSound = "player/flesh/flesh_bullet_impact_03.wav"
 SWEP.CanSuicide = true
 SWEP.SuicideNoLH = true
-SWEP.SuicidePunchAng = Angle(5, -15, 0)
 SWEP.WorldModel = "models/weapons/w_jjife_t.mdl"
 SWEP.WorldModelReal = "models/weapons/tfa_nmrih/v_me_hatchet.mdl"
 SWEP.WorldModelExchange = "models/weapons/w_jjife_t.mdl"
@@ -47,12 +57,9 @@ SWEP.Attack2Time = 0.45
 SWEP.AnimTime2 = 1.57
 SWEP.WaitTime2 = 1.25
 SWEP.AttackLen2 = 40
-SWEP.ViewPunch2 = Angle(0, 0, -2)
-SWEP.attack_ang = Angle(0, 0, 0)
-SWEP.sprint_ang = Angle(15, 0, 0)
 SWEP.basebone = 94
-SWEP.weaponPos = Vector(0, 5, -2)
-SWEP.weaponAng = Angle(-5, -90, 0)
+SWEP.weaponPos = Vector(-1.23, 3.84, -4.86)
+SWEP.weaponAng = Angle(-33.1, -78.8, 10.5)
 SWEP.AnimList = {
 	["idle"] = "Idle",
 	["deploy"] = "Draw",
@@ -81,7 +88,6 @@ SWEP.AttackRads = 55
 SWEP.AttackRads2 = 65
 SWEP.SwingAng = -90
 SWEP.SwingAng2 = 0
-SWEP.AttackPos = Vector(0, 0, 0)
 SWEP.UnNailables = {MAT_METAL, MAT_SAND, MAT_SLOSH, MAT_GLASS}
 game.AddDecal("hmcd_jackanail", "decals/mat_jack_hmcd_nailhead")
 
@@ -115,17 +121,19 @@ SWEP.MaxPenLen = 1
 SWEP.PainMultiplier = 1.65
 SWEP.PenetrationSizePrimary = 1
 SWEP.StaminaPrimary = 25
+local facePos, faceAng = Vector(-1.23, 3.84, -4.86), Angle(-33.1, -78.8, 10.5)
+local clawPos, clawAng = Vector(1.56, -3.59, -5.06), Angle(-31.8, 102.8, 20.7)
 function SWEP:ThinkAdd()
 	local ply = self:GetOwner()
 	if SERVER and ply.suiciding and self:GetNetVar("AttackMode", 1) ~= 1 then
 		self:SetNetVar("AttackMode", 1)
 	end
-	
+
 	if self:GetNetVar("AttackMode", 1) == 1 then
 		self.DamagePrimary = 13
 		self.DamageType = DMG_CLUB
-		self.weaponPos = Vector(0, 4, -3)
-		self.weaponAng = Angle(-5, -90, 0)
+		self.weaponPos = facePos
+		self.weaponAng = faceAng
 		self.PenetrationPrimary = 2
 		self.MaxPenLen = 1
 		self.PainMultiplier = 1.15
@@ -134,8 +142,8 @@ function SWEP:ThinkAdd()
 	else
 		self.DamagePrimary = 11
 		self.DamageType = DMG_SLASH
-		self.weaponPos = Vector(-0.5, -3, -6.5)
-		self.weaponAng = Angle(-55, 90, 0)
+		self.weaponPos = clawPos
+		self.weaponAng = clawAng
 		self.PenetrationPrimary = 4
 		self.PainMultiplier = 1
 		self.MaxPenLen = 4
@@ -248,14 +256,11 @@ end
 local function BindObjects(ent1, pos1, ent2, pos2, power, bone1, bone2)
 	ent1.Nails = ent1.Nails or {}
 	ent2.Nails = ent2.Nails or {}
-	--ent2.Nails[bone2] = ent2.Nails[bone2] or {}
-	--ent1.Nails[bone1] = ent1.Nails[bone1] or {}
-	--ent2.Nails[bone2][2] = ent2.Nails[bone2][2] or 0
-	--ent1.Nails[bone1][2] = ent1.Nails[bone1][2] or 0
+
 	if not ent1.Nails[bone1] then
 			local weld =
 			(
-				not ent1:IsRagdoll() and not ent2:IsRagdoll() 
+				not ent1:IsRagdoll() and not ent2:IsRagdoll()
 				and constraint.Ballsocket(ent1, ent2, bone1 or 0, bone2 or 0, ent1:WorldToLocal(pos1), (500 + 1 * 100) * 5)
 			)
 			or constraint.Weld(ent1, ent2, bone1 or 0, bone2 or 0, (500 + 1 * 100) * 15, false, false)
@@ -304,7 +309,7 @@ local function BindObjects(ent1, pos1, ent2, pos2, power, bone1, bone2)
 			weld:SetKeyValue("forcelimit", tostring(forceLimit + 3000))
 		end
 		ent2.Nails[bone2][2] = ent2.Nails[bone2][2] + 1
-		
+
 	end
 
 	if ent2.Nails[bone2] then ent2.Nails[bone2][3] = ent1.Nails[bone1] and ent1.Nails[bone1][1] end
@@ -428,7 +433,6 @@ if SERVER then
 							ply.Penetration = nil
 						end
 
-						--ply.FakeRagdoll:EmitSound("tape_friction"..math.random(3)..".mp3",65)
 						if tbl[2] <= 0 then
 							if IsValid(Nails[i][1]) then
 								Nails[i][1]:Remove()
@@ -689,7 +693,7 @@ function SWEP:SecondaryAttack(override)
 							end
 
 							local Strength, Weld = BindObjects(Tr.Entity, Tr.HitPos, NewEnt, NewTr.HitPos, 3.5, Tr.PhysicsBone or 0, NewTr.PhysicsBone or 0)
-							--print(Tr.Entity,Weld)
+
 							if Weld or Weld == nil then Owner:SetAmmo(Owner:GetAmmoCount(self.Ammo) - 1, self.Ammo) end
 							sound.Play("snd_jack_hmcd_hammerhit.wav", Tr.HitPos, 65, math.random(90, 110))
 							local nailVisual = CreateNailVisual(Tr.Entity, Tr.HitPos, Tr.HitPos - Owner:EyePos(), Tr.PhysicsBone or 0)
@@ -697,7 +701,7 @@ function SWEP:SecondaryAttack(override)
 							Owner:ChatPrint("Bond strength: " .. tostring(Strength))
 							Owner:ViewPunch(vpang)
 							self:PlayAnim("attack", 0.6, false, nil, false, true)
-							
+
 							self:SetNextSecondaryFire(CurTime() + 2.5)
 							self:SetNextPrimaryFire(CurTime() + 2.5)
 							self:SetLastBlocked(CurTime())
@@ -708,7 +712,7 @@ function SWEP:SecondaryAttack(override)
 			end
 		end
 	end
-	
+
 	self.BaseClass.SecondaryAttack(self, override)
 end
 

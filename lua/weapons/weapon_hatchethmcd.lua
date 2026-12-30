@@ -1,14 +1,27 @@
-﻿if SERVER then AddCSLuaFile() end
+if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.BlockImpactSound = "physics/wood/wood_plank_impact_hard1.wav"
+SWEP.MeleeMaterial = "wood"
+SWEP.ChopPower = 0.8
+SWEP.CanHeavyAttack = true
+SWEP.HeavyAttackDamageType = DMG_SLASH
+SWEP.HeavyAttackMaxChargeTime = 1.5
+SWEP.HeavyAttackStamina = 22
+SWEP.HeavyAttackDamageMul = 2
+SWEP.HeavyAttackWaitTime = 1.4
+SWEP.HeavyAttackAnimTimeBegin = 0.7
+SWEP.HeavyAttackRads = 80
+SWEP.HeavyAttackSwingAng = -65
+SWEP.HeavyAttackTimeLength = 0.16
+SWEP.HeavyAttackDelay = 0.15
+SWEP.HeavyAttackAnimTimeEnd = 1.4
 SWEP.PrintName = "Old Hatchet"
-SWEP.Instructions = "An old stylish hatchet, taken from the streets of CHS (City Hall of Smalltown). Seen very bright days."
+SWEP.Instructions = "An old stylish hatchet, taken from the streets of CHS (City Hall of Smalltown). Seen very bright days.\nE+LMB to charge up a heavy attack."
 SWEP.Category = "Weapons - Melee"
 SWEP.Spawnable = true
 SWEP.AdminOnly = false
 SWEP.Damage = 25
 SWEP.HoldType = "melee"
-
-SWEP.DismembermentChance = 1
 
 SWEP.Weight = 0
 SWEP.weight = 1
@@ -26,11 +39,8 @@ SWEP.SuicideTime = 0.5
 SWEP.SuicideSound = "player/flesh/flesh_bullet_impact_03.wav"
 SWEP.CanSuicide = true
 SWEP.SuicideNoLH = true
-SWEP.SuicidePunchAng = Angle(5, -15, 0)
 
 SWEP.HoldPos = Vector(-12,0,0)
-SWEP.BlockHoldPos = Vector(-15, 7, -6)
-SWEP.BlockHoldAng = Angle(-5, 0, -45)
 
 SWEP.AttackTime = 0.26
 SWEP.AnimTime1 = 1.1
@@ -40,15 +50,11 @@ SWEP.ViewPunch1 = Angle(1,1,0)
 SWEP.Attack2Time = 0.3
 SWEP.AnimTime2 = 0.7
 SWEP.WaitTime2 = 0.7
-SWEP.ViewPunch2 = Angle(0,0,-2)
-
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 94
 
-SWEP.weaponPos = Vector(0,0,-2)
-SWEP.weaponAng = Angle(0,-90,-90)
+SWEP.weaponPos = Vector(-0.19, 0.03, -2)
+SWEP.weaponAng = Angle(-1.7, -66, -92.6)
 
 SWEP.AnimList = {
     ["idle"] = "Idle",
@@ -68,14 +74,11 @@ SWEP.setrh = true
 SWEP.AnimAlwaysBack = true
 SWEP.BlockTier = 2
 
-
 SWEP.AttackHit = "Canister.ImpactHard"
 SWEP.Attack2Hit = "Canister.ImpactHard"
 SWEP.AttackHitFlesh = "snd_jack_hmcd_axehit.wav"
 SWEP.Attack2HitFlesh = "Flesh.ImpactHard"
 SWEP.DeploySnd = "physics/metal/metal_solid_impact_soft1.wav"
-
-SWEP.AttackPos = Vector(0,0,0)
 
 function SWEP:CanPrimaryAttack()
     self.DamageType = DMG_SLASH
@@ -90,7 +93,6 @@ function SWEP:CanSecondaryAttack()
     self.Attack2Hit = "Concrete.ImpactHard"
     return true
 end
-
 
 if SERVER then
     function SWEP:CustomAttack2()

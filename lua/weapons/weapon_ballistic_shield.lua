@@ -1,5 +1,7 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.BlockTier = 8
+SWEP.ParryWindow = 0.6
 SWEP.PrintName = "Ballistic Shield"
 SWEP.Instructions = "Anti-ballistic shield for police entry teams. Stops pistol caliber rounds while deployed, covers your back when holstered.\n\nLMB to shove.\nRMB to brace."
 SWEP.Category = "ZCity Other"
@@ -43,7 +45,6 @@ SWEP.Attack2Time = 0.3
 SWEP.AnimTime2 = 1
 SWEP.WaitTime2 = 0.9
 SWEP.AttackLen2 = 40
-SWEP.ViewPunch2 = Angle(1, -1, 0)
 
 SWEP.AttackTimeLength = 0.15
 SWEP.Attack2TimeLength = 0.15
@@ -70,7 +71,6 @@ SWEP.Attack2Hit = "physics/metal/metal_barrel_impact_hard7.wav"
 SWEP.AttackHitFlesh = "physics/body/body_medium_break3.wav"
 SWEP.Attack2HitFlesh = "physics/body/body_medium_break3.wav"
 SWEP.DeploySnd = "physics/metal/metal_canister_impact_soft2.wav"
-
 
 SWEP.ShieldMaxSpeed = 600
 

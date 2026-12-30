@@ -1,7 +1,20 @@
-﻿if SERVER then AddCSLuaFile() end
+if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.ChopPower = 0.85
+SWEP.CanHeavyAttack = true
+SWEP.HeavyAttackDamageType = DMG_SLASH
+SWEP.HeavyAttackMaxChargeTime = 1.5
+SWEP.HeavyAttackStamina = 22
+SWEP.HeavyAttackDamageMul = 2
+SWEP.HeavyAttackWaitTime = 1.4
+SWEP.HeavyAttackAnimTimeBegin = 0.7
+SWEP.HeavyAttackRads = 80
+SWEP.HeavyAttackSwingAng = -65
+SWEP.HeavyAttackTimeLength = 0.16
+SWEP.HeavyAttackDelay = 0.15
+SWEP.HeavyAttackAnimTimeEnd = 1.4
 SWEP.PrintName = "Hatchet"
-SWEP.Instructions = "A single-handed striking tool with a sharp blade on one side used to cut and split wood, and a hammerhead on the other side.\n\nLMB to attack.\nRMB to block.\nRMB + LMB to throw."
+SWEP.Instructions = "A single-handed striking tool with a sharp blade on one side used to cut and split wood, and a hammerhead on the other side.\n\nLMB to attack.\nRMB to block.\nRMB + LMB to throw.\nE+LMB to charge up a heavy attack."
 SWEP.Category = "Weapons - Melee"
 SWEP.Spawnable = true
 SWEP.AdminOnly = false
@@ -15,7 +28,6 @@ SWEP.SuicideTime = 0.5
 SWEP.SuicideSound = "player/flesh/flesh_bullet_impact_03.wav"
 SWEP.CanSuicide = true
 SWEP.SuicideNoLH = true
-SWEP.SuicidePunchAng = Angle(5, -15, 0)
 
 SWEP.Weight = 0
 SWEP.weight = 1
@@ -25,8 +37,6 @@ SWEP.WorldModelReal = "models/weapons/tfa_nmrih/v_me_hatchet.mdl"
 SWEP.WorldModelExchange = "models/weapons/tfa_nmrih/w_me_hatchet.mdl"
 SWEP.DontChangeDropped = true
 SWEP.ViewModel = ""
-
-SWEP.DismembermentChance = 1
 
 SWEP.HoldPos = Vector(-12,0,0)
 SWEP.HoldAng = Angle(0,0,0)
@@ -41,15 +51,11 @@ SWEP.Attack2Time = 0.6
 SWEP.AnimTime2 = 1.85
 SWEP.WaitTime2 = 1
 SWEP.AttackLen2 = 30
-SWEP.ViewPunch2 = Angle(0,0,-2)
-
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 94
 
-SWEP.weaponPos = Vector(0,5,-2)
-SWEP.weaponAng = Angle(0,-90,0)
+SWEP.weaponPos = Vector(-0.07, 0, -1.9)
+SWEP.weaponAng = Angle(0.6, -69, -1.6)
 
 SWEP.AnimList = {
     ["idle"] = "Idle",
@@ -64,12 +70,10 @@ if CLIENT then
 	SWEP.BounceWeaponIcon = false
 end
 
-
 SWEP.setlh = false
 SWEP.setrh = true
 SWEP.TwoHanded = false
 SWEP.NoReverse = true
-
 
 SWEP.AttackHit = "Canister.ImpactHard"
 SWEP.Attack2Hit = "Canister.ImpactHard"
@@ -85,8 +89,6 @@ SWEP.HitFleshExtra = {
 }
 SWEP.HitFleshExtraPitch = 105
 SWEP.SwingSoundPitch = {115, 120}
-
-SWEP.AttackPos = Vector(0,0,0)
 
 SWEP.DamageType = DMG_SLASH
 SWEP.DamagePrimary = 24
@@ -147,8 +149,7 @@ function SWEP:CustomAttack2()
         phys:SetVelocity(ply:GetAimVector() * ent.MaxSpeed)
         phys:AddAngleVelocity(Vector(0,ent.MaxSpeed,0) )
     end
-    
-    --ply:EmitSound("weapons/slam/throw.wav",50,math.random(95,105))
+
     ply:SelectWeapon("weapon_hands_sh")
     ply:ViewPunch(Angle(0, 0, -8))
 

@@ -1,5 +1,7 @@
-﻿if SERVER then AddCSLuaFile() end
+if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.BlockTier = 2
+SWEP.ParryWindow = 0.55
 SWEP.PrintName = "Pan"
 SWEP.Instructions = "A cast iron cooking pan that can pack a deadly punch. Can't protect from bullets.\n\nLMB to attack.\nRMB to block."
 SWEP.Category = "Weapons - Melee"
@@ -29,10 +31,6 @@ SWEP.ViewPunch1 = Angle(1,2,0)
 SWEP.Attack2Time = 0.3
 SWEP.AnimTime2 = 1
 SWEP.WaitTime2 = 0.8
-SWEP.ViewPunch2 = Angle(0,0,-2)
-
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 94
 
@@ -55,14 +53,11 @@ end
 SWEP.setlh = false
 SWEP.setrh = true
 
-
 SWEP.AttackHit = "SolidMetal.ImpactHard"
 SWEP.Attack2Hit = "SolidMetal.ImpactHard"
 SWEP.AttackHitFlesh = "Flesh.ImpactHard"
 SWEP.Attack2HitFlesh = "Flesh.ImpactHard"
 SWEP.DeploySnd = "SolidMetal.ImpactSoft"
-
-SWEP.AttackPos = Vector(0,0,0)
 
 SWEP.DamageType = DMG_CLUB
 SWEP.DamagePrimary = 33

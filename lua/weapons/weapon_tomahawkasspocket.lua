@@ -1,7 +1,22 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.BlockTier = 2
+SWEP.ThroatCutChance = 0.15
+SWEP.ChopPower = 0.7
+SWEP.CanHeavyAttack = true
+SWEP.HeavyAttackDamageType = DMG_SLASH
+SWEP.HeavyAttackMaxChargeTime = 1.5
+SWEP.HeavyAttackStamina = 22
+SWEP.HeavyAttackDamageMul = 2
+SWEP.HeavyAttackWaitTime = 1.4
+SWEP.HeavyAttackAnimTimeBegin = 0.7
+SWEP.HeavyAttackRads = 80
+SWEP.HeavyAttackSwingAng = -65
+SWEP.HeavyAttackTimeLength = 0.16
+SWEP.HeavyAttackDelay = 0.15
+SWEP.HeavyAttackAnimTimeEnd = 1.4
 SWEP.PrintName = "Pocket Tomahawk"
-SWEP.Instructions = "A single-handed striking tool designed to be used as a melee weapon by military personnel or as a hunting tool. Can break down doors. This one has a special handle that allows it to fit into your ass and thus holster it.\n\nLMB to attack.\nRMB to block.\nRMB + LMB to throw."
+SWEP.Instructions = "A single-handed striking tool designed to be used as a melee weapon by military personnel or as a hunting tool. Can break down doors. This one has a special handle that allows it to fit into your ass and thus holster it.\n\nLMB to attack.\nRMB to block.\nRMB + LMB to throw.\nE+LMB to charge up a heavy attack."
 SWEP.Category = "Weapons - Melee"
 SWEP.Spawnable = true
 SWEP.AdminOnly = false
@@ -24,7 +39,6 @@ SWEP.SuicideTime = 0.5
 SWEP.SuicideSound = "player/flesh/flesh_bullet_impact_03.wav"
 SWEP.CanSuicide = true
 SWEP.SuicideNoLH = true
-SWEP.SuicidePunchAng = Angle(5, -15, 0)
 SWEP.HoldPos = Vector(-12,0,0)
 SWEP.HoldAng = Angle(0,0,0)
 SWEP.AttackTime = 0.26
@@ -34,13 +48,10 @@ SWEP.ViewPunch1 = Angle(1,1,0)
 SWEP.Attack2Time = 0.3
 SWEP.AnimTime2 = 0.7
 SWEP.WaitTime2 = 0.7
-SWEP.ViewPunch2 = Angle(0,0,-2)
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
 SWEP.basebone = 94
 
 SWEP.weaponPos = Vector(0,0,-2)
-SWEP.weaponAng = Angle(0,-90,90)
+SWEP.weaponAng = Angle(0, -69, 90)
 SWEP.AnimList = {
 	["idle"] = "Idle",
 	["deploy"] = "Draw",
@@ -64,7 +75,6 @@ SWEP.AttackHitFlesh = "snd_jack_hmcd_axehit.wav"
 SWEP.Attack2HitFlesh = "Flesh.ImpactHard"
 SWEP.DeploySnd = "physics/metal/metal_solid_impact_soft1.wav"
 
-SWEP.AttackPos = Vector(0,0,0)
 function SWEP:CanPrimaryAttack()
 	self.DamageType = DMG_SLASH
 	self.AttackHit = "Canister.ImpactHard"

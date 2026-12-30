@@ -1,8 +1,23 @@
 if SERVER then AddCSLuaFile() end
 
 SWEP.Base = "weapon_melee"
+SWEP.ThroatCutChance = 0.3
+SWEP.ChopPower = 0.6
+SWEP.CanHeavyAttack = true
+SWEP.HeavyChargeHoldPos = Vector(11, 8, -7)
+SWEP.HeavyAttackDamageType = DMG_SLASH
+SWEP.HeavyAttackMaxChargeTime = 1.5
+SWEP.HeavyAttackStamina = 20
+SWEP.HeavyAttackDamageMul = 2.8
+SWEP.HeavyAttackWaitTime = 1.4
+SWEP.HeavyAttackAnimTimeBegin = 0.65
+SWEP.HeavyAttackRads = 85
+SWEP.HeavyAttackSwingAng = -75
+SWEP.HeavyAttackTimeLength = 0.13
+SWEP.HeavyAttackDelay = 0.34
+SWEP.HeavyAttackAnimTimeEnd = 1.5
 SWEP.PrintName = "Cleaver"
-SWEP.Instructions = "A brutal meat cleaver perfect for close-quarters combat. Sharp, Light, and ready to make a mess.\n\nLMB to slash.\nRMB to shove (blunt)."
+SWEP.Instructions = "A brutal meat cleaver perfect for close-quarters combat. Sharp, Light, and ready to make a mess.\n\nLMB to slash.\nRMB to shove (blunt).\nE+LMB to charge up a heavy attack."
 SWEP.Category = "Weapons - Melee"
 SWEP.Spawnable = true
 SWEP.AdminOnly = false
@@ -16,12 +31,9 @@ SWEP.bloodID = 3
 SWEP.HoldType = "slam"
 SWEP.weight = 1.0
 
-SWEP.DismembermentChance = 1
-
 SWEP.HoldPos = Vector(-11, 0, 0)
 SWEP.HoldAng = Angle(0, 0, 0)
 
--- Suicide mechanics (if needed)
 SWEP.SuicidePos = Vector(30, 5, -25)
 SWEP.SuicideAng = Angle(-70, -180, 90)
 SWEP.SuicideCutVec = Vector(3, -6, 3)
@@ -30,12 +42,6 @@ SWEP.SuicideTime = 0.5
 SWEP.SuicideSound = "player/flesh/flesh_bullet_impact_03.wav"
 SWEP.CanSuicide = true
 SWEP.SuicideNoLH = true
-SWEP.SuicidePunchAng = Angle(5, -15, 0)
-
--- Blocking configuration
-SWEP.BlockHoldPos = Vector(-15, 7, -6)
-SWEP.BlockHoldAng = Angle(-5, 0, -45)
-SWEP.BlockSound = "physics/metal/metal_solid_impact_bullet3.wav"
 
 SWEP.AttackTime = 0.25
 SWEP.AnimTime1 = 1.1
@@ -46,10 +52,6 @@ SWEP.BlockTier = 2
 SWEP.Attack2Time = 0.15
 SWEP.AnimTime2 = 0.7
 SWEP.WaitTime2 = 0.8
-SWEP.ViewPunch2 = Angle(1, 2, -2)
-
-SWEP.attack_ang = Angle(0, 0, 0)
-SWEP.sprint_ang = Angle(15, 0, 0)
 
 SWEP.basebone = 94
 
@@ -78,8 +80,6 @@ SWEP.Attack2Hit = "snd_jack_hmcd_knifehit.wav"
 SWEP.AttackHitFlesh = "weapons/knife/knife_hit1.wav"
 SWEP.Attack2HitFlesh = "physics/flesh/flesh_impact_hard1.wav"
 SWEP.DeploySnd = "physics/metal/metal_grenade_impact_soft2.wav"
-
-SWEP.AttackPos = Vector(0, 0, 0)
 
 SWEP.DamageType = DMG_SLASH
 SWEP.DamagePrimary = 20

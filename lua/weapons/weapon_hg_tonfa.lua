@@ -1,5 +1,6 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.ParryWindow = 0.5
 SWEP.PrintName = "Police Tonfa"
 SWEP.Instructions = "A side-handle baton issued to law enforcement officers for riot control and self-defense. Its long reach and heavy weight make it an effective tool for subduing suspects. The tonfa is typically used in pairs, one in each hand, to block and strike opponents. It is an essential part of a police officer's toolkit, and a powerful weapon in the right hands.\n\nLMB to attack.\nRMB to block."
 SWEP.Category = "Weapons - Melee"
@@ -24,10 +25,6 @@ SWEP.ViewPunch1 = Angle(0,-5,3)
 SWEP.Attack2Time = 0.3
 SWEP.AnimTime2 = 1
 SWEP.WaitTime2 = 0.8
-SWEP.ViewPunch2 = Angle(0,0,-4)
-
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 94
 
@@ -59,7 +56,6 @@ SWEP.AnimList = {
     ["attack2"] = "Shove",
 }
 
-
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_zac_hmcd_policebaton")
 	SWEP.IconOverride = "entities/tacrp_m_tonfa.png"
@@ -81,37 +77,12 @@ SWEP.BlockTier = 2
 SWEP.MeleeMaterial = "metal"
 SWEP.BlockImpactSound = "Plastic_Box.ImpactHard"
 
-SWEP.AttackPos = Vector(0,0,0)
---[[
-function SWEP:CanSecondaryAttack()
-    self.DamageType = DMG_CLUB
-    self.AttackHit = "Canister.ImpactHard"
-    self.Attack2Hit = "Canister.ImpactHard"
-    return true
-end
-
-function SWEP:CanPrimaryAttack()
-    self.DamageType = DMG_CLUB
-    self.AttackHit = "Concrete.ImpactHard"
-    self.Attack2Hit = "Concrete.ImpactHard"
-    return true
-end
-]]
-
 function SWEP:CanSecondaryAttack()
     return false
 end
 
-function SWEP:CustomBlockAnim(addPosLerp, addAngLerp)
-    addPosLerp.z = addPosLerp.z + (self:GetBlocking() and -14 or 0)
-    addPosLerp.x = addPosLerp.x + (self:GetBlocking() and 13.4 or 0)
-    addPosLerp.y = addPosLerp.y + (self:GetBlocking() and -28 or 0)
-    addAngLerp.r = addAngLerp.r + (self:GetBlocking() and -85 or 0)
-    addAngLerp.y = addAngLerp.y + (self:GetBlocking() and 105 or 0)
-    addAngLerp.x = addAngLerp.x + (self:GetBlocking() and 0 or 0)
-    
-    return true
-end
+SWEP.BlockPos = Vector(13.4, -28, -14)
+SWEP.BlockAng = Angle(0, 105, -85)
 
 SWEP.AttackTimeLength = 0.155
 SWEP.Attack2TimeLength = 0.1

@@ -1,5 +1,6 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.ChopPower = 1.1
 SWEP.PrintName = "Fire Axe"
 SWEP.Instructions = "An axe is an implement that has been used for millennia to shape, split, and cut wood. Can break down doors.\n\nLMB to attack.\nRMB to block.\nE+LMB to charge up a heavy attack."
 SWEP.Category = "Weapons - Melee"
@@ -25,8 +26,6 @@ SWEP.SuicideHoldType = "slam"
 SWEP.Weight = 0
 SWEP.weight = 3
 
-SWEP.DismembermentChance = 1
-
 SWEP.HoldType = "pistol"
 
 SWEP.HoldPos = Vector(-9,0,0)
@@ -43,15 +42,11 @@ SWEP.modelscale = 0.85
 SWEP.Attack2Time = 0.26
 SWEP.AnimTime2 = 0.9
 SWEP.WaitTime2 = 0.8
-SWEP.ViewPunch2 = Angle(0,0,-2)
-
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 94
 
-SWEP.weaponPos = Vector(-0.2,-0.1,-0.2)
-SWEP.weaponAng = Angle(0,-90,75)
+SWEP.weaponPos = Vector(-0.23, -0.14, -0.33)
+SWEP.weaponAng = Angle(-29, -82, 73.9)
 
 SWEP.AnimList = {
     ["idle"] = "Idle",
@@ -106,8 +101,6 @@ SWEP.HitFleshExtra = {
 SWEP.HitFleshExtraPitch = 110
 SWEP.SwingSoundPitch = {85, 95}
 
-SWEP.AttackPos = Vector(0,0,0)
-
 SWEP.NoHolster = true
 
 SWEP.AttackTimeLength = 0.155
@@ -122,24 +115,21 @@ SWEP.SwingAng2 = 0
 SWEP.Attack_Charge_Begin = "Attack_Charge_Begin"
 SWEP.Attack_Charge_Idle = "Attack_Charge_Idle"
 SWEP.Attack_Charge_End = "Attack_Charge_End"
-SWEP.CanHeavyAttack = true -- Set to true to enable
+SWEP.CanHeavyAttack = true
+SWEP.HeavyBladeTurn = Angle(0, 32, 0)
+SWEP.HeavyAttackDamageType = DMG_SLASH
+SWEP.HeavyChargeHoldPos = Vector(5, -1, -2)
 
-SWEP.HeavyAttackDamageMul = 2.1 -- Max damage multiplier at full charge
-SWEP.HeavyAttackWaitTime = 3 -- Time before you can attack again
-SWEP.HeavyAttackAnimTimeBegin = 1 -- Duration of the wind-up/start animation
-SWEP.HeavyAttackAnimTimeIdle = 1 -- Duration of the idle loop
-SWEP.HeavyAttackAnimTimeEnd = 1.85 -- Duration of the attack animation
-SWEP.HeavyAttackDelay = 0.5 -- Time delay before the hit actually connects (during attack anim)
-SWEP.HeavyAttackTimeLength = 0.4 -- Duration of the active hit window
-SWEP.HeavyAttackViewPunch = Angle(5, 0, 0) -- View punch angle on hit
-SWEP.HeavyAttackMaxChargeTime = 3 -- Time in seconds to reach max damage/shake
-SWEP.HeavyAttackSwingAng = 90 -- Custom swing angle for heavy attack
-SWEP.HeavyAttackRads = 95 -- Custom radius/arc for heavy attack
-
-SWEP.HeavyAttackWeaponAng = Angle(-57, -90, 13) -- Configure this angle for heavy attack phase
-SWEP.DefaultWeaponAng = Angle(0, -90, 76) -- Default angle (should match SWEP.weaponAng)
-SWEP.HeavyAttackWeaponAngTransitionSpeed = 10 -- Speed of the smooth transition
-
+SWEP.HeavyAttackDamageMul = 2.1
+SWEP.HeavyAttackWaitTime = 3
+SWEP.HeavyAttackAnimTimeBegin = 1
+SWEP.HeavyAttackAnimTimeIdle = 1
+SWEP.HeavyAttackAnimTimeEnd = 1.85
+SWEP.HeavyAttackDelay = 0.35
+SWEP.HeavyAttackTimeLength = 0.14
+SWEP.HeavyAttackMaxChargeTime = 3
+SWEP.HeavyAttackSwingAng = -85
+SWEP.HeavyAttackRads = 95
 
 SWEP.BlockTier = 4
 SWEP.MeleeMaterial = "wood"
@@ -172,19 +162,3 @@ SWEP.FakeVPShouldUseHand = false
 SWEP.FakeViewBobBaseBone = "base"
 SWEP.ViewPunchDiv = 50
 
-function SWEP:Think()
-    -- Call the base custom think logic (suicide, dropping, etc.)
-    self:CustomThink()
-
-    if CLIENT then
-        local targetAng = self.DefaultWeaponAng
-        
-        -- Check if heavy attack is active (ChargeState > 0 means Begin, Idle, or Attack)
-        if self:GetChargeState() > 0 then
-            targetAng = self.HeavyAttackWeaponAng
-        end
-        
-        -- Smoothly interpolate weaponAng
-        self.weaponAng = LerpAngle(FrameTime() * (self.HeavyAttackWeaponAngTransitionSpeed or 10), self.weaponAng, targetAng)
-    end
-end

@@ -33,6 +33,12 @@ PLUGIN.SilkTableClient = PLUGIN.SilkTableClient or {}
 			if(IsValid(self.Entity))then
 				if(self.EntityOffset)then
 					if(self.DoCustomEntityOffset)then
+						if(FrameNumber() - self.Entity.Silk_DrawnFrame > 2)then
+							self:Die()
+
+							return
+						end
+
 						local pos = self.Entity.Silk_RenderPos
 						local ang = self.Entity.Silk_RenderAngles
 						self.Pos = LocalToWorld(self.EntityOffset, angle_zero, pos, ang)

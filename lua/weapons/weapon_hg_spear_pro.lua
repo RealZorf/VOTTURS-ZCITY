@@ -1,5 +1,9 @@
-﻿if SERVER then AddCSLuaFile() end
+if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.BlockImpactSound = "physics/wood/wood_plank_impact_hard1.wav"
+SWEP.MeleeMaterial = "wood"
+SWEP.BlockTier = 3
+SWEP.ImpaleBonus = 1.35
 SWEP.PrintName = "Pro Spear"
 SWEP.Instructions = "Spear of some slug creature...\n\nLMB to attack.\nRMB to block.\nRMB + LMB to throw."
 SWEP.Category = "Weapons - Melee"
@@ -11,7 +15,7 @@ SWEP.WorldModelReal = "models/weapons/tfa_nmrih/v_me_fubar.mdl"
 SWEP.WorldModelExchange = "models/distac/pro_spear.mdl"
 SWEP.ViewModel = ""
 
-SWEP.NoHolster = false --it needs to be shown on the back
+SWEP.NoHolster = false
 
 SWEP.HoldType = "revolver"
 
@@ -27,10 +31,6 @@ SWEP.ViewPunch1 = Angle(0,2,-5)
 SWEP.Attack2Time = 0.5
 SWEP.AnimTime2 = 1.3
 SWEP.WaitTime2 = 1.2
-SWEP.ViewPunch2 = Angle(0,2,-5)
-
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 94
 
@@ -40,7 +40,6 @@ SWEP.weaponAng = Angle(90,90,0)
 SWEP.DamageType = DMG_SLASH
 SWEP.DamagePrimary = 35
 SWEP.DamageSecondary = 35
-SWEP.ThroatCutChance = 0.1
 
 SWEP.BreakBoneMul = 10
 
@@ -81,13 +80,11 @@ SWEP.AttackHitFlesh = "snd_jack_hmcd_axehit.wav"
 SWEP.Attack2HitFlesh = "snd_jack_hmcd_axehit.wav"
 SWEP.DeploySnd = "physics/metal/metal_grenade_impact_soft2.wav"
 
-SWEP.AttackPos = Vector(0,0,0)
-
 if SERVER then
     function SWEP:CustomAttack2()
         local ent = ents.Create("ent_throwable")
         ent.WorldModel = self.WorldModelExchange or self.WorldModel
-        
+
         local ply = self:GetOwner()
 
         ent:SetPos(select(1, hg.eye(ply,60,hg.GetCurrentCharacter(ply))) - ply:GetAimVector() * 2)
@@ -113,7 +110,6 @@ if SERVER then
             phys:AddAngleVelocity(Vector(0,0,0))
         end
 
-        --ply:EmitSound("weapons/slam/throw.wav",50,math.random(95,105))
         ply:SelectWeapon("weapon_hands_sh")
         ply:ViewPunch(Angle(0, 0, -8))
 

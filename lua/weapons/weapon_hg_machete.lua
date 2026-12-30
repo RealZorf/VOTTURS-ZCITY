@@ -1,7 +1,22 @@
-﻿if SERVER then AddCSLuaFile() end
+if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.ThroatCutChance = 0.35
+SWEP.ChopPower = 0.8
+SWEP.CanHeavyAttack = true
+SWEP.HeavyChargeHoldPos = Vector(11, 5.6, -5)
+SWEP.HeavyAttackDamageType = DMG_SLASH
+SWEP.HeavyAttackMaxChargeTime = 1.8
+SWEP.HeavyAttackStamina = 24
+SWEP.HeavyAttackDamageMul = 2.8
+SWEP.HeavyAttackWaitTime = 1.6
+SWEP.HeavyAttackAnimTimeBegin = 0.8
+SWEP.HeavyAttackRads = 90
+SWEP.HeavyAttackSwingAng = -75
+SWEP.HeavyAttackTimeLength = 0.14
+SWEP.HeavyAttackDelay = 0.32
+SWEP.HeavyAttackAnimTimeEnd = 1.7
 SWEP.PrintName = "Machete"
-SWEP.Instructions = "A machete is a broad blade used either as an agricultural implement similar to an axe, or in combat like a long-bladed knife.\n\nLMB to attack.\nRMB to block."
+SWEP.Instructions = "A machete is a broad blade used either as an agricultural implement similar to an axe, or in combat like a long-bladed knife.\n\nLMB to attack.\nRMB to block.\nE+LMB to charge up a heavy attack."
 SWEP.Category = "Weapons - Melee"
 SWEP.Spawnable = true
 SWEP.AdminOnly = false
@@ -19,14 +34,12 @@ SWEP.SuicideTime = 0.5
 SWEP.SuicideSound = "weapons/knife/knife_hit1.wav"
 SWEP.CanSuicide = true
 SWEP.SuicideNoLH = true
-SWEP.SuicidePunchAng = Angle(5, -15, 0)
 
 SWEP.NoHolster = true
 
 SWEP.HoldType = "melee"
 
 SWEP.DamageType = DMG_SLASH
-SWEP.DismembermentChance = 1
 
 SWEP.HoldPos = Vector(-15,1,-4)
 SWEP.HoldAng = Angle(-2,0,-4)
@@ -39,12 +52,8 @@ SWEP.ViewPunch1 = Angle(1,2,0)
 SWEP.Attack2Time = 0.15
 SWEP.AnimTime2 = 0.7
 SWEP.WaitTime2 = 0.8
-SWEP.ViewPunch2 = Angle(1,2,-2)
 
 SWEP.ViewPunchDiv = -50
-
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 94
 
@@ -103,31 +112,13 @@ SWEP.HitFleshExtra = {
     "machete/machetehit6.ogg",
 }
 SWEP.HitFleshExtraPitch = 75
-SWEP.ArteryChance = 10
 SWEP.SwingSoundPitch = 85
 
 SWEP.BlockTier = 3
 SWEP.MeleeMaterial = "metal"
 SWEP.BlockImpactSound = "physics/metal/metal_solid_impact_bullet1.wav"
 
-SWEP.AttackPos = Vector(0,0,0)
-
 function SWEP:CanSecondaryAttack()
-    local owner = self:GetOwner()
-    if owner.organism and owner.organism.larmamputated then return end
-
-    self.DamageType = DMG_CLUB
-    self.AttackHit = "physics/flesh/flesh_impact_hard"..math.random(1,6)..".wav"
-    self.Attack2Hit = "physics/flesh/flesh_impact_hard"..math.random(1,6)..".wav"
-    self.Attack2HitFlesh = "physics/flesh/flesh_impact_hard"..math.random(1,6)..".wav"
-    self.setlh = true
-    self.HoldType = "duel"
-    timer.Simple(0.5,function()
-        if IsValid(self) then
-            self.setlh = false
-            self.HoldType = "slam"
-        end
-    end)
     return false
 end
 
@@ -150,14 +141,5 @@ SWEP.SwingAng2 = 0
 
 SWEP.MultiDmg1 = true
 SWEP.MultiDmg2 = false
-
-function SWEP:SecondaryAttackAdd(ent, trace)
-    if trace.Entity:IsPlayer() or trace.Entity:IsNPC() then trace.Entity:SetVelocity(trace.Normal * 70 * (trace.Entity:IsNPC() and 35 or 5)) end
-    local phys = trace.Entity:GetPhysicsObjectNum(trace.PhysicsBone or 0)
-
-    if IsValid(phys) then
-        phys:ApplyForceOffset(trace.Normal * 42 * 100,trace.HitPos)
-    end
-end
 
 SWEP.MinSensivity = 0.25

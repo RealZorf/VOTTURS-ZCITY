@@ -1,4 +1,4 @@
-﻿if SERVER then AddCSLuaFile() end
+if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
 SWEP.PrintName = "Fire Extinguisher"
 SWEP.Instructions = "This is a hand-held cylindrical pressure vessel containing an agent that can be discharged to extinguish a fire.\n\nLMB to attack.\nR to change mode.\nRMB to block.\nE+LMB to charge up a heavy attack."
@@ -30,10 +30,6 @@ SWEP.ViewPunch1 = Angle(1,2,0)
 SWEP.Attack2Time = 0.25
 SWEP.AnimTime2 = 1
 SWEP.WaitTime2 = 0.8
-SWEP.ViewPunch2 = Angle(0,0,-2)
-
-SWEP.attack_ang = Angle(0,0,-15)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 93
 
@@ -83,8 +79,6 @@ SWEP.AttackHitFlesh = "Flesh.ImpactHard"
 SWEP.Attack2HitFlesh = "Flesh.ImpactHard"
 SWEP.DeploySnd = "physics/metal/metal_grenade_impact_soft1.wav"
 
-SWEP.AttackPos = Vector(0,0,0)
-
 SWEP.AttackTimeLength = 0.15
 SWEP.Attack2TimeLength = 0.01
 
@@ -94,22 +88,21 @@ SWEP.AttackRads2 = 0
 SWEP.SwingAng = -30
 SWEP.SwingAng2 = 0
 
-SWEP.HeavyAttackDamageMul = 1.85 -- Max damage multiplier at full charge
-SWEP.HeavyAttackWaitTime = 2.5 -- Time before you can attack again
-SWEP.HeavyAttackAnimTimeBegin = 1.0 -- Duration of the wind-up/start animation
-SWEP.HeavyAttackAnimTimeIdle = 1 -- Duration of the idle loop
-SWEP.HeavyAttackAnimTimeEnd = 1.85 -- Duration of the attack animation
-SWEP.HeavyAttackDelay = 0.25 -- Time delay before the hit actually connects (during attack anim)
-SWEP.HeavyAttackTimeLength = 0.4 -- Duration of the active hit window
-SWEP.HeavyAttackViewPunch = Angle(5, 0, 0) -- View punch angle on hit
-SWEP.HeavyAttackMaxChargeTime = 2.0 -- Time in seconds to reach max damage/shake
-SWEP.HeavyAttackSwingAng = -30 -- Custom swing angle for heavy attack
-SWEP.HeavyAttackRads = 60 -- Custom radius/arc for heavy attack
+SWEP.HeavyAttackDamageMul = 1.85
+SWEP.HeavyAttackWaitTime = 2.5
+SWEP.HeavyAttackAnimTimeBegin = 1.0
+SWEP.HeavyAttackAnimTimeIdle = 1
+SWEP.HeavyAttackAnimTimeEnd = 1.85
+SWEP.HeavyAttackDelay = 0.12
+SWEP.HeavyAttackTimeLength = 0.15
+SWEP.HeavyAttackMaxChargeTime = 2.0
+SWEP.HeavyAttackSwingAng = -40
+SWEP.HeavyAttackRads = 60
 SWEP.HeavyAttackStamina = 35
 SWEP.HeavyChargeHoldPos = Vector(12,5.5,-1.45)
 
-
-SWEP.CanHeavyAttack = true -- Set to true to enable
+SWEP.CanHeavyAttack = true
+SWEP.HeavyAttackDamageType = DMG_CLUB
 
 SWEP.BlockTier = 4
 SWEP.MeleeMaterial = "metal"
@@ -119,9 +112,9 @@ function SWEP:Reload()
     if SERVER then
         if self:GetOwner():KeyPressed(IN_RELOAD) then
             self:SetNetVar("extinguishermode", not self:GetNetVar("extinguishermode"))
-            --self:GetOwner():ChatPrint("Changed extinguishermode to "..(self:GetNetVar("extinguishermode") and "spray." or "attack."))
+
             self:PlayAnim(self:GetNetVar("extinguishermode") and "equip" or "unequip",1,false,nil,false,true)
-        end--anim,time,cycling,callback,reverse,sendtoclient
+        end
     end
 end
 
@@ -138,9 +131,9 @@ function SWEP:CanSecondaryAttack()
     self.AttackHit = "Canister.ImpactHard"
     self.Attack2Hit = "Canister.ImpactHard"
     if not self.allowsec then return end
-    
+
     if self:GetNWFloat("amountspray", 100) <= 0 then return end
-    
+
     if CLIENT then
         self:PlayAnim("attack2",1,false,nil,false)
         self.animtime = CurTime() + CurTime() % 1
@@ -159,7 +152,7 @@ function SWEP:CanSecondaryAttack()
         if (self.waitDecal or 0) < CurTime() then
             self.waitDecal = CurTime() + 0.02
             local tr = hg.eyeTrace(self:GetOwner(), 256)
-            
+
             if tr.Hit then
                 local norm = tr.HitNormal
                 local add = 70 * tr.Fraction * tr.Fraction
@@ -172,17 +165,17 @@ function SWEP:CanSecondaryAttack()
                 local view = render.GetViewSetup(true)
 
                 local dot = view.angles:Forward():Dot(tr.Normal)
-                
+
                 local pos = tr.StartPos:ToScreen()
-                
+
                 if dot < -0.99 and pos.x > 0 and pos.x < ScrW() and pos.y > 0 and pos.y < ScrH() and hg.isVisible(LocalPlayer():EyePos(), tr.StartPos, {LocalPlayer(), self}, MASK_VISIBLE) then
-                    --amtflashed2 = amtflashed2 + (FrameTime() * 2)
-                end--for now
+
+                end
             end
         end
 
         self.sound = self:StartLoopingSound("fire_extinguisher/fire_extinguisger_startloop.wav")
-        
+
         timer.Create("extinguisher"..self:EntIndex(), 0.1, 1, function()
             if IsValid(self) then
                 if self.sound then
@@ -201,7 +194,7 @@ function SWEP:CanSecondaryAttack()
         self.sprayamt = self.sprayamt or 100
         self.sprayamt = self.sprayamt - FrameTime() * 40
         self:SetNWFloat("amountspray", self.sprayamt)
-        		
+
         for k, ent in ipairs(ents.FindInSphere(tr.HitPos,32)) do
             if ent:IsPlayer() and ent:Alive() and ent != self:GetOwner() then
                 local org = ent.organism
@@ -238,15 +231,8 @@ function SWEP:CanPrimaryAttack()
     end
 end
 
-function SWEP:CustomBlockAnim(addPosLerp, addAngLerp)
-    addPosLerp.z = addPosLerp.z + (self:GetBlocking() and -5 or 0)
-    addPosLerp.x = addPosLerp.x + (self:GetBlocking() and 0 or 0)
-    addPosLerp.y = addPosLerp.y + (self:GetBlocking() and -5 or 0)
-    addAngLerp.y = addAngLerp.y + (self:GetBlocking() and 30 or 0)
-    addAngLerp.r = addAngLerp.r + (self:GetBlocking() and -60 or 0)
-
-    return true
-end
+SWEP.BlockPos = Vector(0, -5, -5)
+SWEP.BlockAng = Angle(0, 30, -60)
 
 SWEP.NoHolster = true
 SWEP.MinSensivity = 0.75

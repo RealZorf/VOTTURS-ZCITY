@@ -2,6 +2,8 @@ if SERVER then
     AddCSLuaFile()
 end
 SWEP.Base = "weapon_melee"
+SWEP.BlockImpactSound = "physics/wood/wood_plank_impact_hard1.wav"
+SWEP.MeleeMaterial = "wood"
 SWEP.PrintName = "Table leg"
 SWEP.Instructions = "Someone's savagely ripped out table leg, quite suitable as a cold weapon. Better than nothing i guess.\n\nLMB to attack.\nRMB to block."
 SWEP.Category = "Weapons - Melee"
@@ -12,8 +14,6 @@ SWEP.WorldModelReal = "models/weapons/tfa_nmrih/v_me_hatchet.mdl"
 SWEP.WorldModelExchange = "models/gibs/furniture_gibs/furnituretable002a_chunk08.mdl"
 SWEP.weaponPos = Vector(0, 1, 5)
 SWEP.weaponAng = Angle(0, -90, 0)
-SWEP.attack_ang = Angle(0, 0, 0)
-SWEP.sprint_ang = Angle(15, 0, 0)
 SWEP.basebone = 94
 SWEP.BreakBoneMul = .25
 SWEP.AnimList = {
@@ -33,7 +33,6 @@ SWEP.TwoHanded = false
 SWEP.NoHolster = true
 SWEP.HoldPos = Vector(-15, 0, 0)
 SWEP.HoldAng = Angle(0,0,0)
-SWEP.AttackPos = Vector(0, 0, 0)
 SWEP.HoldType = "melee"
 SWEP.DamageType = DMG_CLUB
 SWEP.DamagePrimary = 9

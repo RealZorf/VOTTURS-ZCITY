@@ -3118,6 +3118,10 @@ function MODE.SpawnPlayers(spawn_with_subroles)
             end
             
 			if current_ply.isTraitor then
+				for _, wep in ipairs(current_ply:GetWeapons()) do
+					if wep.ismelee2 then wep.TraitorOwner = current_ply end
+				end
+
 				HMCDConfigureTraitorRadio(current_ply)
 			end
 

@@ -1757,62 +1757,8 @@ end
 SWEP.DamagePrimary = 15
 
 function SWEP:BlockingLogic(ent, mul, attacktype, trace)
-	local ent = hg.RagdollOwner(ent) or ent
-    local owner = self:GetOwner()
-
-	if ent:IsPlayer() then
-		local wep = ent:GetActiveWeapon()
-
-		local pos, aimvec = hg.eye(ent)
-		local pos2, aimvec2 = hg.eye(owner)
-
-        if not aimvec or not aimvec2 then return 1 end
-
-		local dist, posHit, distLine = util.DistanceToLine(pos + aimvec * 100, pos, trace.HitPos)
-
-		local dmg = wep.DamagePrimary
-		local selfdmg = self.DamagePrimary * 0.2
-
-		if wep.GetBlocking and wep:GetBlocking() and wep.SetStartedBlocking and dist < 10 then
-            local defenderBlockTier = wep.BlockTier or 1
-            local attackerBlockTier = self.BlockTier or 1
-
-            if defenderBlockTier >= attackerBlockTier then
-                if SERVER and zb and zb.RecordGuiltBlockedMelee then
-                    zb.RecordGuiltBlockedMelee(owner, ent, self)
-                end
-
-                if wep.BlockImpactSound then
-                    ent:EmitSound(wep.BlockImpactSound, 60)
-                end
-
-                if SERVER then
-                    net.Start("MeleeBlockEffect")
-                    net.WriteVector(trace.HitPos)
-                    net.WriteString(wep.MeleeMaterial or "none")
-                    net.Broadcast()
-                    
-                    net.Start("MeleeBlockPush")
-                    net.WriteVector(trace.Normal)
-                    net.Send(ent)
-                end
-
-                local perfectblock = CurTime() - wep:GetStartedBlocking() < 0.5
-                
-                if ent.organism then
-                    if not perfectblock then
-                        ent.organism.stamina.subadd = ent.organism.stamina.subadd + 15
-                    end
-
-                    ent.organism.stamina.subadd = ent.organism.stamina.subadd + mul * math.Clamp(selfdmg / dmg, 0.1, 1) * selfdmg * (perfectblock and 0 or 1)
-                end
-
-                return 0
-            end
-		end
-	end
-
-	return 1
+	if CLIENT then return 1 end
+	return weapons.GetStored("weapon_melee").BlockingLogic(self, ent, mul, attacktype, trace)
 end
 
 --[[hook.Add("UpdateAnimation", "blockingfists", function(ply , vel, seq)//salat balbes

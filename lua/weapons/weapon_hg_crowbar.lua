@@ -1,5 +1,6 @@
-﻿if SERVER then AddCSLuaFile() end
+if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.PryDoors = true
 SWEP.PrintName = "Crowbar"
 SWEP.Instructions = "The Crowbar is a two-handed tool which can be used as a melee weapon. It is also an iconic signature weapon of Gordon Freeman. Can break down doors.\n\nLMB to attack.\nRMB to block.\nE+LMB to charge up a heavy attack."
 SWEP.Category = "Weapons - Melee"
@@ -37,14 +38,9 @@ SWEP.WaitTime1 = 1.7
 SWEP.ViewPunch1 = Angle(1, 2, 0)
 SWEP.weight = 4.5
 
-
 SWEP.Attack2Time = 0.4
 SWEP.AnimTime2 = 1
 SWEP.WaitTime2 = 1
-SWEP.ViewPunch2 = Angle(0, 0, -2)
-
-SWEP.attack_ang = Angle(0, 0, 0)
-SWEP.sprint_ang = Angle(15, 0, 0)
 
 SWEP.basebone = 94
 
@@ -55,7 +51,6 @@ SWEP.DamageType = DMG_CLUB
 SWEP.DamagePrimary = 30
 SWEP.NeckBreakChance = 0.02
 SWEP.DamageSecondary = 11
-SWEP.ThroatCutChance = 0.05
 
 SWEP.PenetrationPrimary = 4
 SWEP.PenetrationSecondary = 3
@@ -102,9 +97,6 @@ SWEP.HitFleshExtraPitch = 85
 SWEP.SwingSound = "baseballbat/swing.ogg"
 SWEP.SwingSoundPitch = {115, 125}
 
-
-SWEP.AttackPos = Vector(0, 0, 0)
-
 function SWEP:CanSecondaryAttack()
     self.DamageType = DMG_SLASH
     self.AttackHit = "Canister.ImpactHard"
@@ -128,83 +120,29 @@ SWEP.AttackRads2 = 0
 SWEP.SwingAng = -15
 SWEP.SwingAng2 = 0
 
-SWEP.HeavyAttackDamageType = DMG_SLASH
-SWEP.HeavyAttackDamageMul = 2.0 -- Max damage multiplier at full charge
-SWEP.HeavyAttackWaitTime = 1.0 -- Time before you can attack again
-SWEP.HeavyAttackAnimTimeBegin = 1.0 -- Duration of the wind-up/start animation
-SWEP.HeavyAttackAnimTimeIdle = 1 -- Duration of the idle loop
-SWEP.HeavyAttackAnimTimeEnd = 1.85 -- Duration of the attack animation
-SWEP.HeavyAttackDelay = 0.5 -- Time delay before the hit actually connects (during attack anim)
-SWEP.HeavyAttackTimeLength = 0.4 -- Duration of the active hit window
-SWEP.HeavyAttackViewPunch = Angle(5, 0, 0) -- View punch angle on hit
-SWEP.HeavyAttackMaxChargeTime = 2.0 -- Time in seconds to reach max damage/shake
-SWEP.HeavyAttackSwingAng = -90 -- Custom swing angle for heavy attack
-SWEP.HeavyAttackRads = 70 -- Custom radius/arc for heavy attack
+SWEP.HeavyAttackDamageType = DMG_CLUB
+SWEP.HeavyAttackDamageMul = 2.0
+SWEP.HeavyAttackWaitTime = 1.0
+SWEP.HeavyAttackAnimTimeBegin = 1.0
+SWEP.HeavyAttackAnimTimeIdle = 1
+SWEP.HeavyAttackAnimTimeEnd = 1.85
+SWEP.HeavyAttackDelay = 0.4
+SWEP.HeavyAttackTimeLength = 0.14
+SWEP.HeavyAttackMaxChargeTime = 2.0
+SWEP.HeavyAttackSwingAng = -72
+SWEP.HeavyAttackRads = 70
 
-
-SWEP.CanHeavyAttack = true -- Set to true to enable
+SWEP.CanHeavyAttack = true
+SWEP.HeavyChargeHoldPos = Vector(9, -1, -2)
 
 SWEP.BlockTier = 3
 SWEP.MeleeMaterial = "metal"
 SWEP.BlockImpactSound = "physics/metal/metal_solid_impact_bullet1.wav"
 
-
-function SWEP:PrimaryAttack()
-    if hg.KeyDown(self:GetOwner(),IN_USE) then
-        local tr = self.Owner:GetEyeTrace()
-        if IsValid(tr.Entity) and string.find(string.lower(tr.Entity:GetClass()), "door") and self:GetOwner():GetPos():Distance(tr.Entity:GetPos()) <= 80 then
-            local locked = false
-            if tr.Entity.GetInternalVariable then
-                locked = tr.Entity:GetInternalVariable("m_bLocked")
-            end
-            if not locked then
-                return
-            end
-            if not self.BreakingDoor then
-                self.BreakingDoor = true
-                self.BreakStartTime = CurTime()
-                self.BreakDuration = math.random(15, 20)
-                self.DoorEntity = tr.Entity
-                self.NextBreakSound = CurTime() + math.Rand(1, 2)
-            end
-            return
-        end
-    end
-    self.BaseClass.PrimaryAttack(self)
-end
-
 function SWEP:PrimaryAttackAdd(ent)
     if hgIsDoor(ent) and math.random(10) > 8 then
         hgBlastThatDoor(ent,self:GetOwner():GetAimVector() * 30 + self:GetOwner():GetVelocity())
     end
-end
-
-function SWEP:Think()
-    if self.BreakingDoor then
-        if not (hg.KeyDown(self:GetOwner(),IN_USE) and hg.KeyDown(self:GetOwner(),IN_ATTACK)) then
-            self.BreakingDoor = false
-        elseif not (IsValid(self.DoorEntity) and self:GetOwner():GetPos():Distance(self.DoorEntity:GetPos()) <= 80) then
-            self.BreakingDoor = false
-        else
-            if not self.NextBreakSound then
-                self.NextBreakSound = CurTime() + math.Rand(1, 2)
-            end
-            if CurTime() >= self.NextBreakSound then
-                if IsValid(self.DoorEntity) then
-                    self.DoorEntity:EmitSound("physics/wood/wood_crate_break2.wav", 75, 100)
-                end
-                self.NextBreakSound = CurTime() + math.Rand(1, 2)
-            end
-            if CurTime() >= self.BreakStartTime + self.BreakDuration then
-                if IsValid(self.DoorEntity) then
-                    self.DoorEntity:Fire("Unlock", "", 0)
-                    self.DoorEntity:Fire("Open", "", 0)
-                end
-                self.BreakingDoor = false
-            end
-        end
-    end
-    self.BaseClass.Think(self)
 end
 
 SWEP.MinSensivity = 0.6

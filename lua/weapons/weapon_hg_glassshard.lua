@@ -1,5 +1,8 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.BlockImpactSound = "physics/glass/glass_bottle_impact_hard1.wav"
+SWEP.MeleeMaterial = "none"
+SWEP.ThroatCutChance = 0.25
 SWEP.PrintName = "Glass Shard"
 SWEP.Instructions = "A piece of a broken glass.\n\nLMB to attack.\nRMB to block."
 SWEP.Category = "Weapons - Melee"
@@ -75,8 +78,6 @@ SWEP.weaponPos = Vector(-0.2,1.8,0.2)
 SWEP.weaponAng = Angle(10,-20,0)
 SWEP.basebone = 39
 
-SWEP.AttackPos = Vector(-3,8,-20)
-
 function SWEP:CustomAttack2()
     local ent = ents.Create("ent_throwable")
     ent.WorldModel = self.WorldModelExchange or self.WorldModel
@@ -116,16 +117,11 @@ function SWEP:CustomAttack2()
         phys:AddAngleVelocity(VectorRand() * 500)
     end
 
-    --ply:EmitSound("weapons/slam/throw.wav",50,math.random(95,105))
     ply:ViewPunch(self.ViewPunch1 * 0.6)
     ply:SelectWeapon("weapon_hands_sh")
 
     self:Remove()
 
-    return true
-end
-
-function SWEP:CanSecondaryAttack()
     return true
 end
 

@@ -1,5 +1,7 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.StabModes = true
+SWEP.ThroatCutChance = 0.2
 SWEP.PrintName = "Pocket Knife"
 SWEP.Instructions = "A small knife which can be easily hidden in your pockets.\n\nLMB to attack.\nR + LMB to change attack mode.\nRMB to block."
 SWEP.Category = "Weapons - Melee"
@@ -20,7 +22,6 @@ SWEP.SuicideCutAng = Angle(10, 0, 0)
 SWEP.SuicideTime = 0.5
 SWEP.CanSuicide = true
 SWEP.SuicideNoLH = true
-SWEP.SuicidePunchAng = Angle(5, -15, 0)
 
 SWEP.BreakBoneMul = 0.25
 
@@ -45,10 +46,9 @@ SWEP.TwoHanded = false
 
 SWEP.AttackHit = "weapons/knife/knife_hitwall1.wav"
 SWEP.Attack2Hit = "snd_jack_hmcd_knifehit.wav"
---
+
 SWEP.DeploySnd = "weapons/knife/knife_deploy1.wav"
 
-SWEP.AttackPos = Vector(0,0,0)
 SWEP.DamageType = DMG_SLASH
 SWEP.DamagePrimary = 8
 SWEP.DamageSecondary = 6
@@ -70,27 +70,6 @@ SWEP.StaminaSecondary = 12
 SWEP.AttackLen1 = 40
 SWEP.AttackLen2 = 35
 
-function SWEP:Reload()
-    if SERVER then
-        if self:GetOwner():KeyPressed(IN_ATTACK) then
-            self:SetNetVar("mode", not self:GetNetVar("mode"))
-            self:GetOwner():ChatPrint("Changed mode to "..(self:GetNetVar("mode") and "slash." or "stab."))
-        end
-    end
-end
-
-function SWEP:CanPrimaryAttack()
-    if self:GetOwner():KeyDown(IN_RELOAD) then return end
-    if not self:GetNetVar("mode") then
-        return true
-    else
-        self.allowsec = true
-        self:SecondaryAttack(true)
-        self.allowsec = nil
-        return false
-    end
-end
-
 function SWEP:CustomBlockAnim(addPosLerp, addAngLerp)
     local check = self:GetBlocking() and self:GetWM():GetSequenceName(self:GetWM():GetSequence()) != "cut"
     addPosLerp.z = addPosLerp.z + (check and 2 or 0)
@@ -98,16 +77,9 @@ function SWEP:CustomBlockAnim(addPosLerp, addAngLerp)
     addPosLerp.y = addPosLerp.y + (check and 3 or 0)
     addAngLerp.r = addAngLerp.r + (check and -15 or 0)
     addAngLerp.y = addAngLerp.y + (check and 8 or 0)
-    
+
     return true
 end
-
-function SWEP:CanSecondaryAttack()
-    return self.allowsec and true or false
-end
-
-SWEP.AttackPos = Vector(0,0,0)
-SWEP.AttackingPos = Vector(0,0,0)
 
 SWEP.AttackTime = 0.2
 SWEP.AnimTime1 = 0.7

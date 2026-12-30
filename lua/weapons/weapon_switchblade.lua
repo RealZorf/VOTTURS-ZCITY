@@ -1,5 +1,6 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.ThroatCutChance = 0.25
 SWEP.PrintName = "Switchblade"
 SWEP.Instructions = "A small knife which can be easily hidden in your pockets.\n\nLMB to attack.\nR + LMB to change attack mode.\nRMB to block."
 SWEP.Category = "Weapons - Melee"
@@ -14,8 +15,6 @@ SWEP.HoldPos = Vector(-4,0,-1)
 SWEP.HoldAng = Angle(0,0,0)
 SWEP.HoldType = "knife"
 
-SWEP.noreverse = true
-
 SWEP.SuicidePos = Vector(-10, 5, -7)
 SWEP.SuicideAng = Angle(-30, 0, 0)
 SWEP.SuicideCutVec = Vector(-1, -5, 1)
@@ -23,7 +22,6 @@ SWEP.SuicideCutAng = Angle(10, 0, 0)
 SWEP.SuicideTime = 0.5
 SWEP.CanSuicide = true
 SWEP.SuicideNoLH = true
-SWEP.SuicidePunchAng = Angle(5, -15, 0)
 
 SWEP.BreakBoneMul = 0.25
 
@@ -62,12 +60,9 @@ SWEP.hitsoundextra = {
     {"pocketknife/melee_character_knife_plr_05.ogg", 55, {105, 115}},
 }
 
-
-
 SWEP.ModeSwitchTime = 0.55
 SWEP.ModeSwitchToStabAnim = "p2top1"
 SWEP.ModeSwitchToSlashAnim = "p1top2"
-SWEP.ArteryChance = 1.25
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("cof/vgui/weapons/switchblade/640_switchblade_slot")
@@ -85,14 +80,11 @@ SWEP.DeploySnd = "weapons/knife/knife_deploy1.wav"
 
 SWEP.Attack2HitFlesh = "knife/NEWRapierSlash1.wav"
 
-SWEP.AttackPos = Vector(0,0,0)
 SWEP.DamageType = DMG_SLASH
 SWEP.DamagePrimary = 10
 SWEP.DamageSecondary = 8
 
-SWEP.BlockTier = 1.15
-SWEP.BlockMaterial = "none"
-SWEP.BlockSound = {"weapons/knife/knife_hitwall1.wav", 85, {145, 155}}
+SWEP.BlockTier = 1
 
 SWEP.PenetrationPrimary = 5
 SWEP.PenetrationSecondary = 3
@@ -231,7 +223,7 @@ function SWEP:CustomBlockAnim(addPosLerp, addAngLerp)
     addPosLerp.y = addPosLerp.y + (check and 3 or 0)
     addAngLerp.r = addAngLerp.r + (check and -15 or 0)
     addAngLerp.y = addAngLerp.y + (check and 8 or 0)
-    
+
     return true
 end
 
@@ -240,9 +232,6 @@ function SWEP:CanSecondaryAttack()
     self.Attack2HitFlesh = "knife/NEWRapierSlash"..math.random(1, 6)..".wav"
     return true
 end
-
-SWEP.AttackPos = Vector(0,0,0)
-SWEP.AttackingPos = Vector(0,0,0)
 
 SWEP.AttackTime = 0.2
 SWEP.AnimTime1 = 0.7

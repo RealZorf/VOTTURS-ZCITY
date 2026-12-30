@@ -1,5 +1,8 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.BlockImpactSound = "physics/glass/glass_bottle_impact_hard1.wav"
+SWEP.MeleeMaterial = "none"
+SWEP.ThroatCutChance = 0.2
 SWEP.PrintName = "Broken Bottle"
 SWEP.Instructions = "Broken beer bottle, looks like someone was too drunk.\n\nLMB to attack.\nRMB to block."
 SWEP.Category = "Weapons - Melee"
@@ -76,8 +79,6 @@ SWEP.basebone = 39
 function SWEP:CanSecondaryAttack()
     return false
 end
-
-SWEP.AttackPos = Vector(-3,8,-20)
 
 function SWEP:PrimaryAttackAdd(ent, trace)
     if SERVER and ent and math.random(1, self:IsEntSoft(ent) and 30 or 10) == 1 then

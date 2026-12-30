@@ -25,10 +25,6 @@ SWEP.ViewPunch1 = Angle(0,-5,3)
 SWEP.Attack2Time = 0.3
 SWEP.AnimTime2 = 1
 SWEP.WaitTime2 = 0.8
-SWEP.ViewPunch2 = Angle(0,0,-4)
-
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 94
 
@@ -38,9 +34,6 @@ SWEP.weaponAng = Angle(0,-90,0)
 SWEP.DamageType = DMG_CLUB
 SWEP.DamagePrimary = 0
 SWEP.DamageSecondary = 0
-
-SWEP.BlockHoldPos = Vector(-6,0,0)
-SWEP.BlockHoldAng = Angle(0, 0, 0)
 
 SWEP.PenetrationPrimary = 3
 SWEP.PenetrationSecondary = 3
@@ -349,16 +342,12 @@ SWEP.setrh = true
 SWEP.holsteredBone = "ValveBiped.Bip01_Pelvis"
 SWEP.holsteredPos = Vector(6, -1.5, -6)
 SWEP.holsteredAng = Angle(65, 0, 0)
-SWEP.Concealed = false
-SWEP.HolsterIgnored = false
 
 SWEP.AttackHit = "Plastic_Box.ImpactHard"
 SWEP.Attack2Hit = "Plastic_Box.ImpactHard"
 SWEP.AttackHitFlesh = "Flesh.ImpactHard"
 SWEP.Attack2HitFlesh = "Flesh.ImpactHard"
 SWEP.DeploySnd = "Plastic_Box.ImpactSoft"
-
-SWEP.AttackPos = Vector(0,0,0)
 
 function SWEP:CanSecondaryAttack()
     return false

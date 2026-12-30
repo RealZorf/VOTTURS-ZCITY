@@ -1,5 +1,6 @@
-﻿if SERVER then AddCSLuaFile() end
+if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.ChopPower = 5
 SWEP.PrintName = "Slayer Sword"
 SWEP.Instructions = "I have no idea how to handle this."
 SWEP.Category = "Weapons - Melee"
@@ -13,7 +14,6 @@ SWEP.ViewModel = ""
 
 SWEP.CanSuicide = false
 
-SWEP.DismembermentChance = 1
 SWEP.ThroatCutChance = 1
 SWEP.bloodID = 3
 
@@ -46,7 +46,7 @@ SWEP.FirstEquipFXShakeRadius = 700
 SWEP.FirstEquipFXBrightness = 0.18
 SWEP.FirstEquipFXBrightnessRadius = 700
 
-SWEP.AttackTime = 0.77
+SWEP.AttackTime = 0.64
 SWEP.AnimTime1 = 1.85
 SWEP.WaitTime1 = 3
 SWEP.ViewPunch1 = Angle(1,2,0)
@@ -54,16 +54,11 @@ SWEP.ViewPunch1 = Angle(1,2,0)
 SWEP.Attack2Time = 0.15
 SWEP.AnimTime2 = 0.7
 SWEP.WaitTime2 = 0.8
-SWEP.ViewPunch2 = Angle(1,2,-2)
 
 SWEP.ViewPunchDiv = -50
 
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
-
 SWEP.basebone = 46
 SWEP.modelscale = 0.65
-
 
 SWEP.weaponPos = Vector(0.6,-6,-12)
 SWEP.weaponAng = Angle(-3,85,-5)
@@ -124,8 +119,6 @@ SWEP.HitFleshExtra = {
 }
 SWEP.HitFleshExtraPitch = 85
 SWEP.SwingSound = "slayerevent/slayerswing.ogg"
-
-SWEP.AttackPos = Vector(0,0,0)
 
 function SWEP:InitAdd()
     self.HoldPosBase = Vector(self.HoldPos.x, self.HoldPos.y, self.HoldPos.z)
@@ -329,10 +322,6 @@ function SWEP:CanSecondaryAttack()
     return false
 end
 
-function SWEP:CanPrimaryAttack()
-    return true
-end
-
 SWEP.AttackTimeLength = 0.15
 SWEP.Attack2TimeLength = 0.05
 
@@ -344,14 +333,5 @@ SWEP.SwingAng2 = 0
 
 SWEP.MultiDmg1 = true
 SWEP.MultiDmg2 = false
-
-function SWEP:SecondaryAttackAdd(ent, trace)
-    if trace.Entity:IsPlayer() or trace.Entity:IsNPC() then trace.Entity:SetVelocity(trace.Normal * 70 * (trace.Entity:IsNPC() and 35 or 5)) end
-    local phys = trace.Entity:GetPhysicsObjectNum(trace.PhysicsBone or 0)
-
-    if IsValid(phys) then
-        phys:ApplyForceOffset(trace.Normal * 42 * 100,trace.HitPos)
-    end
-end
 
 SWEP.MinSensivity = 0.25

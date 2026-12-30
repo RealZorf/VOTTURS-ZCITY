@@ -1,5 +1,9 @@
-﻿if SERVER then AddCSLuaFile() end
+if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.BlockImpactSound = "physics/wood/wood_plank_impact_hard1.wav"
+SWEP.MeleeMaterial = "wood"
+SWEP.BlockTier = 3
+SWEP.ImpaleBonus = 1.35
 SWEP.PrintName = "Modified spear"
 SWEP.Instructions = "A spear is an effective weapon to attack at a distance.\n\nLMB to attack.\nRMB to block.\nRMB + LMB to throw."
 SWEP.Category = "Weapons - Melee"
@@ -27,10 +31,6 @@ SWEP.ViewPunch1 = Angle(1,2,0)
 SWEP.Attack2Time = 0.7
 SWEP.AnimTime2 = 2.1
 SWEP.WaitTime2 = 1.4
-SWEP.ViewPunch2 = Angle(0,0,-2)
-
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 94
 
@@ -81,8 +81,6 @@ SWEP.AttackHitFlesh = "snd_jack_hmcd_axehit.wav"
 SWEP.Attack2HitFlesh = "snd_jack_hmcd_axehit.wav"
 SWEP.DeploySnd = "physics/wood/wood_plank_impact_soft2.wav"
 
-SWEP.AttackPos = Vector(0,0,0)
-
 SWEP.AttackTimeLength = 0.2
 SWEP.Attack2TimeLength = 0.2
 
@@ -131,7 +129,6 @@ function SWEP:CustomAttack2()
         phys:AddAngleVelocity(Vector(0,0,0))
     end
 
-    --ply:EmitSound("weapons/slam/throw.wav",50,math.random(95,105))
     ply:SelectWeapon("weapon_hands_sh")
     ply:ViewPunch(Angle(0, 0, -8))
 
@@ -139,7 +136,6 @@ function SWEP:CustomAttack2()
 
     return true
 end
-
 
 function SWEP:CanSecondaryAttack()
     local owner = self:GetOwner()
@@ -149,6 +145,3 @@ function SWEP:CanSecondaryAttack()
     return true
 end
 
-function SWEP:CanPrimaryAttack()
-    return true
-end

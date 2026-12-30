@@ -64,20 +64,16 @@ local RagdollDamageBoneMul = {
 	[HITGROUP_HEAD] = 2
 }
 
-local SLASH_LIMB_SEVER_DAMAGE_THRESHOLD = 75
+local SLASH_ARM_SEVER_DAMAGE_THRESHOLD = 75
+local SLASH_LEG_SEVER_DAMAGE_THRESHOLD = 110
 local SLASH_LIMB_SEVER_WINDOW = 10
 local SLASH_HEAD_SEVER_DAMAGE_THRESHOLD = 70
 local SLASH_HEAD_SEVER_SINGLE_HIT_THRESHOLD = 90
 local SLASH_HEAD_SEVER_MIN_HITS = 2
 local SLASH_HEAD_SEVER_WINDOW = 4
-local function meleeCanDismember(inf)
-	if not IsValid(inf) then return false end
-	local chance = inf.DismembermentChance
-	if chance == nil and isstring(inf.wep) then
-		local stored = weapons.GetStored(inf.wep)
-		chance = stored and stored.DismembermentChance
-	end
-	return (tonumber(chance) or 0) > 0
+local function meleeChopPower(inf)
+	if not IsValid(inf) then return 0 end
+	return tonumber(inf.ChopPower or isstring(inf.wep) and weapons.GetStored(inf.wep) and weapons.GetStored(inf.wep).ChopPower) or 0
 end
 local FIREARM_LIMB_SEVER_THRESHOLD = 130
 local FIREARM_HEAD_GIB_THRESHOLD = 250
@@ -415,7 +411,7 @@ hook.Add("HomigradDamage", "ZCity_BluntFaceNosebleed", function(ent, dmgInfo, hi
 end)
 
 local THROAT_CUT_MIN_DAMAGE = 6
-local THROAT_CUT_NECK_DIST_SQR = 15 * 15
+local THROAT_CUT_NECK_DIST_SQR = 9 * 9
 
 local function isSharpMeleeInflictor(dmgInfo)
 	local inflictor = dmgInfo and dmgInfo.GetInflictor and dmgInfo:GetInflictor() or nil
@@ -453,12 +449,15 @@ end
 
 function hg.organism.RollThroatCut(org, dmgInfo)
 	local inflictor = dmgInfo:GetInflictor()
-	-- a thrown weapon is a different entity, it only knows the class of the weapon
 	local wep = IsValid(inflictor) and (isstring(inflictor.wep) and weapons.Get(inflictor.wep) or inflictor)
 	local now = CurTime()
 	local roll = org.HGThroatRoll
 	if not roll or roll.expires < now then
-		roll = {expires = now + 0.4, success = math.random() < (wep and tonumber(wep.ThroatCutChance) or 1)}
+		local chance = wep and tonumber(wep.ThroatCutChance) or 1
+		if wep and wep == inflictor and wep.ismelee2 then
+			chance = chance * ((org.otrub or wep:BehindAttack(org.owner)) and 2 or 1) * (wep.StabModes and wep:GetAttackType() == 1 and 0.5 or 1) * (wep.TraitorOwner == wep:GetOwner() and 1.25 or 1)
+		end
+		roll = {expires = now + 0.4, success = math.random() < chance}
 		org.HGThroatRoll = roll
 	end
 
@@ -1288,13 +1287,12 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 			org.HGHeadSeverHits = 0
 		end
 
-		local severDamage = math.max(damageStack, 0)
+		local severDamage = math.max(damageStack, 0) * meleeChopPower(inf)
 		org.HGHeadSeverDamage = (org.HGHeadSeverDamage or 0) + severDamage
 		org.HGHeadSeverHits = (org.HGHeadSeverHits or 0) + 1
 		org.HGHeadSeverUntil = now + SLASH_HEAD_SEVER_WINDOW
-		headSeverReady = (severDamage >= SLASH_HEAD_SEVER_SINGLE_HIT_THRESHOLD
+		headSeverReady = severDamage > 0 and (severDamage >= SLASH_HEAD_SEVER_SINGLE_HIT_THRESHOLD
 			or org.HGHeadSeverHits >= SLASH_HEAD_SEVER_MIN_HITS and org.HGHeadSeverDamage >= SLASH_HEAD_SEVER_DAMAGE_THRESHOLD)
-			and meleeCanDismember(inf)
 
 		if istable(org.HGRecentAmputationDamage) then
 			org.HGRecentAmputationDamage.headSeverReady = headSeverReady
@@ -1302,12 +1300,17 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 	end
 
 	local limbSeverReady = false
-	if slashLimbHit and meleeCanDismember(inf) then
+	local chopPower = slashLimbHit and meleeChopPower(inf) or 0
+	if chopPower > 0 then
+		local threshold = (hitgroup == HITGROUP_LEFTLEG or hitgroup == HITGROUP_RIGHTLEG) and SLASH_LEG_SEVER_DAMAGE_THRESHOLD or SLASH_ARM_SEVER_DAMAGE_THRESHOLD
+		local chop = damageStack * chopPower * (inf.slash and 1 or 2)
+		if chopPower < 2 and not inf.slash and not (inf.GetAttackType and inf:GetAttackType() == 3) then chop = math.min(chop, threshold * 0.6) end
+
 		org.HGLimbCuts = org.HGLimbCuts or {}
 		local cut = org.HGLimbCuts[hitgroup]
-		local damage = (cut and cut.expires > CurTime() and cut.damage or 0) + damageStack * (inf.slash and 1 or 2)
+		local damage = (cut and cut.expires > CurTime() and cut.damage or 0) + chop
 		org.HGLimbCuts[hitgroup] = {damage = damage, expires = CurTime() + SLASH_LIMB_SEVER_WINDOW}
-		limbSeverReady = damage >= SLASH_LIMB_SEVER_DAMAGE_THRESHOLD
+		limbSeverReady = damage >= threshold
 	end
 
 	local blastLimbs = {}
@@ -1349,7 +1352,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 			org.HGTorsoSeverUntil = now + SLASH_TORSO_SEVER_WINDOW
 			torsoSeverReady = (severDamage >= SLASH_TORSO_SEVER_SINGLE_HIT_THRESHOLD
 				or org.HGTorsoSeverHits >= SLASH_TORSO_SEVER_MIN_HITS and org.HGTorsoSeverDamage >= SLASH_TORSO_SEVER_DAMAGE_THRESHOLD)
-				and meleeCanDismember(inf)
+				and meleeChopPower(inf) > 0
 		elseif torsoShotgunHit then
 			local now = CurTime()
 			local shotgunAttacker = dmgInfo:GetAttacker()

@@ -30,9 +30,6 @@ SWEP.BreakBoneMul = 0.9
 SWEP.Attack2Time = 0.3
 SWEP.AnimTime2 = 1
 SWEP.WaitTime2 = 0.8
-SWEP.ViewPunch2 = Angle(0, 0, -4)
-
-SWEP.sprint_ang = Angle(15, 0, 0)
 
 SWEP.basebone = 94
 
@@ -42,9 +39,6 @@ SWEP.weaponAng = Angle(0, -90, 0)
 SWEP.DamageType = DMG_CLUB
 SWEP.DamagePrimary = 18
 SWEP.DamageSecondary = 13
-
-SWEP.BlockHoldPos = Vector(-15, 7, -11)
-SWEP.BlockHoldAng = Angle(-5, 0, -45)
 
 SWEP.PenetrationPrimary = 3
 SWEP.PenetrationSecondary = 3
@@ -78,18 +72,11 @@ SWEP.setrh = true
 SWEP.TwoHanded = false
 SWEP.BlockTier = 2
 
-
 SWEP.AttackHit = "SolidMetal.ImpactHard"
 SWEP.Attack2Hit = "SolidMetal.ImpactHard"
 SWEP.AttackHitFlesh = "Flesh.ImpactHard"
 SWEP.Attack2HitFlesh = "Flesh.ImpactHard"
 SWEP.DeploySnd = "SolidMetal.ImpactSoft"
-
-SWEP.AttackPos = Vector(0, 0, 0)
-
-function SWEP:CanSecondaryAttack()
-    return true
-end
 
 SWEP.AttackTimeLength = 0.155
 SWEP.Attack2TimeLength = 0.1

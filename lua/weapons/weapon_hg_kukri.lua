@@ -1,7 +1,22 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.ThroatCutChance = 0.4
+SWEP.ChopPower = 0.75
+SWEP.CanHeavyAttack = true
+SWEP.HeavyChargeHoldPos = Vector(12, 1, -8)
+SWEP.HeavyAttackDamageType = DMG_SLASH
+SWEP.HeavyAttackMaxChargeTime = 1.5
+SWEP.HeavyAttackStamina = 20
+SWEP.HeavyAttackDamageMul = 2.8
+SWEP.HeavyAttackWaitTime = 1.4
+SWEP.HeavyAttackAnimTimeBegin = 0.65
+SWEP.HeavyAttackRads = 85
+SWEP.HeavyAttackSwingAng = -75
+SWEP.HeavyAttackTimeLength = 0.13
+SWEP.HeavyAttackDelay = 0.34
+SWEP.HeavyAttackAnimTimeEnd = 1.5
 SWEP.PrintName = "Kukri"
-SWEP.Instructions = "A curved blade built for swift, deadly strikes. Precise, powerful, and intimidating up close."
+SWEP.Instructions = "A curved blade built for swift, deadly strikes. Precise, powerful, and intimidating up close.\nE+LMB to charge up a heavy attack."
 SWEP.Category = "Weapons - Melee"
 SWEP.Spawnable = true
 SWEP.AdminOnly = false
@@ -18,13 +33,10 @@ SWEP.SuicideCutAng = Angle(10, 0, 0)
 SWEP.SuicideTime = 0.5
 SWEP.SuicideSound = "weapons/knife/knife_hit1.wav"
 SWEP.CanSuicide = true
-SWEP.SuicidePunchAng = Angle(-5, -15, 0)
 
 SWEP.NoHolster = true
 
 SWEP.weight = 1
-
-SWEP.DismembermentChance = 1
 
 SWEP.HoldType = "slam"
 
@@ -41,10 +53,6 @@ SWEP.ViewPunch1 = Angle(1,2,0)
 SWEP.Attack2Time = 0.15
 SWEP.AnimTime2 = 0.7
 SWEP.WaitTime2 = 0.8
-SWEP.ViewPunch2 = Angle(1,2,-2)
-
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 94
 
@@ -71,11 +79,6 @@ SWEP.BlockTier = 2
 SWEP.AttackLen1 = 50
 SWEP.AttackLen2 = 35
 
--- Blocking configuration
-SWEP.BlockHoldPos = Vector(-15, 7, -6)
-SWEP.BlockHoldAng = Angle(-5, 0, -45)
-SWEP.BlockSound = "physics/metal/metal_solid_impact_bullet3.wav"
-
 SWEP.AnimList = {
     ["idle"] = "Idle",
     ["deploy"] = "Draw",
@@ -92,16 +95,11 @@ end
 SWEP.setlh = false
 SWEP.setrh = true
 
-
 SWEP.AttackHit = "snd_jack_hmcd_knifehit.wav"
 SWEP.Attack2Hit = "snd_jack_hmcd_knifehit.wav"
 SWEP.AttackHitFlesh = "weapons/knife/knife_hit1.wav"
 SWEP.Attack2HitFlesh = "physics/flesh/flesh_impact_hard1.wav"
 SWEP.DeploySnd = "physics/metal/metal_grenade_impact_soft2.wav"
-
-SWEP.AttackPos = Vector(0,0,0)
-
-
 
 function SWEP:CanPrimaryAttack()
     self.DamageType = DMG_SLASH
@@ -112,10 +110,10 @@ function SWEP:CanPrimaryAttack()
 end
 
 SWEP.AttackTimeLength = 0.15
-SWEP.Attack2TimeLength = 0.01 -- Match hatchet throwing timing
+SWEP.Attack2TimeLength = 0.01
 
 SWEP.AttackRads = 65
-SWEP.AttackRads2 = 0 -- No radius for throwing attack
+SWEP.AttackRads2 = 0
 
 SWEP.SwingAng = -15
 SWEP.SwingAng2 = 0
@@ -135,7 +133,7 @@ if SERVER then
         ent.localshit = Vector(4,6,0)
         ent.wep = self:GetClass()
         ent.owner = ply
-        ent.damage = 25 
+        ent.damage = 25
         local phys = ent:GetPhysicsObject()
         if IsValid(phys) then
             phys:SetVelocity(ply:GetAimVector() * ent.MaxSpeed)

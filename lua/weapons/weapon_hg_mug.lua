@@ -1,5 +1,7 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.BlockImpactSound = "physics/glass/glass_bottle_impact_hard1.wav"
+SWEP.MeleeMaterial = "none"
 SWEP.PrintName = "Mug"
 SWEP.Instructions = "A small mug typically used to hold liquids.\n\nLMB to attack.\nRMB to block.\nRMB + LMB to throw."
 SWEP.Category = "Weapons - Melee"
@@ -35,7 +37,6 @@ SWEP.TwoHanded = false
 
 SWEP.NoHolster = true
 
-SWEP.AttackPos = Vector(0,0,0)
 SWEP.DamageType = DMG_CLUB
 SWEP.DamagePrimary = 15
 SWEP.DamageSecondary = 12
@@ -58,14 +59,8 @@ SWEP.AttackLen2 = 30
 
 SWEP.HoldPos = Vector(-8, 1, -2)
 
-function SWEP:CustomBlockAnim(addPosLerp, addAngLerp)
-	addPosLerp.z = addPosLerp.z + (self:GetBlocking() and -4 or 0)
-	addPosLerp.x = addPosLerp.x + (self:GetBlocking() and -1 or 0)
-	addPosLerp.y = addPosLerp.y + (self:GetBlocking() and 8.5 or 0)
-	addAngLerp.r = addAngLerp.r + (self:GetBlocking() and -30 or 0)
-
-    return true
-end
+SWEP.BlockPos = Vector(-1, 8.5, -4)
+SWEP.BlockAng = Angle(0, 0, -30)
 
 SWEP.AttackHit = "GlassBottle.ImpactHard"
 SWEP.Attack2Hit = "GlassBottle.ImpactHard"
@@ -74,7 +69,7 @@ SWEP.Attack2HitFlesh = "Flesh.ImpactHard"
 SWEP.DeploySnd = "GlassBottle.ImpactSoft"
 
 function SWEP:PrimaryAttackAdd(ent,trace)
-    if SERVER and ent and math.random(1,2) == 2 then --I either forgot to add this or someone removed it if so forgive me
+    if SERVER and ent and math.random(1,2) == 2 then
         self:PrecacheGibs()
         self:GibBreakServer(trace.HitNormal * -100)
         self:GetOwner():EmitSound("physics/glass/glass_pottery_break"..math.random(1,4)..".wav")
@@ -121,7 +116,6 @@ function SWEP:CustomAttack2()
         phys:AddAngleVelocity(VectorRand() * 500)
     end
 
-    --ply:EmitSound("weapons/slam/throw.wav",50,math.random(95,105))
     ply:ViewPunch(self.ViewPunch1 * 0.6)
     ply:SelectWeapon("weapon_hands_sh")
 

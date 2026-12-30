@@ -1,5 +1,7 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.BlockImpactSound = "physics/concrete/concrete_impact_hard1.wav"
+SWEP.MeleeMaterial = "none"
 SWEP.PrintName = "Cinderblock"
 SWEP.Instructions = "A Cinderblock, used for building and construction.\n\nLMB to attack.\nRMB to block.\nE+LMB to charge up a heavy attack."
 SWEP.Category = "Weapons - Melee"
@@ -11,7 +13,6 @@ SWEP.WorldModelExchange =  "models/props_junk/cinderblock01a.mdl"
 SWEP.WorldModelReal = "models/viper/mw/weapons/v_cinderblock.mdl"
 SWEP.WorldModelExchange =  "models/props_junk/cinderblock01a.mdl"
 SWEP.ViewModel = ""
-
 
 SWEP.HoldType = "camera"
 
@@ -25,10 +26,6 @@ SWEP.ViewPunch1 = Angle(1,2,0)
 SWEP.Attack2Time = 0.25
 SWEP.AnimTime2 = 2
 SWEP.WaitTime2 = 0.8
-SWEP.ViewPunch2 = Angle(0,0,-2)
-
-SWEP.attack_ang = Angle(0,0,-15)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 115
 
@@ -78,15 +75,8 @@ SWEP.AttackHitFlesh = "Flesh.ImpactHard"
 SWEP.Attack2HitFlesh = "Flesh.ImpactHard"
 SWEP.DeploySnd = "physics/metal/metal_grenade_impact_soft1.wav"
 
-
-SWEP.AttackPos = Vector(0,0,0)
-
-
 SWEP.AttackTimeLength = 0.15
 SWEP.Attack2TimeLength = 0.01
-
-SWEP.BlockHoldPos = Vector(-7.5,1,10)
-SWEP.BlockHoldAng = Angle(18, 15, -20)
 
 SWEP.AttackRads = 60
 SWEP.AttackRads2 = 0
@@ -97,14 +87,9 @@ SWEP.PainMultiplier = 1.5
 SWEP.SwingAng = -30
 SWEP.SwingAng2 = 0
 
-SWEP.holsteredBone = "ValveBiped.Bip01_Pelvis" -- Different attachment point
-SWEP.holsteredPos = Vector(-1.1, -9, -5.3) -- Adjust position
-SWEP.holsteredAng = Angle(195, 75, 230) -- Adjust rotation
-SWEP.Concealed = false -- wont show up on the body
-SWEP.HolsterIgnored = true -- the holster system will ignore
-SWEP.Ignorebelt = true
-
-
+SWEP.holsteredBone = "ValveBiped.Bip01_Pelvis"
+SWEP.holsteredPos = Vector(-1.1, -9, -5.3)
+SWEP.holsteredAng = Angle(195, 75, 230)
 
 function SWEP:CanSecondaryAttack()
     self.DamageType = DMG_CLUB
@@ -116,25 +101,24 @@ function SWEP:PrimaryAttack()
     self.BaseClass.PrimaryAttack(self)
 end
 
-
+SWEP.AnimList["Attack_Charge_Begin"] = "idle"
+SWEP.AnimList["Attack_Charge_Idle"] = "idle"
 SWEP.AnimList["Attack_Charge_End"] = SWEP.AnimList["attack"]
 
 SWEP.CanHeavyAttack = true
-SWEP.HeavyAttackDamageMul = 2.5          
-SWEP.HeavyAttackWaitTime = 2.0            --recharge
-SWEP.HeavyAttackAnimTimeBegin = 0.7       --Preparation
-SWEP.HeavyAttackAnimTimeIdle = 0.8        --hold cycle
-SWEP.HeavyAttackAnimTimeEnd = 2.5        --impact duration
-SWEP.HeavyAttackDelay = 0.4               --delay to hit
-SWEP.HeavyAttackTimeLength = 0.25         --hit window
-SWEP.HeavyAttackMaxChargeTime = 1.5       --time until fully charged
-SWEP.HeavyAttackSwingAng = -45
-SWEP.HeavyAttackRads = 110                --wide impact angle
-SWEP.HeavyChargeHoldPos = Vector(-13,0,7)
-SWEP.HeavyChargeHoldAng = Angle(-30, 0, 0) 
-
-
-
+SWEP.HeavyAttackDamageType = DMG_CLUB
+SWEP.HeavyAttackDamageMul = 2.5
+SWEP.HeavyAttackWaitTime = 2.0
+SWEP.HeavyAttackAnimTimeBegin = 0.7
+SWEP.HeavyAttackAnimTimeIdle = 0.8
+SWEP.HeavyAttackAnimTimeEnd = 2.5
+SWEP.HeavyAttackDelay = 0.36
+SWEP.HeavyAttackTimeLength = 0.15
+SWEP.HeavyAttackMaxChargeTime = 1.5
+SWEP.HeavyAttackSwingAng = -90
+SWEP.HeavyAttackRads = 110
+SWEP.HeavyChargeHoldPos = Vector(-13, 0, 7)
+SWEP.HeavyChargeHoldAng = Angle(-30, 0, 0)
 
 SWEP.NoHolster = true
 SWEP.MinSensivity = 0.75
@@ -144,7 +128,6 @@ SWEP.CinderHitSounds = {
     "cinderblock/cinderhit3.ogg",
     "cinderblock/cinderhit4.ogg",
 }
-
 
 function SWEP:GetRandomCinderHitSound()
     return self.CinderHitSounds[math.random(#self.CinderHitSounds)]

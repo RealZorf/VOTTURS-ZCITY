@@ -1,5 +1,8 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.StabModes = true
+SWEP.BlockTier = 2
+SWEP.ThroatCutChance = 0.35
 SWEP.PrintName = "SS-Ehrendolch"
 SWEP.Instructions = "The SS honour dagger was a ceremonial weapon of the Schutzstaffel. Not sure why would you need it, you're not a nazi, right? \n\nLMB to attack.\nR + LMB to change attack mode.\nRMB to block."
 SWEP.Category = "Weapons - Melee"
@@ -34,8 +37,6 @@ SWEP.basebone = 76
 
 SWEP.HoldPos = Vector(-2,-5,-5)
 SWEP.HoldAng = Angle(-15,20,-10)
-SWEP.AttackPos = Vector(0,0,0)
-SWEP.AttackingPos = Vector(0,0,0)
 SWEP.weaponPos = Vector(-7.7,0,0)
 SWEP.weaponAng = Angle(0,180,0)
 SWEP.HoldType = "knife"
@@ -48,10 +49,7 @@ end
 
 SWEP.BreakBoneMul = 0.4
 SWEP.ImmobilizationMul = 0.4
-SWEP.StaminaMul = 0.3
-SWEP.HadBackBonus = true
 
-SWEP.attack_ang = Angle(0,0,0)
 function SWEP:Initialize()
 	self.attackanim = 0
 	self.sprintanim = 0
@@ -64,7 +62,7 @@ function SWEP:Initialize()
 	self:InitAdd()
 end
 
-SWEP.AttackTime = 0.01
+SWEP.AttackTime = 0.15
 SWEP.AnimTime1 = 0.8
 SWEP.WaitTime1 = 0.6
 
@@ -78,40 +76,8 @@ SWEP.AnimList = {
 	["attack2"] = "midslash1",
 }
 
-function SWEP:Reload()
-	if SERVER then
-		if self:GetOwner():KeyPressed(IN_ATTACK) then
-			self:SetNetVar("mode", not self:GetNetVar("mode"))
-			self:GetOwner():ChatPrint("Changed mode to "..(self:GetNetVar("mode") and "slash." or "stab."))
-		end
-	end
-end
-
-function SWEP:CanPrimaryAttack()
-	if self:GetOwner():KeyDown(IN_RELOAD) then return end
-	if not self:GetNetVar("mode") then
-		return true
-	else
-		self.allowsec = true
-		self:SecondaryAttack(true)
-		self.allowsec = nil
-		return false
-	end
-end
-
-function SWEP:CustomBlockAnim(addPosLerp, addAngLerp)
-	addPosLerp.z = addPosLerp.z + (self:GetBlocking() and -4 or 0)
-	addPosLerp.x = addPosLerp.x + (self:GetBlocking() and 15 or 0)
-	addPosLerp.y = addPosLerp.y + (self:GetBlocking() and -7 or 0)
-	addAngLerp.r = addAngLerp.r + (self:GetBlocking() and 60 or 0)
-	addAngLerp.y = addAngLerp.y + (self:GetBlocking() and 90 or 0)
-	addAngLerp.x = addAngLerp.x + (self:GetBlocking() and -60 or 0)
-	return true
-end
-
-function SWEP:CanSecondaryAttack()
-	return self.allowsec and true or false
-end
+SWEP.BlockPos = Vector(15, -7, -4)
+SWEP.BlockAng = Angle(-60, 90, 60)
 
 SWEP.AttackTimeLength = 0.15
 SWEP.Attack2TimeLength = 0.1

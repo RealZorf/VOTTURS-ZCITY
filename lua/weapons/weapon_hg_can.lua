@@ -34,7 +34,6 @@ SWEP.TwoHanded = false
 
 SWEP.NoHolster = true
 
-SWEP.AttackPos = Vector(0,0,0)
 SWEP.DamageType = DMG_CLUB
 SWEP.DamagePrimary = 15
 SWEP.DamageSecondary = 12
@@ -55,13 +54,8 @@ SWEP.StaminaSecondary = 3
 SWEP.AttackLen1 = 45
 SWEP.AttackLen2 = 30
 SWEP.HoldPos = Vector(-5,3,-4)
-function SWEP:CustomBlockAnim(addPosLerp, addAngLerp)
-	addPosLerp.z = addPosLerp.z + (self:GetBlocking() and -4 or 0)
-	addPosLerp.x = addPosLerp.x + (self:GetBlocking() and -1 or 0)
-	addPosLerp.y = addPosLerp.y + (self:GetBlocking() and 8.5 or 0)
-	addAngLerp.r = addAngLerp.r + (self:GetBlocking() and -30 or 0)
-	return true
-end
+SWEP.BlockPos = Vector(-1, 8.5, -4)
+SWEP.BlockAng = Angle(0, 0, -30)
 
 SWEP.AttackHit = "SolidMetal.ImpactHard"
 SWEP.Attack2Hit = "SolidMetal.ImpactHard"

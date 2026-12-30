@@ -1,8 +1,20 @@
-﻿if SERVER then AddCSLuaFile() end
+if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.ChopPower = 0.75
+SWEP.CanHeavyAttack = true
+SWEP.HeavyAttackDamageType = DMG_SLASH
+SWEP.HeavyAttackMaxChargeTime = 1.5
+SWEP.HeavyAttackStamina = 22
+SWEP.HeavyAttackDamageMul = 2
+SWEP.HeavyAttackWaitTime = 1.4
+SWEP.HeavyAttackAnimTimeBegin = 0.7
+SWEP.HeavyAttackRads = 80
+SWEP.HeavyAttackSwingAng = -65
+SWEP.HeavyAttackTimeLength = 0.16
+SWEP.HeavyAttackDelay = 0.15
+SWEP.HeavyAttackAnimTimeEnd = 1.4
 SWEP.PrintName = "Tomahawk"
-SWEP.DismembermentChance = 1
-SWEP.Instructions = "A single-handed striking tool designed to be used as a melee weapon by military personnel or as a hunting tool. Can break down doors.\n\nLMB to attack.\nRMB to block.\nRMB + LMB to throw."
+SWEP.Instructions = "A single-handed striking tool designed to be used as a melee weapon by military personnel or as a hunting tool. Can break down doors.\n\nLMB to attack.\nRMB to block.\nRMB + LMB to throw.\nE+LMB to charge up a heavy attack."
 SWEP.Category = "Weapons - Melee"
 SWEP.Spawnable = true
 SWEP.AdminOnly = false
@@ -11,7 +23,6 @@ SWEP.HoldType = "melee"
 
 SWEP.Weight = 0
 SWEP.weight = 1.5
-SWEP.DismembermentChance = 1
 
 SWEP.WorldModel = "models/pwb/weapons/w_tomahawk_thrown.mdl"
 SWEP.WorldModelReal = "models/weapons/tfa_nmrih/v_me_hatchet.mdl"
@@ -26,7 +37,6 @@ SWEP.SuicideTime = 0.5
 SWEP.SuicideSound = "player/flesh/flesh_bullet_impact_03.wav"
 SWEP.CanSuicide = true
 SWEP.SuicideNoLH = true
-SWEP.SuicidePunchAng = Angle(5, -15, 0)
 
 SWEP.HoldPos = Vector(-12,0,0)
 SWEP.HoldAng = Angle(0,0,0)
@@ -41,15 +51,11 @@ SWEP.Attack2Time = 0.6
 SWEP.AnimTime2 = 1.85
 SWEP.WaitTime2 = 1
 SWEP.AttackLen2 = 30
-SWEP.ViewPunch2 = Angle(0,0,-2)
-
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 94
 
 SWEP.weaponPos = Vector(0,0,-2)
-SWEP.weaponAng = Angle(0,-90,90)
+SWEP.weaponAng = Angle(0, -69, 90)
 
 SWEP.AnimList = {
     ["idle"] = "Idle",
@@ -87,9 +93,6 @@ SWEP.BlockTier = 2
 SWEP.MeleeMaterial = "metal"
 SWEP.BlockImpactSound = "physics/metal/metal_solid_impact_bullet1.wav"
 
-
-SWEP.AttackPos = Vector(0,0,0)
-
 function SWEP:CanPrimaryAttack()
     self.DamageType = DMG_SLASH
     self.AttackHit = "Canister.ImpactHard"
@@ -107,7 +110,7 @@ end
 function SWEP:CustomAttack2()
     local ent = ents.Create("ent_throwable")
     ent.WorldModel = "models/pwb/weapons/w_tomahawk_thrown.mdl"
-    
+
     local ply = self:GetOwner()
 
     ent:SetPos(select(1, hg.eye(ply,60,hg.GetCurrentCharacter(ply))) - ply:GetAimVector() * 2)
@@ -125,7 +128,6 @@ function SWEP:CustomAttack2()
         phys:AddAngleVelocity(Vector(0,0,-ent.MaxSpeed) )
     end
 
-    --ply:EmitSound("weapons/slam/throw.wav",50,math.random(95,105))
     ply:SelectWeapon("weapon_hands_sh")
 
     self:Remove()

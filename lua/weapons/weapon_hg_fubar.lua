@@ -29,10 +29,6 @@ SWEP.ViewPunch1 = Angle(1, 2, 0)
 SWEP.Attack2Time = 0.3
 SWEP.AnimTime2 = 1
 SWEP.WaitTime2 = 0.8
-SWEP.ViewPunch2 = Angle(0, 0, -2)
-
-SWEP.attack_ang = Angle(0, 0, 0)
-SWEP.sprint_ang = Angle(15, 0, 0)
 
 SWEP.basebone = 94
 
@@ -60,11 +56,6 @@ SWEP.StaminaSecondary = 21
 SWEP.AttackLen1 = 60
 SWEP.AttackLen2 = 45
 
--- Blocking configuration
-SWEP.BlockHoldPos = Vector(-16, -5, 2)
-SWEP.BlockHoldAng = Angle(0, 0, 21)
-SWEP.BlockSound = "physics/metal/metal_solid_impact_bullet2.wav"
-
 SWEP.AnimList = {
     ["idle"] = "Idle",
     ["deploy"] = "Draw",
@@ -86,28 +77,27 @@ SWEP.Attack_Charge_Begin = "Attack_Charge_Begin"
 SWEP.Attack_Charge_Idle = "Attack_Charge_Idle"
 SWEP.Attack_Charge_End = "Attack_Charge_End"
 
-SWEP.HeavyAttackDamageMul = 2.1 -- Max damage multiplier at full charge
-SWEP.HeavyAttackWaitTime = 1.5 -- Time before you can attack again
-SWEP.HeavyAttackAnimTimeBegin = 1.0 -- Duration of the wind-up/start animation
-SWEP.HeavyAttackAnimTimeIdle = 1 -- Duration of the idle loop
-SWEP.HeavyAttackAnimTimeEnd = 1.85 -- Duration of the attack animation
-SWEP.HeavyAttackDelay = 0.5 -- Time delay before the hit actually connects (during attack anim)
-SWEP.HeavyAttackTimeLength = 0.4 -- Duration of the active hit window
-SWEP.HeavyAttackViewPunch = Angle(5, 0, 0) -- View punch angle on hit
-SWEP.HeavyAttackMaxChargeTime = 2.0 -- Time in seconds to reach max damage/shake
-SWEP.HeavyAttackSwingAng = -90 -- Custom swing angle for heavy attack
-SWEP.HeavyAttackRads = 95 -- Custom radius/arc for heavy attack
+SWEP.HeavyAttackDamageMul = 2.1
+SWEP.HeavyAttackWaitTime = 1.5
+SWEP.HeavyAttackAnimTimeBegin = 1.0
+SWEP.HeavyAttackAnimTimeIdle = 1
+SWEP.HeavyAttackAnimTimeEnd = 1.85
+SWEP.HeavyAttackDelay = 0.4
+SWEP.HeavyAttackTimeLength = 0.14
+SWEP.HeavyAttackMaxChargeTime = 2.0
+SWEP.HeavyAttackSwingAng = -60
+SWEP.HeavyAttackRads = 95
 SWEP.HeavyAttackStamina = 24
 
-SWEP.CanHeavyAttack = true -- Set to true to enable
+SWEP.CanHeavyAttack = true
+SWEP.HeavyAttackDamageType = DMG_CLUB
+SWEP.HeavyChargeHoldPos = Vector(9, -1, -2)
 
 SWEP.AttackHit = "SolidMetal.ImpactHard"
 SWEP.Attack2Hit = "SolidMetal.ImpactHard"
 SWEP.AttackHitFlesh = "Flesh.ImpactHard"
 SWEP.Attack2HitFlesh = "Flesh.ImpactHard"
 SWEP.DeploySnd = "SolidMetal.ImpactSoft"
-
-SWEP.AttackPos = Vector(0, 0, 0)
 
 function SWEP:CanSecondaryAttack()
     self.DamageType = DMG_CLUB
@@ -118,7 +108,6 @@ function SWEP:CanPrimaryAttack()
     self.DamageType = DMG_CLUB
     return true
 end
-
 
 SWEP.AttackTimeLength = 0.155
 SWEP.Attack2TimeLength = 0.01

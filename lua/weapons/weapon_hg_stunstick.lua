@@ -1,5 +1,7 @@
 if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.BlockTier = 2
+SWEP.ShockThroughBlock = true
 SWEP.PrintName = "Stunstick"
 SWEP.Instructions = "Metrocop issued electrified melee weapon used for stopping riots and misbehavings. Pick up dat can.\n\nLMB to attack.\nRMB to block."
 SWEP.Category = "Weapons - Melee"
@@ -24,10 +26,6 @@ SWEP.ViewPunch1 = Angle(0,-5,3)
 SWEP.Attack2Time = 0.3
 SWEP.AnimTime2 = 1
 SWEP.WaitTime2 = 0.8
-SWEP.ViewPunch2 = Angle(0,0,-4)
-
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 94
 
@@ -75,8 +73,6 @@ SWEP.Attack2Hit = "SolidMetal.ImpactHard"
 SWEP.AttackHitFlesh = "weapons/mmod/stunstick/stunstick_fleshhit1.wav"
 SWEP.Attack2HitFlesh = "weapons/mmod/stunstick/stunstick_fleshhit2.wav"
 SWEP.DeploySnd = "weapons/mmod/stunstick/stunstick_deploy.wav"
-
-SWEP.AttackPos = Vector(0,0,0)
 
 function SWEP:CanPrimaryAttack()
     self.PainMultiplier = 2

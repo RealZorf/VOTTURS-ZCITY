@@ -1,5 +1,9 @@
-﻿if SERVER then AddCSLuaFile() end
+if SERVER then AddCSLuaFile() end
 SWEP.Base = "weapon_melee"
+SWEP.BlockImpactSound = "physics/wood/wood_plank_impact_hard1.wav"
+SWEP.MeleeMaterial = "wood"
+SWEP.BlockTier = 3
+SWEP.ImpaleBonus = 1.35
 SWEP.PrintName = "Spear"
 SWEP.Instructions = "A spear is an effective weapon to attack at a distance.\n\nLMB to attack.\nRMB to block.\nRMB + LMB to throw."
 SWEP.Category = "Weapons - Melee"
@@ -27,10 +31,6 @@ SWEP.ViewPunch1 = Angle(1,2,0)
 SWEP.Attack2Time = 0.7
 SWEP.AnimTime2 = 2.1
 SWEP.WaitTime2 = 1.4
-SWEP.ViewPunch2 = Angle(0,0,-2)
-
-SWEP.attack_ang = Angle(0,0,0)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 94
 
@@ -40,7 +40,6 @@ SWEP.weaponAng = Angle(90,90,0)
 SWEP.DamageType = DMG_SLASH
 SWEP.DamagePrimary = 45
 SWEP.DamageSecondary = 15
-SWEP.ThroatCutChance = 0.1
 
 SWEP.BreakBoneMul = 5
 
@@ -80,8 +79,6 @@ SWEP.Attack2Hit = "Concrete.ImpactHard"
 SWEP.AttackHitFlesh = "snd_jack_hmcd_axehit.wav"
 SWEP.Attack2HitFlesh = "snd_jack_hmcd_axehit.wav"
 SWEP.DeploySnd = "physics/wood/wood_plank_impact_soft2.wav"
-
-SWEP.AttackPos = Vector(0,0,0)
 
 SWEP.AttackTimeLength = 0.2
 SWEP.Attack2TimeLength = 0.2
@@ -123,10 +120,9 @@ if SERVER then
             phys:AddAngleVelocity(Vector(0,0,0))
         end
 
-        --ply:EmitSound("weapons/slam/throw.wav",50,math.random(95,105))
         ply:SelectWeapon("weapon_hands_sh")
         ply:ViewPunch(Angle(0, 0, -8))
-        
+
         self:Remove()
 
         return true
@@ -138,10 +134,6 @@ function SWEP:CanSecondaryAttack()
     if CLIENT and owner ~= LocalPlayer() then return false end
     local org = owner.organism
     if org and org.stamina and org.stamina[1] < self.StaminaSecondary then return false end
-    return true
-end
-
-function SWEP:CanPrimaryAttack()
     return true
 end
 

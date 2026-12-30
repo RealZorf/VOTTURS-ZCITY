@@ -129,6 +129,7 @@ local function capturePlayerLoadout(ply)
 		if not IsValid(wep) or revenantWeaponBlacklist[wep:GetClass()] then continue end
 		local info = wep.GetInfo and wep:GetInfo() or {Clip1 = wep:Clip1(), Clip2 = wep:Clip2()}
 		data.weapons[wep:GetClass()] = istable(info) and table.Copy(info) or true
+		if istable(info) then data.weapons[wep:GetClass()].TraitorOwner = wep.TraitorOwner end
 	end
 	for ammoID, count in pairs(ply:GetAmmo()) do
 		local name = game.GetAmmoName(ammoID)
@@ -193,7 +194,10 @@ local function applyLoadout(ply, data)
 				if info.Clip2 then wep:SetClip2(info.Clip2) end
 			end
 		end
-		if IsValid(wep) then inv.Weapons[class] = wep end
+		if IsValid(wep) then
+			inv.Weapons[class] = wep
+			if istable(info) then wep.TraitorOwner = info.TraitorOwner end
+		end
 	end
 	for name, count in pairs(data.ammo or {}) do ply:GiveAmmo(count, name, true) end
 	inv.Ammo = ply:GetAmmo()

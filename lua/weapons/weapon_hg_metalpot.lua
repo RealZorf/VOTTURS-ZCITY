@@ -27,10 +27,6 @@ SWEP.ViewPunch1 = Angle(1,2,0)
 SWEP.Attack2Time = 0.25
 SWEP.AnimTime2 = 1
 SWEP.WaitTime2 = 0.8
-SWEP.ViewPunch2 = Angle(0,0,-2)
-
-SWEP.attack_ang = Angle(0,0,-15)
-SWEP.sprint_ang = Angle(15,0,0)
 
 SWEP.basebone = 93
 
@@ -80,13 +76,8 @@ SWEP.AttackHitFlesh = "Flesh.ImpactHard"
 SWEP.Attack2HitFlesh = "Flesh.ImpactHard"
 SWEP.DeploySnd = "physics/metal/metal_grenade_impact_soft1.wav"
 
-SWEP.AttackPos = Vector(0,0,0)
-
 SWEP.AttackTimeLength = 0.15
 SWEP.Attack2TimeLength = 0.01
-
-SWEP.BlockHoldPos = Vector(-15,1,7)
-SWEP.BlockHoldAng = Angle(18, 15, -20)
 
 SWEP.AttackRads = 60
 SWEP.AttackRads2 = 0
@@ -97,38 +88,23 @@ SWEP.PainMultiplier = 1.6
 SWEP.SwingAng = -30
 SWEP.SwingAng2 = 0
 
-SWEP.holsteredBone = "ValveBiped.Bip01_Pelvis" -- Different attachment point
-SWEP.holsteredPos = Vector(-1.1, -9, -5.3) -- Adjust position
-SWEP.holsteredAng = Angle(195, 75, 230) -- Adjust rotation
-SWEP.Concealed = false -- wont show up on the body
-SWEP.HolsterIgnored = true -- the holster system will ignore
-SWEP.Ignorebelt = true
+SWEP.holsteredBone = "ValveBiped.Bip01_Pelvis"
+SWEP.holsteredPos = Vector(-1.1, -9, -5.3)
+SWEP.holsteredAng = Angle(195, 75, 230)
 
-SWEP.CanHeavyAttack = true -- Set to true to enable
-SWEP.HeavyAttackDamageMul = 2.0 -- Max damage multiplier at full charge
-SWEP.HeavyAttackWaitTime = 1.7 -- Time before you can attack again
-SWEP.HeavyAttackAnimTimeBegin = 1.0 -- Duration of the wind-up/start animation
-SWEP.HeavyAttackAnimTimeIdle = 1 -- Duration of the idle loop
-SWEP.HeavyAttackAnimTimeEnd = 1.85 -- Duration of the attack animation
-SWEP.HeavyAttackDelay = 0.3 -- Time delay before the hit actually connects (during attack anim)
-SWEP.HeavyAttackTimeLength = 0.4 -- Duration of the active hit window
-SWEP.HeavyAttackViewPunch = Angle(5, 0, 0) -- View punch angle on hit
-SWEP.HeavyAttackMaxChargeTime = 2.0 -- Time in seconds to reach max damage/shake
-SWEP.HeavyAttackSwingAng = -90 -- Custom swing angle for heavy attack
-SWEP.HeavyAttackRads = 95 -- Custom radius/arc for heavy attack
+SWEP.CanHeavyAttack = true
+SWEP.HeavyAttackDamageType = DMG_CLUB
+SWEP.HeavyAttackDamageMul = 2.0
+SWEP.HeavyAttackWaitTime = 1.7
+SWEP.HeavyAttackAnimTimeBegin = 1.0
+SWEP.HeavyAttackAnimTimeIdle = 1
+SWEP.HeavyAttackAnimTimeEnd = 1.85
+SWEP.HeavyAttackDelay = 0.12
+SWEP.HeavyAttackTimeLength = 0.15
+SWEP.HeavyAttackMaxChargeTime = 2.0
+SWEP.HeavyAttackSwingAng = -40
+SWEP.HeavyAttackRads = 95
 SWEP.HeavyChargeHoldPos = Vector(6, 5, 1)
-
-
-
-function SWEP:SecondaryAttack()
-    self.BaseClass.SecondaryAttack(self)
-end
-
-function SWEP:PrimaryAttack()
-    self.BaseClass.PrimaryAttack(self)
-end
-
-
 
 SWEP.NoHolster = true
 SWEP.MinSensivity = 0.75
