@@ -1126,7 +1126,7 @@ MODE.Types.standard = {
 		ply:SetNetVar("Inventory",inv)
 	end,
 	GunManLoot = function(ply)
-		ply:Give("weapon_px4beretta")
+		ply:Give(table.Random({"weapon_m9beretta", "weapon_python", "weapon_browninghp"}))
 		ply.organism.recoilmul = 1
 	end,
 	PoliceTime = 220,
@@ -1415,7 +1415,7 @@ MODE.Types.soe = {
 		ply:SetNetVar("Inventory",inv)
 	end,
 	GunManLoot = function(ply)
-		local gun = ply:Give( ( math.random(1,2) > 1 and "weapon_remington870" ) or "weapon_l42a1" )
+		local gun = ply:Give(table.Random({"weapon_m1garand", "weapon_l42a1", "weapon_m590a1", "weapon_remington870"}))
 		ply.organism.recoilmul = 1.0
 		if gun:GetClass() == "weapon_l42a1" then
 			hg.AddAttachmentForce(ply,gun,"optic12")
