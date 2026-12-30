@@ -1099,6 +1099,7 @@ function MODE:BeginLateJoinEnrollment(ply)
 end
 
 function MODE:PlayerSpawn(ply)
+	if OverrideSpawn then return end
 	if self:IsExtractedThisRound(ply) then
 		timer.Simple(0, function()
 			if IsValid(ply) and MODE:IsExtractedThisRound(ply) then MODE:BeginLateJoinEnrollment(ply) end
