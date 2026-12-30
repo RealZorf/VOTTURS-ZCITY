@@ -483,16 +483,20 @@ hook.Add("PlayerDropWeapon", "homigrad-inventory", function(ply)
         hg.SafeSetCollisionGroup(wep, COLLISION_GROUP_WEAPON)
         hg.SafeCollisionRulesChanged(wep)
 
-        if IsValid(cons) and math.random(1,10) <= 2 then
-            timer.Simple(4, function()
-                if not IsValid(cons) or not IsValid(wep) or not IsValid(ent) or IsValid(wep:GetOwner()) then return end
+        if IsValid(cons) then
+            ent.weldHuy = cons
+            cons:CallOnRemove("weaponNoCollide", function()
                 timer.Simple(0, function()
                     if IsValid(wep) and IsValid(ent) and not IsValid(wep:GetOwner()) then
                         constraint.NoCollide(wep, ent, 0, 0)
                     end
                 end)
-                cons:Remove()
             end)
+            if math.random(1,10) <= 2 then
+                timer.Simple(4, function()
+                    if IsValid(cons) then cons:Remove() end
+                end)
+            end
         end
 
         local enta = ply:Alive() and (ply.organism and !ply.organism.otrub) and ply or ent

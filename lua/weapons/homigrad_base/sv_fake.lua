@@ -20,15 +20,12 @@ hook.Add("PlayerSwitchWeapon", "homigrad-weapons", function(ply, oldWep, newWep)
 	end
 	
 	if not IsValid(ply.FakeRagdoll) then return end
-	if IsValid(ply.FakeRagdoll.weldHuy) then
-		ply.FakeRagdoll.weldHuy:Remove()
-		ply.FakeRagdoll.weldHuy = nil
-	end
 
 	if IsValid(oldWep) and oldWep.RemoveFake then oldWep:RemoveFake() end
 	if IsValid(newWep) and newWep.WorkWithFake and ply.organism.canmove then
 		--newWep:CreateFake(ply.FakeRagdoll)
 		local ragdoll = ply.FakeRagdoll
+		if IsValid(ragdoll.weldHuy) then ragdoll.weldHuy:Remove() end
 		if ragdoll:LookupBone("ValveBiped.Bip01_R_Finger21") then
 			manipulateRightFingerChainSafe(ragdoll, Angle(0, -90, 0), 2)
 		end

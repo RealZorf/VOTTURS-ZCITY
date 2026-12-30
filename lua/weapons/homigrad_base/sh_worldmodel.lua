@@ -745,10 +745,6 @@ function SWEP:WorldModel_Transform(bNoApply, bNoAdditional, model)
 	end
 end
 
-local noSlingBone = "ValveBiped.Bip01_Pelvis"
-local noSlingPos = Vector(9, 3, 0)
-local noSlingAng = Angle(-70, 90, 180)
-
 SWEP.holsteredBone = "ValveBiped.Bip01_Spine2"
 SWEP.holsteredPos = Vector(5, 8, -4)
 SWEP.holsteredAng = Angle(210, 0, 180)
@@ -768,15 +764,7 @@ function SWEP:WorldModel_Transform_Holstered()
 		return
 	end
 
-	local inv = owner:IsPlayer() and owner:GetNetVar("Inventory")
-	
 	if IsValid(ent) then
-		local noSling = inv and (not inv["Weapons"] or not inv["Weapons"]["hg_sling"]) and not self.shouldntDrawHolstered
-		--if noSling then self:WorldModel_Transform() return end
-		--Then...
-		--local bone = noSling and noSlingBone or self.holsteredBone
-		--local pos = noSling and noSlingPos or self.holsteredPos
-		--local ang = noSling and noSlingAng or self.holsteredAng
 		local bone = self.holsteredBone
 		local pos = self.holsteredPos
 		local ang = self.holsteredAng
