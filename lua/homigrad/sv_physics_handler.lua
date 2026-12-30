@@ -1,45 +1,118 @@
 local server_is_crashed = false
+local overloadedTicks = 0
 
 local physenv, RunConsoleCommand, game = physenv, RunConsoleCommand, game
 local physenv_GetPhysicsPaused = physenv.GetPhysicsPaused
+local physenv_GetLastSimulationTime = physenv.GetLastSimulationTime
 local ents_FindByClass = ents.FindByClass
-local CurTime = CurTime
 
-local func = function()
-	local should_simulate = physenv_GetPhysicsPaused()
+function hg.BurstRagdoll(rag)
+	if rag.__removed__ then return end
+	rag.__removed__ = true
 
-	if server_is_crashed
-		or not should_simulate then
-		return
+	local pos
+
+	for i = 0, rag:GetPhysicsObjectCount() - 1 do
+		local phys = rag:GetPhysicsObjectNum(i)
+		if not IsValid(phys) then continue end
+
+		if not pos and util.IsInWorld(phys:GetPos()) then
+			pos = phys:GetPos()
+		end
+
+		phys:SetVelocity(vector_origin)
+		phys:EnableMotion(false)
 	end
 
-	server_is_crashed = true
+	timer.Simple(0, function()
+		if not IsValid(rag) then return end
 
-	PrintMessage(HUD_PRINTTALK, "Physics are crashed, restart schedule created")
+		if pos then
+			sound.Play("physics/body/body_medium_break" .. math.random(2, 4) .. ".wav", pos, 80, math.random(80, 95))
+			sound.Play("physics/flesh/flesh_bloody_break.wav", pos, 80, math.random(85, 105))
 
-	timer.Create("PhysicsCrashedSchedule", 10, 1, function()
-		engine.CloseServer()
-		timer.Simple(0, function()
-			RunConsoleCommand("changelevel", game.GetMap())
-		end)
+			for i = 1, 8 do
+				local dir = VectorRand():GetNormalized()
+
+				util.Decal("Blood", pos, pos + dir * 130, rag)
+
+				net.Start("hg_bloodimpact")
+				net.WriteVector(pos)
+				net.WriteVector(dir * 0.5)
+				net.WriteFloat(4)
+				net.WriteInt(1, 8)
+				net.SendPVS(pos)
+			end
+
+			local effect = EffectData()
+			effect:SetOrigin(pos)
+			effect:SetNormal(vector_up)
+			effect:SetScale(16)
+			util.Effect("BloodImpact", effect, true, true)
+
+			SpawnMeatGore(rag, pos, 12, Vector(0, 0, 400), 0.85)
+		end
+
+		rag:Remove()
 	end)
 end
 
-hook.Add("Tick", "vphysics_cathcer", func)
+function hg.BlastPush(ent, force)
+	local last = ent:GetPhysicsObjectCount() - 1
+	local mass = 0
 
-local CrazyPhysPerSec = 0
-local CrazyPhysTime = 0
-local CrazyPhysTrusthold = 500
-hook.Add("OnCrazyPhysics", "stop_physics", function(ent, phys)
-	local now = CurTime()
-	if CrazyPhysTime < now then
-		CrazyPhysTime = now + 1
-		CrazyPhysPerSec = 0
+	for i = 0, last do
+		local phys = ent:GetPhysicsObjectNum(i)
+		if IsValid(phys) then mass = mass + phys:GetMass() end
 	end
-	CrazyPhysPerSec = CrazyPhysPerSec + 1
 
-	if CrazyPhysPerSec > CrazyPhysTrusthold then
-		physenv.SetPhysicsPaused(true)
+	force = force / math.max(mass, 25)
+
+	for i = 0, last do
+		local phys = ent:GetPhysicsObjectNum(i)
+		if IsValid(phys) then phys:AddVelocity(force) end
+	end
+end
+
+hook.Add("Tick", "vphysics_cathcer", function()
+	if physenv_GetPhysicsPaused() then
+		if server_is_crashed then return end
+		server_is_crashed = true
+
+		PrintMessage(HUD_PRINTTALK, "Physics are crashed, restart schedule created")
+
+		timer.Create("PhysicsCrashedSchedule", 10, 1, function()
+			engine.CloseServer()
+			timer.Simple(0, function()
+				RunConsoleCommand("changelevel", game.GetMap())
+			end)
+		end)
+
+		return
+	end
+
+	local simTime = physenv_GetLastSimulationTime()
+	overloadedTicks = simTime > 0.03 and overloadedTicks + 1 or 0
+	if overloadedTicks < 3 and simTime < 0.1 then return end
+	overloadedTicks = 0
+
+	for _, rag in ipairs(ents_FindByClass("prop_ragdoll")) do
+		local owner = hg.RagdollOwner(rag)
+		if owner and owner:InVehicle() then continue end
+
+		local stuckParts = 0
+
+		for i = 0, rag:GetPhysicsObjectCount() - 1 do
+			local phys = rag:GetPhysicsObjectNum(i)
+			if not IsValid(phys) or phys:IsAsleep() then continue end
+
+			if phys:IsPenetrating() then stuckParts = stuckParts + 1 end
+
+			if stuckParts >= 3 or phys:GetVelocity():LengthSqr() > 9000000 then
+				hg.BurstRagdoll(rag)
+				break
+			end
+		end
 	end
 end)
 

@@ -336,7 +336,7 @@ local function ExplodeTheItem(self,ent)
 				local phys = enta:GetPhysicsObject()
 				local force = (enta:GetPos() - EntPos)
 				local len = force:Length()
-				force:Div(len)
+				force:Normalize()
 				local frac = math.Clamp((disorientation_dis - len) / disorientation_dis, 0.1, 1)  
 				local physics_frac = math.Clamp((dis - len) / dis, 0.5, 1)  
 				local forceadd = force * physics_frac * 50000  
@@ -366,7 +366,7 @@ local function ExplodeTheItem(self,ent)
 				end
 
 				if not IsValid(phys) then continue end
-				phys:ApplyForceCenter(forceadd)
+				hg.BlastPush(enta, forceadd)
 			end
 
 			--hgWreckBuildings(ent, EntPos, BlastDamage / 400, BlastDis/8, false)

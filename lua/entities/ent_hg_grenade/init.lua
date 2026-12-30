@@ -384,7 +384,7 @@ function ENT:Explode()
 		if not IsValid(phys) then continue end
 		if physicsPushes >= GRENADE_PHYSICS_PUSH_CAP then continue end
 		physicsPushes = physicsPushes + 1
-		phys:ApplyForceCenter(forceadd)
+		hg.BlastPush(enta, forceadd)
 	end
 
 	if entsCount > 10 and not self.LegacyInDoorSound then

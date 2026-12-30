@@ -215,7 +215,7 @@ local function ExplodeBombVest(self, ent)
 
 				-- physics impact
 				if IsValid(phys) then
-					phys:ApplyForceCenter(forceadd)
+					hg.BlastPush(enta, forceadd)
 				end
 			end
 

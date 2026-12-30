@@ -303,7 +303,7 @@ function hg.Ragdoll_Create(ply)
 		
 		phys:SetMass(IdealMassPlayer[ragdoll:GetBoneName(bone)] or 4)
 		phys:SetVelocity(velocity)
-		phys:ApplyForceCenter(vel)
+		phys:ApplyForceCenter(vel * math.min(1, 1500 * phys:GetMass() / vel:Length()))
 
 		--phys:SetContents(bit.band(phys:GetContents(), bit.bnot(MASK_SHOT)))
 		

@@ -25,6 +25,53 @@ local DebrisSounds = {
 local hg, util, ParticleEffect, IsValid, timer, coroutine, Vector = hg, util, ParticleEffect, IsValid, timer, coroutine, Vector
 
 local vecCone = Vector(5, 5, 0)
+
+local function pushNearby(Ent, SelfPos, dis, wallDiv)
+	local entsCount = 0
+
+	for _, enta in ipairs(ents.FindInSphere(SelfPos, dis)) do
+		local isPlayer = enta:IsPlayer()
+		local physValid = IsValid(enta:GetPhysicsObject())
+		if physValid then entsCount = entsCount + 1 end
+		if not physValid and not isPlayer and not enta.organism then continue end
+
+		local entPos = enta:GetPos()
+		local tr = hg.ExplosionTrace(SelfPos, isPlayer and entPos + enta:OBBCenter() or entPos, {Ent})
+		local force = entPos - SelfPos
+		local frac = math.Clamp((dis - force:Length()) / dis, 0.5, 1)
+
+		if enta.organism and IsValid(enta.organism.owner) and enta.organism.owner:IsPlayer() then
+			local behindwall = tr.Entity != enta and tr.MatType != MAT_GLASS
+
+			if wallDiv or not behindwall then
+				local mul = behindwall and frac / wallDiv or frac
+				hg.ExplosionDisorientation(enta, 5 * mul, 6 * mul)
+				hg.RunZManipAnim(enta.organism.owner, "shieldexplosion")
+			end
+		end
+
+		if tr.Entity != enta then continue end
+
+		force:Normalize()
+		force:Mul(frac * 50000)
+
+		if isPlayer then
+			hg.AddForceRag(enta, 0, force * 0.5, 0.5)
+			hg.AddForceRag(enta, 1, force * 0.5, 0.5)
+
+			timer.Simple(0, function() hg.LightStunPlayer(enta) end)
+		end
+
+		if physValid then hg.BlastPush(enta, force) end
+	end
+
+	if entsCount > 10 then
+		for i = 1, 3 do
+			EmitSound(DebrisSounds[math.random(#DebrisSounds)], Ent:GetPos(), Ent:EntIndex(), CHAN_AUTO, 1, 80)
+		end
+	end
+end
+
 local ExpTypes = {
     Fire = function(Ent, Force, Mass)
 		local multi = math.min(Mass / 10,20)
@@ -56,49 +103,7 @@ local ExpTypes = {
 			CreateVFireBall(20, 50, SelfPos + vector_up * 10, randvec)
 		end
 
-		local dis = rad / 0.01900
-		local entsCount = 0
-		for i, enta in ipairs(ents.FindInSphere(SelfPos, dis)) do
-			local tracePos = enta:IsPlayer() and (enta:GetPos() + enta:OBBCenter()) or enta:GetPos()
-			local tr = hg.ExplosionTrace(SelfPos, tracePos, {Ent})
-			local phys = enta:GetPhysicsObject()
-			if IsValid(phys) then
-				entsCount = entsCount + 1
-			end
-			
-			local phys = enta:GetPhysicsObject()
-			local force = (enta:GetPos() - SelfPos)
-			local len = force:Length()
-			force:Div(len)
-			local frac = math.Clamp((dis - len) / dis, 0.5, 1)
-			local forceadd = force * frac * 50000
-
-			if enta.organism then
-				local behindwall = tr.Entity != enta and tr.MatType != MAT_GLASS
-				if IsValid(enta.organism.owner) and enta.organism.owner:IsPlayer() then
-					hg.ExplosionDisorientation(enta, 5 * frac / (behindwall and 3 or 1), 6 * frac / (behindwall and 3 or 1))
-					hg.RunZManipAnim(enta.organism.owner, "shieldexplosion")
-				end
-			end
-
-			if tr.Entity != enta then forceadd = forceadd / 5 continue end
-
-			if enta:IsPlayer() then
-				hg.AddForceRag(enta, 0, forceadd * 0.5, 0.5)
-				hg.AddForceRag(enta, 1, forceadd * 0.5, 0.5)
-
-				timer.Simple(0, function() hg.LightStunPlayer(enta) end)
-			end
-
-			if not IsValid(phys) then continue end
-			phys:ApplyForceCenter(forceadd)
-		end
-
-		if entsCount > 10 then
-			EmitSound(DebrisSounds[math.random(#DebrisSounds)], Ent:GetPos(), Ent:EntIndex(), CHAN_AUTO, 1, 80)
-			EmitSound(DebrisSounds[math.random(#DebrisSounds)], Ent:GetPos(), Ent:EntIndex(), CHAN_AUTO, 1, 80)
-			EmitSound(DebrisSounds[math.random(#DebrisSounds)], Ent:GetPos(), Ent:EntIndex(), CHAN_AUTO, 1, 80)
-		end
+		pushNearby(Ent, SelfPos, rad / 0.019, 3)
 
 		local bullet = {}
 		bullet.Src = SelfPos
@@ -163,50 +168,7 @@ local ExpTypes = {
             net.WriteString("Sharpnel")
         net.Broadcast()
 
-		local dis = rad / 0.01900
-		local entsCount = 0
-		for i, enta in ipairs(ents.FindInSphere(SelfPos, dis)) do
-			local tracePos = enta:IsPlayer() and (enta:GetPos() + enta:OBBCenter()) or enta:GetPos()
-			local tr = hg.ExplosionTrace(SelfPos, tracePos, {Ent})
-			local phys = enta:GetPhysicsObject()
-			if IsValid(phys) then
-				entsCount = entsCount + 1
-			end
-			
-			local phys = enta:GetPhysicsObject()
-			local force = (enta:GetPos() - SelfPos)
-			local len = force:Length()
-			force:Div(len)
-			local frac = math.Clamp((dis - len) / dis, 0.5, 1)
-			local forceadd = force * frac * 50000
-
-			if enta.organism then
-				local behindwall = tr.Entity != enta and tr.MatType != MAT_GLASS
-				if IsValid(enta.organism.owner) and enta.organism.owner:IsPlayer() and not behindwall then
-					hg.ExplosionDisorientation(enta, 5 * frac, 6 * frac)
-					hg.RunZManipAnim(enta.organism.owner, "shieldexplosion")
-				end
-			end
-
-			if tr.Entity != enta then forceadd = forceadd / 5 continue end
-
-
-			if enta:IsPlayer() then
-				hg.AddForceRag(enta, 0, forceadd * 0.5, 0.5)
-				hg.AddForceRag(enta, 1, forceadd * 0.5, 0.5)
-
-				timer.Simple(0, function() hg.LightStunPlayer(enta) end)
-			end
-
-			if not IsValid(phys) then continue end
-			phys:ApplyForceCenter(forceadd)
-		end
-
-		if entsCount > 10 then
-			EmitSound(DebrisSounds[math.random(#DebrisSounds)], Ent:GetPos(), Ent:EntIndex(), CHAN_AUTO, 1, 80)
-			EmitSound(DebrisSounds[math.random(#DebrisSounds)], Ent:GetPos(), Ent:EntIndex(), CHAN_AUTO, 1, 80)
-			EmitSound(DebrisSounds[math.random(#DebrisSounds)], Ent:GetPos(), Ent:EntIndex(), CHAN_AUTO, 1, 80)
-		end
+		pushNearby(Ent, SelfPos, rad / 0.019)
 
 		local bullet = {}
 		bullet.Src = SelfPos
@@ -270,50 +232,7 @@ local ExpTypes = {
             net.WriteString("Normal")
         net.Broadcast()
 
-		local dis = rad / 0.01900
-		local entsCount = 0
-		for i, enta in ipairs(ents.FindInSphere(SelfPos, dis)) do
-			local tracePos = enta:IsPlayer() and (enta:GetPos() + enta:OBBCenter()) or enta:GetPos()
-			local tr = hg.ExplosionTrace(SelfPos, tracePos, {Ent})
-			local phys = enta:GetPhysicsObject()
-			if IsValid(phys) then
-				entsCount = entsCount + 1
-			end
-			
-			local phys = enta:GetPhysicsObject()
-			local force = (enta:GetPos() - SelfPos)
-			local len = force:Length()
-			force:Div(len)
-			local frac = math.Clamp((dis - len) / dis, 0.5, 1)
-			local forceadd = force * frac * 50000
-
-			if enta.organism then
-				local behindwall = tr.Entity != enta and tr.MatType != MAT_GLASS
-				if IsValid(enta.organism.owner) and enta.organism.owner:IsPlayer() and not behindwall then
-					hg.ExplosionDisorientation(enta, 5 * frac, 6 * frac)
-					hg.RunZManipAnim(enta.organism.owner, "shieldexplosion")
-				end
-			end
-
-			if tr.Entity != enta then forceadd = forceadd / 5 continue end
-
-
-			if enta:IsPlayer() then
-				hg.AddForceRag(enta, 0, forceadd * 0.5, 0.5)
-				hg.AddForceRag(enta, 1, forceadd * 0.5, 0.5)
-
-				timer.Simple(0, function() hg.LightStunPlayer(enta) end)
-			end
-
-			if not IsValid(phys) then continue end
-			phys:ApplyForceCenter(forceadd)
-		end
-
-		if entsCount > 10 then
-			EmitSound(DebrisSounds[math.random(#DebrisSounds)], Ent:GetPos(), Ent:EntIndex(), CHAN_AUTO, 1, 80)
-			EmitSound(DebrisSounds[math.random(#DebrisSounds)], Ent:GetPos(), Ent:EntIndex(), CHAN_AUTO, 1, 80)
-			EmitSound(DebrisSounds[math.random(#DebrisSounds)], Ent:GetPos(), Ent:EntIndex(), CHAN_AUTO, 1, 80)
-		end
+		pushNearby(Ent, SelfPos, rad / 0.019)
 
 		if not IsValid(Ent) then return end
 		 util.ScreenShake(SelfPos,100,900,1,2000)

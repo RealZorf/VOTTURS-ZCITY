@@ -400,7 +400,36 @@ function IsReasonable( pos )
 	return true
 end
 
-hook.Add("OnCrazyPhysics","crazy_physics",function(ent, physobj)--function(a,msg,c,d, r,g,b)
+local crazyCount, crazyReset = 0, 0
+
+hook.Add("OnCrazyPhysics","crazy_physics",function(ent, physobj)
+	if ent.__removed__ then return end
+
+	if SERVER then
+		local now = CurTime()
+
+		if crazyReset < now then
+			crazyReset = now + 1
+			crazyCount = 0
+		end
+
+		crazyCount = crazyCount + 1
+
+		if crazyCount > 500 then
+			physenv.SetPhysicsPaused(true)
+		end
+
+		if ent:IsRagdoll() then
+			hg.BurstRagdoll(ent)
+			return
+		end
+
+		if ent:IsPlayer() then
+			ent:SetLocalVelocity(vector_origin)
+			return
+		end
+	end
+
 	if ent.zcity_collision_proxy or IsValid(ent.hg_collision_source) then
 		if IsValid(physobj) then
 			physobj:EnableMotion(false)
@@ -412,21 +441,6 @@ hook.Add("OnCrazyPhysics","crazy_physics",function(ent, physobj)--function(a,msg
 		ent:SetLocalAngularVelocity(angle_zero)
 		return
 	end
-
-	local a = ent:GetPos()
-	local angles = ent:GetAngles()
-	local x, y, z = a.x, a.y, a.z
-	local p, yaw, r = angles.x, angles.y, angles.z
-
-	local badang = math.BadNumber(p) or p==0
-				or math.BadNumber(yaw) or yaw==0
-				or math.BadNumber(r) or r==0
-		
-	local badpos = math.BadNumber(x) or x==0
-				or math.BadNumber(y) or y==0
-				or math.BadNumber(z) or z==0
-
-	local pos = ent:GetPos()
 
 	hg.QueueCollisionRulesChanged(ent)
 
@@ -444,21 +458,12 @@ hook.Add("OnCrazyPhysics","crazy_physics",function(ent, physobj)--function(a,msg
 	ent:SetLocalVelocity(vector_origin)
 
 	SetAbsVelocity(ent, vector_origin)
-	if SERVER then
-		local t = constraint.GetAllConstrainedEntities(ent)
-		for k,v in next, t or {} do
-			local t = constraint.GetAllConstrainedEntities(v)
-			for k,v in next, t or {} do
-				if ent ~= v and IsValid(v) and not v.__removed__ then
-					v.__removed__ = true
-					v:Remove()
-				end
-			end
 
-			if IsValid(v) and not v.__removed__ then
-				v.__removed__ = true
-				v:Remove()
-			end
+	if SERVER then
+		for _, v in pairs(constraint.GetAllConstrainedEntities(ent)) do
+			if not IsValid(v) or v.__removed__ or v:IsPlayer() or v:IsRagdoll() then continue end
+			v.__removed__ = true
+			v:Remove()
 		end
 	end
 end)

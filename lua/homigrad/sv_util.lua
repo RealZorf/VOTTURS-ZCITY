@@ -858,14 +858,10 @@ function hgBlastThatDoor(ent, vel) -- taken from JMod
 		Replacement:Spawn()
 		Replacement:Activate()
 
-		if vel then
-			Replacement:GetPhysicsObject():SetVelocity(vel)
+		local phys = Replacement:GetPhysicsObject()
 
-			timer.Simple(0, function()
-				if IsValid(Replacement) then
-					Replacement:GetPhysicsObject():ApplyForceCenter(vel * 100)
-				end
-			end)
+		if vel and IsValid(phys) then
+			phys:SetVelocity(vel * math.min(1 + 100 / phys:GetMass(), 1500 / vel:Length()))
 		end
 
 		timer.Simple(5, function()
@@ -1120,7 +1116,7 @@ end
 
 hook.Add("InitPostEntity", "ffuckk", function()
 	local perf = physenv.GetPerformanceSettings()
-	perf.MaxVelocity = 100000 -- default 2000
+	perf.MaxVelocity = 6000
 	physenv.SetPerformanceSettings(perf)
 end)
 
