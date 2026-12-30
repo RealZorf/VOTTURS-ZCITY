@@ -2,7 +2,7 @@ local MODE = MODE
 
 local MAX_EDICTS = 6500
 local MAX_WEAPONS = 12
-local MAX_DROPPED_WEAPONS = 8
+local MAX_LOOSE_ITEMS = 150
 local MAX_PROP_RADIUS = 600
 local CORPSE_DELAY = 3
 local BLOOD_RADIUS = 250
@@ -72,38 +72,39 @@ end
 
 for hookName, cooldown in pairs(cooldowns) do
 	MODE[hookName] = function(self, ply, class, data)
-		local now = CurTime()
+		local now, admin = CurTime(), ply:IsAdmin()
 		if zb.ROUND_STATE ~= 1 or ply.organism and ply.organism.otrub then return false end
-		if (ply.SandboxNextSpawn or 0) > now and ply.SandboxLastSpawn ~= now then return false end
+
+		if (ply.SandboxNextSpawn or 0) > now and not (admin and ply.SandboxLastSpawn == now) then
+			ply.__lastLimitHitTime = engine.TickCount()
+			return false
+		end
+
+		ply.SandboxLastSpawn = now
+		ply.SandboxNextSpawn = now + cooldown
 
 		if tickLoad > 1.5 or ents.GetEdictCount() > MAX_EDICTS then
 			ply:ChatPrint("The server is too busy to spawn anything right now.")
 			return false
 		end
 
-		if not ply:IsAdmin() then
-			if isBlocked(class, data) then
-				ply:ChatPrint("You can't spawn that in Sandbox.")
-				return false
-			end
-
-			if hookName == "PlayerGiveSWEP" and #ply:GetWeapons() >= MAX_WEAPONS then
-				ply:ChatPrint("You can't carry more weapons.")
-				return false
-			end
+		if not admin and isBlocked(class, data) then
+			ply:ChatPrint("You can't spawn that in Sandbox.")
+			return false
 		end
 
-		ply.SandboxLastSpawn = now
-		ply.SandboxNextSpawn = now + cooldown
+		if hookName == "PlayerGiveSWEP" and #ply:GetWeapons() >= MAX_WEAPONS and not ply:HasWeapon(class) then
+			ply:ChatPrint("You can't carry more weapons.")
+			return false
+		end
 	end
 end
 
 function MODE:PlayerCheckLimit(ply, name)
 	if name == "glide_vehicles" then name = "vehicles" end
 
-	local admin = ply:IsAdmin()
 	if not self.Limits[name] then
-		if admin then return end
+		if ply:IsAdmin() then return end
 		return false
 	end
 
@@ -119,7 +120,7 @@ function MODE:PlayerCheckLimit(ply, name)
 		return false
 	end
 
-	return admin or own < self.Limits[name]
+	return own < self.Limits[name]
 end
 
 local function settleProp(ent)
@@ -179,19 +180,6 @@ end
 
 function MODE:CanEditVariable(ent, ply)
 	if not ply:IsAdmin() then return false end
-end
-
-function MODE:PlayerDroppedWeapon(ply, wep)
-	if not ply:IsPlayer() or not ply:Alive() then return end
-
-	local dropped = ply.SandboxDropped or {}
-	ply.SandboxDropped = dropped
-	dropped[#dropped + 1] = wep
-
-	if #dropped > MAX_DROPPED_WEAPONS then
-		local oldest = table.remove(dropped, 1)
-		if IsValid(oldest) and not IsValid(oldest:GetOwner()) then oldest:Remove() end
-	end
 end
 
 local function dissolveCorpse(rag)
@@ -296,6 +284,23 @@ end
 function MODE:RoundThink()
 	for _, ply in player.Iterator() do
 		ply:GetCount("glide_vehicles")
+	end
+
+	if (self.saved.nextItemCheck or 0) > CurTime() then return end
+	self.saved.nextItemCheck = CurTime() + 5
+
+	local loose = {}
+	for _, ent in ents.Iterator() do
+		if ent.Spawnable and ent:GetCollisionGroup() == COLLISION_GROUP_WEAPON and not IsValid(ent:GetOwner()) and not IsValid(ent:GetParent()) and not ent:CreatedByMap() then
+			loose[#loose + 1] = ent
+		end
+	end
+
+	if #loose <= MAX_LOOSE_ITEMS then return end
+	table.sort(loose, function(a, b) return a:GetCreationTime() < b:GetCreationTime() end)
+
+	for i = 1, #loose - MAX_LOOSE_ITEMS do
+		loose[i]:Remove()
 	end
 end
 
