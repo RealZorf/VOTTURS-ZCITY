@@ -155,6 +155,16 @@ local hg_old_blood = ConVarExists("hg_old_blood") and GetConVar("hg_old_blood") 
 
 hg.bloodpositions = hg.bloodpositions or {}
 hg.bloodcount = hg.bloodcount or 0
+
+local arteryDrops, lastArteryDrop = {}, 1
+for i = 1, 32 do
+	local mat = Material("effects/droplets/artery_drop" .. i)
+	if not mat:IsError() then arteryDrops[#arteryDrops + 1] = mat end
+end
+-- one size for all of them, taken from the old drop. raise or lower 0.25 to resize them
+local oldDrop = Material("effects/droplets/drop12_1")
+local arteryDropSize = oldDrop:Width() * (oldDrop:GetFloat("$decalscale") or 0.02) / 128 * 0.25
+
 local nextDripSound = 0
 local function decalBlood(pos, normal, tr, artery, owner)
 	local time = CurTime()
@@ -185,6 +195,12 @@ local function decalBlood(pos, normal, tr, artery, owner)
 	hg.bloodpositions[cell] = count
 
 	if count <= BLOOD_DECALS_PER_POS then
+		if artery and tr.HitWorld and #arteryDrops > 1 then
+			lastArteryDrop = (lastArteryDrop + math_random(0, #arteryDrops - 2)) % #arteryDrops + 1 -- never the same one twice in a row
+			util.DecalEx(arteryDrops[lastArteryDrop], tr.Entity, pos + normal, normal, color_white, arteryDropSize, arteryDropSize)
+			return
+		end
+
 		util_Decal(artery and "Arterial.Blood2" .. count or "Normal.Blood2" .. math_min(count + math_random(0, 2), 5), pos + normal, pos - normal, owner)
 	elseif not artery and count == BLOOD_POOL_DECAL_THRESHOLD then
 		util_Decal("Blood", pos + normal, pos - normal, owner)
