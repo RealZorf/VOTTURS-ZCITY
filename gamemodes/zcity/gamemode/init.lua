@@ -227,6 +227,9 @@ function GM:PlayerSpawn(ply)
         ply:KillSilent()
         ply:SetTeam(1001)
         ply.initialspawn = nil
+        timer.Simple(0, function()
+            if IsValid(ply) and not ply:Alive() then ply:Spectate(OBS_MODE_ROAMING) end
+        end)
         return
     end
 
@@ -414,6 +417,8 @@ end)
 hook.Add("PlayerDeathThink", "spectNetwork", function(ply)
 	if ply:Alive() then return end
 	--ply:Spectate(OBS_MODE_ROAMING)
+
+	if ply:IsSolid() then ply:Spectate(OBS_MODE_ROAMING) end
 
 	ply.viewmode = ply.viewmode or 1
 
