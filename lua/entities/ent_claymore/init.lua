@@ -3,41 +3,11 @@ AddCSLuaFile("shared.lua")
 include("shared.lua")
 
 ENT.BlastDis = 680
-ENT.BlastDamage = 100
-ENT.ShrapnelDis = 500
-ENT.ShrapnelDamage = 65
+ENT.BlastDamage = 65
 ENT.ConcussionDis = 1365
-ENT.ConcussionDamage = 30
 ENT.ShrapnelCount = 160
 ENT.ShrapnelSlice = 18
 ENT.SoundRadius = 6000
-
-local function get_recipients_in_radius(pos, radius)
-	local recipients = {}
-	local radius_sqr = radius * radius
-
-	for _, ply in ipairs(player.GetHumans()) do
-		if IsValid(ply) and ply:GetPos():DistToSqr(pos) <= radius_sqr then
-			recipients[#recipients + 1] = ply
-		end
-	end
-
-	return recipients
-end
-
-local function send_claymore_sound(ent, pos)
-	local recipients = get_recipients_in_radius(pos, ent.SoundRadius or 6000)
-	if #recipients == 0 then return end
-
-	net.Start("projectileFarSound", true)
-		net.WriteString(table.Random(ent.Sound) or "")
-		net.WriteString(table.Random(ent.SoundFar) or "")
-		net.WriteVector(pos)
-		net.WriteEntity(ent)
-		net.WriteBool(ent:WaterLevel() > 0)
-		net.WriteString(ent.SoundWater or "")
-	net.Send(recipients)
-end
 
 function ENT:Initialize()
 	self:SetModel(self.WorldModel)
@@ -105,45 +75,42 @@ function ENT:ActivateExplosive()
 	if self.Exploded then return end
 	self.Exploded = true
 	local selfPos = self:GetPos()
-	local pos, ang = LocalToWorld(self.offsetPos, self.offsetAng, self:GetPos(), self:GetAngles())
-	local num = math.Clamp(tonumber(self.ShrapnelCount) or 160, 40, 240)
-	local slice = math.Clamp(tonumber(self.ShrapnelSlice) or 18, 4, 32)
-
-	local bullet = {}
-	bullet.Force = 2
-	bullet.Damage = 16
-	bullet.AmmoType = "Metal Debris"
-	bullet.Attacker = IsValid(self.owner) and self.owner or self
-	bullet.Distance = 56756
-	bullet.Callback = hg.bulletHit
-	bullet.IgnoreEntity = self
-	bullet.Tracer = 10000
-	bullet.DisableLagComp = true
-	bullet.Filter = {self}
+	local pos, ang = LocalToWorld(self.offsetPos, self.offsetAng, selfPos, self:GetAngles())
+	local front = ang:Forward()
 
 	local co = coroutine.create(function()
-		for i = 1, num do
+		for i = 1, self.ShrapnelCount do
 			local dir = (ang + Angle(math.Rand(-10, 3), math.Rand(-28, 28), 0)):Forward()
-			dir:Normalize()
 
 			if i > 100 then
 				local tr = util.TraceLine({
 					start = pos,
-					endpos = pos + dir * bullet.Distance,
-					filter = bullet.Filter,
+					endpos = pos + dir * 56756,
+					filter = self,
 					mask = MASK_SHOT
 				})
 				if tr.Entity == game.GetWorld() then util.Decal("ExplosiveGunshot",tr.HitPos+tr.HitNormal,tr.HitPos-tr.HitNormal) continue end
 			end
 
-			bullet.Src = pos
-			bullet.Dir = dir
-			bullet.Penetration = math.Clamp(num / i, 5, 10) * 10
-			if not IsValid(self) then return end
-			self:FireLuaBullets(bullet,true)
+			self:FireLuaBullets({
+				Src = pos,
+				Dir = dir,
+				Force = 2,
+				Damage = 16,
+				Penetration = math.Clamp(self.ShrapnelCount / i, 5, 10) * 10,
+				AmmoType = "Metal Debris",
+				Attacker = IsValid(self.owner) and self.owner or self,
+				Distance = 56756,
+				Callback = hg.bulletHit,
+				Tracer = 10000,
+				DisableLagComp = true,
+				noricochet = true,
+				Filter = {self}
+			})
 
-			if i % slice == 0 then
+			if i % self.ShrapnelSlice == 0 then
 				coroutine.yield()
+				if not IsValid(self) then return end
 			end
 		end
 
@@ -174,28 +141,51 @@ function ENT:ActivateExplosive()
 		end
 	end)
 
-	send_claymore_sound(self, selfPos)
-	local normal = self:GetAngles():Right()
-	local blastdist = self.BlastDis
+	local recipients = RecipientFilter()
+	for _, ply in player.Iterator() do
+		if ply:GetPos():DistToSqr(selfPos) <= self.SoundRadius * self.SoundRadius then recipients:AddPlayer(ply) end
+	end
+
+	net.Start("projectileFarSound", true)
+		net.WriteString(table.Random(self.Sound))
+		net.WriteString(table.Random(self.SoundFar))
+		net.WriteVector(selfPos)
+		net.WriteEntity(self)
+		net.WriteBool(self:WaterLevel() > 0)
+		net.WriteString(self.SoundWater)
+	net.Send(recipients)
+
 	timer.Simple(0.3,function()
-		ParticleEffect("pcf_jack_groundsplode_medium",selfPos+vector_up*1,-normal:Angle())
-		--hg.ExplosionEffect(selfPos, blastdist, 80)
+		ParticleEffect("pcf_jack_groundsplode_medium",selfPos+vector_up*1,ang)
 	end)
 
-	local attacker = IsValid(self.owner) and self.owner or Entity(0)
-	
-	for _, ply in ipairs(ents.FindInSphere(selfPos,self.ConcussionDis)) do
-		if not ply:IsPlayer() then continue end
-		local tr = hg.ExplosionTrace(selfPos,ply:GetPos(),{self})
-		if tr.Entity != ply then continue end
-		local dist = ply:GetPos():Distance(selfPos)
-		local tinnitusDuration = math.Clamp(10 * (1 - dist/self.ConcussionDis), 2, 10)
-		ply:AddTinnitus(math.max(tinnitusDuration,1.5), true)
+	for _, ent in ipairs(ents.FindInSphere(pos, self.ConcussionDis)) do
+		if ent == self or not ent:IsSolid() or IsValid(ent.FakeRagdoll) then continue end
+
+		local center = ent:WorldSpaceCenter()
+		local dir = center - pos
+		local dist = dir:Length()
+		dir:Normalize()
+
+		local inBlast = dist < self.BlastDis and dir:Dot(front) > 0.5
+		if not inBlast and not ent:IsPlayer() then continue end
+
+		local tr = util.TraceLine({start = pos, endpos = center, filter = self, mask = MASK_SHOT})
+		if tr.Hit and tr.Entity ~= ent then continue end
+
+		if ent:IsPlayer() then ent:AddTinnitus(math.Clamp(10 * (1 - dist / self.ConcussionDis), 2, 10), true) end
+		if not inBlast then continue end
+
+		local damage = self.BlastDamage * (1 - pos:Distance(tr.HitPos) / self.BlastDis)
+		local dmginfo = DamageInfo()
+		dmginfo:SetDamage(damage)
+		dmginfo:SetDamageType(DMG_BLAST)
+		dmginfo:SetAttacker(IsValid(self.owner) and self.owner or game.GetWorld())
+		dmginfo:SetInflictor(self)
+		dmginfo:SetDamagePosition(pos)
+		dmginfo:SetDamageForce(dir * damage * 300)
+		ent:TakeDamageInfo(dmginfo)
 	end
-	   
-	--util.BlastDamage(self, attacker, selfPos, self.ShrapnelDis, self.BlastDamage)
-	util.BlastDamage(self, attacker, selfPos, self.BlastDis, self.ShrapnelDamage)
-	--util.BlastDamage(self, attacker, selfPos, self.ConcussionDis, self.ConcussionDamage)
 end
 
 function ENT:OnTakeDamage(dmginfo)
