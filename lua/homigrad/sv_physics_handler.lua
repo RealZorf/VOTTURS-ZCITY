@@ -96,23 +96,118 @@ hook.Add("Tick", "vphysics_cathcer", function()
 	if overloadedTicks < 3 and simTime < 0.1 then return end
 	overloadedTicks = 0
 
-	for _, rag in ipairs(ents_FindByClass("prop_ragdoll")) do
-		local owner = hg.RagdollOwner(rag)
+	for _, ent in ents.Iterator() do
+		if not ent:IsRagdoll() then
+			if ent:GetMoveType() ~= MOVETYPE_VPHYSICS or ent:IsVehicle() or ent.IsGlideVehicle or IsValid(ent:GetParent()) then continue end
+
+			local phys = ent:GetPhysicsObject()
+			if not IsValid(phys) or phys:IsAsleep() or not phys:IsMotionEnabled() or not phys:IsPenetrating() then continue end
+
+			if ent.hg_lagStuck then
+				if string.StartsWith(ent:GetClass(), "prop_physics") then
+					ent:Fire("Break")
+				else
+					sound.Play("physics/metal/metal_box_break" .. math.random(2) .. ".wav", ent:GetPos(), 75, math.random(95, 110))
+
+					local effect = EffectData()
+					effect:SetOrigin(ent:GetPos())
+					util.Effect("ManhackSparks", effect, true, true)
+				end
+
+				SafeRemoveEntityDelayed(ent, 0.1)
+				continue
+			end
+
+			ent.hg_lagStuck = true
+			phys:EnableMotion(false)
+
+			timer.Simple(5, function()
+				if not IsValid(phys) then return end
+				phys:EnableMotion(true)
+				phys:Sleep()
+			end)
+
+			continue
+		end
+
+		local owner = hg.RagdollOwner(ent)
 		if owner and owner:InVehicle() then continue end
 
 		local stuckParts = 0
 
-		for i = 0, rag:GetPhysicsObjectCount() - 1 do
-			local phys = rag:GetPhysicsObjectNum(i)
+		for i = 0, ent:GetPhysicsObjectCount() - 1 do
+			local phys = ent:GetPhysicsObjectNum(i)
 			if not IsValid(phys) or phys:IsAsleep() then continue end
 
 			if phys:IsPenetrating() then stuckParts = stuckParts + 1 end
 
 			if stuckParts >= 3 or phys:GetVelocity():LengthSqr() > 9000000 then
-				hg.BurstRagdoll(rag)
+				hg.BurstRagdoll(ent)
 				break
 			end
 		end
+	end
+end)
+
+local doorTypes = {
+	["prop_door_rotating"] = {var = "m_eDoorState", [1] = true, [3] = true},
+	["func_door*"] = {var = "m_toggle_state", mustPenetrate = true, [2] = true, [3] = true}
+}
+
+local doorMargin = Vector(16, 16, 4)
+local doorItems = {}
+
+timer.Create("hg_door_items", 0.1, 0, function()
+	local now = CurTime()
+
+	for class, doorType in pairs(doorTypes) do
+		for _, door in ipairs(ents_FindByClass(class)) do
+			if not doorType[door:GetInternalVariable(doorType.var)] then continue end
+			door.hg_lastMove = now
+
+			local mins, maxs = door:WorldSpaceAABB()
+
+			for _, item in ipairs(ents.FindInBox(mins - doorMargin, maxs + doorMargin)) do
+				if item:GetMoveType() ~= MOVETYPE_VPHYSICS or item:IsRagdoll() or item:IsVehicle() or IsValid(item:GetParent()) then continue end
+				if doorItems[item] and doorItems[item][door] then continue end
+
+				local phys = item:GetPhysicsObject()
+				local doorPhys = door:GetPhysicsObject()
+				if not IsValid(phys) or not IsValid(doorPhys) or not phys:IsMotionEnabled() then continue end
+				if not item:IsWeapon() and item:GetCollisionGroup() ~= COLLISION_GROUP_WEAPON and phys:GetMass() > 10 then continue end
+				if doorType.mustPenetrate and not phys:IsPenetrating() then continue end
+
+				local pair = ents.Create("logic_collision_pair")
+				if not IsValid(pair) then return end
+
+				pair:SetKeyValue("startdisabled", 1)
+				pair:SetPhysConstraintObjects(phys, doorPhys)
+				pair:Spawn()
+				pair:Activate()
+				pair:Input("DisableCollisions")
+				pair.hg_itemPhys = phys
+
+				doorItems[item] = doorItems[item] or {}
+				doorItems[item][door] = pair
+			end
+		end
+	end
+
+	for item, pairList in pairs(doorItems) do
+		for door, pair in pairs(pairList) do
+			if IsValid(pair) then
+				if IsValid(pair.hg_itemPhys) and IsValid(door) then
+					if door.hg_lastMove == now or util.IsOBBIntersectingOBB(item:GetPos(), item:GetAngles(), item:OBBMins(), item:OBBMaxs(), door:GetPos(), door:GetAngles(), door:OBBMins(), door:OBBMaxs(), 2) then continue end
+					pair:Input("EnableCollisions")
+				end
+
+				pair:Remove()
+			end
+
+			pairList[door] = nil
+		end
+
+		if not next(pairList) then doorItems[item] = nil end
 	end
 end)
 
