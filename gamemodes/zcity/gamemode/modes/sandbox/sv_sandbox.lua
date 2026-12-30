@@ -321,12 +321,14 @@ local function giveLoadout(ply)
 	if not ply:Alive() or ply:Team() == TEAM_SPECTATOR then return end
 
 	ply:SetSuppressPickupNotices(true)
+	ply.noSound = true
 	ply:Give("weapon_hands_sh")
 	ply:Give("weapon_physgun")
 	ply:Give("gmod_tool")
 	ply:Give("gmod_camera")
 	ply:SelectWeapon("weapon_hands_sh")
 	ply:SetSuppressPickupNotices(false)
+	timer.Simple(0.1, function() if IsValid(ply) then ply.noSound = false end end)
 	zb.GiveRole(ply, "Sandbox Player", Color(244, 197, 66))
 end
 

@@ -1,7 +1,15 @@
 local MODE = MODE
 
-local gold, white, shadow = Color(244, 197, 66), Color(255, 255, 255), Color(0, 0, 0, 200)
+local gold, white, grey, shadow = Color(244, 197, 66), Color(255, 255, 255), Color(190, 190, 190), Color(0, 0, 0, 200)
+local counts = {{"Props", "props"}, {"Entities", "sents"}, {"Vehicles", "vehicles"}, {"NPCs", "npcs"}}
+local hints = {"F1 Spawn menu", "C Context menu", "Z Undo"}
 local deadAt
+
+surface.CreateFont("ZB_Sandbox", {
+	font = "Bahnschrift",
+	size = ScreenScale(5.5),
+	weight = 700
+})
 
 local function drawText(text, font, x, y, color, align)
 	draw.SimpleText(text, font, x + 1, y + 1, shadow, align)
@@ -12,11 +20,21 @@ function MODE:HUDPaint()
 	if zb.ROUND_STATE ~= 1 then return end
 
 	local ply, limits = LocalPlayer(), self.Limits
-	drawText("Sandbox " .. string.FormattedTime(math.max(zb.ROUND_START + zb.ROUND_TIME - CurTime(), 0), "%02i:%02i"), "HomigradFontBig", 24, 20, gold)
-	drawText(string.format("Props %i/%i   Entities %i/%i   Vehicles %i/%i   NPCs %i/%i",
-		ply:GetCount("props"), limits.props, ply:GetCount("sents"), limits.sents,
-		ply:GetCount("vehicles"), limits.vehicles, ply:GetCount("npcs"), limits.npcs), "HomigradFont", 24, 56, white)
-	drawText("F1 spawn menu   C context menu   Z undo   R with physgun to unfreeze", "HomigradFont", 24, 78, white)
+	local y, step = 16, draw.GetFontHeight("ZB_Sandbox")
+
+	drawText("Sandbox " .. string.FormattedTime(math.max(zb.ROUND_START + zb.ROUND_TIME - CurTime(), 0), "%02i:%02i"), "ScoreboardPlayer", 16, y, gold)
+	y = y + draw.GetFontHeight("ScoreboardPlayer") + 2
+
+	for _, row in ipairs(counts) do
+		drawText(row[1] .. " " .. ply:GetCount(row[2]) .. "/" .. limits[row[2]], "ZB_Sandbox", 16, y, white)
+		y = y + step
+	end
+
+	y = y + 4
+	for _, hint in ipairs(hints) do
+		drawText(hint, "ZB_Sandbox", 16, y, grey)
+		y = y + step
+	end
 
 	if ply:Alive() or ply:Team() == TEAM_SPECTATOR then
 		deadAt = nil
