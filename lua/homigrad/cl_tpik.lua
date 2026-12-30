@@ -1630,12 +1630,11 @@ function hg.DragHands(ply,self)
     if not ply_spine_matrix then return end
     local ply_spine_pos = ply_spine_matrix:GetTranslation()
 
-    local eyetr = hg.eyeTrace(ply)
-
-	local ent = IsValid(ply:GetNetVar("carryent")) and ply:GetNetVar("carryent") or IsValid(ply:GetNetVar("carryent2")) and ply:GetNetVar("carryent2")
-	local pos = IsValid(ent) and ent:GetPos() or false
+	local ent = IsValid(ply:GetNetVar("carryent")) and ply:GetNetVar("carryent") or ply:GetNetVar("carryent2")
+	if not IsValid(ent) then return end
+	local pos = ent:GetPos()
 	local bon = ply:GetNetVar("carrybone",0) ~= 0 and ply:GetNetVar("carrybone",0) or ply:GetNetVar("carrybone2",0)
-	local lpos = IsValid(ent) and ply:GetNetVar("carrypos",nil) or ply:GetNetVar("carrypos2",nil)
+	local lpos = ply:GetNetVar("carrypos",nil) or ply:GetNetVar("carrypos2",nil)
 	--local twohands = (ply:GetNetVar("carrymass",0) ~= 0 and ply:GetNetVar("carrymass",0) or ply:GetNetVar("carrymass2",0)) > 15
 	local wep = IsValid(ply:GetActiveWeapon()) and ply:GetActiveWeapon()
 	local twohands = ply:GetNetVar("carrymass",0) > 15 or (!hg.CanUseLeftHand(ply) and wep and wep:GetClass() == "weapon_hands_sh")
@@ -1675,7 +1674,7 @@ function hg.DragHands(ply,self)
 	local rhmat,lhmat = ply:GetBoneMatrix(rh), ply:GetBoneMatrix(lh)
     
 	if pos then
-        local dot = (pos - ply_spine_pos):GetNormalized():Dot(eyetr.Normal:Angle():Right())
+        local dot = (pos - ply_spine_pos):GetNormalized():Dot(ply:GetAimVector():Angle():Right())
 
 		if wep and not ishgweapon(wep) then --USLESS PRATIIIIII PRASTIIIIII
 			hg.bone.Set(ply, "spine", vector_origin, Angle(0, 0, -dot * 20), "holding")

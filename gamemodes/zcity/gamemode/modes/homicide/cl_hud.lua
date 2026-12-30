@@ -153,12 +153,12 @@ hook.Add("HUDPaint", "HMCD_SubRoles_Abilities", function()
 	local ply = LocalPlayer()
 	if not IsValid(ply) or not ply:Alive() or not ply.isTraitor then return end
 
-	local aim_ent, other_ply, trace = MODE.GetPlayerTraceToOther(ply)
 	local special_bind = hg.GetKeybindDisplay and hg.GetKeybindDisplay("special_interaction", "LALT + E") or "LALT + E"
 	local y_offset = 30 + ScreenScale(15)
 	local gap = S(5)
 
 	if ply.SubRole == "traitor_infiltrator" or ply.SubRole == "traitor_infiltrator_soe" then
+		local aim_ent, other_ply, trace = MODE.GetPlayerTraceToOther(ply)
 		local action = MODE.GetNeckBreakAction and MODE.GetNeckBreakAction(ply) or "neck_break"
 		local text = action == "saw_head" and "(HOLD)[" .. special_bind .. "] Saw Off Head" or "(HOLD)[" .. special_bind .. "] Break Neck"
 		local can_ability = false

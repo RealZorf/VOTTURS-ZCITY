@@ -232,9 +232,9 @@ function SWEP:PosAngChanges(ply, desiredPos, desiredAng, bNoAdditional, closeani
 	self.setlhik = !self:IsResting() and (not (ply.posture == 7 or ply.posture == 8 or ( (self:IsPistolHoldType() or self.CanEpicRun) and self:IsSprinting() and !(ply.organism and ply.organism.rarmamputated) ) or (self:IsPistolHoldType() and ply.posture == 9) or (self:IsPistolHoldType() and ply.suiciding) ) or self.reload and self.setlhik or false)
 	self.setlhik = !(self:IsPistolHoldType() and (self:GetButtstockAttack() - CurTime() > -0.5)) and self.setlhik
 	
-	local tr = hg.eyeTrace(ply, 60, ent)
-	if not tr then return end
-	local pos = tr.StartPos - tr.Normal:Angle():Up() * 1
+	local pos, aim = hg.eye(ply, 60, ent)
+	if not pos then return end
+	pos = pos - aim:Angle():Up()
 	local wepang = ply:GetAimVector():Angle()
 
 	wepang:Normalize()
@@ -271,7 +271,7 @@ function SWEP:PosAngChanges(ply, desiredPos, desiredAng, bNoAdditional, closeani
 	
 	local pranktime = CurTime() / 20
 	
-	if not (IsValid(lply) and lply:IsSuperAdmin() and hg_setzoompos:GetBool()) then
+	if not (IsValid(lply) and hg_setzoompos:GetBool() and lply:IsSuperAdmin()) then
 		local finalStandMul = self:GetLMSFinalStandMultiplier()
 		self.prankang[2] = 4 * math.cos(pranktime) * math.sin(pranktime - 2) * math.cos(pranktime + 1) * finalStandMul
 		self.prankang[1] = 2 * math.sin(pranktime) * math.sin(pranktime - 5) * math.cos(pranktime + 15) * finalStandMul
@@ -341,10 +341,7 @@ function SWEP:PosAngChanges(ply, desiredPos, desiredAng, bNoAdditional, closeani
 
 	desiredPos:Add(desiredAng:Up() * 1)
 	
-	local matr = Matrix()
-	--matr:SetAngles(self.LocalMuzzleAng - self.WorldAng)
-	--matr:Invert()
-	desiredPos, desiredAng = LocalToWorld(matr:GetTranslation(), matr:GetAngles(), desiredPos, desiredAng)
+	desiredAng:Normalize()
 
     return desiredPos, desiredAng
 end

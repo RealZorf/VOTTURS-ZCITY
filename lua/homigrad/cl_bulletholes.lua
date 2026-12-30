@@ -51,7 +51,7 @@ hook.Add("PostRender", "sadasdsad", function()
         
         local tr = {
             start = view.origin,
-            endpos = view.angles:Forward() * 8000,
+            endpos = view.origin + viewForward * 8000,
             mins = -vecHull,
             maxs = vecHull,
             filter = {lply},

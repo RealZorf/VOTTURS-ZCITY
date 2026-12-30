@@ -492,11 +492,6 @@ function SWEP:GetTrace(bCacheTrace, desiredPos, desiredAng, NoTrace, closeanim)
 		self.cache_trace[3] = ang
 	end
 
-	if IsValid(owner) and owner.IsSuperAdmin and owner:IsSuperAdmin() then
-		-- debugoverlay.Line(pos, pos + ang:Forward() * 1000, 0.1, SERVER and Color(255, 0, 0) or Color(0, 0, 255))
-		-- debugoverlay.Sphere(trace.HitPos, 1, SERVER and 5 or 0.1, SERVER and Color(255, 0, 0) or Color(0, 255, 0))
-	end
-
 	return trace, pos, ang
 end
 
@@ -690,12 +685,6 @@ function SWEP:FireBullet()
 		end
 	end
 	
-	if IsValid(owner) and owner.IsSuperAdmin and owner:IsSuperAdmin() then
-    	--debugoverlay.Line(bullet.Src, bullet.Src + bullet.Dir * 1000, 5, SERVER and Color(255, 0, 0) or Color(0, 0, 255))
-    	--debugoverlay.Sphere(bullet.Src, 10, 5, SERVER and Color(255, 0, 0) or Color(0, 0, 255))
-    	--debugoverlay.Sphere(headpos, 10, 5, SERVER and Color(255, 0, 0) or Color(0, 0, 255))
-	end
-
 	if isnpc and CLIENT then
 		local npcYawOffset = math.Remap( owner:GetPoseParameter("aim_yaw"),0,1,-60,60 )
 		local npcPitchOffset = math.Remap( owner:GetPoseParameter("aim_pitch"),0,1,-88,50 )

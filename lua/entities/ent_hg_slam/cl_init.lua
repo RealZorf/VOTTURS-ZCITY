@@ -32,5 +32,5 @@ function ENT:Draw()
 end
 
 function ENT:OnRemove()
-	hook.Remove("PostDrawOpaqueRenderables","SlaMRender"..self:EntIndex())
+	hook.Remove("PostDrawOpaqueRenderables","SlamRender"..self:EntIndex())
 end

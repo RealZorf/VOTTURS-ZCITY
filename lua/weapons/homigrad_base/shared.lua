@@ -2132,6 +2132,7 @@ end
 
 local veczero = Vector(0, 0, 0)
 SWEP.anglefinger = Angle()
+local modelHandBones = {}
 function SWEP:SetHandPos(noset)
 	self.addvec = self.addvec or veczero
 	self.rhandik = self.setrhik
@@ -2234,9 +2235,6 @@ function SWEP:SetHandPos(noset)
 		local wpn = self
 		local mdl = self:GetWM()
 
-		local TPIKBonesLHDict = hg.TPIKBonesLHDict
-		local TPIKBonesRHDict = hg.TPIKBonesRHDict
-		local TPIKBonesRHDictTranslate = hg.TPIKBonesRHDictTranslate
 		local canuseright = hg.CanUseRightHand(ply) and wpn.rhandik
 		local canuseleft = hg.CanUseLeftHand(ply) and wpn.lhandik
 
@@ -2245,46 +2243,35 @@ function SWEP:SetHandPos(noset)
 			addvec_fem:Add(ply:GetAimVector():Angle():Right() * 0.3)
 		end
 
-		local angs = ply:EyeAngles()
-		for bone1 = 0, mdl:GetBoneCount() - 1 do
-			local name = mdl:GetBoneName(bone1)
-			
-			if !(TPIKBonesLHDict[name] or TPIKBonesRHDict[name]) then continue end
-			if (TPIKBonesLHDict[name] and (!canuseleft or !self.lhandik)) then continue end
-			if (TPIKBonesRHDict[name] and (!canuseright or !self.rhandik)) then continue end
-			--[[if ent.organism and ent.organism.rarmamputated then
-				name = TPIKBonesRHDictTranslate[name]
+		local model = mdl:GetModel()
+		local handBones = modelHandBones[model]
+		if !handBones then
+			handBones = {}
+			for bone = 0, mdl:GetBoneCount() - 1 do
+				local name = mdl:GetBoneName(bone)
+				local left, right = hg.TPIKBonesLHDict[name], hg.TPIKBonesRHDict[name]
+				if left or right then
+					handBones[#handBones + 1] = {bone, right or left, left, right, name == "ValveBiped.Bip01_R_Finger12"}
+				end
+			end
+			if handBones[1] then modelHandBones[model] = handBones end
+		end
 
-				if !name then continue end
-			end--]]
+		for i = 1, #handBones do
+			local bone = handBones[i]
+			if bone[3] and !canuseleft or bone[4] and !canuseright then continue end
 
-			--if name != "ValveBiped.Bip01_L_Hand" then continue end
-			--print(name)
-			local wm_boneindex = bone1
-			if !wm_boneindex then continue end
-			local wm_bonematrix = mdl:GetBoneMatrix(wm_boneindex)
+			local wm_bonematrix = mdl:GetBoneMatrix(bone[1])
 			if !wm_bonematrix then continue end
-			
-			local ply_boneindex = ent:LookupBone(TPIKBonesRHDict[name] or TPIKBonesLHDict[name] or name)
-			if !ply_boneindex then continue end
-			local ply_bonematrix = ent:GetBoneMatrix(ply_boneindex)
-			if !ply_bonematrix then continue end
-			
-			wm_bonematrix:SetTranslation(wm_bonematrix:GetTranslation() + (TPIKBonesLHDict[name] and addvec_fem or vector_origin))
-			if name == "ValveBiped.Bip01_R_Finger12" then wm_bonematrix:SetAngles(wm_bonematrix:GetAngles() + self.anglefinger) end
 
-			--[[if ent.organism and ent.organism.rarmamputated then
-				local mirrormat = mdl:GetBoneMatrix(mdl:LookupBone("ValveBiped.Bip01_R_Hand"))
-				
-				local pos = wm_bonematrix:GetTranslation()
-				local mirrorpos = mirrormat:GetTranslation() - angs:Right() * 1
-				
-				pos = pos + angs:Right() * -(pos - mirrorpos):Dot(angs:Right())
-				wm_bonematrix:SetTranslation(pos)
-			end--]]
+			local ply_boneindex = ent:LookupBone(bone[2])
+			if !ply_boneindex or !ent:GetBoneMatrix(ply_boneindex) then continue end
+
+			if bone[3] then wm_bonematrix:SetTranslation(wm_bonematrix:GetTranslation() + addvec_fem) end
+			if bone[5] then wm_bonematrix:SetAngles(wm_bonematrix:GetAngles() + self.anglefinger) end
 
 			ent:SetBoneMatrix(ply_boneindex, wm_bonematrix)
-			if ply:LookupBone(ply:GetBoneName(ply_boneindex)) then ply:SetBoneMatrix(ply_boneindex, wm_bonematrix) end
+			if ent != ply and ply:LookupBone(ply:GetBoneName(ply_boneindex)) then ply:SetBoneMatrix(ply_boneindex, wm_bonematrix) end
 		end
 		--rhmat = self:GetWM():GetBoneMatrix(self:GetWM():LookupBone("ValveBiped.Bip01_R_Hand"))
 	end
@@ -2545,9 +2532,6 @@ function SWEP:CanRest()
     tr.endpos = pos + vec * -30
     tr.filter = {self, self:GetOwner(), hg.GetCurrentCharacter(self:GetOwner())}
 
-	if self:GetOwner():IsSuperAdmin() then
-    	debugoverlay.Line(tr.start, tr.endpos, 1, color_white)
-	end
 	
     local trace = util.TraceLine(tr)
 	local pos, _ = LocalToWorld(-(self.BipodOffset or vector_origin), angle_zero, trace.HitPos, ang)

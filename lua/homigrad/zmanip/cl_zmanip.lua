@@ -136,14 +136,18 @@ for mdl, tbl2 in pairs(tbl) do
 end
 
 function hg.RunZManipAnim(ply, anim, revers, timeOveride, addtbl)
-	local ent = hg.GetCurrentCharacter(ply)
-	local zmdl = ply.zmodel
-
-	if !IsValid(zmdl) then return end
+	if !IsValid(ply) then return end
 	--if ply.zmanipstart ~= nil then return end
 	local tbl = hg.ZManipAnims[anim] or anim
 	if not tbl.mdl then return end
 
+	if !IsValid(ply.zmodel) then
+		ply.zmodel = ClientsideModel(tbl.mdl)
+		if !IsValid(ply.zmodel) then return end
+		ply.zmodel:SetNoDraw(true)
+	end
+
+	local zmdl = ply.zmodel
 	zmdl:SetModel(tbl.mdl)
 	ply.zmanipstart = CurTime()
 	ply.zmaniptime = timeOveride or tbl.playTime or 1
@@ -178,13 +182,7 @@ net.Receive("RunZManipAnim", function()
 	hg.RunZManipAnim(ply, anim, revers, timeOveride != 0 and timeOveride or nil, addtbl)
 end)
 
-local mdl = Model("models/zmanip/c_zmanipinteract.mdl") -- interact use
 function hg.DoZManip(ent, ply)
-	if not IsValid(ply.zmodel) then
-		ply.zmodel = ClientsideModel(mdl)
-		ply.zmodel:SetNoDraw(true)
-	end
-
 	if not ply.zmanipstart or IsValid(ply:GetNetVar("carryent2")) or (ply.organism and ply.organism.larmamputated) then return end
 	
 	local time = (math.Clamp((CurTime() - ply.zmanipstart) / ply.zmaniptime, 0, 1))
@@ -195,20 +193,21 @@ function hg.DoZManip(ent, ply)
 	end
 
 	local WorldModel = ply.zmodel
+	if not IsValid(WorldModel) then return end
 
 	local wep = ply:GetActiveWeapon()
 
 	if wep.ShouldDoZManip and !wep:ShouldDoZManip() then return end
 	if !IsValid(wep) then return end
 
-	local tr = hg.eyeTrace(ply, 60)
-	if not tr then return end
+	local eyePos = hg.eye(ply, 60)
+	if not eyePos then return end
 
 	local ang = ply:EyeAngles()
 
 	local ml = time * 1
 	--print(ml)
-	local pos = tr.StartPos + ang:Forward() * (1 - 6 - ml / 1.5) + ang:Right() * (-1 + ml / 2)
+	local pos = eyePos + ang:Forward() * (1 - 6 - ml / 1.5) + ang:Right() * (-1 + ml / 2)
 
 	-- position adjust
 

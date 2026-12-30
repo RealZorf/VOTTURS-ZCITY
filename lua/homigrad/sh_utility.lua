@@ -927,7 +927,6 @@ local IsValid = IsValid
 
 	function hg.eye(ply, dist, ent, aimvec, startpos, ragdollCamera)
 		if !ply:IsPlayer() then return false end
-		local fakeCam = false--IsValid(ent) and ent != ply
 		local ent = (IsValid(ent) and ent) or (IsValid(ply.FakeRagdoll) and ply.FakeRagdoll) or ply
 		local bon = ent:LookupBone("ValveBiped.Bip01_Neck1")
 		if not IsValid(ply) then return end
@@ -937,11 +936,6 @@ local IsValid = IsValid
 
 		if not bon or not ent:GetBoneMatrix(bon) then
 			local fallbackPos = isvector(startpos) and startpos or ply:EyePos()
-			local tr = {
-				start = fallbackPos,
-				endpos = fallbackPos + aim_vector * (dist or 60),
-				filter = ply
-			}
 			return fallbackPos, aim_vector * (dist or 60), hg.AddOwnCharacterEntitiesToFilter({}, ply)--util.TraceLine(tr)
 		end
 
@@ -969,12 +963,9 @@ local IsValid = IsValid
 		local eyeAng = aim_vector:Angle()
 		eyeAng.r = isangle(aimvec) and aimvec.r or ply:EyeAngles().r
 
-		local eyeang2 = aim_vector:Angle()
-		--eyeang2.p = 0
-		eyeang2.r = isangle(aimvec) and aimvec.r or ply:EyeAngles().r
-
 		--local pos = startpos or headm:GetTranslation() + (fakeCam and (headm:GetAngles():Forward() * 5 + headm:GetAngles():Up() * 0 + headm:GetAngles():Right() * 6) or (eyeAng:Up() * 1 + eyeang2:Forward() * 4))
-		local pos = startpos or headm:GetTranslation() + (fakeCam and (headm:GetAngles():Forward() * 2 + headm:GetAngles():Up() * -2 + headm:GetAngles():Right() * 3) or (eyeAng:Up() * 2 + headm:GetAngles():Right() * 4 + headm:GetAngles():Up() * 0  + headm:GetAngles():Forward() * (4 + (ply.PlayerClassName == "Combine" and 4 or 0))))
+		local headAng = headm:GetAngles()
+		local pos = startpos or headm:GetTranslation() + eyeAng:Up() * 2 + headAng:Right() * 4 + headAng:Forward() * (ply.PlayerClassName == "Combine" and 8 or 4)
 
 		local traceOrigin = ragdollCamera and headm:GetTranslation() or ply:EyePos() - vector_up * 10
 		local trace = hg.hullCheck(traceOrigin, pos, ply)

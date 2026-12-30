@@ -34,7 +34,7 @@ local zoomPosSetter = Vector()
 local isSettingZoom = false
 
 hook.Add("HG.InputMouseApply", "huyUwU", function(tbl)
-	if IsValid(lply) and lply:IsSuperAdmin() and hg_setzoompos:GetBool() and lply:KeyDown(IN_ATTACK2) then
+	if hg_setzoompos:GetBool() and IsValid(lply) and lply:KeyDown(IN_ATTACK2) and lply:IsSuperAdmin() then
 		zoomPosSetter:Add(Vector(tbl.cmd:GetMouseWheel(), -tbl.x / 500, -tbl.y / 500))
 		local str = "SWEP.ZoomPos = Vector("..math.Round(zoomPosSetter[1], 4)..", "..math.Round(zoomPosSetter[2], 4)..", "..math.Round(zoomPosSetter[3], 4)..")"
 
@@ -63,7 +63,7 @@ function SWEP:GetZoomPos(recoilZoomPos, view, eyePos)
 		pos, ang = LocalToWorld(mat:GetTranslation(), mat:GetAngles(), gun:GetPos(), gun:GetAngles())
 	end
 
-	if LocalPlayer():IsAdmin() and hg_gun_cam:GetBool() then
+	if hg_gun_cam:GetBool() and LocalPlayer():IsAdmin() then
 		local att = self:GetWM():GetAttachment(1)
 		local mat = Matrix()
 		mat:SetTranslation(self.FakePos)
@@ -212,13 +212,13 @@ function SWEP:Camera(eyePos, eyeAng, view, vellen, ply)
 	
 	scopedLerpAddvec = LerpVectorFT(((false or self.shot2 == 1) and 1 or 0.02) * (cocking and 0.25 or 1) * (inpain and 1 or 1), scopedLerpAddvec, (cocking and 1 or 1) * (justzoomed and 0.5 or 1) * (self.shot2 == 1 and 0.5 or 1) * 3 * randomPosL * slowlyZooming)
 	if !hg_oldsights:GetBool() then
-		if not (ply:IsSuperAdmin() and hg_setzoompos:GetBool()) then
+		if not (hg_setzoompos:GetBool() and ply:IsSuperAdmin()) then
 			posZoom:Add(scopedLerpAddvec)
 		end
 	end
 	oldzoom = zooming
 
-	if LocalPlayer():IsAdmin() and hg_gun_cam:GetBool() then
+	if hg_gun_cam:GetBool() and LocalPlayer():IsAdmin() then
 		view.origin = posZoom
 		view.angles = angPos
 		view.angles:RotateAroundAxis(view.angles:Right(), self.GunCamAng and self.GunCamAng[1] or 90)

@@ -615,7 +615,7 @@ function hg.ApplyVisibleDislocations(ent, ply)
 	ent.ZCDislocationWeightFrame = frame
 
 	local cache = getDislocationBoneCache(ent)
-	local bodyRight, bodyForward, bodyUp = getDislocationBodyFrame(ent, cache)
+	local bodyRight, bodyForward, bodyUp
 	local ragdollPose = ent:IsRagdoll()
 	local active = false
 	for _, key in ipairs(dislocationOrder) do
@@ -631,6 +631,7 @@ function hg.ApplyVisibleDislocations(ent, ply)
 
 		if current > 0.001 then
 			active = true
+			if not bodyRight then bodyRight, bodyForward, bodyUp = getDislocationBodyFrame(ent, cache) end
 			local physicalRagdollPose = ragdollPose and ent:GetNWBool("ZCPhysicalDislocation_" .. key, false)
 			local visualScale = physicalRagdollPose and physicalRagdollDislocationScale[key] or (ragdollPose and 1 or standingDislocationScale[key])
 			local visualWeight = current * visualScale

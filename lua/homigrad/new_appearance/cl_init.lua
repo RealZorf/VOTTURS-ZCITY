@@ -150,7 +150,7 @@ local function ClearAccessoryModels(ply, ent)
 end
 
 local function NormalizeAppearanceOwner(ent)
-	if not IsValid(ent) then return ent end
+	if not IsValid(ent) or ent:IsPlayer() then return ent end
 
 	local owner = hg.RagdollOwner(ent)
 	return IsValid(owner) and owner or ent

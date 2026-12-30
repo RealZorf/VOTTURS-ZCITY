@@ -254,16 +254,11 @@ function SWEP:CloseAnim(dtime)
 	--newAng:RotateAroundAxis(newAng:Forward(),180)
 	
 	--print(desiredAng)
-	local _, pos, ang = self:GetTrace(nil, nil, nil, true, true)
+	local _, pos = self:GetTrace(nil, nil, nil, true, true)
+	local ang = self.fuckingfuckangle
 	
-	if !ang or !pos or !self.fuckingfuckangle then return 0 end
+	if !pos or !ang then return 0 end
 	
-	local mat = Matrix()
-	--mat:SetTranslation(self.CloseAnimAddVec)
-	--mat:SetAngles(self.CloseAnimAddAng)
-	mat:Invert()
-
-	local pos, ang = LocalToWorld(mat:GetTranslation(), mat:GetAngles(), pos, self.fuckingfuckangle)
 	--local pos, ang = LocalToWorld(self.RHPos + (self.AdditionalPos + self.AdditionalPos2) + self.LocalMuzzlePos + self.WorldPos, mat:GetAngles(), self.fuckingfuckpos, self.fuckingfuckangle)
 
 	--local pos2, ang2 = self:GetTrace(true, self.desiredPos, self.desiredAng, true)
