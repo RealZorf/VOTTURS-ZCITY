@@ -307,3 +307,49 @@ end
 local guiltadmin = ulx.command("Guilt", "ulx guiltadmin", ulx.guiltadmin, "!guiltadmin")
 guiltadmin:help("Opens the Z-City guilt admin menu.")
 if SERVER then ULib.ucl.registerAccess("ulx guiltadmin", nil, "Grants access to the ulx guiltadmin command", "Guilt") end
+
+function ulx.addpoints(calling_ply, target_plys, amount)
+	if not SERVER then return end
+
+	local affected = {}
+	for _, ply in ipairs(target_plys) do
+		local vars = hg.PointShop.PlayerInstances[ply:SteamID64()]
+		if not vars then
+			ULib.tsayError(calling_ply, ply:Nick() .. "'s points are still loading. Try again in a moment.", true)
+			continue
+		end
+		ply:PS_SetPoints(vars.points + amount)
+		affected[#affected + 1] = ply
+	end
+
+	if #affected > 0 then ulx.fancyLogAdmin(calling_ply, "#A added #i pointshop points to #T", amount, affected) end
+end
+
+local addpoints = ulx.command("Pointshop", "ulx addpoints", ulx.addpoints, "!addpoints")
+addpoints:addParam{type = ULib.cmds.PlayersArg}
+addpoints:addParam{type = ULib.cmds.NumArg, min = 1, hint = "points", ULib.cmds.round}
+addpoints:defaultAccess(ULib.ACCESS_SUPERADMIN)
+addpoints:help("Gives players pointshop points.")
+
+function ulx.removepoints(calling_ply, target_plys, amount)
+	if not SERVER then return end
+
+	local affected = {}
+	for _, ply in ipairs(target_plys) do
+		local vars = hg.PointShop.PlayerInstances[ply:SteamID64()]
+		if not vars then
+			ULib.tsayError(calling_ply, ply:Nick() .. "'s points are still loading. Try again in a moment.", true)
+			continue
+		end
+		ply:PS_SetPoints(math.max(vars.points - amount, 0))
+		affected[#affected + 1] = ply
+	end
+
+	if #affected > 0 then ulx.fancyLogAdmin(calling_ply, "#A removed #i pointshop points from #T", amount, affected) end
+end
+
+local removepoints = ulx.command("Pointshop", "ulx removepoints", ulx.removepoints, "!removepoints")
+removepoints:addParam{type = ULib.cmds.PlayersArg}
+removepoints:addParam{type = ULib.cmds.NumArg, min = 1, hint = "points", ULib.cmds.round}
+removepoints:defaultAccess(ULib.ACCESS_SUPERADMIN)
+removepoints:help("Takes pointshop points from players. Stops at 0.")
