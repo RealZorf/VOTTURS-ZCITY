@@ -59,6 +59,9 @@ local TPIKBonesTranslate = {
     ["ValveBiped.Bip01_L_Finger0"] = "ValveBiped.Bip01_L_Finger0",
     ["ValveBiped.Bip01_L_Finger01"] = "ValveBiped.Bip01_L_Finger01",
     ["ValveBiped.Bip01_L_Finger02"] = "ValveBiped.Bip01_L_Finger02",
+    ["ValveBiped.Bip01_L_Finger30"] = "ValveBiped.Bip01_L_Finger3",
+    ["ValveBiped.Bip01_L_Finger20"] = "ValveBiped.Bip01_L_Finger2",
+    ["ValveBiped.Bip01_L_Finger10"] = "ValveBiped.Bip01_L_Finger1",
 
     --["ValveBiped.Bip01_R_UpperArm"] = "ValveBiped.Bip01_R_UpperArm",
     --["ValveBiped.Bip01_R_Forearm"] = "ValveBiped.Bip01_R_Forearm",
@@ -292,6 +295,11 @@ local TPIKBonesLH = {
 }
 
 hg.TPIKBonesLH = TPIKBonesLH
+
+for i, bone in ipairs(TPIKBonesRH) do
+    TPIKBonesRHDict[string.lower(bone)] = bone
+    TPIKBonesLHDict[string.lower(TPIKBonesLH[i])] = TPIKBonesLH[i]
+end
 
 local math, Vector, Angle, util, IsValid, CurTime, game, FrameTime, LerpAngle = math, Vector, Angle, util, IsValid, CurTime, game, FrameTime, LerpAngle
 local math_Clamp = math.Clamp
