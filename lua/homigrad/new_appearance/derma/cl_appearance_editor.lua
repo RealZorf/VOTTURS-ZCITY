@@ -124,6 +124,27 @@ local function MakeButton(parent, label, onClick, danger)
 	return btn
 end
 
+local function MakeSlider(parent, x)
+	local slider = vgui.Create("DSlider", parent)
+	slider:SetTall(S(16))
+	slider:SetLockY(0.5)
+	slider:SetTrapInside(true)
+	slider:SetSlideX(x)
+	slider.Knob:SetSize(math.max(8, S(10)), math.max(8, S(10)))
+	slider.Knob.Paint = function(_, w, h)
+		surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 240)
+		surface.DrawRect(0, 0, w, h)
+	end
+	slider.Paint = function(panel, w, h)
+		local y = math.floor((h - 3) * 0.5)
+		surface.SetDrawColor(0, 0, 0, 210)
+		surface.DrawRect(0, y, w, 3)
+		surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 230)
+		surface.DrawRect(0, y, w * panel:GetSlideX(), 3)
+	end
+	return slider
+end
+
 local function ShowButton(btn, show)
 	btn:SetVisible(show)
 	btn:SetWide(show and btn.Wide or 0)
@@ -676,25 +697,9 @@ function PANEL:FillCategory()
 				draw.SimpleText(tbl.ABodygroups[group.name] or default or "Default", "ZC_MM_Header", w - S(12), S(6), color_text, TEXT_ALIGN_RIGHT, TEXT_ALIGN_TOP)
 			end
 
-			local slider = vgui.Create("DSlider", row)
+			local slider = MakeSlider(row, ((table.KeyFromValue(names, tbl.ABodygroups[group.name] or default) or 1) - 1) / (#names - 1))
 			slider:Dock(BOTTOM)
-			slider:SetTall(S(16))
 			slider:DockMargin(S(12), 0, S(12), S(8))
-			slider:SetLockY(0.5)
-			slider:SetTrapInside(true)
-			slider:SetSlideX(((table.KeyFromValue(names, tbl.ABodygroups[group.name] or default) or 1) - 1) / (#names - 1))
-			slider.Knob:SetSize(math.max(8, S(10)), math.max(8, S(10)))
-			slider.Knob.Paint = function(_, w, h)
-				surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 240)
-				surface.DrawRect(0, 0, w, h)
-			end
-			slider.Paint = function(panel, w, h)
-				local y = math.floor((h - 3) * 0.5)
-				surface.SetDrawColor(0, 0, 0, 210)
-				surface.DrawRect(0, y, w, 3)
-				surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 230)
-				surface.DrawRect(0, y, w * panel:GetSlideX(), 3)
-			end
 			slider.OnValueChanged = function(_, x)
 				local picked = names[1 + math.Round(math.Clamp(x, 0, 1) * (#names - 1))]
 				if tbl.ABodygroups[group.name] == picked then return end
@@ -1126,8 +1131,35 @@ function PANEL:Init()
 		surface.DrawRect(0, 0, w, h)
 		surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, 70)
 		surface.DrawOutlinedRect(0, 0, w, h, 1)
-		draw.SimpleText("YOUR PLAYER MODEL", "ZC_MM_Tiny", S(10), S(8), color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+		draw.SimpleText("YOUR PLAYER MODEL", "ZC_MM_Tiny", S(10), S(46), color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
 	end
+
+	local pitch = GetConVar("hg_voicepitch")
+	local voice = vgui.Create("DPanel", well)
+	voice:Dock(TOP)
+	voice:SetTall(S(38))
+	voice:DockPadding(S(150), S(6), S(8), S(6))
+	voice.Paint = function(_, w, h)
+		draw.SimpleText("VOICE PITCH: " .. (pitch:GetInt() > 0 and pitch:GetInt() .. "%" or "RANDOM"), "ZC_MM_Tiny", S(10), h * 0.5, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, 70)
+		surface.DrawRect(0, h - 1, w, 1)
+	end
+
+	local test = MakeButton(voice, "TEST", function()
+		local female = APmodule.GetModelData(self.AppearanceTable.AModel).sex
+		EmitSound(string.format("vo/npc/%s01/question%02d.wav", female and "female" or "male", math.random(3, 30)), vector_origin, -2, CHAN_VOICE, 1, 75, 0, pitch:GetInt() > 0 and pitch:GetInt() or math.random(93, 107))
+	end)
+	test:Dock(RIGHT)
+
+	local slider = MakeSlider(voice, math.max(pitch:GetInt() - 79, 0) / 41)
+	slider:Dock(FILL)
+	slider:DockMargin(0, 0, S(8), 0)
+	slider.OnValueChanged = function(_, x)
+		local step = math.Round(x * 41)
+		local value = step > 0 and step + 79 or 0
+		if pitch:GetInt() ~= value then pitch:SetInt(value) end
+	end
+
 	self:CreateViewer(well)
 
 	self.SearchRow = vgui.Create("DPanel", right)

@@ -280,10 +280,16 @@ local function PlayClassPhrase(ply, phraseType)
 	ply.lastPhr = randomPhrase
 end
 
+local function SetChosenPitch(ply)
+	local pitch = ply:GetInfoNum("hg_voicepitch", 0)
+	if pitch > 0 then ply.VoicePitch = mClamp(pitch, 80, 120) end
+end
+
 hook.Add("PlayerSpawn","GiveRandomPitch",function(ply)
 	if OverrideSpawn then return end
 
 	ply.VoicePitch = mRandom(93, 107)
+	SetChosenPitch(ply)
 end)
 
 local confusedThreshold, impairedThreshold, involuntaryThreshold = 0.1, 0.15, 0.3
@@ -393,6 +399,8 @@ net.Receive("hg_phrase", function(len, ply)
 	end
 
 
+	local voicePitch = ply.VoicePitch or 100
+
 	if ply.PlayerClassName == "bloodz" or ply.PlayerClassName == "groove" then
 		phrase = table.Random(hg.ghetto_phrases)
 		local rf = RecipientFilter()
@@ -400,15 +408,14 @@ net.Receive("hg_phrase", function(len, ply)
 		ply.sndplay = CreateSound(ply, phrase, rf)
 		ply.sndplay:SetSoundLevel(muffed and 65 or 75)
 		ply.sndplay:SetDSP(muffed and 16 or 0)
-		ply.sndplay:Play()
-		ply.sndplay:ChangeVolume(0.01)
+		ply.sndplay:PlayEx(0.01, voicePitch)
 		timer.Simple(0.2, function()
 			ply.sndplay:ChangeVolume(1)
 		end)
-		timer.Simple(hg.precachedsounds[phrase] - 0.5, function()
+		timer.Simple(hg.precachedsounds[phrase] * 100 / voicePitch - 0.5, function()
 			ply.sndplay:ChangeVolume(0)
 		end)
-		ply.phrCld = CurTime() + (hg.precachedsounds[phrase] or 0)
+		ply.phrCld = CurTime() + hg.precachedsounds[phrase] * 100 / voicePitch
 		ply.lastPhr = phrase
 		return
 	end
@@ -417,16 +424,16 @@ net.Receive("hg_phrase", function(len, ply)
 
 	local wawer = string.match(ply:GetModel(), "scug")
 	if wawer then
-		ent:EmitSound(phrase, wawer and 65 or muffed and 65 or 75,ply.VoicePitch or 100,1,CHAN_AUTO,0, muffed and 14 or 0)
-		ent:EmitSound(phrase, wawer and 65 or muffed and 65 or 75,ply.VoicePitch or 100,1,CHAN_AUTO,0, muffed and 14 or 0)
+		ent:EmitSound(phrase, 65,voicePitch,1,CHAN_AUTO,0, muffed and 14 or 0)
+		ent:EmitSound(phrase, 65,voicePitch,1,CHAN_AUTO,0, muffed and 14 or 0)
 	else
-		ent:EmitSound(phrase, muffed and 65 or 75,ply.VoicePitch or 100,1,CHAN_AUTO,0, pitch and 56 or muffed and 14 or 0)
+		ent:EmitSound(phrase, muffed and 65 or 75,voicePitch,1,CHAN_AUTO,0, pitch and 56 or muffed and 14 or 0)
 	end
 
 	if string.match( phrase, ".ogg" ) then -- ogg doesn't return the right soundduration
 		ply.phrCld = CurTime() + 1
 	else
-		ply.phrCld = CurTime() + (SoundDuration(phrase) or 0)
+		ply.phrCld = CurTime() + SoundDuration(phrase) * 100 / voicePitch
 	end
 	ply.lastPhr = phrase
 end)
@@ -463,7 +470,7 @@ hook.Add("PreHomigradDamage","BurnScream", function( ent, dmgInfo )
 		ply:Notify(hg.sharp_pain[math.random(#hg.sharp_pain)], 
 		SoundDuration(phrase), "ply_burn", 0.5, function(ply)
 			if hg.GetCurrentCharacter(ply):IsOnFire() then
-				hg.GetCurrentCharacter(ply):EmitSound(phrase)
+				hg.GetCurrentCharacter(ply):EmitSound(phrase, nil, ply.VoicePitch)
 				ply.phrCld = CurTime() + (SoundDuration(phrase) or 0)
 				ply.lastPhr = phrase
 			end
@@ -518,6 +525,7 @@ end)
 
 hook.Add("HG_CanDoPhrase", "Pharse_Check", function(ply, cmd, args)
 	if (ply.phrCld or 0) > CurTime() then return true end
+	SetChosenPitch(ply)
 	if ply.PlayerClassName == "Gordon" then return true end -- move it to gordon playerclass soon...
 	if !IsValid(ply) or !ply:Alive() or ply:WaterLevel() >= 3 then return true end
 	local org = ply.organism

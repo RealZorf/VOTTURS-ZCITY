@@ -438,6 +438,12 @@ hook.Add("Think", "Fake", function()
 		if hook_Run("CanControlFake", ply, ragdoll) ~= nil then
 			ply.lastFake = 0
 			--ply:SetNetVar("lastFake",0)
+			if ply:Alive() and ply.FakeRagdoll == ragdoll and !ply:InVehicle() then
+				if !hg.RagdollCombatInUse(ply) then hg.SetFreemove(ply, false) end
+
+				local headMatrix = ragdoll.ZCHeadBone and ragdoll:GetBoneMatrix(ragdoll.ZCHeadBone)
+				ply:SetPos(headMatrix and headMatrix:GetTranslation() or ragdoll:GetPos())
+			end
 			continue
 		end
 

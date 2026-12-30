@@ -785,8 +785,10 @@ hook.Add("RagdollEntityCreated", "RagdollFinder", function(ply, ent, key)
 		
 		if IsValid(oldrag) then
 			oldrag.ply = nil
-			oldrag.ZCFakeUpPoseSource = true
-			oldrag:DrawShadow(false)
+			if oldrag ~= ply:GetNWEntity("RagdollDeath", NULL) then
+				oldrag.ZCFakeUpPoseSource = true
+				oldrag:DrawShadow(false)
+			end
 		end
 		--ply.FakeRagdollOld = oldrag
 

@@ -289,6 +289,8 @@ contextPhrases = {
 }
 
 if CLIENT then
+	CreateClientConVar("hg_voicepitch", "0", true, true, "Pitch of your voice lines, 0 is random every spawn", 0, 120)
+
 	local function randomPhrase()
 		RunConsoleCommand("hg_phrase")
 	end

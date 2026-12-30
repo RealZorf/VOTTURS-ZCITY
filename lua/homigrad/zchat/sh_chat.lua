@@ -208,9 +208,16 @@ if CLIENT then
 		net.SendToServer()
 	end)
 
+	hook.Add("HG_OnOtrub", "ClearTextPresence", function()
+		if PATTextPresence then PATTextPresence.Active = {} end
+	end)
+
 	local META = FindMetaTable("Player")
 
 	function META:IsTyping()
+		local ply = LocalPlayer()
+		if IsValid(ply) and ply:Alive() and ply.organism and ply.organism.otrub then return false end
+
 		return self:GetNetVar("bIsTyping")
 	end
 
@@ -286,7 +293,11 @@ else
 	end)
 
 	net.Receive("zChatTyping", function(len, ply)
-		ply:SetNetVar("bIsTyping", net.ReadBool())
+		ply:SetNetVar("bIsTyping", net.ReadBool() and not (ply:Alive() and ply.organism and ply.organism.otrub))
+	end)
+
+	hook.Add("HG_OnOtrub", "TypingBool", function(ply)
+		if ply:GetNetVar("bIsTyping") then ply:SetNetVar("bIsTyping", false) end
 	end)
 
 	local META = FindMetaTable("Player")
