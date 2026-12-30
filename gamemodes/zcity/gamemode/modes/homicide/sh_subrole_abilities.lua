@@ -523,13 +523,9 @@ function MODE.BreakOtherNeck(ply, other_ply, aim_ent)
 	break_data.Completing = true
 	if(other_ply:Alive())then
 		ServerLog(string.format("[HMCD] %s [%s] neck-snapped %s [%s] at %s\n", ply:Nick(), ply:SteamID(), other_ply:Nick(), other_ply:SteamID(), tostring(other_ply:GetPos())))
+		aim_ent.organism.spine3 = 1
 		other_ply:Kill()
 		other_ply:ViewPunch(Angle(0, 0, -10))
-		
-		if IsValid(aim_ent) and aim_ent.organism then
-			aim_ent.organism.spine3 = 1
-		end
-		
 		aim_ent:EmitSound("neck_snap_01.wav", 60, 100, 1, CHAN_AUTO)
 
 		timer.Simple(0.1, function()

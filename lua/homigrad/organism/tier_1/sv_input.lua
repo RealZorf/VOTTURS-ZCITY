@@ -1985,9 +1985,9 @@ function hg.BreakNeck(ent)
 	if !IsValid(ent) or ent.organism and ent.organism.godmode then return end
 
 	local ply = ent:IsRagdoll() and hg.RagdollOwner(ent) or ent
-	if ply:Alive() then ply:Kill() end
-
 	ent.organism.spine3 = 1
+	if ply:IsPlayer() and ply:Alive() then ply:Kill() end
+
 	ent:EmitSound("neck_snap_01.wav", 60, 100, 1, CHAN_AUTO)
 	local target = ent
 	
