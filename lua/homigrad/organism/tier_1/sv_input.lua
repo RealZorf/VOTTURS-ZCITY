@@ -77,6 +77,10 @@ local function meleeChopPower(inf)
 end
 local FIREARM_LIMB_SEVER_THRESHOLD = 130
 local FIREARM_HEAD_GIB_THRESHOLD = 250
+local SHOTGUN_LIMB_SEVER_PELLETS = 2.5
+local SHOTGUN_HEAD_GIB_PELLETS = 3.5
+local SLUG_SEVER_THRESHOLD = 75
+local SHOTGUN_SHOT_TORSO_SEVER_THRESHOLD = 100
 local SLASH_TORSO_SEVER_DAMAGE_THRESHOLD = 150
 local SLASH_TORSO_SEVER_SINGLE_HIT_THRESHOLD = 95
 local SLASH_TORSO_SEVER_MIN_HITS = 3
@@ -1242,7 +1246,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 		
 		if ent:IsRagdoll() then
 			local phys = ent:GetPhysicsObjectNum(bone or 0)
-			if IsValid(phys) then phys:ApplyForceCenter(ownerDead and force * 0.35 or force) end
+			if IsValid(phys) then phys:ApplyForceCenter(dirCool * math.min(ownerDead and len * 0.35 or len, 1500 * phys:GetMass())) end
 		end
 	end
 
@@ -1275,6 +1279,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 	local ammoSettings = istable(ammoDefinition) and ammoDefinition.BulletSettings
 	local pelletCount = istable(ammoSettings) and tonumber(ammoSettings.NumBullet) or 1
 	local shotgunDamage = bit.band(dmgtype, DMG_BUCKSHOT) > 0 or firearmDamage and pelletCount > 1
+	local shotgunShot = shotgunDamage and ishgweapon(inf)
 	local slashDamage = bit.band(dmgtype, DMG_SLASH) > 0 and bit.band(dmgInfo:GetDamageType(), DMG_SLASH) > 0 and not firearmDamage and not blastDamage
 	local slashHeadHit = slashDamage and hitgroup == HITGROUP_HEAD
 	local slashLimbHit = slashDamage and hitgrouptolimb[hitgroup] ~= nil
@@ -1365,7 +1370,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 			org.HGShotgunTorsoSeverUntil = now + SHOTGUN_TORSO_SEVER_WINDOW
 			org.HGShotgunTorsoAttacker = shotgunAttacker
 			torsoSeverReady = severDamage >= SHOTGUN_TORSO_SEVER_SINGLE_HIT_THRESHOLD
-				or org.HGShotgunTorsoSeverHits >= SHOTGUN_TORSO_SEVER_MIN_PELLETS and org.HGShotgunTorsoSeverDamage >= SHOTGUN_TORSO_SEVER_DAMAGE_THRESHOLD
+				or org.HGShotgunTorsoSeverHits >= SHOTGUN_TORSO_SEVER_MIN_PELLETS and org.HGShotgunTorsoSeverDamage >= (shotgunShot and SHOTGUN_SHOT_TORSO_SEVER_THRESHOLD or SHOTGUN_TORSO_SEVER_DAMAGE_THRESHOLD)
 		elseif blastDamage and (not IsValid(inf) or not inf:IsNPC()) then
 			postArmorBlastDamage = math.max(dmg_before, 0)
 			torsoSeverReady = postArmorBlastDamage >= dmgPos:Distance(waistPosition) * BLAST_TORSO_SEVER_DAMAGE_PER_UNIT
@@ -1373,6 +1378,11 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 	end
 
 	local hitgroup_max = firearmDamage and (hitgroup == HITGROUP_HEAD and FIREARM_HEAD_GIB_THRESHOLD or FIREARM_LIMB_SEVER_THRESHOLD) or 100
+	if shotgunShot and pelletCount > 1 then
+		hitgroup_max = math.min(hitgroup_max, ammoSettings.Damage * (hitgroup == HITGROUP_HEAD and SHOTGUN_HEAD_GIB_PELLETS or SHOTGUN_LIMB_SEVER_PELLETS))
+	elseif firearmDamage and ammoName and string.find(ammoName, "Slug", 1, true) then
+		hitgroup_max = SLUG_SEVER_THRESHOLD
+	end
 	local amputationAttacker = dmgInfo:GetAttacker()
 	local amputationContext = {
 		damage = dmg_before,
@@ -1393,7 +1403,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 		dmgInfo:SetDamage(math.min(dmgInfo:GetDamage(), 1))
 	end
 
-	timer.Create("dmgstack"..org.entindex..(blastDamage and "_blast" or slashLimbHit and "_"..hitgroup or ""), instant and 0 or 1, 1, function()
+	timer.Create("dmgstack"..org.entindex..(blastDamage and "_blast" or (slashLimbHit or instant) and "_"..hitgroup or ""), instant and 0 or 1, 1, function()
 		timer.Simple(0.01, function()
 			-- Looked up here, because dying moves the organism to the corpse and resets the player's
 			local rag = IsValid(ply) and (IsValid(ply:GetNWEntity("RagdollDeath", ply.FakeRagdoll)) and ply:GetNWEntity("RagdollDeath", ply.FakeRagdoll)) or IsValid(ent) and (ent:IsRagdoll() or ent:IsNPC()) and ent
