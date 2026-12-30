@@ -1,6 +1,7 @@
 local MODE = MODE
 
 MODE.LauncherCooldown = 60
+MODE.ExplosiveCooldown = 60
 
 MODE.Restricted = {
 	weapon_slugcat = true,
@@ -10,6 +11,7 @@ MODE.Restricted = {
 	dronesrewrite_grenader = true,
 	glide_projectile_launcher = true,
 	glide_missile_launcher = true,
+	weapon_spawnmenu_pda = true,
 
 	weapon_m134minigun = false,
 	weapon_gm94 = false,
@@ -18,7 +20,6 @@ MODE.Restricted = {
 	weapon_m79ti = false,
 	weapon_hg_gravitygun = false,
 	weapon_physcannon = false,
-	weapon_spawnmenu_pda = false,
 	weapon_vfirethrower = false,
 	weapon_flamezsisi = false,
 	weapon_bombvest = false,
@@ -79,4 +80,24 @@ MODE.Launchers = {
 	rshg22_projectile = true,
 	["ent_ammo_rpg-7projectile"] = true,
 	ent_ammo_84x245mm = true
+}
+
+MODE.Explosives = {
+	weapon_gm94 = true,
+	weapon_chinazeslake = true,
+	weapon_m320gl = true,
+	weapon_m79ti = true,
+	weapon_handmadegrn = true,
+	weapon_rgm40kastet = true,
+	weapon_bombvest = true,
+	weapon_frag = true,
+	weapon_slam = true,
+	bomb = true,
+	firework_base = true,
+	combine_mine = true,
+	dynamite = true,
+	gmod_dynamite = true,
+	dronesrewrite_bomb = true,
+	dronesrewrite_plasmabomb = true,
+	dronesrewrite_nukedr = true
 }

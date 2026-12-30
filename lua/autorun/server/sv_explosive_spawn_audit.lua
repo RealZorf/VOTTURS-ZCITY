@@ -28,7 +28,9 @@ local function isExplosiveEntity(class)
     return false
 end
 
-local function isExplosiveWeapon(class)
+hg = hg or {}
+
+function hg.IsExplosive(class)
     if isExplosiveEntity(class) then return true end
 
     local stored = weapons.GetStored(class or "")
@@ -81,13 +83,13 @@ hook.Add("PlayerSpawnedSENT", "ZCityRemoveExplosiveSENTBypass", function(ply, en
 end)
 
 hook.Add("PlayerSpawnSWEP", "ZCityBlockExplosiveSWEPRequest", function(ply, class)
-    if not isExplosiveWeapon(class) or isTrustedPlayer(ply) then return end
+    if not hg.IsExplosive(class) or isTrustedPlayer(ply) then return end
     logSpawnRequest(ply, class, "blocked_swep")
     return false
 end)
 
 hook.Add("PlayerGiveSWEP", "ZCityBlockExplosiveGiveRequest", function(ply, class)
-    if not isExplosiveWeapon(class) or isTrustedPlayer(ply) then return end
+    if not hg.IsExplosive(class) or isTrustedPlayer(ply) then return end
     logSpawnRequest(ply, class, "blocked_give")
     return false
 end)

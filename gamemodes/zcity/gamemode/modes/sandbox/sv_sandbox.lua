@@ -23,6 +23,13 @@ local cooldowns = {
 	PlayerSpawnVehicle = 3
 }
 
+local explosiveHooks = {
+	PlayerGiveSWEP = true,
+	PlayerSpawnSWEP = true,
+	PlayerSpawnSENT = true,
+	PlayerSpawnNPC = true
+}
+
 local tickLoad, lastTick, nextPurge, lastPurge = 1, 0, 0, -60
 local adminOnly, looseWeapons = {}, {}
 
@@ -34,6 +41,31 @@ local function isBusy(ply)
 	if tickLoad <= 1.5 and ents.GetEdictCount() <= MAX_EDICTS then return false end
 	ply:ChatPrint("The server is too busy to spawn anything right now.")
 	return true
+end
+
+local function onCooldown(ply, key, seconds, name)
+	ply.SandboxCooldowns = ply.SandboxCooldowns or {}
+
+	local left = (ply.SandboxCooldowns[key] or 0) - CurTime()
+	if left > 0 then
+		ply:ChatPrint("You can spawn " .. name .. " again in " .. math.ceil(left) .. " seconds.")
+		return true
+	end
+	ply.SandboxCooldowns[key] = CurTime() + seconds
+end
+
+local function isExplosive(class)
+	if not isstring(class) then return false end
+	if MODE.Explosives[class] ~= nil then return MODE.Explosives[class] end
+	return hg.IsExplosive(class)
+end
+
+local function isExplosiveProp(model)
+	if MODE.Explosives[model] ~= nil then return MODE.Explosives[model] end
+	if hg.expItems[model] then return true end
+
+	local info = util.GetModelInfo(model)
+	return info and info.ModelKeyValues and string.find(string.lower(info.ModelKeyValues), "explosive_damage", 1, true) ~= nil
 end
 
 for hookName, cooldown in pairs(cooldowns) do
@@ -62,14 +94,14 @@ for hookName, cooldown in pairs(cooldowns) do
 			return false
 		end
 
-		if staff or owned or not self.Launchers[class] and not self.Launchers[data] then return end
+		if staff or owned then return end
 
-		local left = (ply.SandboxNextLauncher or 0) - now
-		if left > 0 then
-			ply:ChatPrint("You can spawn another rocket launcher or rockets in " .. math.ceil(left) .. " seconds.")
-			return false
+		local item = hookName == "PlayerSpawnNPC" and data or class
+		if self.Launchers[item] then
+			if onCooldown(ply, "launcher", self.LauncherCooldown, "rocket launchers and rockets") then return false end
+		elseif hookName == "PlayerSpawnProp" and isExplosiveProp(item) or explosiveHooks[hookName] and isExplosive(item) then
+			if onCooldown(ply, item, self.ExplosiveCooldown, "this explosive") then return false end
 		end
-		ply.SandboxNextLauncher = now + self.LauncherCooldown
 	end
 end
 
@@ -85,24 +117,25 @@ function MODE:CanTool(ply, trace, tool, _, button)
 	if IsValid(ent) and not isMine(ply, ent) and not zb.HasAccess(ply, "tool gun") and not (tool == "duplicator" and button == 1) and tool ~= "creator" then return false end
 	if tool == "creator" then return end
 	if button == 1 and isBusy(ply) then return false end
+	if button == 1 and not staff and self.Explosives[tool] and onCooldown(ply, tool, self.ExplosiveCooldown, "this explosive") then return false end
 
 	if tool == "duplicator" and button == 1 and ply.CurrentDupe then
 		if (ply.SandboxNextPaste or 0) > CurTime() then return false end
 		ply.SandboxNextPaste = CurTime() + 3
 
-		local sents, launchers = 0, 0
+		local sents, explosives = 0, false
 		for _, data in pairs(ply.CurrentDupe.Entities) do
 			local class = data.Class
 			if self.Restricted[class] or self.Restricted[data.Equipment] then
 				ply:ChatPrint("That dupe has something you can't spawn in Sandbox.")
 				return false
 			end
-			if self.Launchers[class] or self.Launchers[data.Equipment] then launchers = launchers + 1 end
+			explosives = explosives or self.Launchers[class] or self.Launchers[data.Equipment] or isExplosive(class) or isExplosive(data.Equipment)
 			if scripted_ents.GetStored(class) and not duplicator.FindEntityClass(class) then sents = sents + 1 end
 		end
 
-		if not staff and (launchers > 0 or table.Count(ply.CurrentDupe.Entities) > MAX_DUPE_ENTITIES or table.Count(ply.CurrentDupe.Constraints) > MAX_DUPE_CONSTRAINTS or sents > 0 and ply:GetCount("sents") + sents > self.Limits.sents) then
-			ply:ChatPrint(launchers > 0 and "You can't paste rocket launchers." or "That dupe is too big.")
+		if not staff and (explosives or table.Count(ply.CurrentDupe.Entities) > MAX_DUPE_ENTITIES or table.Count(ply.CurrentDupe.Constraints) > MAX_DUPE_CONSTRAINTS or sents > 0 and ply:GetCount("sents") + sents > self.Limits.sents) then
+			ply:ChatPrint(explosives and "You can't paste explosives." or "That dupe is too big.")
 			return false
 		end
 
