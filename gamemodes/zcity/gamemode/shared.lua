@@ -124,17 +124,10 @@ end)
 for hookName, access in pairs(spawnAccess) do
 	local eventName, perm = hookName, access
 	hook.Add(eventName, "BlockSpawn", function(ply)
+		if zb.CROUND == "sandbox" and not game.SinglePlayer() then return end
 		if game.SinglePlayer() or zb.HasAccess(ply, perm) then return true end
 		if eventName == "PlayerSpawnObject" and (zb.HasAccess(ply, "props") or zb.HasAccess(ply, "ragdolls") or zb.HasAccess(ply, "effects")) then return true end
 		if (eventName == "PlayerGiveSWEP" or eventName == "PlayerSpawnSWEP") and (zb.HasAccess(ply, "weapons") or zb.HasAccess(ply, "give weapons")) then return true end
-		if HG_SANDBOX and HG_SANDBOX.IsSandboxModeActive and HG_SANDBOX.IsSandboxModeActive() then
-			if HG_SANDBOX.IsBypassPlayer and HG_SANDBOX.IsBypassPlayer(ply) then
-				return true
-			end
-
-			return
-		end
-
 		return false
 	end)
 end
@@ -143,6 +136,12 @@ hook.Add("CanTool", "ZC_ToolgunAccess", function(ply, _, toolname)
 	if game.SinglePlayer() then return end
 	if toolname == "permaall" and not zb.HasAccess(ply, "permaall") then return false end
 	if zb.HasAccess(ply, "toolgun") then return true end
+	if SERVER and toolname ~= "permaall" and not ply:IsAdmin() then return false end
+end)
+
+hook.Add("CanArmDupe", "ZC_ToolgunAccess", function(ply)
+	if game.SinglePlayer() or ply:IsAdmin() or zb.HasAccess(ply, "toolgun") then return end
+	return false
 end)
 
 hook.Add( "PlayerNoClip", "FeelFreeToTurnItOff", function( ply, desiredState )
@@ -157,15 +156,7 @@ end )
 
 if CLIENT then
 	hook.Add("SpawnMenuOpen", "SpawnMenuWhitelist", function()
-		local ply = LocalPlayer()
-
-		if game.SinglePlayer() or zb.HasAccess(ply, "openSpawnmenu") then return true end
-
-		if HG_SANDBOX and HG_SANDBOX.IsSandboxModeActive and HG_SANDBOX.IsSandboxModeActive() then
-			return true
-		end
-
-		return false
+		return game.SinglePlayer() or zb.CROUND == "sandbox" or zb.HasAccess(LocalPlayer(), "openSpawnmenu")
 	end)
 end
 

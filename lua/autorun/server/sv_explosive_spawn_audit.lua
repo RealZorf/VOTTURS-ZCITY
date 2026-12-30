@@ -17,6 +17,18 @@ local classPatterns = {
     "rocket"
 }
 
+local trustedGroups = {
+    ["mapper"] = true,
+    ["superadmin"] = true,
+    ["owner"] = true,
+    ["servermanager"] = true,
+    ["headdeveloper"] = true,
+    ["staffmanager"] = true,
+    ["headadmin"] = true,
+    ["developer"] = true,
+    ["admin"] = true
+}
+
 local function isExplosiveEntity(class)
     class = string.lower(class or "")
     if exactClasses[class] then return true end
@@ -51,9 +63,7 @@ local function appendAudit(line)
 end
 
 local function isTrustedPlayer(ply)
-    if not IsValid(ply) then return false end
-    if ply:IsAdmin() or ply:IsUserGroup("mapper") then return true end
-    return HG_SANDBOX and HG_SANDBOX.IsBypassPlayer and HG_SANDBOX.IsBypassPlayer(ply) or false
+    return IsValid(ply) and (ply:IsAdmin() or trustedGroups[ply:GetUserGroup()] or false)
 end
 
 local function logSpawnRequest(ply, class, result)

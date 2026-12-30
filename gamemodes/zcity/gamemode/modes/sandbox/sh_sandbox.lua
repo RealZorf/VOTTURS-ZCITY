@@ -2,7 +2,7 @@ local MODE = MODE
 
 MODE.name = "sandbox"
 MODE.PrintName = "Sandbox"
-MODE.Description = "Restricted sandbox mode. Regular players can use a limited spawnmenu for weapons, entities and one vehicle."
+MODE.Description = "Random spawns and an open spawn menu: props, entities, weapons, vehicles and NPCs. Everyone has a spawn limit."
 
 MODE.start_time = 0
 MODE.end_time = 8
@@ -10,12 +10,9 @@ MODE.ROUND_TIME = 2700
 
 MODE.LootSpawn = false
 MODE.GuiltDisabled = true
-MODE.randomSpawns = false
-MODE.OverrideSpawn = false
+MODE.randomSpawns = true
 MODE.Chance = 0
 
-MODE.IntroTitle = "Sandbox"
-MODE.IntroRoleName = "Sandbox Player"
-MODE.IntroDescription = "Spawn limited weapons, entities and one vehicle."
-MODE.IntroObjective = "Build, test and fight inside the sandbox restrictions."
-MODE.IntroColor = Color(244, 197, 66)
+MODE.RespawnDelay = 5
+MODE.Limits = {props = 50, sents = 10, vehicles = 1, npcs = 3}
+MODE.ServerLimits = {props = 600, sents = 150, vehicles = 12, npcs = 20}

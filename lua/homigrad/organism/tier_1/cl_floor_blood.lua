@@ -81,6 +81,22 @@ net.Receive(CHANNEL .. "_v2", function()
     end
 end)
 
+net.Receive(CHANNEL .. "_remove", function()
+    local pos, radius = net.ReadVector(), net.ReadUInt(12)
+    for id, m in pairs(marks) do
+        if m.pos:DistToSqr(pos) < radius * radius then
+            release(m)
+            marks[id] = nil
+        end
+    end
+    for i = #hg.bloodparticles1, 1, -1 do
+        local part = hg.bloodparticles1[i]
+        if part and part[2]:DistToSqr(pos) < radius * radius then table.remove(hg.bloodparticles1, i) end
+    end
+    hg.bloodpositions, hg.bloodcount = {}, 0
+    util.RemoveDecalsAt(pos, radius)
+end)
+
 local probe = {mask = MASK_SOLID_BRUSHONLY, output = {}}
 local function supported(pos, normal)
     local offset = normal * 2

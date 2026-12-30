@@ -442,8 +442,7 @@ end)
 
 hook.Add("PlayerBindPress", "PlayerBindPressExample2huy", function(ply, bind, pressed)
 	if bind == "gm_showhelp" then
-		local sandboxMenu = HG_SANDBOX and HG_SANDBOX.IsSandboxModeActive and HG_SANDBOX.IsSandboxModeActive()
-		if not (game.SinglePlayer() or sandboxMenu or ZCTools_HasULXAccess(lply, "openSpawnmenu")) then return end
+		if not (game.SinglePlayer() or zb.CROUND == "sandbox" or ZCTools_HasULXAccess(lply, "openSpawnmenu")) then return end
 
 		if not pressed then return true end
 

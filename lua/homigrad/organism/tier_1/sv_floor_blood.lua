@@ -18,6 +18,18 @@ local function reset()
     net.Broadcast()
 end
 
+util.AddNetworkString(CHANNEL .. "_remove")
+
+function hg.RemoveBlood(pos, radius)
+    for i, m in pairs(marks) do
+        if m.pos:DistToSqr(pos) < radius * radius then marks[i] = nil end
+    end
+    net.Start(CHANNEL .. "_remove")
+    net.WriteVector(pos)
+    net.WriteUInt(radius, 12)
+    net.Broadcast()
+end
+
 hook.Add("PostCleanupMap", CHANNEL, reset)
 hook.Add("ZB_PreRoundStart", CHANNEL, reset)
 local function wash(ply)
