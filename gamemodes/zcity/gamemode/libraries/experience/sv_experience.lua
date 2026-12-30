@@ -1,246 +1,449 @@
---
 zb = zb or {}
-
 zb.Experience = zb.Experience or {}
-zb.Experience.PlayerInstances = zb.Experience.PlayerInstances or {}
-zb.Experience.Active = zb.Experience.Active or false
 
-hook.Add("DatabaseConnected", "ExperienceCreateData", function()
-	local query
+local EXP = zb.Experience
+EXP.PlayerInstances = EXP.PlayerInstances or {}
+EXP.Boards = EXP.Boards or {}
 
-	query = mysql:Create("zb_experience")
-		query:Create("steamid", "VARCHAR(20) NOT NULL")
-		query:Create("steam_name", "VARCHAR(32) NOT NULL")
-		query:Create("skill", "FLOAT NOT NULL")
-		query:Create("experience", "INT NOT NULL") --We need to convert it to larger numbers. INT IS NOT ENOUGH!!! - is it just enough for someone to be an idiot and lettuce?
-        query:Create("deaths", "INT NOT NULL")
-        query:Create("kills", "INT NOT NULL")
-        query:Create("suicides", "INT NOT NULL")
-		query:PrimaryKey("steamid")
-	query:Execute()
+util.AddNetworkString("zb_account")
+util.AddNetworkString("zb_leaderboard")
+util.AddNetworkString("zb_levelup")
 
-    zb.Experience.Active = true
-end)
+local keepHighest = {best_kills = true, best_damage = true, longest_kill = true, last_seen = true}
 
---local query = mysql:Drop("zb_experience")
---query:Execute()
+local statColumns = {
+	"rounds", "wins", "survived", "traitor_rounds", "traitor_wins", "time_alive", "kills", "deaths", "headshot_kills",
+	"shots", "bullet_hits", "hits", "headshots", "hits_taken", "damage_dealt", "damage_taken", "damage_npcs", "npc_kills",
+	"knockouts", "amputations", "throats", "heals", "heals_others", "compressions", "revives", "best_kills", "best_damage", "longest_kill"
+}
+local weaponColumns = {"kills", "headshot_kills", "shots", "hits", "headshots", "damage"}
+local modeColumns = {"rounds", "wins", "kills"}
 
-hook.Add( "PlayerInitialSpawn","ZB_Exp_OnInitSpawn", function( ply )
-    local name = ply:Name()
+local boards = {
+	level = {"zb_experience", "experience"},
+	kills = {"zb_experience", "kills"},
+	skill = {"zb_experience", "skill"},
+	wins = {"zb_player_stats", "wins"},
+	headshots = {"zb_player_stats", "headshot_kills"},
+	damage = {"zb_player_stats", "damage_dealt"},
+	revives = {"zb_player_stats", "revives"},
+	longest = {"zb_player_stats", "longest_kill"},
+	time = {"zb_player_stats", "time_alive"},
+	points = {"hg_pointshop", "points"},
+}
+
+local function save(tableName, keys, columns, rows)
+	if #rows == 0 then return end
+
+	local sqlite = mysql.module == "sqlite"
+	local function change(column, value)
+		if keepHighest[column] then
+			return string.format("%s = CASE WHEN %s > %s THEN %s ELSE %s END", column, value, column, value, column)
+		elseif column == "first_seen" then
+			return string.format("first_seen = CASE WHEN first_seen = 0 THEN %s ELSE first_seen END", value)
+		end
+		return string.format("%s = %s + %s", column, column, value)
+	end
+
+	local lines = {}
+	for i, row in ipairs(rows) do
+		local values, where, changes = {}, {}, {}
+		for _, key in ipairs(keys) do
+			values[#values + 1] = "'" .. mysql:Escape(row[key]) .. "'"
+			where[#where + 1] = key .. " = " .. values[#values]
+		end
+
+		if sqlite then
+			lines[#lines + 1] = string.format("INSERT OR IGNORE INTO %s (%s) VALUES (%s)", tableName, table.concat(keys, ", "), table.concat(values, ", "))
+		end
+
+		for _, column in ipairs(columns) do
+			values[#values + 1] = string.format("%.2f", row[column] or 0)
+			changes[#changes + 1] = sqlite and change(column, values[#values]) or nil
+		end
+
+		lines[#lines + 1] = sqlite
+			and string.format("UPDATE %s SET %s WHERE %s", tableName, table.concat(changes, ", "), table.concat(where, " AND "))
+			or "(" .. table.concat(values, ", ") .. ")"
+	end
+
+	if sqlite then
+		sql.Begin()
+		for _, line in ipairs(lines) do mysql:RawQuery(line) end
+		sql.Commit()
+		return
+	end
+
+	local changes = {}
+	for i, column in ipairs(columns) do changes[i] = change(column, "VALUES(" .. column .. ")") end
+
+	mysql:RawQuery(string.format("INSERT INTO %s (%s, %s) VALUES %s ON DUPLICATE KEY UPDATE %s",
+		tableName, table.concat(keys, ", "), table.concat(columns, ", "), table.concat(lines, ", "), table.concat(changes, ", ")))
+end
+
+local function loadPlayer(ply)
+	if not EXP.Active or ply:IsBot() then return end
+
 	local steamID64 = ply:SteamID64()
-
-    if not zb.Experience.Active then
-        zb.Experience.PlayerInstances[steamID64] = {}
-        return
-    end 
-
 	local query = mysql:Select("zb_experience")
 		query:Select("skill")
 		query:Select("experience")
-        query:Select("deaths")
-        query:Select("kills")
-        query:Select("suicides")
+		query:Select("deaths")
+		query:Select("kills")
+		query:Select("suicides")
 		query:Where("steamid", steamID64)
 		query:Callback(function(result)
-			if (IsValid(ply) and istable(result) and #result > 0 and result[1].experience) then
-				local updateQuery = mysql:Update("zb_experience")
-					updateQuery:Update("steam_name", name)
-					updateQuery:Where("steamid", steamID64)
-				updateQuery:Execute()
+			if not IsValid(ply) then return end
 
-				zb.Experience.PlayerInstances[steamID64] = {}
-
-                zb.Experience.PlayerInstances[steamID64].skill = tonumber(result[1].skill)
-                zb.Experience.PlayerInstances[steamID64].experience = tonumber(result[1].experience)
-                zb.Experience.PlayerInstances[steamID64].deaths = tonumber(result[1].deaths)
-                zb.Experience.PlayerInstances[steamID64].kills = tonumber(result[1].kills)
-                zb.Experience.PlayerInstances[steamID64].suicides = tonumber(result[1].suicides)
-
+			local row = istable(result) and result[1]
+			if row then
+				local update = mysql:Update("zb_experience")
+					update:Update("steam_name", ply:Name())
+					update:Where("steamid", steamID64)
+				update:Execute()
 			else
-				local insertQuery = mysql:Insert("zb_experience")
-					insertQuery:Insert("steamid", steamID64)
-					insertQuery:Insert("steam_name", name)
-					insertQuery:Insert("skill", 0)
-		            insertQuery:Insert("experience", 0)
-                    insertQuery:Insert("deaths", 0)
-		            insertQuery:Insert("kills", 0)
-                    insertQuery:Insert("suicides", 0)
-				insertQuery:Execute()
-
-				zb.Experience.PlayerInstances[steamID64] = {}
-
-				zb.Experience.PlayerInstances[steamID64].skill = 0
-                zb.Experience.PlayerInstances[steamID64].experience = 0
-                zb.Experience.PlayerInstances[steamID64].deaths = 0
-                zb.Experience.PlayerInstances[steamID64].kills = 0
-                zb.Experience.PlayerInstances[steamID64].suicides = 0
-
+				local insert = mysql:Insert("zb_experience")
+					insert:Insert("steamid", steamID64)
+					insert:Insert("steam_name", ply:Name())
+					insert:Insert("skill", 0)
+					insert:Insert("experience", 0)
+					insert:Insert("deaths", 0)
+					insert:Insert("kills", 0)
+					insert:Insert("suicides", 0)
+				insert:Execute()
+				row = {}
 			end
+
+			EXP.PlayerInstances[steamID64] = {
+				skill = tonumber(row.skill) or 0,
+				experience = tonumber(row.experience) or 0,
+				deaths = tonumber(row.deaths) or 0,
+				kills = tonumber(row.kills) or 0,
+				suicides = tonumber(row.suicides) or 0,
+			}
 		end)
 	query:Execute()
 
+	save("zb_player_stats", {"steamid"}, {"first_seen", "last_seen"}, {{steamid = steamID64, first_seen = os.time(), last_seen = os.time()}})
+end
+
+hook.Add("DatabaseConnected", "ExperienceCreateData", function()
+	local query = mysql:Create("zb_experience")
+		query:Create("steamid", "VARCHAR(20) NOT NULL")
+		query:Create("steam_name", "VARCHAR(32) NOT NULL")
+		query:Create("skill", "FLOAT NOT NULL")
+		query:Create("experience", "INT NOT NULL")
+		query:Create("deaths", "INT NOT NULL")
+		query:Create("kills", "INT NOT NULL")
+		query:Create("suicides", "INT NOT NULL")
+		query:PrimaryKey("steamid")
+	query:Execute()
+
+	local number = " DOUBLE NOT NULL DEFAULT 0, "
+	mysql:RawQuery("CREATE TABLE IF NOT EXISTS zb_player_stats (steamid VARCHAR(20) NOT NULL, first_seen" .. number .. "last_seen" .. number
+		.. table.concat(statColumns, number) .. number .. "PRIMARY KEY (steamid))")
+	mysql:RawQuery("CREATE TABLE IF NOT EXISTS zb_weapon_stats (steamid VARCHAR(20) NOT NULL, weapon VARCHAR(64) NOT NULL, "
+		.. table.concat(weaponColumns, number) .. number .. "PRIMARY KEY (steamid, weapon))")
+	mysql:RawQuery("CREATE TABLE IF NOT EXISTS zb_mode_stats (steamid VARCHAR(20) NOT NULL, mode VARCHAR(64) NOT NULL, "
+		.. table.concat(modeColumns, number) .. number .. "PRIMARY KEY (steamid, mode))")
+
+	EXP.Active = true
+	for _, ply in player.Iterator() do loadPlayer(ply) end
 end)
+
+hook.Add("PlayerInitialSpawn", "ZB_Exp_OnInitSpawn", loadPlayer)
 
 local plyMeta = FindMetaTable("Player")
 
-function plyMeta:GetExp()
+for name, column in pairs({Exp = "experience", Skill = "skill", Deaths = "deaths", Kills = "kills", Suicides = "suicides"}) do
+	plyMeta["Get" .. name] = function(self)
+		local data = EXP.PlayerInstances[self:SteamID64()]
+		return data and data[column] or 0
+	end
 
-    return math.Round(zb.Experience.PlayerInstances[self:SteamID64()].experience) or 0
+	plyMeta["Give" .. name] = function(self, amount)
+		local steamID64 = self:SteamID64()
+		local data = EXP.PlayerInstances[steamID64]
+		if not data then return end
 
+		data[column] = math.max(data[column] + amount, 0)
+		if column == "experience" then data[column] = math.Round(data[column]) end
+
+		local update = mysql:Update("zb_experience")
+			update:Update(column, data[column])
+			update:Where("steamid", steamID64)
+		update:Execute()
+	end
 end
 
-function plyMeta:GiveExp( ammout )
+local giveExp = plyMeta.GiveExp
+function plyMeta:GiveExp(amount)
+	local oldLevel = EXP.GetLevel(self:GetExp())
+	giveExp(self, amount)
 
-    local steamID64 = self:SteamID64()
+	local level = EXP.GetLevel(self:GetExp())
+	if level > oldLevel then
+		net.Start("zb_levelup")
+			net.WriteUInt(level, 16)
+		net.Send(self)
+	end
 
-    local data = zb.Experience.PlayerInstances[steamID64]
-    if not data or not data.experience then return end
-
-    data.experience = math.max( data.experience + ammout, 0 )
-
-	local updateQuery = mysql:Update("zb_experience")
-		updateQuery:Update("experience", self:GetExp(),0)
-		updateQuery:Where("steamid", steamID64)
-	updateQuery:Execute()
-
-    local points = math.min(ammout / 5, 10) * (1 + (self.EA_HasAccess and self:EA_HasAccess() and 2 or 0))
-    local mul = math.min(player.GetCount() / 10, 1)
-    self:PS_AddPoints(math.Round(points * mul,0))
-    --self:SetNWInt( "experience", exp + ammout )
+	local points = math.min(amount / 5, 10) * (1 + (self.EA_HasAccess and self:EA_HasAccess() and 2 or 0))
+	self:PS_AddPoints(math.Round(points * math.min(player.GetCount() / 10, 1)))
 end
 
+hook.Add("PlayerDeath", "ZB_GiveKills", function(ply)
+	timer.Simple(0.1, function()
+		if not IsValid(ply) then return end
 
-function plyMeta:GetSkill()
+		local mostHarm, killer = 0, nil
+		for attacker, harm in pairs(zb.HarmDone[ply] or {}) do
+			if IsValid(attacker) and harm > mostHarm then
+				mostHarm, killer = harm, attacker
+			end
+		end
 
-    return zb.Experience.PlayerInstances[self:SteamID64()].skill or 0
-
-end
-
-function plyMeta:GiveSkill( ammout )
-
-    local steamID64 = self:SteamID64()
-
-    local data = zb.Experience.PlayerInstances[steamID64]
-    if not data or not data.skill then return end
-
-    data.skill = math.max( data.skill + ammout, 0 )
-
-	local updateQuery = mysql:Update("zb_experience")
-		updateQuery:Update("skill", self:GetSkill())
-		updateQuery:Where("steamid", steamID64)
-	updateQuery:Execute()
-    --self:SetNWFloat( "skill", skill + ammout )
-    
-end
-
-function plyMeta:GetDeaths()
-
-    return zb.Experience.PlayerInstances[self:SteamID64()].deaths or 0
-
-end
-
-function plyMeta:GiveDeaths( ammout )
-
-    local steamID64 = self:SteamID64()
-
-    if not zb.Experience.Active then
-        zb.Experience.PlayerInstances[steamID64] = {}
-        return
-    end 
-
-
-    zb.Experience.PlayerInstances[steamID64].deaths = math.max( zb.Experience.PlayerInstances[steamID64].deaths + ammout, 0 )
-
-	local updateQuery = mysql:Update("zb_experience")
-		updateQuery:Update("deaths", self:GetDeaths())
-		updateQuery:Where("steamid", steamID64)
-	updateQuery:Execute()
-    --self:SetNWInt( "experience", exp + ammout )
-end
-
-function plyMeta:GetKills()
-
-    return zb.Experience.PlayerInstances[self:SteamID64()].kills or 0
-
-end
-
-function plyMeta:GiveKills( ammout )
-
-    local steamID64 = self:SteamID64()
-
-    if not zb.Experience.Active then
-        zb.Experience.PlayerInstances[steamID64] = {}
-        return
-    end 
-
-    zb.Experience.PlayerInstances[steamID64].kills = math.max( zb.Experience.PlayerInstances[steamID64].kills + ammout, 0 )
-
-	local updateQuery = mysql:Update("zb_experience")
-		updateQuery:Update("kills", self:GetKills())
-		updateQuery:Where("steamid", steamID64)
-	updateQuery:Execute()
-    --self:SetNWInt( "experience", exp + ammout )
-end
-
-
-function plyMeta:GetSuicides( ammout )
-
-    return zb.Experience.PlayerInstances[self:SteamID64()].suicides or 0
-
-end
-
-function plyMeta:GiveSuicides( ammout )
-
-    local steamID64 = self:SteamID64()
-
-    if not zb.Experience.Active then
-        zb.Experience.PlayerInstances[steamID64] = {}
-        return
-    end 
-
-    zb.Experience.PlayerInstances[steamID64].suicides =  math.max( zb.Experience.PlayerInstances[steamID64].suicides + ammout, 0 )
-
-	local updateQuery = mysql:Update("zb_experience")
-		updateQuery:Update("suicides", self:GetSuicides())
-		updateQuery:Where("steamid", steamID64)
-	updateQuery:Execute()
-    --self:SetNWInt( "experience", exp + ammout )
-end
-
-
-util.AddNetworkString("zb_xp_get")
-
-net.Receive("zb_xp_get",function(len,ply)
-
-    local steamID64 = ply:SteamID64()
-
-    if not zb.Experience.Active then
-        zb.Experience.PlayerInstances[steamID64] = {}
-        return
-    end 
-
-    local get_ply = net.ReadEntity()
-
-    net.Start("zb_xp_get")
-        --print( ply:GetExp() )
-        net.WriteEntity( get_ply )
-        net.WriteFloat( get_ply:GetSkill() )
-        net.WriteInt( get_ply:GetExp(), 19 )
-    net.Send(ply)
-
+		ply:GiveDeaths(1)
+		if not IsValid(killer) then return end
+		if killer == ply then ply:GiveSuicides(1) else killer:GiveKills(1) end
+	end)
 end)
 
+function EXP.SaveRound(payload)
+	local round = payload.round
+	if not EXP.Active or round.mode == "sandbox" or round.human_count < 2 then return end
 
---hook.Add( "ZB_EndRound", "ZB_Exp_Give", function()
---    local exp = ply.RoundEXP or 0
---    local skill = ply.RoundSkill or 0
---
---    ply:SetPData( "zb_experience", exp )
---    ply:SetPData( "zb_skill", skill )
---
---    ply:SetNWInt( "experience", exp )
---    ply:SetNWFloat( "skill", skill )
---
---    ply.RoundEXP = 0
---    ply.RoundSkill = 0
---end)
+	local winner, alive = round.winner.side, 0
+	local byId, players, weapons, modes = {}, {}, {}, {}
+
+	for _, p in ipairs(payload.players) do
+		if p.alive_at_end and not p.incapacitated_at_end then alive = alive + 1 end
+	end
+
+	local freeForAll = zb.modes[round.mode] and zb.modes[round.mode].randomSpawns
+	for _, p in ipairs(payload.players) do
+		if p.bot then continue end
+
+		local won
+		if p.disconnected then
+			won = false
+		elseif round.homicide and round.has_traitors then
+			won = (winner == 0 or winner == 1) and (winner == 1) == p.was_traitor
+		elseif round.team_based then
+			won = winner ~= nil and winner == p.team_end
+		else
+			won = freeForAll and alive == 1 and p.alive_at_end and not p.incapacitated_at_end
+		end
+		won = won and 1 or 0
+
+		local traitor = round.homicide and p.was_traitor and 1 or 0
+		local row = {
+			steamid = p.steamid64, rounds = 1, wins = won, survived = p.alive_at_end and 1 or 0,
+			traitor_rounds = traitor, traitor_wins = traitor * won, time_alive = p.time_alive_s,
+			kills = 0, deaths = 0, headshot_kills = 0, shots = p.shots_fired, bullet_hits = p.bullet_hits, hits = p.hits,
+			headshots = p.headshots, hits_taken = p.hits_taken, damage_dealt = p.damage_dealt, damage_taken = p.damage_taken,
+			damage_npcs = p.damage_npcs, npc_kills = 0, knockouts = 0, amputations = 0, throats = 0, heals = 0, heals_others = 0,
+			compressions = 0, revives = 0, best_kills = 0, best_damage = p.damage_dealt, longest_kill = 0, weapons = {},
+		}
+		byId[p.steamid64] = row
+		players[#players + 1] = row
+
+		for _, wep in ipairs(p.weapons) do
+			local wepRow = {steamid = p.steamid64, weapon = wep.weapon, kills = 0, headshot_kills = 0, shots = wep.shots, hits = wep.hits, headshots = wep.headshots, damage = wep.damage}
+			row.weapons[wep.weapon] = wepRow
+			weapons[#weapons + 1] = wepRow
+		end
+	end
+
+	for _, death in ipairs(payload.deaths) do
+		local victim, killer = byId[death.victim], byId[death.killer or ""]
+		if victim then victim.deaths = victim.deaths + 1 end
+		if not killer then continue end
+
+		killer.kills = killer.kills + 1
+		killer.best_kills = killer.kills
+
+		for _, attacker in ipairs(death.attackers) do
+			if attacker.id ~= death.killer then continue end
+
+			local head = attacker.hitgroup == "head" and 1 or 0
+			killer.headshot_kills = killer.headshot_kills + head
+			killer.longest_kill = math.max(killer.longest_kill, attacker.distance_m or 0)
+
+			local wep = killer.weapons[attacker.weapon or ""]
+			if wep then
+				wep.kills = wep.kills + 1
+				wep.headshot_kills = wep.headshot_kills + head
+			end
+			break
+		end
+	end
+
+	local eventColumns = {knockout = "knockouts", amputation = "amputations", throat_cut = "throats", npc_kill = "npc_kills"}
+	for _, event in ipairs(payload.events) do
+		local row, column = byId[event.by or ""], eventColumns[event.type]
+		if row and column and event.by ~= event.player then row[column] = row[column] + 1 end
+	end
+
+	for _, heal in ipairs(payload.heals) do
+		local row = byId[heal.healer]
+		if not row then continue end
+		row.heals = row.heals + heal.applications
+		if heal.healer ~= heal.patient then row.heals_others = row.heals_others + heal.applications end
+	end
+
+	for _, cpr in ipairs(payload.cpr) do
+		local row = byId[cpr.medic]
+		if not row then continue end
+		row.compressions = row.compressions + cpr.compressions
+		row.revives = row.revives + cpr.hearts_restarted
+	end
+
+	for i, row in ipairs(players) do
+		modes[i] = {steamid = row.steamid, mode = round.mode_name or round.mode, rounds = 1, wins = row.wins, kills = row.kills}
+	end
+
+	save("zb_player_stats", {"steamid"}, statColumns, players)
+	save("zb_weapon_stats", {"steamid", "weapon"}, weaponColumns, weapons)
+	save("zb_mode_stats", {"steamid", "mode"}, modeColumns, modes)
+end
+
+local function throttled(ply)
+	local now = CurTime()
+	ply.zbStatsNext = math.max(ply.zbStatsNext or 0, now) + 0.25
+	return ply.zbStatsNext > now + 3
+end
+
+net.Receive("zb_account", function(_, ply)
+	local steamID64 = net.ReadString()
+	if not EXP.Active or #steamID64 ~= 17 or string.find(steamID64, "%D") or throttled(ply) then return end
+
+	local where = " WHERE steamid = '" .. steamID64 .. "'"
+	local data = {achievements = {}, achievementCount = 0}
+	local saved
+
+	mysql:RawQuery("SELECT e.steam_name, e.skill, e.experience, e.kills, e.deaths, e.suicides"
+		.. ", (SELECT value FROM zb_guilt" .. where .. ") AS karma"
+		.. ", (SELECT points FROM hg_pointshop" .. where .. ") AS points"
+		.. ", (SELECT donpoints FROM hg_pointshop" .. where .. ") AS donpoints"
+		.. ", (SELECT items FROM hg_pointshop" .. where .. ") AS items"
+		.. ", (SELECT achievements FROM hg_achievements" .. where .. ") AS achievements"
+		.. (ZCStore and ZCStore.SqlActive and ", (SELECT data FROM zc_store_players" .. where .. ") AS store" or "")
+		.. ", (SELECT COUNT(*) FROM zb_experience WHERE experience > e.experience AND steamid LIKE '7656%') AS above"
+		.. ", (SELECT COUNT(*) FROM zb_experience WHERE steamid LIKE '7656%') AS players"
+		.. " FROM zb_experience e WHERE e.steamid = '" .. steamID64 .. "'", function(rows)
+		local row = istable(rows) and rows[1]
+		if not row then return end
+
+		data.name = row.steam_name
+		for _, column in ipairs({"skill", "experience", "kills", "deaths", "suicides", "karma", "points", "donpoints", "above", "players"}) do
+			data[column] = tonumber(row[column])
+		end
+		data.items = table.Count(util.JSONToTable(row.items or "") or {})
+
+		saved = util.JSONToTable(row.achievements or "")
+
+		local store = util.JSONToTable(row.store or "")
+		if store then
+			data.tokens, data.playtime = tonumber(store.tokens), tonumber(store.playtime_total)
+		end
+	end)
+
+	mysql:RawQuery("SELECT * FROM zb_player_stats" .. where, function(rows)
+		data.stats = {}
+		for column, value in pairs(istable(rows) and rows[1] or {}) do
+			if column ~= "steamid" then data.stats[column] = tonumber(value) end
+		end
+	end)
+
+	local function readList(rows, name)
+		local list = {}
+		for i, row in ipairs(rows or {}) do
+			list[i] = {name = row[name]}
+			for column, value in pairs(row) do
+				if column ~= "steamid" and column ~= name then list[i][column] = tonumber(value) end
+			end
+		end
+		return list
+	end
+
+	mysql:RawQuery("SELECT * FROM zb_weapon_stats" .. where .. " ORDER BY kills DESC, damage DESC LIMIT 15", function(rows)
+		data.weapons = readList(rows, "weapon")
+	end)
+
+	mysql:RawQuery("SELECT * FROM zb_mode_stats" .. where .. " ORDER BY rounds DESC LIMIT 15", function(rows)
+		data.modes = readList(rows, "mode")
+		if not IsValid(ply) then return end
+
+		local target = player.GetBySteamID64(steamID64)
+		if IsValid(target) then
+			data.online = true
+			data.name = target:Nick()
+			data.character = target.GetPlayerName and target:GetPlayerName() or nil
+			data.group = target:GetUserGroup()
+			data.session = target:TimeConnected()
+			data.karma = tonumber(target.Karma) or data.karma
+			saved = target.hgAchievements or saved
+		end
+
+		for key, ach in pairs(hg.achievements.GetAchievements()) do
+			data.achievementCount = data.achievementCount + 1
+
+			local value = saved and saved[key]
+			if istable(value) then value = value.value end
+			if (tonumber(value) or 0) >= ach.needed_value then
+				data.achievements[#data.achievements + 1] = {name = ach.name, img = ach.img, description = ach.unlocked_description or ach.description}
+			end
+		end
+		table.sort(data.achievements, function(a, b) return a.name < b.name end)
+
+		net.Start("zb_account")
+			net.WriteString(steamID64)
+			net.WriteTable(data)
+		net.Send(ply)
+	end)
+end)
+
+net.Receive("zb_leaderboard", function(_, ply)
+	local id = net.ReadString()
+	local board = boards[id]
+	if not EXP.Active or not board or throttled(ply) then return end
+
+	local function send()
+		if not IsValid(ply) then return end
+		net.Start("zb_leaderboard")
+			net.WriteString(id)
+			net.WriteTable(EXP.Boards[id].rows)
+		net.Send(ply)
+	end
+
+	if EXP.Boards[id] and EXP.Boards[id].time > CurTime() then
+		send()
+		return
+	end
+
+	local column = board[2]
+	mysql:RawQuery("SELECT steamid, " .. column .. " AS value FROM " .. board[1] .. " WHERE steamid LIKE '7656%' AND " .. column .. " > 0 ORDER BY " .. column .. " DESC LIMIT 50", function(rows)
+		local list, ids, bySteamID = {}, {}, {}
+		for i, row in ipairs(rows or {}) do
+			list[i] = {id = row.steamid, value = tonumber(row.value), name = "Unknown", xp = 0}
+			ids[i] = "'" .. row.steamid .. "'"
+			bySteamID[row.steamid] = list[i]
+		end
+
+		if #list == 0 then
+			EXP.Boards[id] = {rows = list, time = CurTime() + 60}
+			send()
+			return
+		end
+
+		mysql:RawQuery("SELECT steamid, steam_name, experience FROM zb_experience WHERE steamid IN (" .. table.concat(ids, ", ") .. ")", function(names)
+			for _, row in ipairs(names or {}) do
+				bySteamID[row.steamid].name = row.steam_name
+				bySteamID[row.steamid].xp = tonumber(row.experience)
+			end
+			EXP.Boards[id] = {rows = list, time = CurTime() + 60}
+			send()
+		end)
+	end)
+end)

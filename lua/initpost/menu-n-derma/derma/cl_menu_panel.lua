@@ -134,6 +134,7 @@ local Selects = {
 	{Title = "Traitor Role", GamemodeOnly = true, OpensPanel = true, Func = function(_, pp)
 		if hg.SelectPlayerRole then hg.SelectPlayerRole("Traitor", nil, pp) end
 	end},
+	{Title = "Account", GamemodeOnly = true, OpensPanel = true, Func = function(_, pp) zb.Experience.DrawAccount(pp, LocalPlayer():SteamID64()) end},
 	{Title = "Achievements", OpensPanel = true, Func = function(_, pp) hg.DrawAchievmentsMenu(pp) end},
 	{Title = "Rules", Func = function() RunConsoleCommand("ulx", "motd") end},
 	{Title = "Guide", Func = function()

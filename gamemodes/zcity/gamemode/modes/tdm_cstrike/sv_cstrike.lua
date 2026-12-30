@@ -265,6 +265,8 @@ function MODE:EndRound()
         end
     end
 
+    if zb.RoundStats.cur then zb.RoundStats.cur.winner = winner end
+
     local winnerprt = GetTeamName(self, winner)
     
     PrintMessage(HUD_PRINTTALK, winnerprt.." have won the round.")

@@ -684,6 +684,7 @@ function RS.Finish(cur)
 		if rec and tonumber(ply.Karma) then rec.karma_end = tonumber(ply.Karma) end
 	end
 	local payload, humans = buildPayload(cur)
+	zb.Experience.SaveRound(payload)
 	local json = humans >= cvMinHumans:GetInt() and util.TableToJSON(payload)
 	if json then RS.Send(json, cur.id) end
 end

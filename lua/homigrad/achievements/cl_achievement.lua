@@ -415,7 +415,8 @@ hook.Add("HUDPaint", "hg_NewAchievement", function()
 			surface.SetFont("ZC_MM_Header")
 			local nameW = surface.GetTextSize(name)
 			surface.SetFont("ZC_MM_Tiny")
-			local labelW = surface.GetTextSize("ACHIEVEMENT")
+			local label = ach.label or "ACHIEVEMENT"
+			local labelW = surface.GetTextSize(label)
 			local pad, icon = S(10), S(40)
 			local w, h = pad + icon + pad + math.max(nameW, labelW) + pad, S(56)
 			local x = S(16)
@@ -427,14 +428,16 @@ hook.Add("HUDPaint", "hg_NewAchievement", function()
 			surface.DrawOutlinedRect(x, y, w, h, 1)
 			surface.DrawRect(x, y, 3, h)
 
-			local mat = AchMaterial(ach.img)
+			local mat = ach.badge or AchMaterial(ach.img)
 			if mat then
 				surface.SetDrawColor(255, 255, 255)
 				surface.SetMaterial(mat)
+				if ach.badge then render.PushFilterMag(TEXFILTER.POINT) end
 				surface.DrawTexturedRect(x + pad, y + (h - icon) * 0.5, icon, icon)
+				if ach.badge then render.PopFilterMag() end
 			end
 			local tx = x + pad + icon + pad
-			draw.SimpleText("ACHIEVEMENT", "ZC_MM_Tiny", tx, y + S(8), color_live, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+			draw.SimpleText(label, "ZC_MM_Tiny", tx, y + S(8), color_live, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
 			draw.SimpleText(name, "ZC_MM_Header", tx, y + S(26), color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
 			i = i + 1
 		end
