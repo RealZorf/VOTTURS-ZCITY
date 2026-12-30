@@ -73,7 +73,7 @@ if CLIENT then
 end
 
 SWEP.AnimList = {
-	["idle"] = "idle",
+	["idle"] = "idle01",
 	["reload"] = "reload",
 	["reload_empty"] = "reload",
 }

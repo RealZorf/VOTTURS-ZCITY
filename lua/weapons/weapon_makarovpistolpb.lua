@@ -45,7 +45,7 @@ SWEP.AnimsEvents = {
 }
 
 SWEP.AnimList = {
-	["idle"] = "base_idle",
+	["idle"] = "idle",
 	["reload"] = "reload0",
 	["reload_empty"] = "reload_empty0",
 }
