@@ -163,7 +163,7 @@ for i = 1, 32 do
 end
 -- one size for all of them, taken from the old drop. raise or lower 0.25 to resize them
 local oldDrop = Material("effects/droplets/drop12_1")
-local arteryDropSize = oldDrop:Width() * (oldDrop:GetFloat("$decalscale") or 0.02) / 128 * 0.25
+local arteryDropSize = arteryDrops[1] and oldDrop:Width() * (oldDrop:GetFloat("$decalscale") or 0.02) / arteryDrops[1]:Width() * 0.25
 
 local nextDripSound = 0
 local function decalBlood(pos, normal, tr, artery, owner)
