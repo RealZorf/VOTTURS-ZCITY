@@ -19,18 +19,15 @@ local render_DrawSprite = render.DrawSprite
 local render_DrawBeam = render.DrawBeam
 local render_GetLightColor = render.GetLightColor
 local render_ComputeLighting = render.ComputeLighting
-local math_ceil = math.ceil
 local math_min = math.min
 local math_max = math.max
 
 local hg_blood_draw_distance = ConVarExists("hg_blood_draw_distance") and GetConVar("hg_blood_draw_distance") or CreateClientConVar("hg_blood_draw_distance", 1024, true, nil, "distance to draw blood", 0, 4096)
 local hg_blood_sprites = ConVarExists("hg_blood_sprites") and GetConVar("hg_blood_sprites") or CreateClientConVar("hg_blood_sprites", 1, true, nil, "blood is sprites or trails", 0, 1)
-local BLOOD_DRAW_SOFT_CAP = 240
-local BLOOD_PARTICLE_HARD_CAP = 380
 local BLOOD_POSITION_RESET_CAP = 2500
 local BLOOD_DECALS_PER_POS = 3
 local BLOOD_POOL_DECAL_THRESHOLD = 18
-local BLOOD_LIGHT_UPDATE_INTERVAL = 0.08
+local BLOOD_LIGHT_UPDATE_INTERVAL = 0.5
 local nosebleedDripNext = {}
 
 hook.Add("PostCleanupMap","removeblooddroplets",function()
@@ -109,10 +106,8 @@ bloodparticles_hook[1] = function(anim_pos, mul)
 	local eyePos = lply:EyePos()
 	local eyeForward = lply:EyeAngles():Forward()
 	local dstsqr = int * int
-	local particleCount = #hg.bloodparticles1
-	local step = particleCount > BLOOD_DRAW_SOFT_CAP and math_ceil(particleCount / BLOOD_DRAW_SOFT_CAP) or 1
 	local curTime = CurTime()
-	for i = 1, particleCount, step do
+	for i = 1, #hg.bloodparticles1 do
 		local part = hg.bloodparticles1[i]
 		if not part then continue end
 		local startPos = part[1]
@@ -137,7 +132,6 @@ bloodparticles_hook[1] = function(anim_pos, mul)
 			lightcolor.r = math_min((part.artery and 45 or 10) * lightR, 255)
 			render_DrawSprite(pos, part[5], part[6], lightcolor)
 		else
-			local len = (endPos - startPos):LengthSqr()
 			--part.lerpeddiff = LerpVector(FrameTime() * 1, part.lerpeddiff or Vector(), (part[2] - part[1]))
 			--if len > 1 * 1 then
 				render_SetMaterial(mat_huy)
@@ -147,7 +141,8 @@ bloodparticles_hook[1] = function(anim_pos, mul)
 				--render_DrawBeam(pos - (part[2] - part[1]) * part.lerpedshit / mul / 24 * 0.5,pos + (part[2] - part[1]) * part.lerpedshit / mul / 24 * 0.5, part.lerpedshit, 0, 1, part[9] or lightcolor )
 				
 				--render_DrawBeam(pos - (len < 2 and (part[2] - part[1]):GetNormalized() * 2 or (part[2] - part[1])) * 0.5 / mul / 24,pos + (part[2] - part[1]) * 0.5 / mul / 24, 1, 0, 1, part[9] or lightcolor )
-				render_DrawBeam(pos - (endPos - startPos) * 1 / mul / 24 * 0.5,pos + (endPos - startPos) * 1 / mul / 24 * 0.5, 1, 0, 1, part[9] or lightcolor )
+				local half = (endPos - startPos) / mul / 48
+				render_DrawBeam(pos - half, pos + half, 1, 0, 1, part[9] or lightcolor)
 
 				--lightcolor.r = lightcolor.r * 0.25
 				--debugoverlay.Line(part[2], part[1], 1, lightcolor, false)	
@@ -161,67 +156,39 @@ local hg_old_blood = ConVarExists("hg_old_blood") and GetConVar("hg_old_blood") 
 
 hg.bloodpositions = hg.bloodpositions or {}
 hg.bloodcount = hg.bloodcount or 0
+local nextDripSound = 0
 local function decalBlood(pos, normal, tr, artery, owner)
-	local vec = tostring(math.Round(pos[1]))..tostring(math.Round(pos[2]))..tostring(math.Round(pos[3]))
-
-	hg.bloodcount = hg.bloodcount + 1
-	
-	if hg.bloodcount > BLOOD_POSITION_RESET_CAP then
-		hg.bloodpositions = {}
-		hg.bloodcount = 0
+	local time = CurTime()
+	if nextDripSound <= time then
+		nextDripSound = time + 0.05
+		local metal = tr.MatType == MAT_METAL
+		sound.Play("homigrad/blooddrip" .. math_random(1, 4) .. ".wav", pos, math_random(10, 60), metal and math_random(100, 120) or math_random(80, 120))
+		if metal then sound.Play("zbattle/blood_drop_metal.mp3", pos, math_random(10, 40), math_random(100, 120)) end
 	end
 
-	--I don’t know how big you can make such tables... I hope it won’t be so scary
+	if hg_old_blood:GetBool() then
+		util_Decal(artery and "Arterial.Blood1" or "Normal.Blood1", pos + normal, pos - normal, owner)
+		return
+	end
 
-	if artery then
-		if !hg_old_blood:GetBool() then
-			local howmuch = 1
-			
-			--timer.Simple(0.1, function()
-				hg.bloodpositions[vec] = (hg.bloodpositions[vec] or 0) + 1
-				if hg.bloodpositions[vec] <= BLOOD_DECALS_PER_POS then
-					util.Decal("Arterial.Blood2"..math.Clamp(hg.bloodpositions[vec], 1, 5), pos + normal, pos - normal, owner)
-				end
-				sound.Play("homigrad/blooddrip" .. math_random(1, 4) .. ".wav", pos, math.random(10, 60), tr.MatType == MAT_METAL and math.random(100, 120) or math.random(80, 120))
-				if tr.MatType == MAT_METAL then
-					sound.Play("zbattle/blood_drop_metal.mp3", pos, math.random(10, 40), tr.MatType == MAT_METAL and math.random(100, 120) or math.random(80, 120))
-				end
-			--end)
-		else
-			util.Decal("Arterial.Blood1", pos + normal, pos - normal, owner)
-			sound.Play("homigrad/blooddrip" .. math_random(1, 4) .. ".wav", pos, math.random(10, 60), tr.MatType == MAT_METAL and math.random(100, 120) or math.random(80, 120))
-			if tr.MatType == MAT_METAL then
-				sound.Play("zbattle/blood_drop_metal.mp3", pos, math.random(10, 40), tr.MatType == MAT_METAL and math.random(100, 120) or math.random(80, 120))
-			end
+	local cell = math.Round(pos[1] / 4) .. " " .. math.Round(pos[2] / 4) .. " " .. math.Round(pos[3] / 4)
+	local count = (hg.bloodpositions[cell] or 0) + 1
+
+	if count == 1 then
+		hg.bloodcount = hg.bloodcount + 1
+
+		if hg.bloodcount > BLOOD_POSITION_RESET_CAP then
+			hg.bloodpositions = {}
+			hg.bloodcount = 1
 		end
-	else
-		if !hg_old_blood:GetBool() then
-			local howmuch = 1
-			
-			--timer.Simple(0.1, function()
-				hg.bloodpositions[vec] = (hg.bloodpositions[vec] or 0) + 1
-				
-				sound.Play("homigrad/blooddrip" .. math_random(1, 4) .. ".wav", pos, math.random(10, 60), tr.MatType == MAT_METAL and math.random(100, 120) or math.random(80, 120))
-				if tr.MatType == MAT_METAL then
-					sound.Play("zbattle/blood_drop_metal.mp3", pos, math.random(10, 40), tr.MatType == MAT_METAL and math.random(100, 120) or math.random(80, 120))
-				end
+	end
 
-				if hg.bloodpositions[vec] <= BLOOD_DECALS_PER_POS then
-					util.Decal("Normal.Blood2"..math.Clamp((hg.bloodpositions[vec] or 0) + math.random(0, 2), 1, 5), pos + normal, pos - normal, owner)
-				end
+	hg.bloodpositions[cell] = count
 
-				if hg.bloodpositions[vec] == BLOOD_POOL_DECAL_THRESHOLD then
-					util.Decal("Blood", pos + normal, pos - normal, owner)
-				end
-
-			--end)
-		else
-			util.Decal("Normal.Blood1", pos + normal, pos - normal, owner)
-			sound.Play("homigrad/blooddrip" .. math_random(1, 4) .. ".wav", pos, math.random(10, 60), tr.MatType == MAT_METAL and math.random(100, 120) or math.random(80, 120))
-			if tr.MatType == MAT_METAL then
-				sound.Play("zbattle/blood_drop_metal.mp3", pos, math.random(10, 40), tr.MatType == MAT_METAL and math.random(100, 120) or math.random(80, 120))
-			end
-		end
+	if count <= BLOOD_DECALS_PER_POS then
+		util_Decal(artery and "Arterial.Blood2" .. count or "Normal.Blood2" .. math_min(count + math_random(0, 2), 5), pos + normal, pos - normal, owner)
+	elseif not artery and count == BLOOD_POOL_DECAL_THRESHOLD then
+		util_Decal("Blood", pos + normal, pos - normal, owner)
 	end
 end
 --fool, just look how much the entity costs in one place
@@ -248,12 +215,6 @@ bloodparticles_hook[2] = function(mul)
 	local grav = gravity:GetInt() / 10
     local time = CurTime()
 	local gravvec = vecDown * mul * (math.max(0.0, grav))
-	local particleCount = #hg.bloodparticles1
-	if particleCount > BLOOD_PARTICLE_HARD_CAP then
-		for trim = particleCount, BLOOD_PARTICLE_HARD_CAP + 1, -1 do
-			table_remove(hg.bloodparticles1, trim)
-		end
-	end
 	for i = #hg.bloodparticles1, 1, -1 do
 		local part = hg.bloodparticles1[i]
 		if not part then table_remove(hg.bloodparticles1, i) continue end

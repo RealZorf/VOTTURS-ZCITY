@@ -28,13 +28,13 @@ end
 
 local reflectionMesh, lastCount
 local reflections = {}
-local sheenTime = 0
+local sheenTime, nextSheen = 0, 0
 local wallFrame, wallViewer, wallCursor, wallGeneration = nil, nil, 0, 0
 local function clear()
     wallFrame, wallViewer, wallCursor = nil, nil, 0
     if reflectionMesh then reflectionMesh:Destroy() end
     reflectionMesh, lastCount = nil, nil
-    sheenTime = 0
+    sheenTime, nextSheen = 0, 0
     reflections = {}
     for _, m in pairs(marks) do release(m) end
     marks = {}
@@ -75,7 +75,7 @@ net.Receive(CHANNEL .. "_v2", function()
             if size ~= m.target then m.wallGeneration = nil end
             m.radius = yaw and 9 or tail and (pos:Distance(tail) + size * 2 + 4) or (size * 1.85 + 4)
             m.closeDist2 = (96 + m.radius) ^ 2
-            if size ~= m.target or expires ~= m.expires then m.nextBuild = 0 end
+            if size ~= m.target or expires ~= m.expires then m.nextBuild = math.min(m.nextBuild, CurTime() + 0.2) end
             m.target, m.expires = size, expires
         end
     end
@@ -90,7 +90,7 @@ local function supported(pos, normal)
 end
 
 local sin, cos, min, max = math.sin, math.cos, math.min, math.max
-local segments, probeStep = 96, 6
+local segments, probeStep = 48, 4
 
 local function noise(seed)
     local n = sin(seed * 127.1) * 43758.5453
@@ -422,12 +422,12 @@ local function build(m, now, stage)
     release(m)
     m.mesh = Mesh()
     m.stage = stage
-    m.nextBuild = now + 0.09
-    m.size = math.Approach(m.size, m.target, max(0.18, (m.target - m.size) * 0.33))
+    m.nextBuild = now + 0.2
+    m.size = math.Approach(m.size, m.target, max(0.5, (m.target - m.size) * 0.5))
     local center = m.pos + m.normal * 0.11
     local light = render.GetLightColor(center + m.normal)
     local brightness = math.Clamp(math.sqrt(max(light.x, light.y, light.z, 0)) * 1.3, 0.14, 1.08)
-    local wet = 1 - stage / 8
+    local wet = 1 - stage / 4
     if m.yaw then
         footprint(m, center, brightness)
     elseif m.tail then
@@ -447,8 +447,8 @@ local function sheenVertex(pos, u, v, alpha)
 end
 
 local sheenView = Vector()
-local function updateSheen(m, eye, dist2)
-    if m.lastEye == eye then return false end
+local function updateSheen(m, eye, dist2, refresh)
+    if m.lastEye and (not refresh or m.lastEye == eye) then return false end
     m.lastEye = eye
     local view = sheenView
     view:Set(eye)
@@ -557,8 +557,8 @@ local function checkWalls(count, eye, now, frame)
     wallOrigin:Set(eye)
     wallTrace.start = wallOrigin
     wallTrace.filter[1], wallTrace.filter[2] = LocalPlayer(), viewer
-    local limit = min(6, wallChecks:GetInt())
-    tracesLeft = 30
+    local limit = min(2, wallChecks:GetInt())
+    tracesLeft = 14
     local delay, hideDelay = wallDelay:GetFloat(), wallHideDelay:GetFloat()
     for i = 1, count do
         wallCursor = wallCursor % count + 1
@@ -622,7 +622,7 @@ hook.Add("PostDrawOpaqueRenderables", CHANNEL, function(depth, sky, sky3d)
     local frame = FrameNumber()
     if budgetFrame ~= frame then
         reserved = min(sheenTime, 0.00075)
-        budgetFrame, budget, remaining = frame, 3, 0.0015 - reserved
+        budgetFrame, budget, remaining = frame, 1, 0.0015 - reserved
         sheenTime = 0
     end
     local candidateCount = 0
@@ -631,7 +631,7 @@ hook.Add("PostDrawOpaqueRenderables", CHANNEL, function(depth, sky, sky3d)
         if now >= m.expires then
             release(m)
             marks[id] = nil
-        elseif range > 0 and dist2 <= range2 and inView(m)
+        elseif dist2 <= (m.yaw and min(range2, 512 * 512) or range2) and inView(m)
             and eye:Dot(m.normal) > m.plane then
             candidateCount = candidateCount + 1
             candidates[candidateCount] = m
@@ -646,19 +646,19 @@ hook.Add("PostDrawOpaqueRenderables", CHANNEL, function(depth, sky, sky3d)
         candidates[i] = nil
         local dist2 = m.viewDist2
         if not cull or not m.wallHidden or m.wallGeneration ~= wallGeneration
-            or dist2 <= m.closeDist2 or m.wallEye ~= eye then
+            or dist2 <= m.closeDist2 or m.wallEye:DistToSqr(eye) > 256 then
             if budget > 0 and remaining > 0 and now >= m.nextBuild then
                 local start = SysTime()
                 local age = now + (m.tail and 180 or 240) - m.expires
-                local interval = m.tail and 5 or 9
-                local stage = m.yaw and 0 or math.Clamp(math.floor(age / interval), 0, 8)
+                local interval = m.tail and 10 or 18
+                local stage = m.yaw and 0 or math.Clamp(math.floor(age / interval), 0, 4)
                 if not m.mesh or m.size < m.target or stage ~= m.stage then
                     build(m, now, stage)
                     remaining = remaining - (SysTime() - start)
                     budget = budget - 1
                 end
                 if m.size >= m.target then
-                    if m.yaw or stage == 8 then
+                    if m.yaw or stage == 4 then
                         m.nextBuild = m.expires
                     else
                         m.nextBuild = m.expires - (m.tail and 180 or 240) + (stage + 1) * interval
@@ -688,9 +688,11 @@ hook.Add("PostDrawOpaqueRenderables", CHANNEL, function(depth, sky, sky3d)
         visible[i] = nil
     end
     local sheenStart = SysTime()
+    local refresh = now >= nextSheen
+    if refresh then nextSheen = now + 0.1 end
     for i = 1, reflectionCount do
         local m = reflections[i]
-        if updateSheen(m, eye, m.viewDist2) then changed = true end
+        if updateSheen(m, eye, m.viewDist2, refresh) then changed = true end
     end
     if changed or reflectionCount ~= lastCount then
         if reflectionMesh then
@@ -699,22 +701,17 @@ hook.Add("PostDrawOpaqueRenderables", CHANNEL, function(depth, sky, sky3d)
         end
         for i = reflectionCount + 1, lastCount or 0 do reflections[i] = nil end
         lastCount = reflectionCount
-        changed = true
     end
     if reflectionCount > 0 then
         render.SetMaterial(wetFilm)
         if not reflectionMesh then
             local triangles = reflectionCount * 3 * segments / probeStep
-            if changed or remaining + reserved <= SysTime() - sheenStart then
-                mesh.Begin(MATERIAL_TRIANGLES, triangles)
-            else
-                reflectionMesh = Mesh()
-                mesh.Begin(reflectionMesh, MATERIAL_TRIANGLES, triangles)
-            end
+            reflectionMesh = Mesh()
+            mesh.Begin(reflectionMesh, MATERIAL_TRIANGLES, triangles)
             for i = 1, reflectionCount do drawSheen(reflections[i]) end
             mesh.End()
         end
-        if reflectionMesh then reflectionMesh:Draw() end
+        reflectionMesh:Draw()
         local elapsed = SysTime() - sheenStart
         sheenTime = sheenTime + elapsed
         remaining = remaining + reserved - elapsed
