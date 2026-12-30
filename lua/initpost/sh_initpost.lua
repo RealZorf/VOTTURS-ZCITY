@@ -322,6 +322,7 @@ if CLIENT then
 		return self:GetClass() == "prop_door_rotating" or self:GetClass() == "func_door_rotating"
 	end
 	
+	local doorText, doorMarkup
 	hook.Add("OnEntityCreated", "doorInstructions", function(ent)
 		if SDOIsDoor(ent) then
 			if CLIENT then
@@ -334,7 +335,11 @@ if CLIENT then
 				"<font=ZCity_Tiny>"..string.upper( walk ).." + ".. string.upper( use ) .." open slower</font>\n"..
 				"<font=ZCity_Tiny>"..string.upper( speed ).." + ".. string.upper( use ) .." open faster</font>\n"
 
-				ent.HudHintMarkup = markup.Parse("<font=ZCity_Tiny>".. "Door" .."</font>\n<font=ZCity_SuperTiny><colour=125,125,125>".. ent.HowToUseInstructions .."</colour></font>", 450)
+				if doorText ~= ent.HowToUseInstructions then
+					doorText = ent.HowToUseInstructions
+					doorMarkup = markup.Parse("<font=ZCity_Tiny>".. "Door" .."</font>\n<font=ZCity_SuperTiny><colour=125,125,125>".. ent.HowToUseInstructions .."</colour></font>", 450)
+				end
+				ent.HudHintMarkup = doorMarkup
 				ent.AdditionalInfoFunc = function()
 					return lply:KeyDown(IN_WALK) and "Open door for "..math.Round(100 - math.min(math.abs(lply:EyeAngles().p) / 60, 1) * 100).."%" or ""--lply:GetNWInt("door_open_amt", 0)
 				end

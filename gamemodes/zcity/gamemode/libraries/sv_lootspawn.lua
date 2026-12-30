@@ -638,104 +638,29 @@ local function MakeRandomSpawns(basepoints,iterations,maxiterations,tbl)
 	return MakeRandomSpawns(basepoints,iterations,maxiterations,tbl)
 end
 
-local spawns = {}
-local tbl = {}
-
---[[for i, ent in pairs(ents.FindByClass("info_*")) do
-	table.insert(spawns, ent:GetPos())
-end
-
-local navmeshareas = navmesh.GetAllNavAreas()
-for i, k in pairs(navmeshareas) do
-	table.insert(spawns,k:GetCenter())
-end
-
-table.CopyFromTo(spawns,tbl)
-
-local tbladd = MakeRandomSpawns(tbl,0,500,{})
-local tblnew = zb.TranslateVectorsToPoints(tbladd)
-table.CopyFromTo(tbladd,spawns)]]--
-
-hook.Add( "InitPostEntity", "some_unique_name", function()
-	spawns = {}
-	for i, ent in pairs(ents.FindByClass("info_*")) do
-		table.insert(spawns, ent:GetPos())
+hook.Add("InitPostEntity", "some_unique_name", function()
+	local spawns = {}
+	for i, ent in ipairs(ents.FindByClass("info_*")) do
+		spawns[#spawns + 1] = ent:GetPos()
 	end
 
-	local navmeshareas = navmesh.GetAllNavAreas()
-	for i, k in pairs(navmeshareas) do
-		if k:IsUnderwater() then continue end
-
-		table.insert(spawns,k:GetCenter())
+	for i, area in ipairs(navmesh.GetAllNavAreas()) do
+		if not area:IsUnderwater() then spawns[#spawns + 1] = area:GetCenter() end
 	end
 
-	tbl = {}
-	table.CopyFromTo(spawns,tbl)
+	if #spawns == 0 then return end
 
-	local tbladd = MakeRandomSpawns(tbl,0,500,{})
-	local tblnew = zb.TranslateVectorsToPoints(tbladd)
-	table.CopyFromTo(tbladd,spawns)
-end )
---zb.SendSpecificPointsToPly(Player(2), "RandomSpawns", true)
-
-spawns = {}
-for i, ent in pairs(ents.FindByClass("info_*")) do
-	table.insert(spawns, ent:GetPos())
-end
-
-local navmeshareas = navmesh.GetAllNavAreas()
-for i, k in pairs(navmeshareas) do
-	if k:IsUnderwater() then continue end
-
-	table.insert(spawns,k:GetCenter())
-end
-
-if #spawns > 0 then
-	tbl = {}
-	table.CopyFromTo(spawns,tbl)
-
-	local tbladd = MakeRandomSpawns(tbl,0,500,{})
-	local tblnew = zb.TranslateVectorsToPoints(tbladd)
-		
-	zb.SaveMapPoints( "RandomSpawns", tblnew )
-	--zb.SendSpecificPointsToPly(Entity(1), "RandomSpawns", true)
-	
-	table.Add(spawns,tbladd)
-end
-
-local hook_Run = hook.Run
-hook.Add("PostCleanupMap", "addboxs", function()
-	if timer.Exists("SpawnTheBoxes") then timer.Remove("SpawnTheBoxes") end
-	timer.Simple(.5,function()
-		spawns = {}
-		for i, ent in pairs(ents.FindByClass("info_*")) do
-			table.insert(spawns, ent:GetPos())
-		end
-		
-		local navmeshareas = navmesh.GetAllNavAreas()
-		for i, k in pairs(navmeshareas) do
-			if k:IsUnderwater() then continue end
-
-			table.insert(spawns,k:GetCenter())
-		end
-
-		tbl = {}
-		table.CopyFromTo(spawns,tbl)
-
-		local tbladd = MakeRandomSpawns(tbl,0,500,{})
-		local tblnew = zb.TranslateVectorsToPoints(tbladd)
-			
-		zb.SaveMapPoints( "RandomSpawns", tblnew )
-		--zb.SendSpecificPointsToPly(Entity(1), "RandomSpawns", true)
-
-		table.Add(spawns,tbladd)
-
-		timer.Create("SpawnTheBoxes", 8, 0, function() hook_Run("Boxes Think") end)
-	end)
+	zb.SaveMapPoints("RandomSpawns", zb.TranslateVectorsToPoints(MakeRandomSpawns(spawns, 0, 500, {})))
+	zb.GetMapPoints("RandomSpawns", true)
 end)
 
-if timer.Exists("SpawnTheBoxes") then timer.Remove("SpawnTheBoxes") end
-timer.Create("SpawnTheBoxes", 8, 0, function() hook_Run("Boxes Think") end)
+local hook_Run = hook.Run
+local function startBoxes()
+	timer.Create("SpawnTheBoxes", 8, 0, function() hook_Run("Boxes Think") end)
+end
+
+hook.Add("PostCleanupMap", "addboxs", startBoxes)
+startBoxes()
 
 local vec = Vector(0, 0, 64)
 local vec_dist = Vector(500,500,500)

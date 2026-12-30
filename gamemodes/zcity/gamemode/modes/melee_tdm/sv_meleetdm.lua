@@ -123,9 +123,9 @@ end
 
 function MODE:GiveEquipment()
 	timer.Simple(0.1, function()
-		local teams = {[TEAM_HOOLIGANS] = {}, [TEAM_ROADMEN] = {}}
-		for _, ply in player.Iterator() do
-			if ply:Team() == TEAM_SPECTATOR or not ply:Alive() then continue end
+		local counts, loadouts = {[TEAM_HOOLIGANS] = 0, [TEAM_ROADMEN] = 0}, {}
+		zb.StaggerPlayers(player.GetAll(), function(ply)
+			if ply:Team() == TEAM_SPECTATOR or not ply:Alive() then return end
 
 			if ply:Team() == TEAM_ROADMEN then
 				ply:SetPlayerClass("roadman")
@@ -137,19 +137,11 @@ function MODE:GiveEquipment()
 				ply:SetNetVar("CurPluv", "pluvmajima")
 			end
 
-			local roster = teams[ply:Team()]
-			roster[#roster + 1] = ply
-		end
-
-		local slots = math.max(#teams[TEAM_HOOLIGANS], #teams[TEAM_ROADMEN])
-		for i = 1, slots do
-			local meleeClass = meleeWeapons[math.random(#meleeWeapons)]
-			local extraClass = math.random() < 0.35 and extras[math.random(#extras)] or nil
-			local hooligan = teams[TEAM_HOOLIGANS][i]
-			local roadman = teams[TEAM_ROADMEN][i]
-			if IsValid(hooligan) then GiveLoadout(hooligan, meleeClass, extraClass) end
-			if IsValid(roadman) then GiveLoadout(roadman, meleeClass, extraClass) end
-		end
+			local slot = counts[ply:Team()] + 1
+			counts[ply:Team()] = slot
+			loadouts[slot] = loadouts[slot] or {meleeWeapons[math.random(#meleeWeapons)], math.random() < 0.35 and extras[math.random(#extras)] or nil}
+			GiveLoadout(ply, loadouts[slot][1], loadouts[slot][2])
+		end)
 	end)
 end
 

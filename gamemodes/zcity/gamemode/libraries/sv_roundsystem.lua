@@ -110,7 +110,7 @@ end
 
 function zb:PreRound()
 	local joinDeadline = self:GetMapJoinWaitUntil()
-	if ((((zb.Roundscount or 0) > 15) and !GetConVar("zb_dev"):GetBool()) or ( (player.GetCount() > 1) and zb.ROUND_STATE == 0 and zb.CheckRTVVotes() )) and !(zb.RoundsLeft and (zb.CROUND == "cstrike" or zb.CROUND == "ww2")) then
+	if ((zb.ROUND_STATE ~= 1 and #zb.RoundHistory >= zb.GetRoundLimit(zb.GetRoundAlgorithm()) and !GetConVar("zb_dev"):GetBool()) or ( (player.GetCount() > 1) and zb.ROUND_STATE == 0 and zb.CheckRTVVotes() )) and !(zb.RoundsLeft and (zb.CROUND == "cstrike" or zb.CROUND == "ww2")) then
 		zb.StartRTV(20)
 		zb.ROUND_STATE = 0
 		return
@@ -156,7 +156,7 @@ function zb:EndRound()
 	net.Broadcast()
 
 	--PrintMessage(HUD_PRINTTALK, "Round over.")
-	CurrentRound():EndRound()
+	ProtectedCall(mode.EndRound, mode)
 	hook.Run("ZB_EndRound")
 	zb.AddFade()
 end
@@ -195,8 +195,19 @@ function zb:ShouldRoundEnd()
 	return mode:ShouldRoundEnd()
 end
 
+function zb.StaggerPlayers(players, func)
+	local saved, step = CurrentRound().saved, math.min(0.1, 2 / #players)
+	zb.SpawnsDoneAt = CurTime() + step * #players + 0.1
+
+	for i, ply in ipairs(players) do
+		timer.Simple(step * i, function()
+			if IsValid(ply) and zb.ROUND_STATE ~= 3 and CurrentRound().saved == saved then func(ply, i) end
+		end)
+	end
+end
+
 function zb:EndRoundThink()
-	if zb.ROUND_STATE == 1 and zb:ShouldRoundEnd() then zb:EndRound() end
+	if zb.ROUND_STATE == 1 and CurTime() > (zb.SpawnsDoneAt or 0) and zb:ShouldRoundEnd() then zb:EndRound() end
 	if zb.ROUND_STATE == 3 then
 		if !zb.END_TIME then
 			zb.END_TIME = (CurTime() + (CurrentRound().end_time or 5))
@@ -228,7 +239,7 @@ function zb:EndRoundThink()
 			hook.Run("ZB_PreRoundStart")
 			hook.Run("TTTPrepareRound") -- stormfox2 random_round_weather
 
-			zb.CROUND = zb.nextround or "hmcd"
+			zb.CROUND = zb.nextround or zb.RerollChances(true) and zb.nextround or "hmcd"
 			if CurrentRound().shouldfreeze then zb:Freeze() end
 
 			--PrintMessage(HUD_PRINTTALK, "Gamemode: " .. CurrentRound().PrintName or "None")
@@ -312,7 +323,7 @@ function zb:KillPlayers()
 		if ply.PlayerClassName ~= "none" then
 			ply:SetPlayerClass()
 		end
-		ply:Spawn()
+		if not mode.SpawnsOnRoundStart then ply:Spawn() end
 	end
 end
 
@@ -376,59 +387,6 @@ function zb.AddModePlaytime(name, add)
 	zb.ModesPlaytime[name] = (zb.ModesPlaytime[name] or 0) + add
 end
 
-local ONCE_PER_MAP_MODES = {
-	zombiesurvival = true,
-	assassinsgreed = true,
-	ww2 = true,
-	cstrike = true
-}
-
-local mapName = game.GetMap()
-
-if zb.OncePerMapModesMap ~= mapName then
-	zb.OncePerMapModesMap = mapName
-	zb.OncePerMapModesPlayed = {}
-else
-	zb.OncePerMapModesPlayed = zb.OncePerMapModesPlayed or {}
-end
-
-function zb.IsOncePerMapMode(name)
-	return ONCE_PER_MAP_MODES[name] == true
-end
-
-function zb.HasPlayedOncePerMapMode(name)
-	return zb.OncePerMapModesPlayed[name] == true
-end
-
-function zb.SanitizeOncePerMapRoundList()
-	if not zb.RoundListIsAutomatic then return end
-
-	local seen = {}
-	if zb.IsOncePerMapMode(zb.nextround) then
-		seen[zb.nextround] = true
-	end
-
-	local index = 1
-	while index <= #(zb.RoundList or {}) do
-		local name = zb.RoundList[index]
-		if zb.IsOncePerMapMode(name) and (zb.HasPlayedOncePerMapMode(name) or seen[name]) then
-			table.remove(zb.RoundList, index)
-		elseif zb.IsOncePerMapMode(name) then
-			seen[name] = true
-			index = index + 1
-		else
-			index = index + 1
-		end
-	end
-end
-
-function zb.MarkOncePerMapModePlayed(name)
-	if not zb.IsOncePerMapMode(name) then return end
-
-	zb.OncePerMapModesPlayed[name] = true
-	zb.SanitizeOncePerMapRoundList()
-end
-
 function zb.AddCurrentModePlayed()
 	if not CurrentRound() then return end
 	local mode = CurrentRound()
@@ -439,57 +397,8 @@ function zb.AddCurrentModePlayed()
 	end
 
 	zb.AddModePlaytime(name, 1)
-	zb.MarkOncePerMapModePlayed(name)
-end
-
-function zb.GetChance(name, addtbl)
-	local saved = zb.ModesChances[name]
-	if saved == nil then return 0 end
-
-	local mode = zb:GetMode(name)
-	local tbl = mode and zb.modes[mode]
-	local newtbl = tbl and (tbl.Types and tbl.Types[name] or tbl)
-
-	if newtbl and newtbl.ChanceFunction then
-		local chance = newtbl:ChanceFunction(addtbl or {})
-		if chance ~= nil then return chance end
-	end
-
-	return saved
-end
-
-function zb.GetModesChances()
-	local newtbl = {}
-
-	for _, name in pairs(zb.GetAvailableModes()) do
-		if zb.ModesChances[name] ~= nil then
-			newtbl[name] = zb.GetChance(name)
-		end
-	end
-
-	return newtbl
-end
-
-function zb.WeightedChanceMode(modes_chances)
-	local totalWeight = 0
-	local adjustedChances = {}
-
-	for name in pairs(modes_chances) do
-		local newchance = zb.GetChance(name, {rounds = zb.RoundList})
-		if newchance > 0 then
-			adjustedChances[name] = newchance
-			totalWeight = totalWeight + newchance
-		end
-	end
-
-	if totalWeight <= 0 then return end
-
-	local rnd = math.Rand(0, totalWeight)
-	local cumulative = 0
-
-	for name, chance in pairs(adjustedChances) do
-		cumulative = cumulative + chance
-		if rnd <= cumulative then return name end
+	if not zb.RoundsLeft or zb.RoundsLeft == mode.Rounds then
+		zb.RoundHistory[#zb.RoundHistory + 1] = name
 	end
 end
 
@@ -523,13 +432,11 @@ end
 
 zb.RoundList = zb.RoundList or {}
 if zb.RoundListIsAutomatic == nil then zb.RoundListIsAutomatic = true end
-zb.SanitizeOncePerMapRoundList()
 
 function zb.CheckChances()
 	if #zb.RoundList == 0 then
 		zb.RerollChances()
 	end
-	zb.SanitizeOncePerMapRoundList()
 
 	local nextrnd = zb.nextround or zb.RoundList[1]
 	print("Next round is: "..zb.GetRoundName(nextrnd).." ("..nextrnd..")")
@@ -537,68 +444,6 @@ function zb.CheckChances()
 	for i = 1, #zb.RoundList do
 		print("Round " .. (i + 1) .. " will be " .. zb.GetRoundName(zb.RoundList[i]) .. " (" .. zb.RoundList[i] .. ")")
 	end
-end
-
-local STANDARD_MODES = {
-	soe = true,
-	standard = true,
-	gunfreezone = true
-}
-
-function zb.RerollChances()
-	zb.RoundList = {}
-	zb.RoundListIsAutomatic = true
-
-	local chances = zb.GetModesChances()
-	local standardPool = {}
-	local specialPool = {}
-
-	for name, chance in pairs(chances) do
-		if chance > 0 and (not zb.IsOncePerMapMode(name) or not zb.HasPlayedOncePerMapMode(name)) then
-			if STANDARD_MODES[name] then
-				standardPool[name] = chance
-			else
-				specialPool[name] = chance
-			end
-		end
-	end
-
-	local hasStandard = next(standardPool) ~= nil
-	local last = zb.CROUND
-	if hasStandard and STANDARD_MODES[last] then last = nil end
-
-	for i = 1, 20 do
-		local preferSpecial = hasStandard and i % 4 == 0
-		local pool = (preferSpecial or not hasStandard) and specialPool or standardPool
-		local exclude = (preferSpecial or not hasStandard) and last or nil
-		local saved = exclude and pool[exclude]
-		if saved ~= nil then pool[exclude] = nil end
-
-		local round = zb.WeightedChanceMode(pool)
-		if saved ~= nil then pool[exclude] = saved end
-		if not round and saved ~= nil then round = zb.WeightedChanceMode(pool) end
-		if not round and hasStandard then
-			round = zb.WeightedChanceMode(preferSpecial and standardPool or specialPool)
-		end
-		if not round then break end
-
-		zb.RoundList[i] = round
-		if not hasStandard or not STANDARD_MODES[round] then last = round end
-
-		if zb.IsOncePerMapMode(round) then
-			standardPool[round] = nil
-			specialPool[round] = nil
-		end
-	end
-
-	local queued = zb.RoundList[1] ~= nil
-	if queued then
-		zb.nextround = table.remove(zb.RoundList, 1)
-	else
-		print("Modechances.json has no modes")
-	end
-	zb.SanitizeOncePerMapRoundList()
-	return queued
 end
 
 function zb.GetModesInfo()
@@ -672,7 +517,6 @@ end
 
 
 function zb.SendRoundListToClient(ply)
-	zb.SanitizeOncePerMapRoundList()
 	local force = forcemodeconvar:GetString()
 	if force == "" then force = zb.forcemode or "random" end
 	zb.forcemode = force
@@ -756,17 +600,23 @@ function zb:RoundStart()
 
 	CurrentRound():RoundStart()
 
-	local rerolled = #zb.RoundList == 0 and zb.RerollChances()
-	zb.SanitizeOncePerMapRoundList()
-
-	-- Reroll already moved the upcoming mode into nextround. Popping again skipped it.
-	local nextMode = rerolled and zb.nextround or table.remove(zb.RoundList, 1)
+	local playable = zb.RoundListIsAutomatic and zb.GetPlayableModes()
+	local nextMode
+	while not nextMode and zb.RoundList[1] do
+		local name = table.remove(zb.RoundList, 1)
+		if not playable or playable[name] then nextMode = name end
+	end
+	if not nextMode and zb.RerollChances(true) then nextMode = zb.nextround end
 	print("Next game mode is " .. tostring(nextMode))
 
 	NextRound(zb.forcemode ~= "random" and zb.forcemode or (nextMode or "hmcd"))
 
 	if CurrentRound().RoundStartPost then
+		local planned = zb.nextround
+		zb.nextround = nil
 		CurrentRound():RoundStartPost()
+		if zb.nextround and nextMode then table.insert(zb.RoundList, 1, nextMode) end
+		zb.nextround = zb.nextround or planned
 	end
 
 	hook.Run("ZB_StartRound")

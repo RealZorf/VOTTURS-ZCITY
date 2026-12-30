@@ -3,7 +3,7 @@ local cooldown = 0.5
 concommand.Add("fake", function(ply)
 	if not ply:Alive() then return end
 	if ply.fakecd and ply.fakecd > CurTime() then return end
-	if ply:IsFlagSet( FL_FROZEN ) then return end
+	if ply:IsFlagSet( FL_FROZEN ) or zb.InRoundIntro and zb.InRoundIntro() then return end
 	--ply.fakecd = CurTime() + cooldown
 	if not IsValid(ply.FakeRagdoll) then
 		hg.Fake(ply, nil, nil, ply.organism.godmode and not ply:InVehicle())

@@ -42,6 +42,23 @@ function zb.HasAccess(ply, access)
 	return ucl.query(ply, access) == true
 end
 
+function zb.InRoundIntro()
+	local mode = CurrentRound()
+	local time = CurTime()
+	return time < (zb.ROUND_START or 0) + 7 or mode and mode.FadeScreenTime and time < (zb.ROUND_BEGIN or 0) + mode.DefaultRoundStartTime - mode.FadeScreenTime / 2 or false
+end
+
+hook.Add("StartCommand", "ZB_RoundIntro", function(ply, cmd)
+	if not ply:Alive() or not zb.InRoundIntro() then return end
+
+	cmd:ClearMovement()
+	cmd:ClearButtons()
+end)
+
+hook.Add("PlayerCanLegAttack", "ZB_RoundIntro", function()
+	if zb.InRoundIntro() then return false end
+end)
+
 local spawnAccess = {
 	PlayerGiveSWEP = "give weapons",
 	PlayerSpawnSWEP = "weapons",

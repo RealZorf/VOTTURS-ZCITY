@@ -324,6 +324,7 @@ function SolidMapVote.applyExtend()
 
     if zb then
         zb.Roundscount = 0
+        zb.RoundHistory = {}
         zb.ROUND_STATE = 0
         zb.votestarted = false
         if zb.RoundStart then zb:RoundStart() end

@@ -408,7 +408,7 @@ hook.Add("PostCleanupMap", "zcity_repair_map_prop_collision", function()
 end)
 
 hook.Add("OnEntityCreated", "zcity_repair_map_prop_collision", function(ent)
-	if not IsValid(ent) then return end
+	if not IsValid(ent) or not repairClasses[ent:GetClass()] then return end
 
 	timer.Simple(0, function()
 		if not IsValid(ent) then return end

@@ -435,10 +435,9 @@ end)
 zb.fade = zb.fade or 0
 
 hook.Add("RenderScreenspaceEffects", "huyhuyUwU", function()
-	if zb.fade > 0 then
-		zb.fade = math.Approach(zb.fade, 0, FrameTime() * 1)
-
-		surface.SetDrawColor(0, 0, 0, 255 * math.min(zb.fade, 1))
+	local fade = zb.fade - CurTime()
+	if fade > 0 then
+		surface.SetDrawColor(0, 0, 0, 255 * math.min(fade, 1))
 		surface.DrawRect(-1, -1, ScrW() + 1, ScrH() + 1 )
 	end
 end)
@@ -464,7 +463,7 @@ net.Receive("RoundInfo", function()
 	end
 	
 	if zb.ROUND_STATE == 0 then
-		zb.fade = 7
+		zb.fade = CurTime() + 7.5
 	end
 
 	if zb.CROUND ~= "" then

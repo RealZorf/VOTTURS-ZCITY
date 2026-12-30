@@ -65,18 +65,17 @@ end
 
 hook.Add( "PlayerSpawn", "ResponsiveHits_PlayerSpawn", setBloodonSpawn )
 hook.Add( "OnEntityCreated", "ResponsiveHits_OnEntityCreated", function( ent )
+    if not IsValid( ent ) or not ent:IsNPC() then return end
     timer.Simple( 0, function()
-        if not IsValid( ent ) then return end
-        if not ent:IsNPC() then return end
-        setBloodonSpawn( ent )
+        if IsValid( ent ) then setBloodonSpawn( ent ) end
     end )
 end )
 
 --; npc_sniper prikols. check this shit: https://developer.valvesoftware.com/wiki/Npc_sniper
 hook.Add( "OnEntityCreated", "SniperShit", function( ent )
+	if not IsValid( ent ) or ent:GetClass() ~= "npc_sniper" then return end
 	timer.Simple( 0, function()
 		if not IsValid( ent ) then return end
-		if ent:GetClass() ~= "npc_sniper" then return end
 		
 		--;; Stupid flags 
 		ent:SetKeyValue( "misses", "0" )  
@@ -96,13 +95,13 @@ hook.Add( "OnEntityCreated", "SniperShit", function( ent )
 end )
 
 hook.Add( "OnEntityCreated", "HelicopterGunshipInit", function( ent )
+	if not IsValid( ent ) then return end
+
+	local class = ent:GetClass()
+	if class ~= "npc_helicopter" and class ~= "npc_combinegunship" then return end
+
 	timer.Simple( 0.1, function()
-		if not IsValid( ent ) then return end
-		
-		local class = ent:GetClass()
-		if class ~= "npc_helicopter" and class ~= "npc_combinegunship" then return end
-		
-		ent.IsCustomDamageSystem = true
+		if IsValid( ent ) then ent.IsCustomDamageSystem = true end
 	end )
 end )
 
@@ -878,6 +877,7 @@ function hgBlastThatDoor(ent, vel) -- taken from JMod
 end
 
 hook.Add( "OnEntityCreated", "VechicleChairs", function( ent )
+	if not IsValid(ent) or not ent:IsVehicle() then return end
 	timer.Simple(0.1,function()
 		if IsValid(ent) and ent:IsVehicle() and ent.IsValidVehicle and ent:IsValidVehicle() then
 			if ent:IsVehicle() and ent.IsValidVehicle and ent:IsValidVehicle() and ent.SetVehicleEntryAnim then

@@ -84,10 +84,8 @@ end
 
 function MODE:GiveEquipment()
 	timer.Simple(0.1,function()
-		local mrand = math.random(#tblweps[0])
-
-		for _, ply in player.Iterator() do
-			if not zb:CanActivelyParticipate(ply) then continue end
+		zb.StaggerPlayers(player.GetAll(), function(ply)
+			if not zb:CanActivelyParticipate(ply) then return end
 			
 			local inv = ply:GetNetVar("Inventory")
 			inv["Weapons"]["hg_sling"] = true
@@ -137,7 +135,7 @@ function MODE:GiveEquipment()
 			end)
 
 			ply:SetSuppressPickupNotices(false)
-		end
+		end)
 	end)
 end
 

@@ -58,10 +58,10 @@ function MODE:GiveEquipment()
 
 		local players_alive = zb:CheckPlaying()
 		local leader = false
-		for _, ply in RandomPairs(players_alive) do
-			if not IsValid(ply) then continue end
+		table.Shuffle(players_alive)
+		zb.StaggerPlayers(players_alive, function(ply)
 			local teamId = ply:Team()
-			if teamId ~= 0 and teamId ~= 1 then continue end
+			if teamId ~= 0 and teamId ~= 1 then return end
 
 			ply:SetSuppressPickupNotices(true)
 			ply.noSound = true
@@ -134,7 +134,7 @@ function MODE:GiveEquipment()
 			else
 				ply.noSound = false
 			end
-		end
+		end)
 	end)
 end
 

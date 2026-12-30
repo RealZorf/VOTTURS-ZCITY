@@ -186,71 +186,73 @@ local function MakeDissolver(ent, position, dissolveType)
     return Dissolver
 end
 
+local loadout, selectedAttachments
+local function giveLoadout(ply)
+	if not ply:Alive() then return end
+	ply:SetSuppressPickupNotices(true)
+	ply.noSound = true
+	ply:Give("weapon_hands_sh")
+
+	local inv = ply:GetNetVar("Inventory")
+	inv["Weapons"]["hg_sling"] = true
+	ply:SetNetVar("Inventory", inv)
+	
+	local gun = ply:Give(loadout.primary)
+	if IsValid(gun) then
+		ply:GiveAmmo(gun:GetMaxClip1() * loadout.ammo, gun:GetPrimaryAmmoType(), true)
+		hg.AddAttachmentForce(ply, gun, selectedAttachments)
+	end
+
+	if loadout.secondary then
+		local pistol = ply:Give(loadout.secondary)
+		if IsValid(pistol) then
+			ply:GiveAmmo(pistol:GetMaxClip1() * (loadout.ammo2 or 2), pistol:GetPrimaryAmmoType(), true)
+		end
+	end
+
+	hg.AddArmor(ply, loadout.armor)
+	ply:Give(loadout.melee or randomMelees[math.random(#randomMelees)])
+
+	if not loadout.noGrenade then
+		local grenadeCount = math.random(1, 2)
+		local usedGrenades = {}
+		for i = 1, grenadeCount do
+			local grenade = randomGrenades[math.random(#randomGrenades)]
+			while usedGrenades[grenade] and i > 1 do
+				grenade = randomGrenades[math.random(#randomGrenades)]
+			end
+			usedGrenades[grenade] = true
+			ply:Give(grenade)
+		end
+	end
+
+	if loadout.medicine then
+		for i = 1, (loadout.medicineCount or 1) do
+			ply:Give(loadout.medicine[math.random(#loadout.medicine)])
+		end
+	elseif loadout.randomMedicine then
+		for i = 1, math.random(1, 2) do
+			ply:Give(randomMedicine[math.random(#randomMedicine)])
+		end
+	else
+		ply:Give("weapon_bandage_sh")
+		ply:Give("weapon_tourniquet")
+	end
+
+	ply:Give("weapon_walkie_talkie")
+	ply:SelectWeapon("weapon_hands_sh")
+
+	if ply.organism then ply.organism.recoilmul = 0.5 end
+
+	timer.Simple(0.1, function() ply.noSound = false end)
+	ply:SetSuppressPickupNotices(false)
+	zb.GiveRole(ply, "Fighter", Color(190,15,15))
+	ply:SetNetVar("CurPluv", "pluvboss")
+end
+
 function MODE:RoundStart()
-	local loadout = loadouts[math.random(#loadouts)]
-	local selectedAttachments = istable(loadout.attachments) and table.Random(loadout.attachments) or loadout.attachments
-
 	for _, ply in player.Iterator() do
-		if not ply:Alive() then continue end
-		ply:SetSuppressPickupNotices(true)
-		ply.noSound = true
-		ply:Give("weapon_hands_sh")
-
-		local inv = ply:GetNetVar("Inventory")
-		inv["Weapons"]["hg_sling"] = true
-		ply:SetNetVar("Inventory", inv)
-		
-		local gun = ply:Give(loadout.primary)
-		if IsValid(gun) then
-			ply:GiveAmmo(gun:GetMaxClip1() * loadout.ammo, gun:GetPrimaryAmmoType(), true)
-			hg.AddAttachmentForce(ply, gun, selectedAttachments)
-		end
-
-		if loadout.secondary then
-			local pistol = ply:Give(loadout.secondary)
-			if IsValid(pistol) then
-				ply:GiveAmmo(pistol:GetMaxClip1() * (loadout.ammo2 or 2), pistol:GetPrimaryAmmoType(), true)
-			end
-		end
-
-		hg.AddArmor(ply, loadout.armor)
-		ply:Give(loadout.melee or randomMelees[math.random(#randomMelees)])
-
-		if not loadout.noGrenade then
-			local grenadeCount = math.random(1, 2)
-			local usedGrenades = {}
-			for i = 1, grenadeCount do
-				local grenade = randomGrenades[math.random(#randomGrenades)]
-				while usedGrenades[grenade] and i > 1 do
-					grenade = randomGrenades[math.random(#randomGrenades)]
-				end
-				usedGrenades[grenade] = true
-				ply:Give(grenade)
-			end
-		end
-
-		if loadout.medicine then
-			for i = 1, (loadout.medicineCount or 1) do
-				ply:Give(loadout.medicine[math.random(#loadout.medicine)])
-			end
-		elseif loadout.randomMedicine then
-			for i = 1, math.random(1, 2) do
-				ply:Give(randomMedicine[math.random(#randomMedicine)])
-			end
-		else
-			ply:Give("weapon_bandage_sh")
-			ply:Give("weapon_tourniquet")
-		end
-
-		ply:Give("weapon_walkie_talkie")
-		ply:SelectWeapon("weapon_hands_sh")
-
-		if ply.organism then ply.organism.recoilmul = 0.5 end
-
-		timer.Simple(0.1, function() ply.noSound = false end)
-		ply:SetSuppressPickupNotices(false)
-		zb.GiveRole(ply, "Fighter", Color(190,15,15))
-		ply:SetNetVar("CurPluv", "pluvboss")
+		if not ply:HasWeapon(loadout.primary) then giveLoadout(ply) end
 	end
 end
 
@@ -294,6 +296,9 @@ function MODE:GiveWeapons()
 end
 
 function MODE:GiveEquipment()
+	loadout = loadouts[math.random(#loadouts)]
+	selectedAttachments = istable(loadout.attachments) and table.Random(loadout.attachments) or loadout.attachments
+	zb.StaggerPlayers(player.GetAll(), giveLoadout)
 end
 
 function MODE:RoundThink()

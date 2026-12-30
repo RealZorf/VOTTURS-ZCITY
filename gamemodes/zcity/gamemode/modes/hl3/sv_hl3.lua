@@ -307,7 +307,8 @@ function MODE:GiveEquipment()
 		local playersAlive = zb:CheckPlaying(true)
 		local leader = false
 
-		for _, ply in RandomPairs(playersAlive) do
+		table.Shuffle(playersAlive)
+		zb.StaggerPlayers(playersAlive, function(ply)
 			ply:SetSuppressPickupNotices(true)
 			ply.noSound = true
 			ply.subClass = nil
@@ -402,7 +403,7 @@ function MODE:GiveEquipment()
 			end)
 
 			ply:SetSuppressPickupNotices(false)
-		end
+		end)
 	end)
 end
 

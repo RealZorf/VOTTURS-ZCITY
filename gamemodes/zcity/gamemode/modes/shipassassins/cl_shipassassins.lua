@@ -813,7 +813,7 @@ net.Receive("ShipAssassins_RoundStart", function()
 	lply.ShipAssassinsTarget = nil
 	lply.ShipAssassinsKills = 0
 	lply.ShipAssassinsAliveCount = 0
-	startFade = CurTime()
+	startFade = zb.ROUND_BEGIN
 	lastTarget = nil
 	portraitTarget = nil
 	lply.ShipAssassinsTargetInfo = nil

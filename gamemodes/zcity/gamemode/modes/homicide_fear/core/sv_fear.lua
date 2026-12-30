@@ -115,7 +115,7 @@ function MODE:Intermission()
 
 	for k, ply in player.Iterator() do
 		if ply:Team() == TEAM_SPECTATOR then continue end
-		ply:KillSilent()
+		if ply:Alive() then ply:KillSilent() end
 
 		ply.isPolice = false
 		ply.isTraitor = false

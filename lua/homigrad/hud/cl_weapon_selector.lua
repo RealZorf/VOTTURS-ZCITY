@@ -395,7 +395,7 @@ function WS.ChangeSelectionWep(ply, key, pressed)
 		return
 	end
 
-	if not pressed or ply.organism and ply.organism.otrub or canUseSelector(ply) then return end
+	if not pressed or ply.organism and ply.organism.otrub or canUseSelector(ply) or zb.InRoundIntro and zb.InRoundIntro() then return end
 
 	local iPos = tAcceptKeys[key]
 	if iPos or key == "invnext" or key == "invprev" or key == "lastinv" then

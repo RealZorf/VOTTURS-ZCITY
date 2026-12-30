@@ -108,6 +108,7 @@ function zb.GetAllPoints(forceupdate)
 end
 
 hook.Add("InitPostEntity", "inithuyOwOs", function()
+    zb.tdm_checkpoints()
     zb.GetAllPoints(true)
 end)
 
@@ -185,7 +186,7 @@ end
 function zb.SendSpecificPointsToPly(ply, pointGroup, shouldprint)
     net.Start("zb_getspecificpoints")
         net.WriteString(pointGroup)
-        net.WriteTable(zb.GetAllPoints()[pointGroup])
+        net.WriteTable(zb.GetMapPoints(pointGroup, true))
     if IsValid(ply) then    
         net.Send(ply)
         
@@ -323,8 +324,3 @@ end
 	enta:GetPhysicsObject():EnableMotion(false)
     print(ent)
 end--]]
-
-
-hook.Add("PostCleanupMap","no_t_ct_spawns",function()
-    zb.tdm_checkpoints()
-end)

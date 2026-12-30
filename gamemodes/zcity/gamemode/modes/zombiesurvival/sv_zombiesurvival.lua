@@ -1,4 +1,5 @@
 local MODE = MODE
+MODE.SpawnsOnRoundStart = true
 
 function MODE.GuiltCheck(attacker, victim)
 	if not IsValid(attacker) or not IsValid(victim) or attacker == victim then
@@ -1398,7 +1399,7 @@ function MODE:Intermission()
 			continue
 		end
 
-		ply:KillSilent()
+		if ply:Alive() then ply:KillSilent() end
 		if ply.PlayerClassName ~= "none" then ply:SetPlayerClass() end
 		ply:SetupTeam(0)
 	end
@@ -1425,16 +1426,20 @@ function MODE:RoundStart()
 	SetGlobalFloat("ZS_RoundEndsAt", self.RoundEndsAt)
 	self:BuildZombieSpawnCache()
 
-	self.SpawningRoundPlayers = true
 	for _, ply in player.Iterator() do
 		ply.ZSRoundEnrollmentSerial = self.RoundSerial
-		if ply:Team() == TEAM_SPECTATOR then continue end
+	end
+
+	zb.StaggerPlayers(player.GetAll(), function(ply)
+		if ply:Team() == TEAM_SPECTATOR then return end
 
 		ClearZombieState(ply)
 		if ply.PlayerClassName ~= "none" then ply:SetPlayerClass() end
 		ApplyAppearance(ply, nil, nil, nil, true)
 		ply:SetTeam(0)
+		self.SpawningRoundPlayers = true
 		ply:Spawn()
+		self.SpawningRoundPlayers = nil
 		ply:GetRandomSpawn()
 		ply:SetSuppressPickupNotices(false)
 		ply.noSound = false
@@ -1442,8 +1447,7 @@ function MODE:RoundStart()
 		local hands = ply:Give("weapon_hands_sh")
 		if IsValid(hands) then ply:SetActiveWeapon(hands) end
 		zb.GiveRole(ply, "Survivor", survivorColor)
-	end
-	self.SpawningRoundPlayers = nil
+	end)
 
 	timer.Create(infectionTimerName, self.InfectionDelay, 1, function()
 		if CurrentRound() == MODE and zb.ROUND_STATE == 1 then

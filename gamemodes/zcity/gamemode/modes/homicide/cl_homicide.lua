@@ -135,7 +135,7 @@ net.Receive("HMCD_RoundStart",function()
 	if(MODE.RoleChooseRoundTypes[MODE.Type] and !screen_time_is_default)then
 		MODE.DynamicFadeScreenEndTime = CurTime() + MODE.RoleChooseRoundStartTime
 	else
-		MODE.DynamicFadeScreenEndTime = CurTime() + MODE.DefaultRoundStartTime
+		MODE.DynamicFadeScreenEndTime = zb.ROUND_BEGIN + MODE.DefaultRoundStartTime
 	end
 
 	MODE.RoleEndedChosingState = screen_time_is_default

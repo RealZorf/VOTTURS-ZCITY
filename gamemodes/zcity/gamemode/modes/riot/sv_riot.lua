@@ -111,47 +111,44 @@ function MODE:GiveEquipment()
     local pipebomberCount = 0  
     local hasMp80 = false
 
-    for i = 1, numRioters do
-        local ply = players[i]
-        if ply:Team() == TEAM_SPECTATOR then continue end
-    
-        ply:SetupTeam(0)
+    zb.StaggerPlayers(players, function(ply, i)
+        if ply:Team() == TEAM_SPECTATOR then return end
 
-        ply:SetPlayerClass("terrorist")
-    
-    
-        zb.GiveRole(ply, "Rioter", Color(190, 0, 0))
-    
-        ply:Give("weapon_hands_sh")
+        if i <= numRioters then
+            ply:SetupTeam(0)
 
-        if pipebomberCount < 1 then
-            ply:Give("weapon_hg_molotov_tpik")
-            pipebomberCount = pipebomberCount + 1
-        elseif not hasMp80 then
-            ply:Give("weapon_mp-80")
-            hasMp80 = true
+            ply:SetPlayerClass("terrorist")
+
+
+            zb.GiveRole(ply, "Rioter", Color(190, 0, 0))
+
+            ply:Give("weapon_hands_sh")
+
+            if pipebomberCount < 1 then
+                ply:Give("weapon_hg_molotov_tpik")
+                pipebomberCount = pipebomberCount + 1
+            elseif not hasMp80 then
+                ply:Give("weapon_mp-80")
+                hasMp80 = true
+            end
+
+            ply:SetNetVar("CurPluv", "pluvmajima")
+
+            ply:Give(riotConsumables[math.random(#riotConsumables)])
+
+            if math.random(100) <= riotArmorChance then
+                hg.AddArmor(ply, "ent_armor_helmet2")
+            end
+
+            local riotWeapon = riotWeapons[math.random(#riotWeapons)]
+            local wep = ply:Give(riotWeapon)
+
+            if IsValid(wep) then
+                ply:SelectWeapon(wep:GetClass())
+            end
+
+            return
         end
-
-		ply:SetNetVar("CurPluv", "pluvmajima")
-
-        ply:Give(riotConsumables[math.random(#riotConsumables)])
-    
-        if math.random(100) <= riotArmorChance then
-            hg.AddArmor(ply, "ent_armor_helmet2")
-        end
-    
-        local riotWeapon = riotWeapons[math.random(#riotWeapons)]
-        local wep = ply:Give(riotWeapon)
-
-        if IsValid(wep) then
-            ply:SelectWeapon(wep:GetClass())
-        end
-    end
-    
-
-    for i = numRioters + 1, numPlayers do
-        local ply = players[i]
-        if ply:Team() == TEAM_SPECTATOR then continue end
 
         ply:SetupTeam(1)
         ply:SetPlayerClass("police")
@@ -191,7 +188,7 @@ function MODE:GiveEquipment()
         end
 
         ply:SelectWeapon("weapon_hg_tonfa")
-    end
+    end)
 end
 
 function MODE:GetTeamSpawn()

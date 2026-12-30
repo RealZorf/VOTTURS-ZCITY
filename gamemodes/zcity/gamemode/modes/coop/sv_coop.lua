@@ -314,10 +314,11 @@ function MODE:GiveEquipment()
             savedGordonExists, savedGordonSteamID = hg.CoopPersistence.HasSurvivedGordon()
         end
 
-        for _, ply in RandomPairs(players) do
+        table.Shuffle(players)
+        zb.StaggerPlayers(players, function(ply)
             local pos = self:GetPlySpawn(ply)
             
-            if not ply:Alive() then continue end
+            if not ply:Alive() then return end
 
             ply:SetSuppressPickupNotices(true)
             ply.noSound = true
@@ -406,7 +407,7 @@ function MODE:GiveEquipment()
             end)
 
             ply:SetSuppressPickupNotices(false)
-        end
+        end)
     end)
 end
 

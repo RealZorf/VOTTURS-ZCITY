@@ -53,10 +53,15 @@ end
 
 hg.drop = drop
 
-concommand.Add("drop", drop)
-concommand.Add("dropweapon", drop)
-concommand.Add("-drop", drop)
-concommand.Add("-dropweapon", drop)
+local function dropCommand(ply)
+	if zb.InRoundIntro and zb.InRoundIntro() then return end
+	drop(ply)
+end
+
+concommand.Add("drop", dropCommand)
+concommand.Add("dropweapon", dropCommand)
+concommand.Add("-drop", dropCommand)
+concommand.Add("-dropweapon", dropCommand)
 local whitelist = {
 	["*drop"] = true,
 	["/drop"] = true,

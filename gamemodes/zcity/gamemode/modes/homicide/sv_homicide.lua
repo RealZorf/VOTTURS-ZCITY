@@ -10,6 +10,7 @@ MODE.shouldfreeze = true
 
 MODE.PoliceAllowed = false
 MODE.OverrideSpawn = true
+MODE.SpawnsOnRoundStart = true
 
 MODE.LootSpawn = true
 MODE.LootOnTime = true
@@ -1586,7 +1587,7 @@ function MODE:Intermission()
 		if ply.PlayerClassName and ply.PlayerClassName ~= "none" then
 			ply:SetPlayerClass()
 		end
-		ply:KillSilent()
+		if ply:Alive() then ply:KillSilent() end
 
 		ply.isPolice = false
 		ply.isTraitor = false
@@ -1657,11 +1658,13 @@ function MODE:Intermission()
 	AssignWeightedTraitors(preferredPool, true)
 	AssignWeightedTraitors(fallbackPool, false)
 
+	sql.Begin()
 	for _, ply in ipairs(eligiblePlayers) do
 		if not ply.isTraitor then
 			HMCDSetTraitorDrought(ply, HMCDGetTraitorDrought(ply) + 1)
 		end
 	end
+	sql.Commit()
 
 	self.saved.PoliceTime = CurTime() + math.min(self.Types[self.Type].PoliceTime * (#player.GetAll() / 4),self.Types[self.Type].PoliceTime * 2.2)
 	self.PoliceSpawned = false
@@ -3049,8 +3052,7 @@ function MODE.SpawnPlayers(spawn_with_subroles)
     end
 
 
-    local all_players = player.GetAll()
-    for idx, current_ply in player.Iterator() do
+    zb.StaggerPlayers(player.GetAll(), function(current_ply)
         if(current_ply:Team() != TEAM_SPECTATOR)then
             current_ply.SubRole = nil
             current_ply.HMCD_ThiefInitializing = nil
@@ -3065,7 +3067,7 @@ function MODE.SpawnPlayers(spawn_with_subroles)
 			current_ply:GetRandomSpawn()
 
             if(!current_ply:Alive())then
-                continue
+                return
             end
 
 			MODE.ResetProfessionStats(current_ply)
@@ -3175,7 +3177,7 @@ function MODE.SpawnPlayers(spawn_with_subroles)
                 end
             end)
 
-            timer.Simple(0.2 * idx, function()
+            timer.Simple(zb.SpawnsDoneAt - CurTime() + 0.2, function()
                 if not IsValid(this_player) then return end
 
                 local traitor_amt = 0
@@ -3246,7 +3248,7 @@ function MODE.SpawnPlayers(spawn_with_subroles)
                 end
             end)
         end
-    end
+    end)
 end
 
 hook.Add("PlayerSpawn", "HMCD_UpdateTraitorsList", function(ply)

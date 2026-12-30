@@ -1,4 +1,5 @@
 local MODE = MODE
+MODE.SpawnsOnRoundStart = true
 
 util.AddNetworkString("ShipAssassins_Sync")
 util.AddNetworkString("ShipAssassins_RoundStart")
@@ -906,8 +907,8 @@ function MODE:OnAssassinRemoved(victim, attacker)
 end
 
 function MODE:SpawnPlayers()
-	for _, ply in player.Iterator() do
-		if ply:Team() == TEAM_SPECTATOR then continue end
+	zb.StaggerPlayers(player.GetAll(), function(ply)
+		if ply:Team() == TEAM_SPECTATOR then return end
 
 		ply:SetupTeam(0)
 		ApplyAppearance(ply, nil, nil, nil, true)
@@ -915,7 +916,7 @@ function MODE:SpawnPlayers()
 		ply:Spawn()
 		ply:GetRandomSpawn()
 
-		if not ply:Alive() then continue end
+		if not ply:Alive() then return end
 
 		ply:SetSuppressPickupNotices(true)
 		ply.noSound = true
@@ -946,9 +947,12 @@ function MODE:SpawnPlayers()
 			ply.noSound = false
 			ply:SetSuppressPickupNotices(false)
 		end)
-	end
+	end)
 
-	self:AssignTargets()
+	local saved = self.saved
+	timer.Simple(zb.SpawnsDoneAt - CurTime(), function()
+		if zb.ROUND_STATE == 1 and self.saved == saved then self:AssignTargets() end
+	end)
 end
 
 function MODE:Intermission()
@@ -964,7 +968,7 @@ function MODE:Intermission()
 	for _, ply in player.Iterator() do
 		if ply:Team() == TEAM_SPECTATOR then continue end
 
-		ply:KillSilent()
+		if ply:Alive() then ply:KillSilent() end
 		ply:SetupTeam(0)
 
 		if ply.organism then

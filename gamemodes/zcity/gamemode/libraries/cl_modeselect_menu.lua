@@ -18,6 +18,7 @@ local color_text = Color(236, 238, 236)
 local color_gold = Color(GOLD_R, GOLD_G, GOLD_B)
 local color_live = Color(CRT_R, CRT_G, CRT_B)
 local color_danger = Color(TRAITOR_R, TRAITOR_G, TRAITOR_B)
+local color_select = Color(CRT_R, CRT_G, CRT_B, 80)
 
 local BEZEL = 3
 local SND_CLICK = "shitty/tap_depress.wav"
@@ -73,13 +74,13 @@ local function DrawCRTCorners(x, y, w, h, len, r, g, b, a)
 	surface.DrawRect(x + w - 2, y + h - len, 2, len)
 end
 
-local function DrawCRTFrame(x, y, w, h, selected)
+local function DrawCRTFrame(x, y, w, h)
 	surface.SetDrawColor(color_bezel.r, color_bezel.g, color_bezel.b, 230)
 	surface.DrawRect(x, y, w, h)
 	local ix, iy, iw, ih = x + BEZEL, y + BEZEL, w - BEZEL * 2, h - BEZEL * 2
-	surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, selected and 200 or 150)
+	surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, 200)
 	surface.DrawOutlinedRect(ix, iy, iw, ih, 1)
-	DrawCRTCorners(ix, iy, iw, ih, 10, CRT_R, CRT_G, CRT_B, selected and 230 or 150)
+	DrawCRTCorners(ix, iy, iw, ih, 10, CRT_R, CRT_G, CRT_B, 230)
 	surface.SetDrawColor(color_panel.r, color_panel.g, color_panel.b, 210)
 	surface.DrawRect(ix + 1, iy + 1, iw - 2, ih - 2)
 end
@@ -124,10 +125,88 @@ local function CRTButton(parent, label, accent)
 		end
 		surface.SetDrawColor(r, g, b, hover and 210 or (ac and 150 or 130))
 		surface.DrawOutlinedRect(0, 0, w, h, 1)
-		draw.SimpleText(self.Label, "ZC_MS_Item", w * 0.5, h * 0.5, hover and color_text or (ac or color_idle), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		draw.SimpleText(self.Label, self.Font or "ZC_MS_Item", w * 0.5, h * 0.5, hover and color_text or (ac or color_idle), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 	end
 	btn.OnCursorEntered = function() ClickSound(SND_HOVER) end
 	return btn
+end
+
+local function Window(frame, title)
+	local inset = BEZEL + S(4)
+	local window = vgui.Create("DPanel", frame)
+	window:DockPadding(inset, inset, inset, inset)
+	window.Paint = function(_, w, h) DrawCRTFrame(0, 0, w, h) end
+
+	local header = vgui.Create("DPanel", window)
+	header:Dock(TOP)
+	header:SetTall(S(32))
+	header:DockMargin(0, 0, 0, S(8))
+	header.Paint = function(_, w, h) DrawHeaderStrip(0, 0, w, h, title) end
+	header.OnMousePressed = function() frame:OnMousePressed() end
+	return window, header
+end
+
+local function Box(parent)
+	local box = vgui.Create("DPanel", parent)
+	box.Paint = function(_, w, h)
+		surface.SetDrawColor(color_panel.r, color_panel.g, color_panel.b, 210)
+		surface.DrawRect(0, 0, w, h)
+		surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, 150)
+		surface.DrawOutlinedRect(0, 0, w, h, 1)
+	end
+	return box
+end
+
+local function SectionHead(parent, title, hint)
+	local head = vgui.Create("DPanel", parent)
+	head:Dock(TOP)
+	head:SetTall(S(hint and 52 or 32))
+	head:DockMargin(BEZEL + S(4), BEZEL + S(4), BEZEL + S(4), S(6))
+	head.Paint = function()
+		draw.SimpleText(title, "ZC_MS_Header", S(8), S(16), color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		if hint then draw.SimpleText(hint, "ZC_MS_Tiny", S(8), S(38), color_live, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER) end
+	end
+	return head
+end
+
+local function PaintEntry(self, w, h)
+	surface.SetDrawColor(color_bezel)
+	surface.DrawRect(0, 0, w, h)
+	surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, self:IsEditing() and 200 or 120)
+	surface.DrawOutlinedRect(0, 0, w, h, 1)
+	self:DrawTextEntryText(color_text, color_select, color_text)
+end
+
+local function SearchEntry(parent, onChange)
+	local search = vgui.Create("DTextEntry", parent)
+	search:Dock(TOP)
+	search:SetTall(S(28))
+	search:DockMargin(BEZEL + S(4), 0, BEZEL + S(4), S(6))
+	search:SetFont("ZC_MS_Item")
+	search.Paint = function(self, w, h)
+		PaintEntry(self, w, h)
+		if self:GetText() == "" then
+			draw.SimpleText("Search modes...", "ZC_MS_Item", S(8), h * 0.5, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		end
+	end
+	search.OnChange = function(self) onChange(self:GetText():lower()) end
+end
+
+local function ButtonBar(parent)
+	local bar = vgui.Create("DPanel", parent)
+	bar:Dock(BOTTOM)
+	bar:SetTall(S(34))
+	bar:DockMargin(BEZEL + S(4), S(6), BEZEL + S(4), BEZEL + S(4))
+	bar:SetPaintBackground(false)
+	bar.PerformLayout = function(self, w, h)
+		local buttons, gap = self:GetChildren(), S(6)
+		local wide = math.floor((w - gap * (#buttons - 1)) / #buttons)
+		for i, button in ipairs(buttons) do
+			button:SetPos((i - 1) * (wide + gap), 0)
+			button:SetSize(wide, h)
+		end
+	end
+	return bar
 end
 
 net.Receive("ZB_SendModesInfo", function()
@@ -152,6 +231,522 @@ net.Receive("ZB_NotifyRoundListChange", function()
 	net.SendToServer()
 end)
 
+local algorithm
+
+local function SendAlgorithm()
+	local data = util.Compress(util.TableToJSON(algorithm.config))
+	net.Start("ZB_RoundAlgorithm")
+	net.WriteBool(true)
+	net.WriteUInt(#data, 16)
+	net.WriteData(data, #data)
+	net.SendToServer()
+end
+
+net.Receive("ZB_RoundAlgorithm", function()
+	local data = util.JSONToTable(util.Decompress(net.ReadData(net.ReadUInt(16))))
+	data.dirty = not data.done and algorithm and algorithm.dirty
+	data.saved = data.config
+	data.config = data.dirty and algorithm.config or table.Copy(data.config)
+	data.names, data.ready, data.labels = {}, {}, {}
+
+	for _, mode in ipairs(data.modes) do
+		local typeName = zb.modes.hmcd and zb.modes.hmcd.TypeNames and zb.modes.hmcd.TypeNames[mode.key]
+		mode.name = typeName and mode.name .. ": " .. typeName or zb.modes[mode.key] and mode.name or mode.name .. " (" .. mode.key .. ")"
+		data.names[mode.key], data.ready[mode.key] = mode.name, mode.ready
+		data.labels[mode.key] = mode.ready and mode.name or mode.name .. "  (can't start now)"
+	end
+	table.sort(data.modes, function(a, b)
+		if a.ready ~= b.ready then return a.ready end
+		return a.name < b.name
+	end)
+
+	algorithm = data
+	if IsValid(menuFrame) and menuFrame.Setup then menuFrame.Setup:Refresh() end
+end)
+
+local function DrawGrip(h)
+	surface.SetDrawColor(110, 110, 110)
+	for y = 0, 2 do
+		for x = 0, 1 do
+			surface.DrawRect(S(10) + x * S(5), h * 0.5 - S(7) + y * S(6), S(3), S(3))
+		end
+	end
+end
+
+local function BuildSetup(parent, preview)
+	local inset = BEZEL + S(4)
+	local setup = vgui.Create("DPanel", parent)
+	setup:Dock(FILL)
+	setup:SetPaintBackground(false)
+	setup:SetVisible(false)
+
+	local left = Box(setup)
+	left:Dock(LEFT)
+	left:DockMargin(0, 0, S(8), 0)
+	local right = Box(setup)
+	right:Dock(FILL)
+	setup.OnSizeChanged = function(_, w) left:SetWide(math.floor(w * 0.34)) end
+
+	local lineH = S(24)
+	local slots, rounds, odds = {}, {}, {}
+	local function PreviewList(box, paint)
+		local scroll = vgui.Create("DScrollPanel", box)
+		scroll:Dock(FILL)
+		scroll:DockMargin(inset, 0, inset, inset)
+		StyleScroll(scroll)
+		local list = vgui.Create("DPanel", scroll)
+		list:Dock(TOP)
+		list.Paint = function(_, w) paint(w) end
+		return list
+	end
+
+	local oddsBox = Box(preview)
+	oddsBox:Dock(BOTTOM)
+	preview.OnSizeChanged = function(_, _, h) oddsBox:SetTall(math.floor(h * 0.42)) end
+	SectionHead(oddsBox, "ODDS")
+	local oddsList = PreviewList(oddsBox, function(w)
+		for i, line in ipairs(odds) do
+			local y = (i - 0.5) * lineH
+			surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 26)
+			surface.DrawRect(0, (i - 1) * lineH + 1, w * line[2] / odds[1][2], lineH - 2)
+			draw.SimpleText(algorithm.names[line[1]] or line[1], "ZC_MS_Tiny", S(8), y, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			draw.SimpleText(line[3], "ZC_MS_Tiny", w - S(8), y, color_idle, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+		end
+	end)
+
+	local roundBox = Box(preview)
+	roundBox:Dock(FILL)
+	roundBox:DockMargin(0, 0, 0, S(8))
+	SectionHead(roundBox, "Example of what the rounds could be")
+	local reroll = CRTButton(ButtonBar(roundBox), "REROLL", color_live)
+	local roundList = PreviewList(roundBox, function(w)
+		for i, name in ipairs(rounds) do
+			local y = (i - 0.5) * lineH
+			if i % 2 == 0 then
+				surface.SetDrawColor(255, 255, 255, 5)
+				surface.DrawRect(0, (i - 1) * lineH, w, lineH)
+			end
+			local entry = algorithm.config.entries[slots[(i - 1) % #slots + 1].entry]
+			draw.SimpleText(i, "ZC_MS_Tiny", S(8), y, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			draw.SimpleText(algorithm.names[name] or name, "ZC_MS_Tiny", S(36), y, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			draw.SimpleText(entry and entry.name or "", "ZC_MS_Tiny", w - S(8), y, color_idle_dim, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+		end
+		if #rounds == 0 then draw.SimpleText("Nothing can play yet", "ZC_MS_Tiny", S(8), lineH * 0.5, color_danger, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER) end
+	end)
+
+	local function Reroll()
+		rounds = zb.GenerateRounds(slots, {}, zb.GetRoundLimit(algorithm.config))
+		roundList:SetTall(math.max(#rounds, 1) * lineH)
+	end
+	reroll.DoClick = function()
+		ClickSound(SND_CLICK)
+		Reroll()
+	end
+
+	local function UpdatePreview()
+		slots = zb.GetRoundSlots(algorithm.config, algorithm.ready)
+		Reroll()
+
+		local counts, total = {}, 0
+		while #rounds > 0 and total < 5000 do
+			for _, name in ipairs(zb.GenerateRounds(slots, {}, #rounds)) do
+				counts[name] = (counts[name] or 0) + 1
+				total = total + 1
+			end
+		end
+
+		odds = {}
+		for name, amount in SortedPairsByValue(counts, true) do
+			local percent = amount / total * 100
+			odds[#odds + 1] = {name, percent, percent < 1 and "<1%" or math.Round(percent) .. "%"}
+		end
+		oddsList:SetTall(#odds * lineH)
+	end
+
+	local drag, target
+	local panels = {}
+
+	local function Changed()
+		algorithm.dirty = true
+		setup:RebuildSteps()
+		UpdatePreview()
+		ClickSound(SND_CLICK)
+	end
+
+	local function Draggable(panel, info)
+		panel:SetCursor("sizeall")
+		panel.OnMousePressed = function(self, code)
+			if code ~= MOUSE_LEFT then return end
+			drag = table.Copy(info)
+			drag.x, drag.y = gui.MousePos()
+			self:MouseCapture(true)
+		end
+		panel.OnMouseReleased = function(self)
+			self:MouseCapture(false)
+			if not drag then return end
+			local held, spot = drag, target
+			drag, target = nil, nil
+			if not held.active or not spot or spot.blocked then return end
+
+			local entries = algorithm.config.entries
+			local source, into, at, item = entries[held.entry], entries[spot.into], spot.at, {mode = held.mode}
+			if held.item then
+				item = table.remove(source.modes, held.item)
+				if into == source and at > held.item then at = at - 1 end
+			elseif source then
+				table.remove(entries, held.entry)
+				if not into and at and at > held.entry then at = at - 1 end
+			end
+
+			if into then
+				into.name = into.name or "Group"
+				if into ~= source then
+					local total = 0
+					for _, other in ipairs(into.modes) do total = total + other.chance end
+					item.chance = #into.modes > 0 and math.Round(total / #into.modes) or 50
+				end
+				table.insert(into.modes, at, item)
+			elseif at then
+				item.chance = 50
+				table.insert(entries, at, source and not held.item and source or {times = 1, modes = {item}})
+			end
+			Changed()
+		end
+	end
+
+	SectionHead(left, "AVAILABLE MODES", "Drag a mode to the right")
+	local filter = ""
+	SearchEntry(left, function(text)
+		filter = text
+		setup:RebuildModes()
+	end)
+
+	local modeScroll = vgui.Create("DScrollPanel", left)
+	modeScroll:Dock(FILL)
+	modeScroll:DockMargin(inset, 0, inset, inset)
+	StyleScroll(modeScroll)
+
+	function setup:RebuildModes()
+		modeScroll:Clear()
+		for _, mode in ipairs(algorithm.modes) do
+			if filter ~= "" and not string.find(string.lower(mode.name .. " " .. mode.key), filter, 1, true) then continue end
+
+			local row = vgui.Create("DPanel", modeScroll)
+			row:Dock(TOP)
+			row:SetTall(S(36))
+			row:DockMargin(0, 0, S(4), S(5))
+			if not mode.ready then row:SetTooltip("This map or player count can't run it right now, it gets skipped until it can") end
+			row.Paint = function(self, w, h)
+				surface.SetDrawColor(32, 34, 33, self:IsHovered() and 230 or 160)
+				surface.DrawRect(0, 0, w, h)
+				surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, self:IsHovered() and 200 or 120)
+				surface.DrawOutlinedRect(0, 0, w, h, 1)
+				DrawGrip(h)
+				draw.SimpleText(algorithm.labels[mode.key], "ZC_MS_Item", S(28), h * 0.5, mode.ready and color_text or color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			end
+			Draggable(row, {mode = mode.key})
+		end
+	end
+
+	SectionHead(right, "ROUND ORDER", "Plays from top to bottom. Drop a mode onto another mode to make a group")
+
+	local bar = ButtonBar(right)
+	local save = CRTButton(bar, "")
+	save.Think = function(self)
+		self.Label = algorithm.dirty and "SAVE CHANGES" or "SAVED"
+		self.Accent = algorithm.dirty and color_gold or color_live
+	end
+	save.DoClick = function()
+		ClickSound(SND_CLICK)
+		SendAlgorithm()
+	end
+	CRTButton(bar, "UNDO CHANGES").DoClick = function()
+		algorithm.config = table.Copy(algorithm.saved)
+		Changed()
+		algorithm.dirty = nil
+	end
+	CRTButton(bar, "RESET TO DEFAULT", color_danger).DoClick = function()
+		algorithm.config = table.Copy(algorithm.default)
+		Changed()
+	end
+
+	local addBar = ButtonBar(right)
+	addBar:Dock(TOP)
+	addBar:DockMargin(inset, 0, inset, S(6))
+
+	local steps = vgui.Create("DScrollPanel", right)
+	steps:Dock(FILL)
+	steps:DockMargin(inset, 0, inset, 0)
+	StyleScroll(steps)
+	steps.Paint = function(_, w, h)
+		if #panels == 0 then
+			draw.SimpleText("Drag modes from the left and drop them here", "ZC_MS_Item", w * 0.5, h * 0.5, color_idle_dim, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		end
+	end
+
+	CRTButton(addBar, "+ NEW GROUP  (plays 1 random mode out of the group)", color_live).DoClick = function()
+		table.insert(algorithm.config.entries, {name = "Group", times = 1, modes = {}})
+		Changed()
+		steps:GetVBar():SetScroll(steps:GetCanvas():GetTall())
+	end
+
+	function setup:RebuildSteps()
+		local vbar = steps:GetVBar()
+		local scroll = vbar:GetScroll()
+		for _, child in ipairs(steps:GetCanvas():GetChildren()) do
+			child:SetVisible(false)
+			child:Remove()
+		end
+		panels = {}
+
+		local number = 0
+		for i, entry in ipairs(algorithm.config.entries) do
+			local group, first = entry.name, number + 1
+			local single = not group and entry.modes[1].mode
+			if #entry.modes > 0 then number = number + entry.times end
+			local label = #entry.modes == 0 and "EMPTY" or entry.times > 1 and "ROUND " .. first .. "-" .. number or "ROUND " .. first
+
+			local panel = vgui.Create("DPanel", steps)
+			panels[i] = panel
+			panel.items = {}
+			panel:Dock(TOP)
+			panel:DockMargin(0, 0, S(4), S(6))
+			panel:SetTall(S(40) + (group and S(24) + math.max(#entry.modes, 1) * S(32) or 0))
+			panel.Paint = function(self, w, h)
+				surface.SetDrawColor(32, 34, 33, 170)
+				surface.DrawRect(0, 0, w, h)
+				surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, 130)
+				surface.DrawOutlinedRect(0, 0, w, h, 1)
+				if not group then return end
+
+				draw.SimpleText(#entry.modes > 0 and "Picks 1 of these. Higher chance = picked more often" or "Drag modes in here", "ZC_MS_Tiny", S(28), S(50), color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+				self.total = 0
+				for _, item in ipairs(entry.modes) do
+					if algorithm.ready[item.mode] then self.total = self.total + item.chance end
+				end
+			end
+
+			local head = vgui.Create("DPanel", panel)
+			head:Dock(TOP)
+			head:SetTall(S(40))
+			head:DockMargin(0, 0, 0, group and S(22) or 0)
+			head.Paint = function(_, _, h)
+				DrawGrip(h)
+				draw.SimpleText(label, "ZC_MS_Tiny", S(28), h * 0.5, color_live, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+				if single then draw.SimpleText(algorithm.labels[single] or single, "ZC_MS_Item", S(112), h * 0.5, algorithm.ready[single] and color_text or color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER) end
+			end
+			Draggable(head, {entry = i, mode = single, label = group})
+
+			local remove = CRTButton(head, "X", color_danger)
+			remove:Dock(RIGHT)
+			remove:SetWide(S(28))
+			remove:DockMargin(S(12), S(7), S(7), S(7))
+			remove.DoClick = function()
+				table.remove(algorithm.config.entries, i)
+				Changed()
+			end
+
+			for _, step in ipairs({1, -1}) do
+				local button = CRTButton(head, step == 1 and "+" or "-")
+				button:Dock(RIGHT)
+				button:SetWide(S(26))
+				button:DockMargin(0, S(7), 0, S(7))
+				button:SetTooltip("How many rounds in a row this plays")
+				button.DoClick = function()
+					entry.times = math.Clamp(entry.times + step, 1, 50)
+					Changed()
+				end
+				if step == -1 then continue end
+
+				local times = vgui.Create("DPanel", head)
+				times:Dock(RIGHT)
+				times:SetWide(S(72))
+				times:SetMouseInputEnabled(false)
+				times.Paint = function(_, w, h)
+					draw.SimpleText(entry.times == 1 and "1 round" or entry.times .. " rounds", "ZC_MS_Tiny", w * 0.5, h * 0.5, color_text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+				end
+			end
+
+			if not group then continue end
+
+			local name = vgui.Create("DTextEntry", head)
+			name:Dock(LEFT)
+			name:SetWide(S(180))
+			name:DockMargin(S(108), S(7), 0, S(7))
+			name:SetFont("ZC_MS_Item")
+			name:SetText(group)
+			name:SetTooltip("Name of the group")
+			name.Paint = PaintEntry
+			name.OnChange = function(self)
+				entry.name = string.sub(self:GetText(), 1, 32)
+				algorithm.dirty = true
+			end
+
+			for j, item in ipairs(entry.modes) do
+				local ready = algorithm.ready[item.mode]
+				local row = vgui.Create("DPanel", panel)
+				panel.items[j] = row
+				row:Dock(TOP)
+				row:SetTall(S(28))
+				row:DockMargin(S(22), 0, S(7), S(4))
+				row.Paint = function(self, w, h)
+					surface.SetDrawColor(20, 22, 21, self:IsHovered() and 230 or 180)
+					surface.DrawRect(0, 0, w, h)
+					surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, 80)
+					surface.DrawOutlinedRect(0, 0, w, h, 1)
+					DrawGrip(h)
+					draw.SimpleText(algorithm.labels[item.mode] or item.mode, "ZC_MS_Tiny", S(28), h * 0.5, ready and color_text or color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+					local percent = ready and panel.total > 0 and math.Round(item.chance / panel.total * 100) or 0
+					draw.SimpleText(percent .. "%", "ZC_MS_Tiny", w - S(38), h * 0.5, percent > 0 and color_live or color_idle_dim, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+				end
+				Draggable(row, {entry = i, item = j, mode = item.mode})
+
+				local delete = CRTButton(row, "X", color_danger)
+				delete:Dock(RIGHT)
+				delete:SetWide(S(24))
+				delete:DockMargin(0, S(3), S(4), S(3))
+				delete.Font = "ZC_MS_Tiny"
+				delete.DoClick = function()
+					table.remove(entry.modes, j)
+					Changed()
+				end
+
+				local chance = vgui.Create("DTextEntry", row)
+				chance:Dock(RIGHT)
+				chance:SetWide(S(44))
+				chance:DockMargin(0, S(3), S(48), S(3))
+				chance:SetFont("ZC_MS_Tiny")
+				chance:SetNumeric(true)
+				chance:SetText(item.chance)
+				chance:SetTooltip("0 to 100, 0 = never")
+				chance.Paint = PaintEntry
+				chance.OnChange = function(self)
+					item.chance = math.Clamp(math.Round(tonumber(self:GetText()) or 0), 0, 100)
+					algorithm.dirty = true
+					UpdatePreview()
+				end
+				chance.OnLoseFocus = function(self)
+					self:SetText(item.chance)
+					DTextEntry.OnLoseFocus(self)
+				end
+
+				local caption = vgui.Create("DLabel", row)
+				caption:Dock(RIGHT)
+				caption:DockMargin(0, 0, S(6), 0)
+				caption:SetFont("ZC_MS_Tiny")
+				caption:SetTextColor(color_idle)
+				caption:SetText("Chance")
+				caption:SizeToContentsX()
+
+				local again = CRTButton(row, item.once and "NO REPEAT" or "CAN REPEAT", item.once and color_gold or nil)
+				again:Dock(RIGHT)
+				again:SetWide(S(92))
+				again:DockMargin(0, S(3), S(14), S(3))
+				again.Font = "ZC_MS_Tiny"
+				again:SetTooltip("CAN REPEAT: can be picked many times per map\nNO REPEAT: only plays once per map")
+				again.DoClick = function()
+					item.once = not item.once or nil
+					Changed()
+				end
+			end
+		end
+
+		steps:GetCanvas():InvalidateLayout(true)
+		steps:InvalidateLayout(true)
+		vbar:SetScroll(scroll)
+	end
+
+	function setup:Refresh()
+		self:RebuildModes()
+		self:RebuildSteps()
+		UpdatePreview()
+	end
+
+	local function FindTarget()
+		local mx, my = gui.MousePos()
+		local lx, ly = left:LocalToScreen(0, 0)
+		if drag.entry and mx >= lx and mx < lx + left:GetWide() and my >= ly and my < ly + left:GetTall() then
+			return {remove = true, x = lx, y = ly, w = left:GetWide(), h = left:GetTall()}
+		end
+
+		local sx, sy = steps:LocalToScreen(0, 0)
+		if mx < sx or mx >= sx + steps:GetWide() or my < sy or my >= sy + steps:GetTall() then return end
+		if my < sy + S(30) then steps:GetVBar():AddScroll(FrameTime() * -20) elseif my > sy + steps:GetTall() - S(30) then steps:GetVBar():AddScroll(FrameTime() * 20) end
+
+		local y = sy
+		for i, panel in ipairs(panels) do
+			local entry = algorithm.config.entries[i]
+			local _, top = panel:LocalToScreen(0, 0)
+			local h, w = panel:GetTall(), panel:GetWide()
+			y = top + h + S(1)
+			if my >= y + S(5) then continue end
+
+			local own = drag.entry == i
+			local edge = entry.name and S(6) or h * 0.3
+			if drag.mode and my > top + edge and my < top + h - edge and not (own and not drag.item) then
+				local at = #entry.modes + 1
+				for j, row in ipairs(panel.items) do
+					local _, rowY = row:LocalToScreen(0, 0)
+					if my < rowY + row:GetTall() * 0.5 then at = j break end
+				end
+				local blocked
+				for _, item in ipairs(entry.modes) do blocked = blocked or item.mode == drag.mode and not own end
+				local found = {into = i, at = at, blocked = blocked, x = sx, y = top, w = w, h = h}
+				if #panel.items > 0 then
+					local row = panel.items[math.min(at, #panel.items)]
+					local _, rowY = row:LocalToScreen(0, 0)
+					found.line = rowY + (at > #panel.items and row:GetTall() + S(1) or -S(3))
+				end
+				return found
+			end
+
+			if my < top + h * 0.5 then return {at = i, line = top - S(4), x = sx, w = w} end
+			return {at = i + 1, line = y + S(1), x = sx, w = w}
+		end
+
+		return {at = #panels + 1, line = y + S(1), x = sx, w = steps:GetWide()}
+	end
+
+	setup.Think = function()
+		if not drag then return end
+		local mx, my = gui.MousePos()
+		if not drag.active and math.abs(mx - drag.x) + math.abs(my - drag.y) > S(6) then
+			drag.active = true
+			ClickSound(SND_CLICK)
+		end
+		target = drag.active and FindTarget() or nil
+	end
+
+	setup.PaintOver = function(self)
+		if not drag or not drag.active then return end
+		if target then
+			local col = (target.blocked or target.remove) and color_danger or color_live
+			local x, y = self:ScreenToLocal(target.x, target.y or 0)
+			surface.SetDrawColor(col.r, col.g, col.b, 200)
+			if target.h then surface.DrawOutlinedRect(x, y, target.w, target.h, 2) end
+			if target.line then
+				local _, lineY = self:ScreenToLocal(0, target.line)
+				surface.DrawRect(x + (target.h and S(22) or 0), lineY, target.w - (target.h and S(29) or 0), 2)
+			end
+		end
+
+		local text = drag.label or algorithm.names[drag.mode] or drag.mode
+		if target then
+			text = target.blocked and "Already in this group" or target.remove and "Remove " .. text or target.into and "Add " .. text .. " to group" or text
+		end
+		local x, y = self:LocalCursorPos()
+		surface.SetFont("ZC_MS_Item")
+		local w = surface.GetTextSize(text) + S(24)
+		surface.SetDrawColor(48, 52, 50, 240)
+		surface.DrawRect(x + S(10), y - S(14), w, S(28))
+		surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 200)
+		surface.DrawOutlinedRect(x + S(10), y - S(14), w, S(28), 1)
+		draw.SimpleText(text, "ZC_MS_Item", x + S(22), y, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	end
+
+	return setup
+end
+
 local function OpenModeSelect()
 	if IsValid(menuFrame) then
 		local open = menuFrame
@@ -161,41 +756,38 @@ local function OpenModeSelect()
 	end
 
 	local inset = BEZEL + S(4)
-	local headerH = S(32)
 	local rowH, rowGap = S(44), S(6)
 	local stride = rowH + rowGap
 	local frame = vgui.Create("ZFrame")
 	menuFrame = frame
-	frame:SetSize(math.Clamp(S(1100), 820, math.min(1280, ScrW() - S(40))), math.Clamp(S(720), 520, math.min(780, ScrH() - S(40))))
+	local queueW, queueH = math.Clamp(S(1100), 820, math.min(1280, ScrW() - S(40))), math.Clamp(S(720), 520, math.min(780, ScrH() - S(40)))
+	frame:SetSize(queueW, queueH)
 	frame:Center()
 	frame:SetTitle("")
 	frame:SetDraggable(true)
 	frame:ShowCloseButton(false)
 	frame:SetBorder(false)
-	frame:SetColorBG(Color(8, 11, 10, 200))
 	frame:MakePopup()
-	frame:DockPadding(inset, inset, inset, inset)
+	frame:DockPadding(0, 0, 0, 0)
 	if IsValid(frame.lblTitle) then frame.lblTitle:SetVisible(false) end
 	for _, key in ipairs({"btnClose", "btnMaxim", "btnMinim"}) do
 		if IsValid(frame[key]) then frame[key]:SetVisible(false) end
 	end
-	frame.Paint = function(self, w, h)
-		draw.RoundedBox(0, 0, 0, w, h, self.ColorBG)
-		if hg.DrawBlur then hg.DrawBlur(self, 4) end
-		DrawCRTFrame(0, 0, w, h, true)
+	frame.Paint = function() end
+
+	local superAdmin = LocalPlayer():IsSuperAdmin()
+	local preview
+	if superAdmin then
+		preview = Window(frame, "PREVIEW")
+		preview:Dock(RIGHT)
+		preview:SetWide(0)
 	end
 
-	local header = vgui.Create("DPanel", frame)
-	header:Dock(TOP)
-	header:SetTall(headerH)
-	header:DockMargin(0, 0, 0, S(8))
-	header:SetPaintBackground(false)
-	header.Paint = function(_, w, h)
-		DrawHeaderStrip(0, 0, w, h, "MODE SELECT")
-	end
+	local main, header = Window(frame, "MODE SELECT")
+	main:Dock(FILL)
 
 	local close = vgui.Create("DButton", header)
-	close:SetSize(headerH, headerH)
+	close:SetWide(S(32))
 	close:Dock(RIGHT)
 	close:SetText("")
 	close.Paint = function(self, w, h)
@@ -211,76 +803,63 @@ local function OpenModeSelect()
 		frame:Close()
 	end
 
-	local body = vgui.Create("DPanel", frame)
+	local body = vgui.Create("DPanel", main)
 	body:Dock(FILL)
 	body:SetPaintBackground(false)
 
-	local left = vgui.Create("DPanel", body)
+	if superAdmin then
+		frame.Setup = BuildSetup(main, preview)
+		for i, label in ipairs({"QUEUE", "ROUND SETUP"}) do
+			local tab = CRTButton(header, label)
+			tab:Dock(LEFT)
+			tab:SetWide(S(i == 1 and 90 or 120))
+			tab:DockMargin(S(5), S(4), 0, S(4))
+			tab.Font = "ZC_MS_Tiny"
+			tab.Think = function(self) self.Accent = frame.Setup:IsVisible() == (i == 2) and color_live or nil end
+			tab.DoClick = function()
+				if not algorithm or frame.Setup:IsVisible() == (i == 2) then return end
+				ClickSound(SND_CLICK)
+				local wide = math.min(S(1560), ScrW() - S(40))
+				frame.Setup:SetVisible(i == 2)
+				body:SetVisible(i == 1)
+				preview:SetWide(i == 2 and math.floor(wide * 0.26) or 0)
+				preview:DockMargin(i == 2 and S(8) or 0, 0, 0, 0)
+				frame:Stop()
+				frame:SetAlpha(255)
+				frame:SetSize(i == 2 and wide or queueW, i == 2 and math.min(S(900), ScrH() - S(40)) or queueH)
+				frame:Center()
+			end
+		end
+		net.Start("ZB_RoundAlgorithm")
+		net.WriteBool(false)
+		net.SendToServer()
+	end
+
+	local left = Box(body)
 	left:Dock(LEFT)
 	left:SetWide(math.floor(frame:GetWide() * 0.55) - S(8))
 	left:DockMargin(0, 0, S(8), 0)
-	left:SetPaintBackground(false)
-	left.Paint = function(_, w, h) DrawCRTFrame(0, 0, w, h) end
 
-	local leftHead = vgui.Create("DPanel", left)
-	leftHead:Dock(TOP)
-	leftHead:SetTall(headerH)
-	leftHead:DockMargin(inset, inset, inset, S(6))
-	leftHead:SetPaintBackground(false)
-	leftHead.Paint = function(_, w, h) DrawHeaderStrip(0, 0, w, h, "AVAILABLE MODES") end
-
-	local search = vgui.Create("DTextEntry", left)
-	search:Dock(TOP)
-	search:SetTall(S(28))
-	search:DockMargin(inset, 0, inset, S(6))
-	search:SetFont("ZC_MS_Item")
-	search.Paint = function(self, w, h)
-		surface.SetDrawColor(color_bezel)
-		surface.DrawRect(0, 0, w, h)
-		surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, self:IsEditing() and 200 or 120)
-		surface.DrawOutlinedRect(0, 0, w, h, 1)
-		self:DrawTextEntryText(color_text, Color(CRT_R, CRT_G, CRT_B, 80), color_text)
-		if self:GetText() == "" then
-			draw.SimpleText("Search modes...", "ZC_MS_Item", S(8), h * 0.5, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-		end
-	end
+	SectionHead(left, "AVAILABLE MODES")
+	local filter = ""
+	SearchEntry(left, function(text)
+		filter = text
+		frame:RebuildModes()
+	end)
 
 	local modeScroll = vgui.Create("DScrollPanel", left)
 	modeScroll:Dock(FILL)
 	modeScroll:DockMargin(inset, 0, inset, inset)
 	StyleScroll(modeScroll)
 
-	local queue = vgui.Create("DPanel", body)
+	local queue = Box(body)
 	queue:Dock(FILL)
-	queue:SetPaintBackground(false)
-	queue.Paint = function(_, w, h) DrawCRTFrame(0, 0, w, h) end
 
-	local queueHead = vgui.Create("DPanel", queue)
-	queueHead:Dock(TOP)
-	queueHead:SetTall(headerH)
-	queueHead:DockMargin(inset, inset, inset, S(6))
-	queueHead:SetPaintBackground(false)
-	queueHead.Paint = function(_, w, h) DrawHeaderStrip(0, 0, w, h, "ROUND QUEUE") end
-
-	local btnBar = vgui.Create("DPanel", queue)
-	btnBar:Dock(BOTTOM)
-	btnBar:SetTall(S(34))
-	btnBar:DockMargin(inset, S(6), inset, inset)
-	btnBar:SetPaintBackground(false)
-
+	SectionHead(queue, "ROUND QUEUE")
+	local btnBar = ButtonBar(queue)
 	local applyBtn = CRTButton(btnBar, "APPLY", color_live)
 	local clearBtn = CRTButton(btnBar, "CLEAR", color_gold)
 	local endBtn = CRTButton(btnBar, "END ROUND", color_danger)
-	btnBar.PerformLayout = function(self, w, h)
-		local gap = S(6)
-		local third = math.floor((w - gap * 2) / 3)
-		applyBtn:SetPos(0, 0)
-		applyBtn:SetSize(third, h)
-		clearBtn:SetPos(third + gap, 0)
-		clearBtn:SetSize(third, h)
-		endBtn:SetPos(third * 2 + gap * 2, 0)
-		endBtn:SetSize(w - third * 2 - gap * 2, h)
-	end
 
 	local queueList = vgui.Create("DPanel", queue)
 	queueList:Dock(FILL)
@@ -374,12 +953,7 @@ local function OpenModeSelect()
 				surface.SetDrawColor(GOLD_R, GOLD_G, GOLD_B, 220)
 				surface.DrawRect(S(10), h * 0.5 - S(4), S(10), S(8))
 			else
-				surface.SetDrawColor(dragging and 200 or 110, dragging and 200 or 110, dragging and 200 or 110)
-				for gy = 0, 2 do
-					for gx = 0, 1 do
-						surface.DrawRect(S(10) + gx * S(5), h * 0.5 - S(7) + gy * S(6), S(3), S(3))
-					end
-				end
+				DrawGrip(h)
 			end
 			local tag = isNext and (forced and "FORCE" or "NEXT") or ("#" .. idx)
 			draw.SimpleText(tag, "ZC_MS_Tiny", S(30), h * 0.5, forced and color_gold or (isNext and color_live or color_idle_dim), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
@@ -420,7 +994,6 @@ local function OpenModeSelect()
 
 	function frame:RebuildModes()
 		modeScroll:Clear()
-		local filter = search:GetValue():lower()
 		local ply = LocalPlayer()
 		for _, mode in SortedPairsByMemberValue(zb.availableModes, "canlaunch", true) do
 			if not ply:IsSuperAdmin() and not allowedModes[mode.key] then continue end
@@ -437,17 +1010,16 @@ local function OpenModeSelect()
 				surface.DrawRect(0, 0, w, h)
 				surface.SetDrawColor(forced and GOLD_R or FRAME_R, forced and GOLD_G or FRAME_G, forced and GOLD_B or FRAME_B, 120)
 				surface.DrawOutlinedRect(0, 0, w, h, 1)
-				local sr, sg, sb = TRAITOR_R, TRAITOR_G, TRAITOR_B
-				local status = "BLOCKED"
+				local color, status = color_danger, "BLOCKED"
 				if forced then
-					sr, sg, sb, status = GOLD_R, GOLD_G, GOLD_B, "FORCED"
+					color, status = color_gold, "FORCED"
 				elseif mode.canlaunch == 1 then
-					sr, sg, sb, status = CRT_R, CRT_G, CRT_B, "READY"
+					color, status = color_live, "READY"
 				end
-				surface.SetDrawColor(sr, sg, sb, 220)
+				surface.SetDrawColor(color.r, color.g, color.b, 220)
 				surface.DrawRect(S(10), h * 0.5 - S(4), S(8), S(8))
 				draw.SimpleText(mode.name, "ZC_MS_Item", S(28), h * 0.5 - S(6), color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-				draw.SimpleText(status, "ZC_MS_Tiny", S(28), h * 0.5 + S(10), Color(sr, sg, sb), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+				draw.SimpleText(status, "ZC_MS_Tiny", S(28), h * 0.5 + S(10), color, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 			end
 
 			local force = vgui.Create("DButton", row)
@@ -508,7 +1080,6 @@ local function OpenModeSelect()
 		queueList.scrollTarget = math.Clamp(queueList.scrollTarget, 0, math.max(0, #zb.RoundList * stride - queueList:GetTall()))
 	end
 
-	search.OnChange = function() frame:RebuildModes() end
 	applyBtn.DoClick = function()
 		net.Start("ZB_UpdateRoundList")
 		net.WriteTable(zb.RoundList)

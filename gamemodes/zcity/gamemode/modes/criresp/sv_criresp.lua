@@ -166,8 +166,8 @@ function MODE:GiveEquipment()
 	timer.Simple(0.5,function()
 		local swatPlayers, pending = {}, {}
 
-		for i, ply in player.Iterator() do
-			if ply:Team() == TEAM_SPECTATOR then continue end
+		zb.StaggerPlayers(player.GetAll(), function(ply)
+			if ply:Team() == TEAM_SPECTATOR then return end
 
 			if ply:Team() == 0 then
 				pending[#pending + 1] = ply
@@ -201,7 +201,7 @@ function MODE:GiveEquipment()
 			end)
 
 			ply:SetSuppressPickupNotices(false)
-		end
+		end)
 
 		timer.Create("CrisisResponseSWATWave", 90, 1, function()
 			if CurrentRound() ~= self or zb.ROUND_STATE ~= 1 then return end

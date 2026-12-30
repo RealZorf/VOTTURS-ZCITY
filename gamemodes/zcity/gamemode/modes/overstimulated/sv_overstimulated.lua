@@ -468,13 +468,13 @@ end
 
 function MODE:GiveEquipment()
 	timer.Simple(0.5, function()
-		for _, ply in player.Iterator() do
-			if ply:Team() == TEAM_SPECTATOR then continue end
+		zb.StaggerPlayers(player.GetAll(), function(ply)
+			if ply:Team() == TEAM_SPECTATOR then return end
 
 			if ply:Team() == 1 then
 				self:GiveVictimLoadout(ply)
 			end
-		end
+		end)
 
 		local musicDelay = math.max((self.MusicCueAt or CurTime()) - CurTime(), 0)
 		timer.Create("OverstimulatedMusicCue", musicDelay, 1, function()

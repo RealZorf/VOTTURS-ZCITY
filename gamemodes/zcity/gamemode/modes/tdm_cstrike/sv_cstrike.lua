@@ -8,8 +8,6 @@ MODE.Rounds = 3
 
 MODE.ROUND_TIME = 240
 
-MODE.CooldownRounds = 3 -- 3 rounds of cs, 3 rounds without cs (at least 3)
-
 MODE.TeamNames = MODE.TeamNames or {
     [0] = "Terrorists",
     [1] = "Counter-Terrorists",
@@ -18,20 +16,6 @@ MODE.TeamNames = MODE.TeamNames or {
 
 local function GetTeamName(mode, teamID)
     return (mode.TeamNames and mode.TeamNames[teamID]) or (teamID == 1 and "Counter-Terrorists") or (teamID == 0 and "Terrorists") or "Nobody"
-end
-
-function MODE:ChanceFunction(info)
-    if info.rounds then
-        for i = #info.rounds, #info.rounds - self.CooldownRounds + 1, -1 do
-            if info.rounds[i] == self.name then
-                return 0
-            else
-                continue
-            end
-        end
-    end
-
-    return zb.ModesChances[self.name]
 end
 
 util.AddNetworkString("zb_cs_round_intermission")
@@ -313,7 +297,7 @@ function MODE:EndRound()
 	end
 
     
-    if zb.nextround != self.name then
+    if zb.nextround != self.name or zb.RoundsLeft <= 1 then
         zb.Winners = {}
         zb.bombexploded = nil
         zb.bomb = nil

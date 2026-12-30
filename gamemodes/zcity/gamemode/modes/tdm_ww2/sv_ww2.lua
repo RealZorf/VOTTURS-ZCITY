@@ -17,8 +17,8 @@ end)
 
 function MODE:GiveEquipment()
 	timer.Simple(0.1, function()
-		for _, ply in player.Iterator() do
-			if not zb:CanActivelyParticipate(ply) then continue end
+		zb.StaggerPlayers(player.GetAll(), function(ply)
+			if not zb:CanActivelyParticipate(ply) then return end
 
 			local inv = ply:GetNetVar("Inventory") or {}
 			inv["Weapons"] = inv["Weapons"] or {}
@@ -52,6 +52,6 @@ function MODE:GiveEquipment()
 			end)
 
 			ply:SetSuppressPickupNotices(false)
-		end
+		end)
 	end)
 end
