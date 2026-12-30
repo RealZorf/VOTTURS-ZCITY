@@ -9,8 +9,11 @@ net.Receive("zb_account", function()
 end)
 
 net.Receive("zb_leaderboard", function()
-	local id, rows = net.ReadString(), net.ReadTable()
-	if IsValid(EXP.Panel) then EXP.Panel:OnBoard(id, rows) end
+	local id, page, rows = net.ReadString(), net.ReadUInt(8), {}
+	for i = 1, net.ReadUInt(8) do
+		rows[i] = {id = net.ReadUInt64(), name = net.ReadString(), value = net.ReadDouble(), xp = net.ReadUInt(32)}
+	end
+	if IsValid(EXP.Panel) then EXP.Panel:OnBoard(id, page, rows) end
 end)
 
 net.Receive("zb_levelup", function()

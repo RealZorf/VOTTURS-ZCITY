@@ -19,11 +19,12 @@ local SND_CLICK = "shitty/tap_depress.wav"
 local SND_HOVER = "shitty/tap-resonant.wav"
 
 local boardList = {
-	{"level", "LEVEL"}, {"kills", "KILLS"}, {"wins", "WINS"}, {"headshots", "HEADSHOT KILLS"}, {"damage", "DAMAGE"},
-	{"longest", "LONGEST KILL"}, {"revives", "REVIVES"}, {"time", "TIME ALIVE"}, {"skill", "SKILL"}, {"points", "POINTS"},
+	{"level", "LEVEL"}, {"kills", "KILLS"}, {"wins", "WINS"}, {"headshots", "HEADSHOTS"}, {"damage", "DAMAGE"},
+	{"longest", "LONGEST"}, {"revives", "REVIVES"}, {"time", "TIME ALIVE"}, {"skill", "SKILL"}, {"points", "POINTS"},
+	{"traitorwins", "TRAITOR WINS"}, {"traitorkills", "TRAITOR KILLS"}, {"traitorskilled", "TRAITORS KILLED"},
 }
 
-local podium = {Material("icon16/medal_gold_1.png"), Material("icon16/medal_silver_1.png"), Material("icon16/medal_bronze_1.png")}
+local podium = {Material("icon16/medal_gold_1.png"), Material("icon16/medal_silver_1.png"), (Material("icon16/medal_bronze_1.png"))}
 
 local function S(n)
 	return math.max(1, math.Round(n * ScrH() / 1080))
@@ -69,22 +70,11 @@ local function Clip(text, font, maxW)
 end
 
 local function DrawIcon(mat, x, y, size, alpha)
-	render.PushFilterMag(TEXFILTER.POINT)
 	surface.SetDrawColor(255, 255, 255, alpha or 255)
 	surface.SetMaterial(mat)
+	render.PushFilterMag(TEXFILTER.POINT)
 	surface.DrawTexturedRect(math.floor(x), math.floor(y), size, size)
 	render.PopFilterMag()
-end
-
-local function DrawBox(w, h, hover, active)
-	surface.SetDrawColor(32, 34, 33, hover and 210 or 160)
-	surface.DrawRect(0, 0, w, h)
-	surface.SetDrawColor(active and CRT_R or FRAME_R, active and CRT_G or FRAME_G, active and CRT_B or FRAME_B, active and 160 or 70)
-	surface.DrawOutlinedRect(0, 0, w, h, 1)
-	if active then
-		surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 220)
-		surface.DrawRect(0, 0, 3, h)
-	end
 end
 
 local function Chip(parent, label, wide, isActive, doClick)
@@ -211,7 +201,10 @@ local function BuildProfile(scroll, steamID64, data)
 	local sideW = math.max(surface.GetTextSize(rank), badgeSize)
 
 	local card = Block(scroll, cardH, function(_, w, h)
-		DrawBox(w, h, false, true)
+		surface.SetDrawColor(32, 34, 33, 160)
+		surface.DrawRect(0, 0, w, h)
+		surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 160)
+		surface.DrawOutlinedRect(0, 0, w, h, 1)
 		local x, right = S(12) + avatarSize + S(16), w - S(32) - sideW
 		if clippedAt ~= w then
 			clippedAt = w
@@ -277,11 +270,35 @@ local function BuildProfile(scroll, steamID64, data)
 		{"POINTSHOP ITEMS", Num(data.items)},
 	})
 
-	StatGrid(scroll, "COMBAT", "icon16/bomb.png", {
+	local progress = data.progress
+	StatGrid(scroll, "ALL TIME", "icon16/time.png", {
 		{"KILLS", Num(data.kills), color_live},
 		{"DEATHS", Num(data.deaths)},
 		{"K/D", Ratio(data.kills, data.deaths)},
 		{"SUICIDES", Num(data.suicides)},
+		{"KILLS PER HOUR", (data.playtime or 0) > 0 and Ratio(data.kills, data.playtime / 3600) or "-"},
+		{"TRAITOR WINS", Num(data.traitorWins), color_danger},
+		{"KILLS AS TRAITOR", Num(data.traitorKills)},
+		{"TRAITORS KILLED", Num(data.traitorsKilled), color_live},
+		{"KATANA KILLS", progress.banzai or "0"},
+		{"HATCHET KILLS", progress.feral or "0"},
+		{"LONGSWORD KILLS", progress.tisbutascratch or "0"},
+		{"DEFIB REVIVES", progress.stayingalive or "0"},
+		{"CONTAINERS SEARCHED", progress.hoarder or "0"},
+		{"TDM WINS AS CT", progress.countermeasure or "0"},
+		{"TDM WINS AS T", progress.hostileintent or "0"},
+		{"ROUNDS WITHOUT KILLING", progress.pacifist or "0"},
+		{"BODIES EATEN", progress.wisconsin or "0"},
+		{"WINS AS SHOOTER", progress.tragedy or "0"},
+		{"TOKENS SPENT", Num(data.tokensSpent)},
+		{"TOKENS FROM PLAYTIME", Num(data.tokensEarned)},
+	}, "SAVED BY THE OLDER SYSTEMS, + MEANS IT STOPPED COUNTING THERE")
+
+	StatGrid(scroll, "COMBAT", "icon16/bomb.png", {
+		{"KILLS", Num(stats.kills), color_live},
+		{"DEATHS", Num(stats.deaths)},
+		{"K/D", Ratio(stats.kills, stats.deaths)},
+		{"DAMAGE PER ROUND", Num((stats.damage_dealt or 0) / math.max(stats.rounds or 0, 1))},
 		{"MOST KILLS IN A ROUND", Num(stats.best_kills)},
 		{"HEADSHOT KILLS", Num(stats.headshot_kills)},
 		{"SHOTS FIRED", Num(stats.shots)},
@@ -298,7 +315,7 @@ local function BuildProfile(scroll, steamID64, data)
 		{"THROATS CUT", Num(stats.throats)},
 		{"NPC KILLS", Num(stats.npc_kills)},
 		{"NPC DAMAGE", Num(stats.damage_npcs)},
-	}, since and "KILLS, DEATHS AND SUICIDES ARE ALL TIME, THE REST IS " .. since)
+	}, since)
 
 	local innocent = (stats.rounds or 0) - (stats.traitor_rounds or 0)
 	StatGrid(scroll, "ROUNDS", "icon16/flag_green.png", {
@@ -339,22 +356,42 @@ local function BuildProfile(scroll, steamID64, data)
 	StatTable(scroll, "MODES", "icon16/controller.png", {"MODE", "ROUNDS", "WINS", "WIN RATE", "KILLS", "KILLS / ROUND"}, rows)
 
 	local achIcon = Material("icon16/award_star_gold_1.png")
-	local unlocked = {}
-	for i, key in ipairs(data.achievements) do unlocked[i] = Material("achievements/" .. key .. ".jpg", "smooth mips") end
-	local perRow, size, gap = 16, S(52), S(8)
-	Block(scroll, S(34) + math.max(math.ceil(#unlocked / perRow), 1) * (size + gap) + gap, function(_, w, h)
-		SectionTitle("ACHIEVEMENTS", achIcon, w, #unlocked .. " / " .. data.achievementCount)
-		surface.SetDrawColor(32, 34, 33, 160)
-		surface.DrawRect(0, S(34), w, h - S(34))
-		surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, 70)
-		surface.DrawOutlinedRect(0, S(34), w, h - S(34), 1)
-		if #unlocked == 0 then draw.SimpleText("No achievements yet", "ZC_MM_Tiny", S(12), S(34) + (h - S(34)) * 0.5, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER) end
+	local unlocked = data.achievements
+	for i = 1, #unlocked do unlocked[i].mat = Material(unlocked[i].img, "smooth mips") end
 
-		local step = (w - gap * 2 - size) / (perRow - 1)
-		surface.SetDrawColor(255, 255, 255)
+	local columns, top, gap, tileH, iconSize = 3, S(34), S(6), S(60), S(48)
+	local clipped
+	Block(scroll, top + math.max(math.ceil(#unlocked / columns), 1) * (tileH + gap) - gap, function(_, w)
+		SectionTitle("ACHIEVEMENTS", achIcon, w, #unlocked .. " / " .. data.achievementCount .. " UNLOCKED")
+		if #unlocked == 0 then
+			draw.SimpleText("No achievements unlocked yet", "ZC_MM_Tiny", S(12), top + tileH * 0.5, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			return
+		end
+
+		local tileW = (w - gap * (columns - 1)) / columns
+		local textX = iconSize + S(16)
+		if clipped ~= w then
+			clipped = w
+			for i = 1, #unlocked do
+				local ach = unlocked[i]
+				ach.title = Clip(ach.name, "ZC_MM_Header", tileW - textX - S(8))
+				ach.text = Clip(ach.description, "ZC_MM_Tiny", tileW - textX - S(8))
+			end
+		end
+
 		for i = 1, #unlocked do
-			surface.SetMaterial(unlocked[i])
-			surface.DrawTexturedRect(gap + (i - 1) % perRow * step, S(34) + gap + math.floor((i - 1) / perRow) * (size + gap), size, size)
+			local ach = unlocked[i]
+			local x = math.floor((i - 1) % columns * (tileW + gap))
+			local y = top + math.floor((i - 1) / columns) * (tileH + gap)
+			surface.SetDrawColor(32, 34, 33, 160)
+			surface.DrawRect(x, y, tileW, tileH)
+			surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 110)
+			surface.DrawOutlinedRect(x, y, tileW, tileH, 1)
+			surface.SetDrawColor(255, 255, 255)
+			surface.SetMaterial(ach.mat)
+			surface.DrawTexturedRect(x + S(6), y + (tileH - iconSize) * 0.5, iconSize, iconSize)
+			draw.SimpleText(ach.title, "ZC_MM_Header", x + textX, y + S(8), color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+			draw.SimpleText(ach.text, "ZC_MM_Tiny", x + textX, y + tileH - S(9), color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
 		end
 	end)
 end
@@ -418,17 +455,26 @@ function EXP.DrawAccount(parent, steamID64)
 	scroll:Dock(FILL)
 	scroll:DockMargin(INSET, S(8), INSET, INSET)
 	scroll:SetPaintBackground(false)
-	local bar = scroll:GetVBar()
-	bar:SetWide(S(8))
-	bar:SetHideButtons(true)
-	bar.Paint = function(_, w, h)
-		surface.SetDrawColor(0, 0, 0, 70)
-		surface.DrawRect(1, 0, w - 2, h)
-	end
-	bar.btnGrip.Paint = function(self, w, h)
-		local hover = self:IsHovered()
-		surface.SetDrawColor(hover and CRT_R or FRAME_R, hover and CRT_G or FRAME_G, hover and CRT_B or FRAME_B, hover and 180 or 130)
-		surface.DrawRect(1, 0, w - 2, h)
+
+	local list = vgui.Create("DButton", parent)
+	list:SetText("")
+	list:Dock(FILL)
+	list:DockMargin(INSET, S(8), INSET, INSET)
+	local listBar = vgui.Create("DVScrollBar", list)
+	listBar:Dock(RIGHT)
+
+	for _, bar in ipairs({scroll:GetVBar(), listBar}) do
+		bar:SetWide(S(8))
+		bar:SetHideButtons(true)
+		bar.Paint = function(_, w, h)
+			surface.SetDrawColor(0, 0, 0, 70)
+			surface.DrawRect(1, 0, w - 2, h)
+		end
+		bar.btnGrip.Paint = function(self, w, h)
+			local hover = self:IsHovered()
+			surface.SetDrawColor(hover and CRT_R or FRAME_R, hover and CRT_G or FRAME_G, hover and CRT_B or FRAME_B, hover and 180 or 130)
+			surface.DrawRect(1, 0, w - 2, h)
+		end
 	end
 
 	local function Message(text)
@@ -439,58 +485,108 @@ function EXP.DrawAccount(parent, steamID64)
 
 	local Show
 
-	local function BuildBoard()
-		local rows = boards[board]
-		if #rows == 0 then Message("Nobody is on this board yet") return end
+	local rowH, step, hovered = S(38), S(42), nil
+	local rankX, badgeX, nameX, rightX = S(14), S(60), S(90), S(16)
 
-		for i, entry in ipairs(rows) do
-			local level = EXP.GetLevel(entry.xp)
-			local badge = EXP.GetBadge(level).mat
-			local value = BoardValue(board, entry.value)
-			local levelText = "LEVEL " .. level
+	function list:OnVScroll() end
 
-			local row = vgui.Create("DButton", scroll)
-			row:SetText("")
-			row:Dock(TOP)
-			row:SetTall(S(38))
-			row:DockMargin(0, 0, S(8), S(4))
-			row.OnCursorEntered = function() ClickSound(SND_HOVER) end
-			row.DoClick = function()
-				ClickSound(SND_CLICK)
-				steamID64, account = entry.id, nil
-				Show("profile")
+	function list:OnMouseWheeled(delta)
+		return listBar:OnMouseWheeled(delta)
+	end
+
+	function list:PerformLayout(_, h)
+		listBar:SetUp(h, boards[board] and #boards[board].rows * step or 0)
+	end
+
+	function list:DoClick()
+		local entry = boards[board].rows[hovered]
+		if not entry then return end
+		ClickSound(SND_CLICK)
+		steamID64, account = entry.id, nil
+		Show("profile")
+	end
+
+	function list:Paint(w, h)
+		local data = boards[board]
+		local rows = data.rows
+		local offset = math.floor(listBar:GetScroll())
+		local last = math.min(math.ceil((offset + h) / step), #rows)
+
+		if not data.done and last > #rows - 50 and data.wait < RealTime() then
+			data.wait = RealTime() + 2
+			net.Start("zb_leaderboard")
+				net.WriteString(board)
+				net.WriteUInt(data.page, 8)
+			net.SendToServer()
+		end
+
+		if #rows == 0 then
+			draw.SimpleText(data.done and "Nobody is on this board yet" or "Loading", "ZC_MM_Tiny", rankX, rowH * 0.5, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			return
+		end
+
+		local _, mouseY = self:CursorPos()
+		local hover = self:IsHovered() and math.floor((mouseY + offset) / step) + 1 or 0
+		if hover ~= hovered then
+			hovered = hover
+			if rows[hover] then ClickSound(SND_HOVER) end
+		end
+
+		w = w - rightX
+		for i = math.floor(offset / step) + 1, last do
+			local entry, y = rows[i], (i - 1) * step - offset
+			local cy, isOwn = y + rowH * 0.5, entry.id == own
+
+			if entry.name == "" then
+				entry.name = "Unknown"
+				steamworks.RequestPlayerInfo(entry.id, function(name)
+					if name and name ~= "" then entry.name = name end
+				end)
 			end
-			row.Paint = function(self, w, h)
-				local cy = h * 0.5
-				DrawBox(w, h, self:IsHovered(), entry.id == own)
-				if podium[i] then
-					DrawIcon(podium[i], S(14), cy - 8, 16)
-				else
-					draw.SimpleText("#" .. i, "ZC_MM_Tiny", S(14), cy, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-				end
-				DrawIcon(badge, S(60), cy - 8, 16)
-				draw.SimpleText(entry.name, "ZC_MM_Header", S(90), cy, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-				draw.SimpleText(levelText, "ZC_MM_Tiny", w * 0.7, cy, color_idle, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
-				draw.SimpleText(value, "ZC_MM_Header", w - S(14), cy, i <= 3 and color_gold or color_text, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+
+			surface.SetDrawColor(32, 34, 33, i == hover and 210 or 160)
+			surface.DrawRect(0, y, w, rowH)
+			surface.SetDrawColor(isOwn and CRT_R or FRAME_R, isOwn and CRT_G or FRAME_G, isOwn and CRT_B or FRAME_B, isOwn and 160 or 70)
+			surface.DrawOutlinedRect(0, y, w, rowH, 1)
+			if isOwn then
+				surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 220)
+				surface.DrawRect(0, y, 3, rowH)
 			end
+
+			if podium[i] then
+				DrawIcon(podium[i], rankX, cy - 8, 16)
+			else
+				draw.SimpleText("#" .. i, "ZC_MM_Tiny", rankX, cy, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			end
+			DrawIcon(entry.badge, badgeX, cy - 8, 16)
+			draw.SimpleText(entry.name, "ZC_MM_Header", nameX, cy, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			draw.SimpleText(entry.level, "ZC_MM_Tiny", w * 0.7, cy, color_idle, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+			draw.SimpleText(entry.text, "ZC_MM_Header", w - rankX, cy, i <= 3 and color_gold or color_text, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
 		end
 	end
 
 	function Show(newView)
 		view = newView
 		chips:SetVisible(view == "board")
+		list:SetVisible(view == "board")
+		scroll:SetVisible(view == "profile")
 		parent:InvalidateLayout()
-		scroll:Clear()
-		bar:SetScroll(0)
 
-		if view == "board" and boards[board] then
-			BuildBoard()
-		elseif view == "profile" and account then
+		if view == "board" then
+			boards[board] = boards[board] or {rows = {}, seen = {}, page = 0, wait = 0}
+			listBar:SetScroll(0)
+			list:InvalidateLayout()
+			return
+		end
+
+		scroll:Clear()
+		scroll:GetVBar():SetScroll(0)
+		if account then
 			BuildProfile(scroll, steamID64, account)
 		else
 			Message("Loading")
-			net.Start(view == "board" and "zb_leaderboard" or "zb_account")
-				net.WriteString(view == "board" and board or steamID64)
+			net.Start("zb_account")
+				net.WriteString(steamID64)
 			net.SendToServer()
 		end
 	end
@@ -507,9 +603,21 @@ function EXP.DrawAccount(parent, steamID64)
 		end
 	end
 
-	function parent:OnBoard(id, rows)
-		boards[id] = rows
-		if view == "board" and id == board then Show("board") end
+	function parent:OnBoard(id, page, rows)
+		local data = boards[id]
+		if not data or page ~= data.page then return end
+
+		for _, entry in ipairs(rows) do
+			if data.seen[entry.id] then continue end
+			data.seen[entry.id] = true
+
+			local level = EXP.GetLevel(entry.xp)
+			entry.badge, entry.level, entry.text = EXP.GetBadge(level).mat, "LEVEL " .. level, BoardValue(id, entry.value)
+			data.rows[#data.rows + 1] = entry
+		end
+
+		data.page, data.wait, data.done = page + 1, 0, #rows < 200 or page == 255
+		if id == board then list:InvalidateLayout() end
 	end
 
 	local function HeaderChip(label, wide, isActive, doClick)
@@ -519,15 +627,18 @@ function EXP.DrawAccount(parent, steamID64)
 	end
 
 	if parent.Close then HeaderChip("X", 30, nil, function() parent:Close() end) end
-	HeaderChip("LEADERBOARD", 120, function() return view == "board" end, function() Show("board") end)
+	HeaderChip("LEADERBOARD", 120, function() return view == "board" end, function()
+		boards = {}
+		Show("board")
+	end)
 	HeaderChip("MY ACCOUNT", 110, function() return view == "profile" and steamID64 == own end, function()
-		if steamID64 ~= own then steamID64, account = own, nil end
+		steamID64, account = own, nil
 		Show("profile")
 	end)
 	if steamID64 ~= own then
 		local first = steamID64
 		HeaderChip("PROFILE", 90, function() return view == "profile" and steamID64 == first end, function()
-			if steamID64 ~= first then steamID64, account = first, nil end
+			steamID64, account = first, nil
 			Show("profile")
 		end)
 	end

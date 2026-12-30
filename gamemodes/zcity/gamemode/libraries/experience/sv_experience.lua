@@ -18,6 +18,7 @@ local statColumns = {
 }
 local weaponColumns = {"kills", "headshot_kills", "shots", "hits", "headshots", "damage"}
 local modeColumns = {"rounds", "wins", "kills"}
+local traitorColumns = {"traitor_kills", "traitor_wins", "traitors_killed"}
 
 local boards = {
 	level = {"zb_experience", "experience"},
@@ -30,6 +31,9 @@ local boards = {
 	longest = {"zb_player_stats", "longest_kill"},
 	time = {"zb_player_stats", "time_alive"},
 	points = {"hg_pointshop", "points"},
+	traitorkills = {"zb_traitor_stats", "traitor_kills"},
+	traitorwins = {"zb_traitor_stats", "traitor_wins"},
+	traitorskilled = {"zb_traitor_stats", "traitors_killed"},
 }
 
 local function save(tableName, keys, columns, rows)
@@ -146,6 +150,20 @@ hook.Add("DatabaseConnected", "ExperienceCreateData", function()
 		.. table.concat(weaponColumns, number) .. number .. "PRIMARY KEY (steamid, weapon))")
 	mysql:RawQuery("CREATE TABLE IF NOT EXISTS zb_mode_stats (steamid VARCHAR(20) NOT NULL, mode VARCHAR(64) NOT NULL, "
 		.. table.concat(modeColumns, number) .. number .. "PRIMARY KEY (steamid, mode))")
+	mysql:RawQuery("CREATE TABLE IF NOT EXISTS zb_traitor_stats (steamid VARCHAR(20) NOT NULL, "
+		.. table.concat(traitorColumns, number) .. number .. "PRIMARY KEY (steamid))")
+
+	local old = not ZC_TRAITOR_WEEKLY and util.JSONToTable(file.Read("zc_traitor_weekly/alltime.json", "DATA") or "")
+	if old and file.Rename("zc_traitor_weekly/alltime.json", "zc_traitor_weekly/alltime_imported.json") then
+		local rows = {}
+		for id, entry in pairs(old.players or {}) do
+			local steamID64 = string.match(id, "^steamid64:(7656%d+)$")
+			if steamID64 then
+				rows[#rows + 1] = {steamid = steamID64, traitor_kills = entry.traitorKills, traitor_wins = entry.traitorWins, traitors_killed = entry.traitorsKilled}
+			end
+		end
+		save("zb_traitor_stats", {"steamid"}, traitorColumns, rows)
+	end
 
 	EXP.Active = true
 	for _, ply in player.Iterator() do loadPlayer(ply) end
@@ -214,9 +232,10 @@ function EXP.SaveRound(payload)
 	if not EXP.Active or round.mode == "sandbox" or round.human_count < 2 then return end
 
 	local winner, alive = round.winner.side, 0
-	local byId, players, weapons, modes = {}, {}, {}, {}
+	local byId, players, weapons, modes, traitors = {}, {}, {}, {}, {}
 
 	for _, p in ipairs(payload.players) do
+		traitors[p.steamid64] = p.was_traitor
 		if p.alive_at_end and not p.incapacitated_at_end then alive = alive + 1 end
 	end
 
@@ -244,6 +263,7 @@ function EXP.SaveRound(payload)
 			headshots = p.headshots, hits_taken = p.hits_taken, damage_dealt = p.damage_dealt, damage_taken = p.damage_taken,
 			damage_npcs = p.damage_npcs, npc_kills = 0, knockouts = 0, amputations = 0, throats = 0, heals = 0, heals_others = 0,
 			compressions = 0, revives = 0, best_kills = 0, best_damage = p.damage_dealt, longest_kill = 0, weapons = {},
+			traitor_kills = 0, traitors_killed = 0,
 		}
 		byId[p.steamid64] = row
 		players[#players + 1] = row
@@ -262,6 +282,10 @@ function EXP.SaveRound(payload)
 
 		killer.kills = killer.kills + 1
 		killer.best_kills = killer.kills
+		if round.homicide and not traitors[death.killer] ~= not traitors[death.victim] then
+			local column = traitors[death.killer] and "traitor_kills" or "traitors_killed"
+			killer[column] = killer[column] + 1
+		end
 
 		for _, attacker in ipairs(death.attackers) do
 			if attacker.id ~= death.killer then continue end
@@ -304,6 +328,7 @@ function EXP.SaveRound(payload)
 	end
 
 	save("zb_player_stats", {"steamid"}, statColumns, players)
+	if round.homicide then save("zb_traitor_stats", {"steamid"}, traitorColumns, players) end
 	save("zb_weapon_stats", {"steamid", "weapon"}, weaponColumns, weapons)
 	save("zb_mode_stats", {"steamid", "mode"}, modeColumns, modes)
 end
@@ -319,36 +344,42 @@ net.Receive("zb_account", function(_, ply)
 	if not EXP.Active or #steamID64 ~= 17 or string.find(steamID64, "%D") or throttled(ply) then return end
 
 	local where = " WHERE steamid = '" .. steamID64 .. "'"
-	local data = {achievements = {}, achievementCount = 0}
+	local data = {achievements = {}, achievementCount = 0, progress = {}}
+	local saved
 
 	mysql:RawQuery("SELECT e.steam_name, e.skill, e.experience, e.kills, e.deaths, e.suicides"
-		.. ", (SELECT value FROM zb_guilt" .. where .. ") AS karma"
-		.. ", (SELECT points FROM hg_pointshop" .. where .. ") AS points"
-		.. ", (SELECT donpoints FROM hg_pointshop" .. where .. ") AS donpoints"
-		.. ", (SELECT items FROM hg_pointshop" .. where .. ") AS items"
-		.. ", (SELECT achievements FROM hg_achievements" .. where .. ") AS achievements"
-		.. (ZCStore and ZCStore.SqlActive and ", (SELECT data FROM zc_store_players" .. where .. ") AS store" or "")
-		.. ", (SELECT COUNT(*) FROM zb_experience WHERE experience > e.experience AND steamid LIKE '7656%') AS above"
+		.. ", (SELECT steam_name FROM hg_pointshop" .. where .. " LIMIT 1) AS shop_name"
+		.. ", (SELECT steam_name FROM zb_guilt" .. where .. " LIMIT 1) AS guilt_name"
+		.. ", (SELECT value FROM zb_guilt" .. where .. " LIMIT 1) AS karma"
+		.. ", (SELECT points FROM hg_pointshop" .. where .. " LIMIT 1) AS points"
+		.. ", (SELECT donpoints FROM hg_pointshop" .. where .. " LIMIT 1) AS donpoints"
+		.. ", (SELECT items FROM hg_pointshop" .. where .. " LIMIT 1) AS items"
+		.. ", (SELECT achievements FROM hg_achievements" .. where .. " LIMIT 1) AS achievements"
+		.. (ZCStore and ZCStore.SqlActive and ", (SELECT data FROM zc_store_players" .. where .. " LIMIT 1) AS store" or "")
+		.. ", (SELECT COUNT(*) FROM zb_experience WHERE experience > COALESCE(e.experience, 0) AND steamid LIKE '7656%') AS above"
 		.. ", (SELECT COUNT(*) FROM zb_experience WHERE steamid LIKE '7656%') AS players"
-		.. " FROM zb_experience e WHERE e.steamid = '" .. steamID64 .. "'", function(rows)
+		.. " FROM (SELECT 1 AS one) o LEFT JOIN zb_experience e ON e.steamid = '" .. steamID64 .. "' LIMIT 1", function(rows)
 		local row = istable(rows) and rows[1]
 		if not row then return end
 
-		data.name = row.steam_name
+		data.name = "Unknown"
+		for _, column in ipairs({"steam_name", "shop_name", "guilt_name"}) do
+			if row[column] and row[column] ~= "" and row[column] ~= "NULL" then
+				data.name = row[column]
+				break
+			end
+		end
 		for _, column in ipairs({"skill", "experience", "kills", "deaths", "suicides", "karma", "points", "donpoints", "above", "players"}) do
 			data[column] = tonumber(row[column])
 		end
 		data.items = table.Count(util.JSONToTable(row.items or "") or {})
 
-		local saved = util.JSONToTable(row.achievements or "") or {}
-		for key, ach in pairs(hg.achievements.GetAchievements()) do
-			data.achievementCount = data.achievementCount + 1
-			if isnumber(saved[key]) and saved[key] >= ach.needed_value then data.achievements[#data.achievements + 1] = key end
-		end
+		saved = util.JSONToTable(row.achievements or "")
 
 		local store = util.JSONToTable(row.store or "")
 		if store then
 			data.tokens, data.playtime = tonumber(store.tokens), tonumber(store.playtime_total)
+			data.tokensSpent, data.tokensEarned = tonumber(store.spent_store), tonumber(store.earned_playtime)
 		end
 	end)
 
@@ -357,6 +388,11 @@ net.Receive("zb_account", function(_, ply)
 		for column, value in pairs(istable(rows) and rows[1] or {}) do
 			if column ~= "steamid" then data.stats[column] = tonumber(value) end
 		end
+	end)
+
+	mysql:RawQuery("SELECT * FROM zb_traitor_stats" .. where, function(rows)
+		local row = istable(rows) and rows[1] or {}
+		data.traitorKills, data.traitorWins, data.traitorsKilled = tonumber(row.traitor_kills) or 0, tonumber(row.traitor_wins) or 0, tonumber(row.traitors_killed) or 0
 	end)
 
 	local function readList(rows, name)
@@ -386,7 +422,32 @@ net.Receive("zb_account", function(_, ply)
 			data.group = target:GetUserGroup()
 			data.session = target:TimeConnected()
 			data.karma = tonumber(target.Karma) or data.karma
+			saved = target.hgAchievements or saved
+			local store = target.ZCStoreData
+			if store then
+				data.tokens, data.playtime = tonumber(store.tokens), target:GetNWInt("ZCStore_TotalPlaytime")
+				data.tokensSpent, data.tokensEarned = tonumber(store.spent_store), tonumber(store.earned_playtime)
+			end
 		end
+
+		local steamID = util.SteamIDFrom64(steamID64)
+		data.traitorWins = math.max(data.traitorWins, tonumber(util.GetPData(steamID, "zb_hmcd_t_wins", 0)) or 0)
+		data.traitorsKilled = math.max(data.traitorsKilled, tonumber(util.GetPData(steamID, "zb_hmcd_ino_t_kills", 0)) or 0)
+
+		for key, ach in pairs(hg.achievements.GetAchievements()) do
+			data.achievementCount = data.achievementCount + 1
+
+			local value = saved and saved[key]
+			if istable(value) then value = value.value end
+			value = tonumber(value) or 0
+			if ach.save_progress then
+				data.progress[key] = string.Comma(value) .. (value >= ach.needed_value and "+" or "")
+			end
+			if value >= ach.needed_value then
+				data.achievements[#data.achievements + 1] = {name = ach.name, img = ach.img, description = ach.unlocked_description or ach.description}
+			end
+		end
+		table.sort(data.achievements, function(a, b) return a.name < b.name end)
 
 		net.Start("zb_account")
 			net.WriteString(steamID64)
@@ -396,45 +457,60 @@ net.Receive("zb_account", function(_, ply)
 end)
 
 net.Receive("zb_leaderboard", function(_, ply)
-	local id = net.ReadString()
+	local id, page = net.ReadString(), net.ReadUInt(8)
 	local board = boards[id]
 	if not EXP.Active or not board or throttled(ply) then return end
 
+	local key = id .. page
 	local function send()
 		if not IsValid(ply) then return end
+		local rows = EXP.Boards[key].rows
 		net.Start("zb_leaderboard")
 			net.WriteString(id)
-			net.WriteTable(EXP.Boards[id].rows)
+			net.WriteUInt(page, 8)
+			net.WriteUInt(#rows, 8)
+			for _, row in ipairs(rows) do
+				net.WriteUInt64(row.id)
+				net.WriteString(row.name)
+				net.WriteDouble(row.value)
+				net.WriteUInt(row.xp, 32)
+			end
 		net.Send(ply)
 	end
 
-	if EXP.Boards[id] and EXP.Boards[id].time > CurTime() then
+	if EXP.Boards[key] and EXP.Boards[key].time > CurTime() then
 		send()
 		return
 	end
 
-	local column = board[2]
-	mysql:RawQuery("SELECT steamid, " .. column .. " AS value FROM " .. board[1] .. " WHERE steamid LIKE '7656%' AND " .. column .. " > 0 ORDER BY " .. column .. " DESC LIMIT 50", function(rows)
-		local list, ids, bySteamID = {}, {}, {}
+	mysql:RawQuery("SELECT CAST(steamid AS CHAR) AS id, MAX(" .. board[2] .. ") AS value FROM " .. board[1] .. " WHERE steamid LIKE '7656%' AND " .. board[2]
+		.. " > 0 GROUP BY steamid ORDER BY value DESC, steamid LIMIT 200 OFFSET " .. page * 200, function(rows)
+		local list, ids, byId = {}, {}, {}
 		for i, row in ipairs(rows or {}) do
-			list[i] = {id = row.steamid, value = tonumber(row.value), name = "Unknown", xp = 0}
-			ids[i] = "'" .. row.steamid .. "'"
-			bySteamID[row.steamid] = list[i]
+			list[i] = {id = row.id, value = tonumber(row.value), name = "", xp = 0}
+			ids[i] = "'" .. row.id .. "'"
+			byId[row.id] = list[i]
 		end
 
 		if #list == 0 then
-			EXP.Boards[id] = {rows = list, time = CurTime() + 60}
+			EXP.Boards[key] = {rows = list, time = CurTime() + 60}
 			send()
 			return
 		end
 
-		mysql:RawQuery("SELECT steamid, steam_name, experience FROM zb_experience WHERE steamid IN (" .. table.concat(ids, ", ") .. ")", function(names)
-			for _, row in ipairs(names or {}) do
-				bySteamID[row.steamid].name = row.steam_name
-				bySteamID[row.steamid].xp = tonumber(row.experience)
-			end
-			EXP.Boards[id] = {rows = list, time = CurTime() + 60}
-			send()
-		end)
+		for i, source in ipairs({"zb_experience", "hg_pointshop", "zb_guilt", "hg_achievements"}) do
+			mysql:RawQuery("SELECT CAST(steamid AS CHAR) AS id, steam_name" .. (i == 1 and ", experience" or "") .. " FROM " .. source
+				.. " WHERE steamid IN (" .. table.concat(ids, ", ") .. ")", function(names)
+				for _, row in ipairs(names or {}) do
+					local entry = byId[row.id]
+					if entry.name == "" then entry.name = row.steam_name end
+					entry.xp = tonumber(row.experience) or entry.xp
+				end
+
+				if i < 4 then return end
+				EXP.Boards[key] = {rows = list, time = CurTime() + 60}
+				send()
+			end)
+		end
 	end)
 end)
