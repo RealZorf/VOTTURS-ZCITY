@@ -141,7 +141,6 @@ local turned = false
 local anglesadd = Angle()
 local oldangs = Angle()
 local lerpedq = Quaternion()
-local hg_newfakecam = ConVarExists("hg_newfakecam") and GetConVar("hg_newfakecam") or CreateConVar("hg_newfakecam", 0, FCVAR_ARCHIVE, "New camera rotate", 0, 1)
 local rollang = 0
 local ctime
 local vecUpX, vecUpY, vecUpZ = Vector(1, 0, 0), Vector(0, 1, 0), Vector(0, 0, 1)
@@ -283,9 +282,7 @@ hook.Add("HG.InputMouseApply", "fakeCameraAngles2", function(tbl)
 		angle = LerpAngleFT(follow == lply.OldRagdoll and 0.1 or 0.01, angle, angle2)--math.Approach(angle.roll, rollang, adda * ftlerped * 80)
 	end
 
-	local fucke = false--!hg_newfakecam:GetBool()
-	local oldroll = angle.roll
-	angle.roll = fucke and 0 or angle.roll - (tbl.vpangle and tbl.vpangle.roll or 0)
+	angle.roll = angle.roll - (tbl.vpangle and tbl.vpangle.roll or 0)
 
 	rollang = rollang + lean_lerp * 0.5
 
@@ -307,7 +304,7 @@ hook.Add("HG.InputMouseApply", "fakeCameraAngles2", function(tbl)
 
 	angle.pitch = newAng.p
     angle.yaw = newAng.y
-    angle.roll = fucke and oldroll + lean_lerp * 0.5 or newAng.r
+    angle.roll = newAng.r
 
 	if wep.IsResting and wep:IsResting() then
 		angle.roll = math.Clamp(angle.roll, -15, 15)
@@ -450,7 +447,7 @@ CalcView = function(ply, origin, angles, fov, znear, zfar)
 	local _, angEye = LocalToWorld(vector_origin, ot, vector_origin, att_Ang)
 	angEye:Normalize()
 	
-	angEye[3] = false--[[!hg_newfakecam:GetBool()]] and (math.Round(ply.fakeangles[3] / 180) * 180) or (ply.fakeangles and ply.fakeangles[3] or 0)
+	angEye[3] = ply.fakeangles and ply.fakeangles[3] or 0
 	--angEye = ang
 	--angEye = att_Ang
 

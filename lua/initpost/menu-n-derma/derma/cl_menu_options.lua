@@ -19,7 +19,6 @@ end
 
 hg.settings:AddOpt("Gameplay", "hg_showthoughts", "Character thoughts", nil, nil, nil, "Show pain and status thoughts from your character")
 hg.settings:AddOpt("Gameplay", "hg_hints", "Object hints", nil, nil, nil, "Show interaction hints when you look at usable objects")
-hg.settings:AddOpt("Gameplay", "hg_old_notificate", "Old notifications", nil, nil, nil, "Unused. Was meant to print damage notices in chat")
 hg.settings:AddOpt("Gameplay", "hg_deathfadeout", "Death fade", nil, nil, nil, "Fade the screen and mute sound when you die")
 hg.settings:AddOpt("Gameplay", "hg_gary", "Center gun when downed", nil, nil, nil, "When ragdolled, keep the gun pointed with your head")
 hg.settings:AddOpt("Gameplay", "hg_cheats", "Invert mouse and strafe", nil, nil, nil, "Flips look-left/right and A/D movement")
@@ -31,7 +30,6 @@ hg.settings:AddOpt("View", "hg_nofovzoom", "Disable aiming zoom", nil, nil, nil,
 hg.settings:AddOpt("View", "hg_leancam_mul", "Lean tilt", true, nil, "int", "How much the camera tilts when you lean")
 hg.settings:AddOpt("View", "hg_firstperson_death", "First-person death", nil, nil, nil, "Stay in first person on your body after you die")
 hg.settings:AddOpt("View", "hg_newspectate", "Smooth spectate", nil, nil, nil, "Smoothly blend the camera when switching players")
-hg.settings:AddOpt("View", "hg_newfakecam", "New downed camera", nil, nil, nil, "Unused. The new downed camera code is turned off")
 hg.settings:AddOpt("View", "hg_cshs_fake", "Locked downed camera", nil, nil, nil, "Lock the camera to your head while down instead of free-look")
 hg.settings:AddOpt("View", "hg_gopro", "Head camera", nil, nil, nil, "Put the camera on your head. Also changes footsteps and gun sound")
 hg.settings:AddOpt("View", "hg_realismcam", "Weapon camera lag", nil, nil, nil, "Camera lags with the gun. Can feel nauseating")
@@ -93,13 +91,11 @@ hg.settings:AddOpt("Sound", "hg_quietshots", "Quieter gunshots", nil, nil, nil, 
 hg.settings:AddOpt("Blood", "hg_blood_draw_distance", "Blood draw range", nil, nil, nil, "How far away blood still draws")
 hg.settings:AddOpt("Blood", "hg_blood_fps", "Blood update rate", nil, nil, nil, "How often blood updates. Lower is cheaper")
 hg.settings:AddOpt("Blood", "hg_old_blood", "Old blood splats", nil, nil, nil, "Use the old blood textures on walls")
-hg.settings:AddOpt("Blood", "hg_blood_sprites", "Sprite blood", nil, nil, nil, "Unused. Does not change blood right now")
 
 hg.settings:AddOpt("Optimization", "hg_potatopc", "Lighter effects", nil, nil, nil, "Turns off extra blur and shell effects. Does not change GMod graphics")
 hg.settings:AddOpt("Optimization", "hg_lite_particles", "Lite particles", nil, nil, "bool", "Simpler explosions, muzzle flashes, bullet hits and blood mist. Helps FPS in fights")
 hg.settings:AddOpt("Optimization", "hg_low_graphics", "Low graphics", nil, nil, nil, "Lowers shadows, details, and effects. Restores them when off. Can freeze")
 hg.settings:AddOpt("Optimization", "hg_multicore", "Multicore rendering", nil, nil, nil, "Uses extra CPU threads for rendering. Can crash")
-hg.settings:AddOpt("Optimization", "hg_anims_draw_distance", "Body animation range", true, nil, "int", "How far you see other players' body animations. 0 = unlimited")
 hg.settings:AddOpt("Optimization", "hg_anim_fps", "Body animation FPS", nil, nil, "int", "How often other players' bodies update. Not your gun. 0 = unlimited")
 hg.settings:AddOpt("Optimization", "hg_attachment_draw_distance", "Attachment range", true, nil, "int", "How far you see sights, grips, and other attachments")
 hg.settings:AddOpt("Optimization", "hg_tpik_distance", "Gun arm range", true, nil, "int", "How far you see other players holding guns with animated arms")
@@ -128,7 +124,6 @@ if not game.IsDedicated() then
 	hg.settings:AddOpt("Server", "hg_toughnpcs", "Tougher NPCs", nil, nil, nil, "Give NPCs more health")
 	hg.settings:AddOpt("Server", "hg_furcity", "Furry chat", nil, nil, nil, "Rewrite chat and thoughts in furry speak")
 	hg.settings:AddOpt("Server", "hg_appearance_access_for_all", "Free appearance items", nil, nil, "bool", "Let everyone use all appearance items, not just unlocked ones")
-	hg.settings:AddOpt("Server", "homicide_traitoramount", "Homicide traitors", nil, nil, "int", "How many traitors spawn in Homicide")
 end
 
 hg.settings:AddOpt("Debug", "hg_show_hitbox", "Show hitboxes", nil, nil, nil, "Draw player hitboxes. Admins or sv_cheats 1")

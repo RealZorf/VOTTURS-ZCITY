@@ -1489,7 +1489,6 @@ function MODE:SubModes()
 	return modes
 end
 
-local homicide_traitoramount = ConVarExists("homicide_traitoramount") and GetConVar("homicide_traitoramount") or CreateConVar("homicide_traitoramount", 1, FCVAR_SERVER_CAN_EXECUTE + FCVAR_ARCHIVE, "Homicide Only: Determine how many traitors should innocents face in homicide.", 1, 20)
 local TRAITOR_DROUGHT_PDATA_KEY = "zb_hmcd_traitor_drought"
 local TRAITOR_DROUGHT_CAP = 20
 local TRAITOR_RECENT_WEIGHT = 0.1

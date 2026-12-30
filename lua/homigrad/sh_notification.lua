@@ -72,8 +72,6 @@ function hg.FurrifyPhrase(msg)
 end
 
 if CLIENT then
-	local hg_old_notificate = ConVarExists("hg_old_notificate") and GetConVar("hg_old_notificate") or CreateConVar("hg_old_notificate",0,{FCVAR_USERINFO,FCVAR_ARCHIVE},"Toggle old notifications (chatprints)",0,1)
-
 	surface.CreateFont("BerserkFont", {
 		font = "Who asks Satan",
 		size = ScreenScale(25),
@@ -252,7 +250,6 @@ if CLIENT then
 		if not org or not org.pain or not org.brain then return end
 		--if org.otrub and !last_message then return end
 
-		--if hg_old_notificate:GetBool() then return end
 		local tbl = hg.currentNotification
 
 		if tbl and istable(tbl) and not table.IsEmpty(tbl) then
