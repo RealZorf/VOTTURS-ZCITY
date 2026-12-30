@@ -134,7 +134,7 @@ if SERVER then
 	end)
 
 	concommand.Add("zc_traps_status", function(ply)
-		if IsValid(ply) and not ply:IsAdmin() then return end
+		if IsValid(ply) and not zb.HasAccess(ply, "staff debug") then return end
 
 		local total = 0
 		local ready = 0
@@ -159,7 +159,7 @@ if SERVER then
 	end)
 
 	concommand.Add("zc_traps_give", function(ply)
-		if not IsValid(ply) or not ply:IsAdmin() then return end
+		if not IsValid(ply) or not zb.HasAccess(ply, "staff debug") then return end
 
 		local given = traps.GiveActivator(ply)
 		ply:PrintMessage(HUD_PRINTCONSOLE, given and "Activator granted." or "Activator not granted; check the active mode, role, and registered trap count.")

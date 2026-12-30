@@ -3,25 +3,13 @@ TOOL.Name = "Killzone"
 TOOL.Command = nil
 TOOL.ConfigName = ""
 
-local function allowed(ply)
-	if not IsValid(ply) then return false end
-
-	local ucl = ULib and ULib.ucl
-	if not ucl or not ucl.query or not ucl.authed then return false end
-
-	local id = (CLIENT and game.SinglePlayer()) and "1" or ply:UniqueID()
-	if not ucl.authed[id] then return false end
-
-	return ucl.query(ply, "zc_killzone") == true
-end
-
 function TOOL:Allowed()
-	return allowed(self:GetOwner())
+	return zb.HasAccess(self:GetOwner(), "tool killzone")
 end
 
 function TOOL:LeftClick(trace)
 	local ply = self:GetOwner()
-	if not allowed(ply) then return false end
+	if not zb.HasAccess(ply, "tool killzone") then return false end
 
 	if SERVER and ZC_Killzone then
 		ZC_Killzone.SetZ(trace.HitPos.z, ply)
@@ -32,7 +20,7 @@ end
 
 function TOOL:RightClick()
 	local ply = self:GetOwner()
-	if not allowed(ply) then return false end
+	if not zb.HasAccess(ply, "tool killzone") then return false end
 
 	if SERVER and ZC_Killzone then
 		ZC_Killzone.Clear(ply)
@@ -43,7 +31,7 @@ end
 
 function TOOL:Reload()
 	local ply = self:GetOwner()
-	if not allowed(ply) then return false end
+	if not zb.HasAccess(ply, "tool killzone") then return false end
 
 	if SERVER and ZC_Killzone then
 		ZC_Killzone.Print(ply)
@@ -74,7 +62,7 @@ if CLIENT then
 	local offColor = Color(180, 180, 180)
 
 	function TOOL:DrawHUD()
-		if not allowed(LocalPlayer()) then return end
+		if not zb.HasAccess(LocalPlayer(), "tool killzone") then return end
 		if not GetGlobalBool("zc_killzone_active", false) then return end
 
 		local z = GetGlobalFloat("zc_killzone_z", 0)

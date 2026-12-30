@@ -412,7 +412,7 @@ if SERVER then
 	---------------------------------------------------------------------------]]
 	concommand.Add("vfire_remove_all", function(ply)
 
-		if IsValid(ply) and !ply:IsAdmin() then return end
+		if IsValid(ply) and !zb.HasAccess(ply, "ulx vextinguishall") then return end
 
 		for k, fire in pairs(ents.FindByClass("vfire")) do
 			fire:Remove()
@@ -427,7 +427,7 @@ if SERVER then
 	---------------------------------------------------------------------------]]
 	concommand.Add("vfire_default_settings", function(ply)
 
-		if IsValid(ply) and !ply:IsAdmin() then return end
+		if IsValid(ply) and !zb.HasAccess(ply, "staff debug") then return end
 
 		vFireThrottleMultiplierConVar:SetFloat(vFireThrottleMultiplierConVar:GetDefault())
 		vFireEnableDamageConVar:SetBool(vFireEnableDamageConVar:GetDefault())

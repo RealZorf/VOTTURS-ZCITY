@@ -29,7 +29,7 @@ function MODE:HUDPaint()
 end
 
 function MODE:SpawnMenuOpened()
-	if LocalPlayer():IsAdmin() or zb.HasAccess(LocalPlayer(), "toolgun") then return end
+	if zb.HasAccess(LocalPlayer(), "tool gun") then return end
 
 	if g_SpawnMenu.ToolMenu:IsVisible() then g_SpawnMenu.ToolToggle:DoClick() end
 	g_SpawnMenu.ToolToggle:SetVisible(false)
@@ -41,7 +41,7 @@ function MODE:SpawnMenuOpened()
 end
 
 function MODE:RoundInfoCalled(round)
-	if round == self.name or not IsValid(g_SpawnMenu) or zb.HasAccess(LocalPlayer(), "openSpawnmenu") then return end
+	if round == self.name or not IsValid(g_SpawnMenu) or zb.HasAccess(LocalPlayer(), "spawnmenu open") then return end
 
 	g_SpawnMenu:SetHangOpen(false)
 	g_SpawnMenu:Close()

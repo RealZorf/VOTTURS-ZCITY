@@ -124,14 +124,14 @@ if SERVER then
 	end)
 
 	concommand.Add("zb_getmodeschances", function(ply)
-		if IsValid(ply) and not ply:IsSuperAdmin() then return end
+		if IsValid(ply) and not zb.HasAccess(ply, "staff server config") then return end
 
 		local json = util.TableToJSON(zb.ModesChances, true)
 		if IsValid(ply) then ply:zChatPrint(json) else print(json) end
 	end)
 
 	concommand.Add("zb_setmodechance", function(ply, cmd, args)
-		if IsValid(ply) and not ply:IsSuperAdmin() then return end
+		if IsValid(ply) and not zb.HasAccess(ply, "staff server config") then return end
 
 		local mode = args[1]
 		local chance = tonumber(args[2])
@@ -148,7 +148,7 @@ if SERVER then
 	end)
 
 	concommand.Add("zb_savemodeschances", function(ply)
-		if IsValid(ply) and not ply:IsSuperAdmin() then return end
+		if IsValid(ply) and not zb.HasAccess(ply, "staff server config") then return end
 
 		file.Write(chancesfile, util.TableToJSON(zb.ModesChances or {}, true))
 

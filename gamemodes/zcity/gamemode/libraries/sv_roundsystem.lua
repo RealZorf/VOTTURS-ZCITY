@@ -559,7 +559,7 @@ end
 
 
 hook.Add("PlayerInitialSpawn", "ZB_SendModesOnSpawn", function(ply)
-	if ply:IsAdmin() then
+	if zb.HasAccess(ply, "ulx forcemode") then
 		timer.Simple(2, function()
 			if IsValid(ply) then
 				zb.SendModesInfoToClient(ply)
@@ -571,14 +571,14 @@ end)
 
 
 net.Receive("ZB_RequestRoundList", function(len, ply)
-	if IsValid(ply) and ply:IsAdmin() then
+	if IsValid(ply) and zb.HasAccess(ply, "ulx forcemode") then
 		zb.SendModesInfoToClient(ply)
 		zb.SendRoundListToClient(ply)
 	end
 end)
 
 net.Receive("ZB_UpdateRoundList", function(len, ply)
-	if not IsValid(ply) or not ply:IsAdmin() then return end
+	if not IsValid(ply) or not zb.HasAccess(ply, "ulx forcemode") then return end
 
 	local newList = net.ReadTable()
 	net.ReadBool()
@@ -652,16 +652,16 @@ function zb:RoundStart()
 	end
 end
 
-concommand.Add("zb_checkchances",function(ply) if ply:IsAdmin() then zb.CheckChances() end end)
-concommand.Add("zb_rerollchances",function(ply) if ply:IsAdmin() then zb.RerollChances() zb.CheckChances() end end)
+concommand.Add("zb_checkchances",function(ply) if zb.HasAccess(ply, "ulx forcemode") then zb.CheckChances() end end)
+concommand.Add("zb_rerollchances",function(ply) if zb.HasAccess(ply, "ulx forcemode") then zb.RerollChances() zb.CheckChances() end end)
 
 util.AddNetworkString("AdminSetGameMode")
 util.AddNetworkString("AdminEndRound")
 
 net.Receive("AdminSetGameMode", function(_, ply)
-	if not IsValid(ply) or not ply:IsAdmin() then return end
-
 	local command = net.ReadString()
+	if not zb.HasAccess(ply, command == "setforcemode" and "ulx lockmode" or "ulx forcemode") then return end
+
 	local modeKey = net.ReadString()
 	net.ReadBool()
 
@@ -676,13 +676,13 @@ net.Receive("AdminSetGameMode", function(_, ply)
 end)
 
 net.Receive("AdminEndRound", function(_, ply)
-	if not IsValid(ply) or not ply:IsAdmin() then return end
+	if not zb.HasAccess(ply, "ulx endround") then return end
 	ply:ChatPrint("Round ended!")
 	zb:EndRound()
 end)
 
 concommand.Add("AdminEndRound", function(ply)
-	if IsValid(ply) and not ply:IsAdmin() then return end
+	if IsValid(ply) and not zb.HasAccess(ply, "ulx endround") then return end
 	if IsValid(ply) then ply:ChatPrint("Round ended!") else print("Round ended!") end
 	zb:EndRound()
 end)
@@ -702,38 +702,10 @@ end
 function zb.GetAllAdmins()
 	local admins = {}
 	for _, ply in player.Iterator() do
-		if ply:IsAdmin() then
+		if zb.HasAccess(ply, "ulx forcemode") then
 			admins[#admins + 1] = ply
 		end
 	end
 	return admins
 end
 
-COMMANDS.setmode = {
-	function(ply, args)
-		if not ply:IsAdmin() then ply:ChatPrint("You don't have access") return end
-		if not args[1] or (not zb:GetMode(args[1]) and args[1] ~= "random") then return end
-		ply:ChatPrint(args[1])
-		NextRound(args[1])
-	end,
-	0
-}
-
-COMMANDS.setforcemode = {
-	function(ply, args)
-		if not ply:IsAdmin() then ply:ChatPrint("You don't have access") return end
-		if not args[1] or (not zb:GetMode(args[1]) and args[1] ~= "random") then return end
-		zb.SetForceMode(args[1])
-		ply:ChatPrint(args[1])
-	end, 0
-}
-
-COMMANDS.endround = {
-	function(ply)
-		if not ply:IsAdmin() then
-			ply:ChatPrint("You don't have access")
-			return
-		end
-		zb:EndRound()
-	end, 0
-}

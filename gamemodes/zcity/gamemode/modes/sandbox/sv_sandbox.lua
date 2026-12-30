@@ -72,7 +72,7 @@ end
 
 for hookName, cooldown in pairs(cooldowns) do
 	MODE[hookName] = function(self, ply, class, data)
-		local now, admin = CurTime(), ply:IsAdmin()
+		local now, admin = CurTime(), zb.HasAccess(ply, "staff no limits")
 		if zb.ROUND_STATE ~= 1 or ply.organism and ply.organism.otrub then return false end
 
 		if (ply.SandboxNextSpawn or 0) > now and not (admin and ply.SandboxLastSpawn == now) then
@@ -104,7 +104,7 @@ function MODE:PlayerCheckLimit(ply, name)
 	if name == "glide_vehicles" then name = "vehicles" end
 
 	if not self.Limits[name] then
-		if ply:IsAdmin() then return end
+		if zb.HasAccess(ply, "staff no limits") then return end
 		return false
 	end
 
@@ -149,7 +149,7 @@ local function settleProp(ent)
 end
 
 function MODE:PlayerSpawnedProp(ply, model, ent)
-	if ent:BoundingRadius() > MAX_PROP_RADIUS and not ply:IsAdmin() then
+	if ent:BoundingRadius() > MAX_PROP_RADIUS and not zb.HasAccess(ply, "staff no limits") then
 		ply:ChatPrint("That prop is too big.")
 		ent:Remove()
 		return
@@ -160,7 +160,7 @@ function MODE:PlayerSpawnedProp(ply, model, ent)
 end
 
 function MODE:PhysgunPickup(ply, ent)
-	if ply:IsAdmin() then return end
+	if zb.HasAccess(ply, "staff no limits") then return end
 	return ent:GetClass() == "prop_physics" and ent:GetCreator() == ply
 end
 
@@ -179,7 +179,7 @@ function MODE:CanPlayerUnfreeze()
 end
 
 function MODE:CanEditVariable(ent, ply)
-	if not ply:IsAdmin() then return false end
+	if not zb.HasAccess(ply, "staff no limits") then return false end
 end
 
 local function dissolveCorpse(rag)

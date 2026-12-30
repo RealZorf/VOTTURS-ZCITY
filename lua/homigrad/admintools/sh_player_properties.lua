@@ -56,49 +56,6 @@ local function resolveCharacterTarget(ent, target)
 	if target.organism then return target end
 end
 
-local function allow(ply, access)
-	if not zb or not zb.HasAccess then return false end
-	return zb.HasAccess(ply, access)
-end
-
-local propertyAccess = {
-	"copy steamid",
-	"notify",
-	"give weapon",
-	"strip",
-	"full strip",
-	"reset organism",
-	"freeze",
-	"snatch",
-	"stun toggle",
-	"vomit",
-	"lobotomize",
-	"silent kill",
-	"kick",
-	"set player class",
-	"break limb",
-	"amputate limb",
-	"toggle door",
-	"lock door",
-	"unlock door",
-	"respawn player into body",
-	"respawn self into body",
-	"respawn body owner",
-}
-
-if SERVER then
-	local function registerAccess()
-		local ucl = ULib and ULib.ucl
-		if not ucl or not ucl.registerAccess then return end
-		for i = 1, #propertyAccess do
-			ucl.registerAccess(propertyAccess[i], nil, propertyAccess[i], "Context menu")
-		end
-	end
-
-	registerAccess()
-	hook.Add("Initialize", "ZC_PlayerPropertyAccess", registerAccess)
-end
-
 local function isTargetInRange(actor, ent, target)
 	if not SERVER or actor == target then return true end
 	local target_pos = IsValid(ent) and ent:WorldSpaceCenter() or target:WorldSpaceCenter()
@@ -107,13 +64,13 @@ end
 
 local function check(access)
 	return function(_, ent, ply)
-		return allow(ply, access) and IsValid(resolvePlayerTarget(ent))
+		return zb.HasAccess(ply, access) and IsValid(resolvePlayerTarget(ent))
 	end
 end
 
 local function beginRequest(ply, action, length, cooldown, max_bits)
 	if not SERVER or not IsValid(ply) or not ply:IsPlayer() then return false end
-	if not allow(ply, action) then
+	if not zb.HasAccess(ply, action) then
 		securityLog(ply, "blocked " .. action .. " without permission")
 		return false
 	end
@@ -154,6 +111,12 @@ local function authorizePlayerTarget(ply, ent, action, require_alive)
 		securityLog(ply, "blocked proxied " .. action .. " outside the property range")
 		return nil
 	end
+
+	local canTarget = ULib and target ~= ply and string.sub(action, 1, 4) == "ulx " and ULib.ucl.getGroupCanTarget(ply:GetUserGroup())
+	if canTarget and not table.HasValue(ULib.getUsers(canTarget, true, ply) or {}, target) then
+		securityLog(ply, "blocked " .. action .. " on someone they can't target")
+		return nil
+	end
 	return target
 end
 
@@ -169,7 +132,7 @@ properties.Add("copy_steamid", {
     Order = 1,
     MenuIcon = "icon16/user.png",
 
-    Filter = check("copy steamid"),
+    Filter = check("context open"),
 
     Action = function(self, ent) -- CLIENT
         local ply = hg.RagdollOwner(ent) or ent
@@ -190,7 +153,7 @@ properties.Add( "notify", {
 	Order = 2, -- The order to display this property relative to other properties
 	MenuIcon = "icon16/note_add.png", -- The icon to display next to the property
 
-	Filter = check("notify"),
+	Filter = check("ulx notify"),
 	Action = function( self, ent ) -- The action to perform upon using the property ( Clientside )
         Derma_StringRequest(
 			"Notify " .. targetDisplayName(ent),
@@ -206,7 +169,7 @@ properties.Add( "notify", {
 
 	end,
 	Receive = function( self, length, ply ) -- The action to perform upon using the property ( Serverside )
-		local target = readPlayerRequest(ply, "notify", length, false, 0.5, 4096)
+		local target = readPlayerRequest(ply, "ulx notify", length, false, 0.5, 4096)
 		if not IsValid(target) then return end
 		local text = string.Trim(string.sub(net.ReadString(), 1, 256))
 		if text == "" then return end
@@ -221,7 +184,7 @@ properties.Add( "givegun", {
 	Order = 3, -- The order to display this property relative to other properties
 	MenuIcon = "icon16/gun.png", -- The icon to display next to the property
 
-	Filter = check("give weapon"),
+	Filter = check("ulx give"),
 	Action = function( self, ent ) -- The action to perform upon using the property ( Clientside )
         Derma_StringRequest(
 			"Give " .. targetDisplayName(ent),
@@ -237,7 +200,7 @@ properties.Add( "givegun", {
 
 	end,
 	Receive = function( self, length, ply ) -- The action to perform upon using the property ( Serverside )
-		local target = readPlayerRequest(ply, "give weapon", length, true, 0.35, 2048)
+		local target = readPlayerRequest(ply, "ulx give", length, true, 0.35, 2048)
 		if not IsValid(target) then return end
 		local class = string.lower(string.Trim(string.sub(net.ReadString(), 1, 64)))
 		if class == "" or not string.match(class, "^[%w_]+$") or not weapons.GetStored(class) then
@@ -258,7 +221,7 @@ properties.Add( "strip", {
 	MenuIcon = "icon16/basket_delete.png",
 
 	Filter = function(_, ent, ply)
-		return (allow(ply, "strip") or allow(ply, "full strip")) and IsValid(resolvePlayerTarget(ent))
+		return zb.HasAccess(ply, "context strip") and IsValid(resolvePlayerTarget(ent))
 	end,
 	Action = function(_, ent)
 		local target = resolvePlayerTarget(ent)
@@ -268,11 +231,6 @@ properties.Add( "strip", {
 
 if SERVER then
 	util.AddNetworkString("hg_staff_strip")
-
-	local function stripAccess(ply)
-		if allow(ply, "strip") then return "strip" end
-		if allow(ply, "full strip") then return "full strip" end
-	end
 
 	local function knownArmor(name)
 		for _, tbl in pairs(hg.armor or {}) do
@@ -300,12 +258,7 @@ if SERVER then
 		local op = net.ReadUInt(3)
 		if op < 1 or op > 4 then return end
 
-		local access = stripAccess(ply)
-		local action = op == 2 and "give weapon" or access
-		if not action then
-			securityLog(ply, "blocked strip without permission")
-			return
-		end
+		local action = op == 2 and "ulx give" or "context strip"
 		if not beginRequest(ply, action, len, op == 2 and 0.2 or 0.05, 2048) then return end
 		if not IsValid(target) or not target:IsPlayer() then
 			securityLog(ply, "blocked strip with an invalid target")
@@ -410,7 +363,7 @@ properties.Add( "reset_org", {
 	Order = 6, -- The order to display this property relative to other properties
 	MenuIcon = "icon16/heart_add.png", -- The icon to display next to the property
 
-	Filter = check("reset organism"),
+	Filter = check("context heal"),
 	Action = function( self, ent ) -- The action to perform upon using the property ( Clientside )
         Derma_Query(
             "Organism will be new like a respawn",
@@ -426,7 +379,7 @@ properties.Add( "reset_org", {
 
 	end,
 	Receive = function( self, length, ply ) -- The action to perform upon using the property ( Serverside )
-		local target, selected = readPlayerRequest(ply, "reset organism", length, true, 0.5, 512)
+		local target, selected = readPlayerRequest(ply, "context heal", length, true, 0.5, 512)
 		if not IsValid(target) then return end
 		local character = resolveCharacterTarget(selected, target)
 		if not IsValid(character) or not character.organism then return end
@@ -442,7 +395,7 @@ properties.Add( "freeze", {
 	MenuIcon = "icon16/control_pause_blue.png", -- The icon to display next to the property
 
 	Filter = function( self, ent, ply )
-		if not allow(ply, "freeze") then return false end
+		if not zb.HasAccess(ply, "ulx freeze") then return false end
 		local target = resolvePlayerTarget(ent)
 		if not IsValid(target) then return false end
 		self.MenuLabel = target:IsFrozen() and "Unfreeze" or "Freeze"
@@ -455,7 +408,7 @@ properties.Add( "freeze", {
         self:MsgEnd()
 	end,
 	Receive = function( self, length, ply ) -- The action to perform upon using the property ( Serverside )
-		local target = readPlayerRequest(ply, "freeze", length, false, 0.25, 512)
+		local target = readPlayerRequest(ply, "ulx freeze", length, false, 0.25, 512)
 		if not IsValid(target) then return end
 		local freeze = not target:IsFrozen()
 		target:Freeze(freeze)
@@ -470,7 +423,7 @@ properties.Add( "snatch", {
 
 	Filter = function(_, ent, ply)
         if not CurrentRound then return false end
-		return allow(ply, "snatch") and IsValid(resolvePlayerTarget(ent))
+		return zb.HasAccess(ply, "context harm") and IsValid(resolvePlayerTarget(ent))
     end,
 	Action = function( self, ent ) -- The action to perform upon using the property ( Clientside )
         Derma_Query(
@@ -487,7 +440,7 @@ properties.Add( "snatch", {
 
 	end,
 	Receive = function( self, length, ply ) -- The action to perform upon using the property ( Serverside )
-		local target = readPlayerRequest(ply, "snatch", length, true, 2, 512)
+		local target = readPlayerRequest(ply, "context harm", length, true, 2, 512)
 		if not IsValid(target) then return end
 		if not CurrentRound or not CurrentRound() or not zb or zb.ROUND_STATE ~= 1 then return end
 		local bot = ents.Create("bot_fear")
@@ -503,14 +456,14 @@ properties.Add( "ragdollize", {
 	Order = 9, -- The order to display this property relative to other properties
 	MenuIcon = "icon16/anchor.png", -- The icon to display next to the property
 
-	Filter = check("stun toggle"),
+	Filter = check("context stun"),
 	Action = function( self, ent ) -- The action to perform upon using the property ( Clientside )
 		self:MsgStart()
 			net.WriteEntity( ent )
 		self:MsgEnd()
 	end,
 	Receive = function( self, length, ply ) -- The action to perform upon using the property ( Serverside )
-		local target = readPlayerRequest(ply, "stun toggle", length, true, 0.5, 512)
+		local target = readPlayerRequest(ply, "context stun", length, true, 0.5, 512)
 		if not IsValid(target) then return end
 
 		if not IsValid(target.FakeRagdoll) then
@@ -528,14 +481,14 @@ properties.Add( "vomit", {
 	Order = 10, -- The order to display this property relative to other properties
 	MenuIcon = "pluv/pluv51.png", -- The icon to display next to the property
 
-	Filter = check("vomit"),
+	Filter = check("context harm"),
 	Action = function( self, ent ) -- The action to perform upon using the property ( Clientside )
 		self:MsgStart()
 			net.WriteEntity( ent )
 		self:MsgEnd()
 	end,
 	Receive = function( self, length, ply ) -- The action to perform upon using the property ( Serverside )
-		local target, selected = readPlayerRequest(ply, "vomit", length, true, 1, 512)
+		local target, selected = readPlayerRequest(ply, "context harm", length, true, 1, 512)
 		if not IsValid(target) then return end
 		local character = resolveCharacterTarget(selected, target)
 		if not IsValid(character) or not character.organism then return end
@@ -549,14 +502,14 @@ properties.Add( "lobotomize", {
 	Order = 11, -- The order to display this property relative to other properties
 	MenuIcon = "pluv/pluv51.png", -- The icon to display next to the property
 
-	Filter = check("lobotomize"),
+	Filter = check("context harm"),
 	Action = function( self, ent ) -- The action to perform upon using the property ( Clientside )
 		self:MsgStart()
 			net.WriteEntity( ent )
 		self:MsgEnd()
 	end,
 	Receive = function( self, length, ply ) -- The action to perform upon using the property ( Serverside )
-		local target, selected = readPlayerRequest(ply, "lobotomize", length, true, 0.5, 512)
+		local target, selected = readPlayerRequest(ply, "context harm", length, true, 0.5, 512)
 		if not IsValid(target) then return end
 		local character = resolveCharacterTarget(selected, target)
 		if not IsValid(character) or not character.organism then return end
@@ -576,14 +529,14 @@ properties.Add("killsilent", {
 	Order = 12,
 	MenuIcon = "icon16/cross.png",
 
-	Filter = check("silent kill"),
+	Filter = check("ulx sslay"),
 	Action = function( self, ent )
 		self:MsgStart()
 			net.WriteEntity( ent )
 		self:MsgEnd()
 	end,
 	Receive = function( self, length, ply )
-		local target = readPlayerRequest(ply, "silent kill", length, true, 0.5, 512)
+		local target = readPlayerRequest(ply, "ulx sslay", length, true, 0.5, 512)
 		if not IsValid(target) then return end
 		auditLog(ply, "silent kill", target)
 		target:Kill()
@@ -595,7 +548,7 @@ properties.Add("removeply", {
 	Order = 13,
 	MenuIcon = "icon16/cross.png",
 
-	Filter = check("kick"),
+	Filter = check("ulx kick"),
 	Action = function( self, ent )
 		Derma_Query(
 			"The player will be disconnected from the server.",
@@ -610,7 +563,7 @@ properties.Add("removeply", {
 		)
 	end,
 	Receive = function( self, length, ply )
-		local target = readPlayerRequest(ply, "kick", length, false, 1, 512)
+		local target = readPlayerRequest(ply, "ulx kick", length, false, 1, 512)
 		if not IsValid(target) or target == ply then return end
 		auditLog(ply, "kick", target)
 		target:Kick("Removed by a server administrator.")
@@ -622,7 +575,7 @@ properties.Add( "setplayerclass", {
 	Order = 14, -- The order to display this property relative to other properties
 	MenuIcon = "vgui/entities/npc_nukude_proto_h", -- The icon to display next to the property
 
-	Filter = check("set player class"),
+	Filter = check("ulx playerclass"),
 	Action = function( self, ent ) -- The action to perform upon using the property ( Clientside )
 		self:MsgStart()
 			net.WriteEntity( ent )
@@ -635,7 +588,7 @@ properties.Add( "setplayerclass", {
 		self:MsgEnd()
 	end,
 	Receive = function( self, length, ply )
-		local target = readPlayerRequest(ply, "set player class", length, false, 0.5, 2048)
+		local target = readPlayerRequest(ply, "ulx playerclass", length, false, 0.5, 2048)
 		if not IsValid(target) then return end
 		local class = string.sub(net.ReadString(), 1, 64)
 		if not player.classList[class] then
@@ -668,7 +621,7 @@ properties.Add( "break_limb", {
 	Order = 15,
 	MenuIcon = "pluv/pluv51.png",
 
-	Filter = check("break limb"),
+	Filter = check("context harm"),
 	MenuOpen = function( self, option, ent, tr )
 		local target = resolvePlayerTarget(ent)
 		ent = resolveCharacterTarget(ent, target)
@@ -733,7 +686,7 @@ properties.Add( "break_limb", {
 	end,
 
 	Receive = function( self, length, ply )
-		local target, selected = readPlayerRequest(ply, "break limb", length, true, 0.35, 768)
+		local target, selected = readPlayerRequest(ply, "context harm", length, true, 0.35, 768)
 		if not IsValid(target) then return end
 		local limb = net.ReadUInt( 8 )
 		if limb > 7 then
@@ -771,7 +724,7 @@ properties.Add( "amputate_limb", {
 	Order = 16,
 	MenuIcon = "effects/arc9_eft/evil.png",
 
-	Filter = check("amputate limb"),
+	Filter = check("context harm"),
 	MenuOpen = function( self, option, ent, tr )
 		local target = resolvePlayerTarget(ent)
 		ent = resolveCharacterTarget(ent, target)
@@ -818,7 +771,7 @@ properties.Add( "amputate_limb", {
 	end,
 
 	Receive = function( self, length, ply )
-		local target, selected = readPlayerRequest(ply, "amputate limb", length, true, 0.5, 768)
+		local target, selected = readPlayerRequest(ply, "context harm", length, true, 0.5, 768)
 		if not IsValid(target) then return end
 		local limb = net.ReadUInt( 8 )
 		if limb > 4 then
@@ -879,7 +832,7 @@ for i = 1, #doorProperties do
 		Order = order,
 		MenuIcon = icon,
 		Filter = function(_, ent, ply)
-			return allow(ply, access) and IsValid(ent) and doorClasses[ent:GetClass()] == true
+			return zb.HasAccess(ply, "context doors") and IsValid(ent) and doorClasses[ent:GetClass()] == true
 		end,
 		Action = function(self, ent)
 			self:MsgStart()
@@ -887,7 +840,7 @@ for i = 1, #doorProperties do
 			self:MsgEnd()
 		end,
 		Receive = function(_, length, ply)
-			local ent = readDoorRequest(ply, access, length)
+			local ent = readDoorRequest(ply, "context doors", length)
 			if not IsValid(ent) then return end
 			ent:Fire(fire)
 			auditLog(ply, access, ply, ent:GetClass() .. " #" .. ent:EntIndex())
@@ -990,12 +943,8 @@ end
 
 hg.RespawnIntoBody = Respawn
 
-local function bodyCheck(access)
-	return function(_, body, ply)
-		if not allow(ply, access) or not IsValid(body) or not body:IsRagdoll() then return false end
-		if SERVER and IsValid(body.HGRespawnClaimedBy) then return false end
-		return true
-	end
+local function bodyCheck(_, body, ply)
+	return zb.HasAccess(ply, "ulx respawn") and IsValid(body) and body:IsRagdoll() and not (SERVER and IsValid(body.HGRespawnClaimedBy))
 end
 
 local function readBodyRequest(ply, action, length, cooldown, max_bits)
@@ -1017,7 +966,7 @@ properties.Add( "respawn_ply_in_rag", {
 	Order = 1, -- The order to display this property relative to other properties
 	MenuIcon = "icon16/heart.png", -- The icon to display next to the property
 
-	Filter = bodyCheck("respawn player into body"),
+	Filter = bodyCheck,
 	Action = function( self, ent ) -- The action to perform upon using the property ( Clientside )
 
         hg.DermaPlayerQuery(
@@ -1030,7 +979,7 @@ properties.Add( "respawn_ply_in_rag", {
         
 	end,
 	Receive = function( self, length, ply ) -- The action to perform upon using the property ( Serverside )
-		local body = readBodyRequest(ply, "respawn player into body", length, 1, 1024)
+		local body = readBodyRequest(ply, "ulx respawn", length, 1, 1024)
 		if not IsValid(body) then return end
 		local target = net.ReadEntity()
 		if not IsValid(target) or not target:IsPlayer() then
@@ -1047,7 +996,7 @@ properties.Add( "respawn_lply_in_rag", {
 	Order = 2, -- The order to display this property relative to other properties
 	MenuIcon = "icon16/heart.png", -- The icon to display next to the property
 
-	Filter = bodyCheck("respawn self into body"),
+	Filter = bodyCheck,
 	Action = function( self, ent ) -- The action to perform upon using the property ( Clientside )
 
         Derma_Query(
@@ -1064,7 +1013,7 @@ properties.Add( "respawn_lply_in_rag", {
         )    
 	end,
 	Receive = function( self, length, ply ) -- The action to perform upon using the property ( Serverside )
-		local body = readBodyRequest(ply, "respawn self into body", length, 1, 1024)
+		local body = readBodyRequest(ply, "ulx respawn", length, 1, 1024)
 		if not IsValid(body) then return end
 		net.ReadEntity()
 
@@ -1077,7 +1026,7 @@ properties.Add( "respawn_ragply_in_rag", {
 	Order = 3, -- The order to display this property relative to other properties
 	MenuIcon = "icon16/heart.png", -- The icon to display next to the property
 
-	Filter = bodyCheck("respawn body owner"),
+	Filter = bodyCheck,
 	Action = function( self, ent ) -- The action to perform upon using the property ( Clientside )
 
         Derma_Query(
@@ -1093,7 +1042,7 @@ properties.Add( "respawn_ragply_in_rag", {
         )    
 	end,
 	Receive = function( self, length, ply ) -- The action to perform upon using the property ( Serverside )
-		local body = readBodyRequest(ply, "respawn body owner", length, 1, 768)
+		local body = readBodyRequest(ply, "ulx respawn", length, 1, 768)
 		if not IsValid(body) then return end
 		local target = resolvePlayerTarget(body)
 		if not IsValid(target) then return end

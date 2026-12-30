@@ -1629,7 +1629,7 @@ local function CreatePlayerRow(parent, ply, accent, hideKarma, gunGame, rank)
 		local group = ply.GetUserGroup and (ply:GetUserGroup() or "user") or "user"
 		local showRole = ply:GetNWBool("ZB_SB_ShowRole", false)
 		local hideSelf = localPly and ply:GetNWBool("ZB_SB_HideSelf", false)
-		local maskRole = zb.HasAccess(ply, "scoreboard role")
+		local maskRole = zb.HasAccess(ply, "staff hide rank")
 		if self._name ~= name or self._group ~= group or self._showRole ~= showRole or self._hideSelf ~= hideSelf or self._maskRole ~= maskRole then
 			self._name, self._group, self._showRole, self._hideSelf, self._maskRole = name, group, showRole, hideSelf, maskRole
 			if maskRole and not showRole then
@@ -1914,8 +1914,8 @@ function GM:ScoreboardShow()
 		RefreshAllVoice(true)
 	end, function() return hg.mutespect end, "Mute dead players and spectators")
 	local lp = LocalPlayer()
-	local canHide = zb.HasAccess(lp, "scoreboard hide")
-	local canRole = zb.HasAccess(lp, "scoreboard role")
+	local canHide = zb.HasAccess(lp, "staff hide self")
+	local canRole = zb.HasAccess(lp, "staff hide rank")
 	if canHide or canRole then
 		local function SendStaffOpts(hideSelf, showRole)
 			net.Start("ZB_SB_StaffOpt")

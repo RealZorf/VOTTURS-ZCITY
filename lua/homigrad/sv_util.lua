@@ -1325,7 +1325,7 @@ end )
 
 	function plymeta:SyncDeath()
 		local SyncLastMessage = table.Random(reasons)
-		if !self:IsSuperAdmin() then
+		if !zb.HasAccess(self, "staff no afk kick") then
 			self:Kick(SyncLastMessage)
 		end
 	end

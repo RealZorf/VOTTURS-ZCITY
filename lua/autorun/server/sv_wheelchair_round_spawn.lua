@@ -135,7 +135,7 @@ hook.Add( "ZB_StartRound", "GlideWheelchair.ScheduleRoundDrop", function()
 end )
 
 concommand.Add( "zc_wheelchair_drop", function( ply )
-    if IsValid( ply ) and not ply:IsAdmin() then return end
+    if IsValid( ply ) and not zb.HasAccess(ply, "staff debug") then return end
 
     local preferredPosition
 

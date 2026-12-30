@@ -306,7 +306,7 @@ hook.Add("Ragdoll_Create", "VisiblePhysicalDislocations", function(ply, ragdoll)
 end)
 
 concommand.Add("hg_debug_dislocation_physics", function(ply, _, args)
-	if IsValid(ply) and not ply:IsAdmin() then return end
+	if IsValid(ply) and not zb.HasAccess(ply, "staff debug") then return end
 
 	local command = string.lower(args[1] or "all")
 	local target

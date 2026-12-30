@@ -782,7 +782,7 @@ local function OpenModeSelect()
 	end
 	frame.Paint = function() end
 
-	local superAdmin = LocalPlayer():IsSuperAdmin()
+	local superAdmin = zb.HasAccess(LocalPlayer(), "staff server config")
 	local preview
 	if superAdmin then
 		preview = Window(frame, "PREVIEW")
@@ -972,7 +972,7 @@ local function OpenModeSelect()
 		modeScroll:Clear()
 		local ply = LocalPlayer()
 		for _, mode in SortedPairsByMemberValue(zb.availableModes, "canlaunch", true) do
-			if not ply:IsSuperAdmin() and not allowedModes[mode.key] then continue end
+			if not zb.HasAccess(ply, "staff server config") and not allowedModes[mode.key] then continue end
 			if filter ~= "" and not string.find(string.lower(mode.name or ""), filter, 1, true) then continue end
 
 			local row = vgui.Create("DPanel", modeScroll)
@@ -1092,7 +1092,7 @@ local function OpenModeSelect()
 end
 
 hook.Add("InitPostEntity", "RequestModeData", function()
-	if LocalPlayer():IsAdmin() then
+	if zb.HasAccess(LocalPlayer(), "ulx forcemode") then
 		timer.Simple(2, function()
 			net.Start("ZB_RequestRoundList")
 			net.SendToServer()
@@ -1101,7 +1101,7 @@ hook.Add("InitPostEntity", "RequestModeData", function()
 end)
 
 hook.Add("PlayerButtonDown", "OpenAdminMenuF6", function(ply, key)
-	if key ~= KEY_F6 or ply ~= LocalPlayer() or not ply:IsAdmin() then return end
+	if key ~= KEY_F6 or ply ~= LocalPlayer() or not zb.HasAccess(ply, "ulx forcemode") then return end
 	if not IsFirstTimePredicted() then return end
 	OpenModeSelect()
 end)

@@ -482,7 +482,7 @@ local function applySlashThroatCut(ent, dmgInfo, hitgroup, harm)
 end
 
 concommand.Add("zc_debug_nosebleed", function(ply)
-	if IsValid(ply) and not ply:IsAdmin() then return end
+	if IsValid(ply) and not zb.HasAccess(ply, "staff debug") then return end
 
 	local enabled = not GetGlobalBool("ZCity_DebugNosebleed", false)
 	SetGlobalBool("ZCity_DebugNosebleed", enabled)
@@ -518,7 +518,7 @@ hook.Add("HomigradDamage", "ZCity_BluntFaceNosebleedDebug", function(ent, dmgInf
 end)
 
 concommand.Add("zc_test_nosebleed", function(ply, cmd, args)
-	if IsValid(ply) and not ply:IsAdmin() then return end
+	if IsValid(ply) and not zb.HasAccess(ply, "staff debug") then return end
 
 	local target = ply
 	if IsValid(ply) then

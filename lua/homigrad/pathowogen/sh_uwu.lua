@@ -1,7 +1,7 @@
 -- hiiii haiii halloooo :3 >w<
 
 local function check(self, ent, ply)
-	if not ply:ZCTools_GetAccess() then return false end
+	if not zb.HasAccess(ply, "ulx playerclass") then return false end
 	if ( !IsValid( ent ) ) then return false end
 	if ( ent:IsPlayer() ) then return true end
 	local pEnt = hg.RagdollOwner( ent )

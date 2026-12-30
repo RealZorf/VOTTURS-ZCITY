@@ -113,7 +113,7 @@ local hg_show_hitbox_dir = ConVarExists("hg_show_hitbox_dir") and GetConVar("hg_
 render_DrawWireframeBox = render.DrawWireframeBox
 hook.Add("PostDrawTranslucentRenderables", "homigrad-organism", function()
 	if not hg_show_hitbox:GetBool() then return end
-	if not LocalPlayer():IsAdmin() then return end
+	if not zb.HasAccess(LocalPlayer(), "staff debug") then return end
 	for i, ply in player.Iterator() do
 		if GetViewEntity() == ply then continue end
 		ply = hg.GetCurrentCharacter(ply)

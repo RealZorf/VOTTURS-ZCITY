@@ -271,7 +271,7 @@ function SWEP:PosAngChanges(ply, desiredPos, desiredAng, bNoAdditional, closeani
 	
 	local pranktime = CurTime() / 20
 	
-	if not (IsValid(lply) and hg_setzoompos:GetBool() and lply:IsSuperAdmin()) then
+	if not (IsValid(lply) and hg_setzoompos:GetBool() and zb.HasAccess(lply, "staff debug")) then
 		local finalStandMul = self:GetLMSFinalStandMultiplier()
 		self.prankang[2] = 4 * math.cos(pranktime) * math.sin(pranktime - 2) * math.cos(pranktime + 1) * finalStandMul
 		self.prankang[1] = 2 * math.sin(pranktime) * math.sin(pranktime - 5) * math.cos(pranktime + 15) * finalStandMul
@@ -485,7 +485,7 @@ local function DrawWorldModel(self, force)
 		SWEP.lmagang = Angle(0,0,0)
 		SWEP.lmagpos2 = Vector(0,0,0)
 		SWEP.lmagang2 = Angle(0,0,0)*/
-		if self.GetDebug and LocalPlayer():IsSuperAdmin() and self:ShouldUseFakeModel() and IsValid(self:GetWM()) then
+		if self.GetDebug and zb.HasAccess(LocalPlayer(), "staff debug") and self:ShouldUseFakeModel() and IsValid(self:GetWM()) then
 			local matrix = self:GetWM():GetBoneMatrix(isnumber(self.FakeMagDropBone) and self.FakeMagDropBone or self:GetWM():LookupBone(self.FakeMagDropBone or "Magazine") or self:GetWM():LookupBone("ValveBiped.Bip01_L_Hand"))
 			if matrix then
 				local lpos, lang = self.lmagpos or lpos, self.lmagang or lang
@@ -527,7 +527,7 @@ local function DrawWorldModel(self, force)
 		self.worldModel:SetupBones()
 		self.worldModel:DrawModel()
 		
-		if self.GetDebug and LocalPlayer():IsSuperAdmin() and self:ShouldUseFakeModel() and IsValid(self:GetWM()) then
+		if self.GetDebug and zb.HasAccess(LocalPlayer(), "staff debug") and self:ShouldUseFakeModel() and IsValid(self:GetWM()) then
 			self:DrawModel()
 		end
 	end

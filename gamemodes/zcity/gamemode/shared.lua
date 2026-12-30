@@ -37,9 +37,9 @@ function hg.DrawBlur(panel, amount, passes, alpha)
 end
 
 function zb.HasAccess(ply, access)
-	local ucl = ULib and ULib.ucl
-	if not IsValid(ply) or not ucl or not ucl.query or not ucl.authed or not ucl.authed[ply:UniqueID()] then return false end
-	return ucl.query(ply, access) == true
+	if not IsValid(ply) then return false end
+	if not ULib then return ply:IsSuperAdmin() end
+	return ULib.ucl.authed[ply:UniqueID()] and ULib.ucl.query(ply, access) == true or false
 end
 
 function zb.InRoundIntro()
@@ -60,58 +60,27 @@ hook.Add("PlayerCanLegAttack", "ZB_RoundIntro", function()
 end)
 
 local spawnAccess = {
-	PlayerGiveSWEP = "give weapons",
-	PlayerSpawnSWEP = "weapons",
-	PlayerSpawnEffect = "effects",
-	PlayerSpawnNPC = "npcs",
-	PlayerSpawnObject = "objects",
-	PlayerSpawnProp = "props",
-	PlayerSpawnRagdoll = "ragdolls",
-	PlayerSpawnSENT = "entities",
-	PlayerSpawnVehicle = "vehicles",
+	PlayerGiveSWEP = {"spawnmenu weapons"},
+	PlayerSpawnSWEP = {"spawnmenu weapons"},
+	PlayerSpawnEffect = {"spawnmenu effects"},
+	PlayerSpawnNPC = {"spawnmenu npcs"},
+	PlayerSpawnObject = {"spawnmenu props", "spawnmenu ragdolls", "spawnmenu effects"},
+	PlayerSpawnProp = {"spawnmenu props"},
+	PlayerSpawnRagdoll = {"spawnmenu ragdolls"},
+	PlayerSpawnSENT = {"spawnmenu entities"},
+	PlayerSpawnVehicle = {"spawnmenu vehicles"},
 }
 
-if SERVER then
-	local function registerAccess()
-		local ucl = ULib and ULib.ucl
-		if not ucl or not ucl.registerAccess then return end
-		for _, name in pairs(spawnAccess) do
-			ucl.registerAccess(name, nil, name, "Spawnmenu")
-		end
-		ucl.registerAccess("openSpawnmenu", nil, "Open the spawn menu", "Spawnmenu")
-		ucl.registerAccess("openContextmenu", nil, "Open the context menu", "Context menu")
-		ucl.registerAccess("ignite", nil, "Ignite entities from the context menu", "Context menu")
-		ucl.registerAccess("gravity", nil, "Toggle entity gravity from the context menu", "Context menu")
-		ucl.registerAccess("puppet", nil, "Puppet ragdolls from the context menu", "Context menu")
-		ucl.registerAccess("skin", nil, "Change entity skin from the context menu", "Context menu")
-		ucl.registerAccess("keepupright", nil, "Keep entities upright from the context menu", "Context menu")
-		ucl.registerAccess("remover", nil, "Remove entities from the context menu", "Context menu")
-		ucl.registerAccess("drive", nil, "Drive entities from the context menu", "Context menu")
-		ucl.registerAccess("collision", nil, "Disable entity collisions from the context menu", "Context menu")
-		ucl.registerAccess("toolgun", nil, "Use the toolgun", "Toolgun")
-		ucl.registerAccess("permaall", nil, "Use the PermaAll tool", "Toolgun")
-		ucl.registerAccess("ulx addkarma", nil, "Grants access to the ulx addkarma command", "Guilt")
-		ucl.registerAccess("ulx removekarma", nil, "Grants access to the ulx removekarma command", "Guilt")
-		ucl.registerAccess("noclip", nil, "Use noclip", "Z-City")
-		ucl.registerAccess("scoreboard hide", nil, "Hide yourself on other players' scoreboards", "Z-City")
-		ucl.registerAccess("scoreboard role", nil, "Hide your rank on the scoreboard unless you choose to show it", "Z-City")
-		ucl.registerAccess("ulx setspectator", nil, "Grants access to the ulx setspectator command", "Z-City")
-	end
-
-	registerAccess()
-	hook.Add("Initialize", "ZC_RegisterAccess", registerAccess)
-end
-
 zb.ContextProperties = {
-	ignite = "ignite",
-	gravity = "gravity",
-	statue = "puppet",
-	puppet = "puppet",
-	skin = "skin",
-	keepupright = "keepupright",
-	remover = "remover",
-	drive = "drive",
-	collision = "collision",
+	ignite = "context ignite",
+	gravity = "context edit",
+	statue = "context edit",
+	puppet = "context edit",
+	skin = "context edit",
+	keepupright = "context edit",
+	remover = "context remove",
+	drive = "context drive",
+	collision = "context edit",
 }
 
 hook.Add("CanProperty", "AntiExploit", function(ply, property)
@@ -121,33 +90,37 @@ hook.Add("CanProperty", "AntiExploit", function(ply, property)
 	return false
 end)
 
-for hookName, access in pairs(spawnAccess) do
-	local eventName, perm = hookName, access
-	hook.Add(eventName, "BlockSpawn", function(ply)
-		if zb.CROUND == "sandbox" and not game.SinglePlayer() then return end
-		if game.SinglePlayer() or zb.HasAccess(ply, perm) then return true end
-		if eventName == "PlayerSpawnObject" and (zb.HasAccess(ply, "props") or zb.HasAccess(ply, "ragdolls") or zb.HasAccess(ply, "effects")) then return true end
-		if (eventName == "PlayerGiveSWEP" or eventName == "PlayerSpawnSWEP") and (zb.HasAccess(ply, "weapons") or zb.HasAccess(ply, "give weapons")) then return true end
+for hookName, perms in pairs(spawnAccess) do
+	hook.Add(hookName, "BlockSpawn", function(ply)
+		if game.SinglePlayer() then return true end
+		if zb.CROUND == "sandbox" then return end
+		for _, access in ipairs(perms) do
+			if zb.HasAccess(ply, access) then return true end
+		end
 		return false
 	end)
 end
 
 hook.Add("CanTool", "ZC_ToolgunAccess", function(ply, _, toolname)
 	if game.SinglePlayer() then return end
-	if toolname == "permaall" and not zb.HasAccess(ply, "permaall") then return false end
-	if zb.HasAccess(ply, "toolgun") then return true end
-	if SERVER and toolname ~= "permaall" and not ply:IsAdmin() then return false end
+	if toolname == "permaall" then
+		if not zb.HasAccess(ply, "tool permaall") then return false end
+		if zb.HasAccess(ply, "tool gun") then return true end
+		return
+	end
+	if zb.HasAccess(ply, "tool gun") then return true end
+	if SERVER then return false end
 end)
 
 hook.Add("CanArmDupe", "ZC_ToolgunAccess", function(ply)
-	if game.SinglePlayer() or ply:IsAdmin() or zb.HasAccess(ply, "toolgun") then return end
+	if game.SinglePlayer() or zb.HasAccess(ply, "tool gun") then return end
 	return false
 end)
 
 hook.Add( "PlayerNoClip", "FeelFreeToTurnItOff", function( ply, desiredState )
 	if ( desiredState == false ) then -- the player wants to turn noclip off
 		return true -- always allow
-	elseif game.SinglePlayer() or zb.HasAccess(ply, "noclip") then
+	elseif game.SinglePlayer() or zb.HasAccess(ply, "staff noclip") then
 		return true
 	end
 
@@ -156,7 +129,7 @@ end )
 
 if CLIENT then
 	hook.Add("SpawnMenuOpen", "SpawnMenuWhitelist", function()
-		return game.SinglePlayer() or zb.CROUND == "sandbox" or zb.HasAccess(LocalPlayer(), "openSpawnmenu")
+		return game.SinglePlayer() or zb.CROUND == "sandbox" or zb.HasAccess(LocalPlayer(), "spawnmenu open")
 	end)
 end
 

@@ -416,7 +416,7 @@ if SERVER then
 	end
 
 	concommand.Add("hg_debug_throat_sound", function(ply, cmd, args)
-		if IsValid(ply) and not ply:IsAdmin() then return end
+		if IsValid(ply) and not zb.HasAccess(ply, "staff debug") then return end
 
 		local target = IsValid(ply) and ply or nil
 		local gender = string.lower(args[1] or "male")

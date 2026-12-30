@@ -72,7 +72,7 @@ end )
 
 local matBlur = Material( 'pp/blurscreen' )
 hook.Add( 'HUDPaint', 'SolidMapVote.DrawBackgroundBlur', function()
-    if SolidMapVote.isOpen and not SolidMapVote.IsStaff( LocalPlayer() ) then
+    if SolidMapVote.isOpen and not zb.HasAccess( LocalPlayer(), "staff voice panels" ) then
         surface.SetDrawColor( 255, 255, 255, 255 )
         surface.SetMaterial( matBlur )
 

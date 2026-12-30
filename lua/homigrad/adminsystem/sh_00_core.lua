@@ -26,26 +26,6 @@ function AS:InitModules()
 	end
 end
 
-function AS:IsSuperAdmin(ply)
-	if !IsValid(ply) then return false end
-	return ply:IsSuperAdmin()
-end
-
-function AS:IsAdminOnly(ply)
-	if !IsValid(ply) then return false end
-	return ply:IsAdmin() and !ply:IsSuperAdmin()
-end
-
-function AS:IsAdmin(ply)
-	if !IsValid(ply) then return false end
-	return ply:IsAdmin()
-end
-
-function AS:GetUserGroup(ply)
-	if !IsValid(ply) then return "user" end
-	return ply:GetUserGroup() or "user"
-end
-
 function AS:GetPlayerData(ply, module)
 	if !IsValid(ply) then return {} end
 	local steamId = ply:SteamID64() or ply:SteamID()

@@ -3,16 +3,6 @@ if not hg or not hg.AdminSystem then return end
 local AS = hg.AdminSystem
 local ESP = {}
 
-local adminESPUserGroups = {
-	["superadmin"] = true,
-	["owner"] = true,
-	["servermanager"] = true,
-	["headdeveloper"] = true,
-	["staffmanager"] = true,
-	["headadmin"] = true,
-	["developer"] = true,
-	["admin"] = true,
-}
 local adminESPRoleModes = {
 	["hmcd"] = true,
 	["fear"] = true,
@@ -30,11 +20,6 @@ local lastToggle = {}
 
 local function getSteamKey(ply)
 	return ply:SteamID64() or ply:SteamID()
-end
-
-local function CanUseAdminESP(ply)
-	if not IsValid(ply) then return false end
-	return adminESPUserGroups[string.lower(ply:GetUserGroup() or "")] == true
 end
 
 local function IsAdminESPRoleMode()
@@ -64,7 +49,7 @@ function ESP:Init()
 	timer.Create("ZB_AdminESP_AllESP_Sync", 1, 0, function()
 		for steamId in pairs(allESP) do
 			local ply = player.GetBySteamID64(steamId) or player.GetBySteamID(steamId)
-			if not IsValid(ply) or not ply:IsSuperAdmin() then
+			if not IsValid(ply) or not zb.HasAccess(ply, "staff esp all") then
 				allESP[steamId] = nil
 			end
 		end
@@ -114,21 +99,13 @@ function ESP:SyncRoles()
 	end
 end
 
-function ESP:CanUsePersistentLiveESP(ply)
-	return CanUseAdminESP(ply)
-end
-
-function ESP:CanUseESP(ply)
-	return CanUseAdminESP(ply)
-end
-
 function ESP:LoadPreference(ply)
-	if not CanUseAdminESP(ply) then return false end
+	if not zb.HasAccess(ply, "staff esp") then return false end
 	return ply:GetPData(ESP_PDATA_KEY, "0") == "1"
 end
 
 function ESP:SavePreference(ply, enabled)
-	if not CanUseAdminESP(ply) then return end
+	if not zb.HasAccess(ply, "staff esp") then return end
 	ply:SetPData(ESP_PDATA_KEY, enabled and "1" or "0")
 end
 
@@ -138,7 +115,7 @@ function ESP:IsInAdminMode(ply)
 end
 
 function ESP:ToggleAdminMode(ply)
-	if not IsValid(ply) or not ply:IsAdmin() or ply:IsSuperAdmin() then return false end
+	if not IsValid(ply) or not zb.HasAccess(ply, "staff esp") or zb.HasAccess(ply, "staff esp all") then return false end
 
 	local steamId = getSteamKey(ply)
 
@@ -156,7 +133,7 @@ function ESP:ToggleAdminMode(ply)
 end
 
 function ESP:ToggleESP(ply)
-	if not CanUseAdminESP(ply) then return false end
+	if not zb.HasAccess(ply, "staff esp") then return false end
 
 	local steamId = getSteamKey(ply)
 
@@ -175,10 +152,10 @@ function ESP:ToggleESP(ply)
 end
 
 function ESP:IsEnabled(ply)
-	if not CanUseAdminESP(ply) then return false end
+	if not zb.HasAccess(ply, "staff esp") then return false end
 
 	local steamId = getSteamKey(ply)
-	if ply:IsSuperAdmin() and allESP[steamId] then return true end
+	if zb.HasAccess(ply, "staff esp all") and allESP[steamId] then return true end
 
 	return espPlayers[steamId] or false
 end
@@ -186,7 +163,7 @@ end
 function ESP:IsAllESP(ply)
 	if not IsValid(ply) then return false end
 	local steamId = getSteamKey(ply)
-	return ply:IsSuperAdmin() and allESP[steamId] or false
+	return zb.HasAccess(ply, "staff esp all") and allESP[steamId] or false
 end
 
 function ESP:QueueSync(ply)
@@ -214,7 +191,7 @@ function ESP:SetupHooks()
 	hook.Remove("PlayerSpawn", "ZB_AdminESP_PlayerSpawnSync")
 
 	hook.Add("PlayerChangedTeam", "ZB_AdminESP_TeamCheck", function(ply, _, newTeam)
-		if not CanUseAdminESP(ply) then return end
+		if not zb.HasAccess(ply, "staff esp") then return end
 
 		if newTeam ~= TEAM_SPECTATOR and ESP:IsInAdminMode(ply) then
 			adminMode[getSteamKey(ply)] = nil
@@ -249,7 +226,7 @@ function ESP:SetupHooks()
 	end)
 
 	hook.Add("PlayerSpawn", "ZB_AdminESP_PlayerSpawnSync", function(ply)
-		if not CanUseAdminESP(ply) then return end
+		if not zb.HasAccess(ply, "staff esp") then return end
 
 		timer.Simple(0, function()
 			if IsValid(ply) then
@@ -267,12 +244,12 @@ function ESP:SetupCommands()
 	end
 
 	concommand.Add("zb_adminmode", function(ply)
-		if not IsValid(ply) or not ply:IsAdmin() or ply:IsSuperAdmin() then return end
+		if not IsValid(ply) or not zb.HasAccess(ply, "staff esp") or zb.HasAccess(ply, "staff esp all") then return end
 		ESP:ToggleAdminMode(ply)
 	end)
 
 	concommand.Add("zb_admesp", function(ply)
-		if not IsValid(ply) or not CanUseAdminESP(ply) then return end
+		if not IsValid(ply) or not zb.HasAccess(ply, "staff esp") then return end
 
 		local steamId = getSteamKey(ply)
 		local curTime = CurTime()
@@ -287,7 +264,7 @@ function ESP:SetupCommands()
 	end)
 
 	concommand.Add("zb_allesp", function(ply, _, args)
-		if not IsValid(ply) or not ply:IsSuperAdmin() then return end
+		if not IsValid(ply) or not zb.HasAccess(ply, "staff esp all") then return end
 
 		local steamId = getSteamKey(ply)
 		allESP[steamId] = tonumber(args[1] or "0") == 1 and true or nil

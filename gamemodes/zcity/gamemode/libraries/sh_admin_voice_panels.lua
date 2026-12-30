@@ -1,33 +1,5 @@
 hg = hg or {}
 
-local zb_voicechat_panel_groups
-
-if SERVER then
-	zb_voicechat_panel_groups = ConVarExists("zb_voicechat_panel_groups") and GetConVar("zb_voicechat_panel_groups") or CreateConVar(
-		"zb_voicechat_panel_groups",
-		"superadmin,owner,servermanager,headdeveloper,staffmanager,headadmin,developer,admin,mod",
-		bit.bor(FCVAR_REPLICATED, FCVAR_ARCHIVE, FCVAR_NOTIFY),
-		"Comma-separated ULX/ULib groups allowed to use admin voice panels."
-	)
-end
-
-local function groupCanSeeVoicePanels(groupName)
-	groupName = string.lower(string.Trim(groupName or ""))
-	if groupName == "" then return false end
-
-	local cvar = zb_voicechat_panel_groups or GetConVar("zb_voicechat_panel_groups")
-	local allowList = string.Trim((cvar and cvar:GetString()) or "")
-	if allowList == "" then return false end
-
-	for _, rawGroup in ipairs(string.Explode(",", allowList, false)) do
-		if string.lower(string.Trim(rawGroup or "")) == groupName then
-			return true
-		end
-	end
-
-	return false
-end
-
 if SERVER then
 	util.AddNetworkString("ZB_AdminVoicePanelState")
 	util.AddNetworkString("ZB_AdminVoicePanelAccess")
@@ -56,7 +28,7 @@ if SERVER then
 	)
 
 	local function playerCanSeeVoicePanels(ply)
-		return IsValid(ply) and groupCanSeeVoicePanels((ply.GetUserGroup and ply:GetUserGroup()) or "")
+		return zb.HasAccess(ply, "staff voice panels")
 	end
 
 	local function getAdminVoicePanelDistanceMeters()

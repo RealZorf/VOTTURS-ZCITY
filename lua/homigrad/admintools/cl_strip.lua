@@ -302,7 +302,7 @@ function hg.OpenStripMenu(target)
 		allBtn:SetSize(w - half - gap, h)
 	end
 
-	local canGive = zb and zb.HasAccess and zb.HasAccess(LocalPlayer(), "give weapon")
+	local canGive = zb.HasAccess(LocalPlayer(), "ulx give")
 	local giveBar
 	if canGive then
 		giveBar = vgui.Create("DPanel", frame)

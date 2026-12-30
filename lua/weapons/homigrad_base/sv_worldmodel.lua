@@ -107,7 +107,7 @@ end
 
 local weaponsList = hg.weapons
 concommand.Add("hg_show_weapons", function(ply, cmd, args)
-	if IsValid(ply) and not ply:IsAdmin() then return end
+	if IsValid(ply) and not zb.HasAccess(ply, "staff debug") then return end
 	hg.show_weapons = tonumber(args[1]) > 0
 	for i,wep in ipairs(weaponsList) do
 		if not IsValid(wep.worldModel) then continue end

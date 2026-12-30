@@ -1,23 +1,6 @@
 SolidMapVote = SolidMapVote or {}
 SolidMapVote["Config"] = SolidMapVote["Config"] or {}
 
-local staffGroups = {
-    owner = true,
-    servermanager = true,
-    headdeveloper = true,
-    staffmanager = true,
-    headadmin = true,
-    developer = true,
-    mod = true,
-    operator = true,
-}
-
-function SolidMapVote.IsStaff(ply)
-    if not IsValid(ply) then return false end
-    if ply:IsAdmin() then return true end
-    return staffGroups[string.lower(ply:GetUserGroup() or "")] == true
-end
-
 -- Time in seconds until the mapvote is over from when it starts.
 SolidMapVote["Config"]["Length"] = 25
 
@@ -112,10 +95,6 @@ SolidMapVote["Config"]["Construct Map Pool"] = {"gm_construct", "gm_flatgrass"}
 -- Enable Voice/Chat
 SolidMapVote["Config"]["Enable Voice"] = true
 SolidMapVote["Config"]["Enable Chat"] = true
-
--- Force Vote Permission
-SolidMapVote["Config"]["Force Vote Permission"] = function(ply) return ply:IsAdmin() end
-SolidMapVote["Config"]["Force Vote Commands"] = {"!forcertv", "/forcertv", ".forcertv"}
 
 -- RTV Settings
 SolidMapVote["Config"]["RTV Percentage"] = 0.6

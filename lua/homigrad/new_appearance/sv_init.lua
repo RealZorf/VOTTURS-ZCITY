@@ -12,10 +12,7 @@ local PERMAMODEL_DEFAULT_MODEL = "models/player/kleiner.mdl"
 local function CanUsePermamodel(ply)
     if !IsValid(ply) or !ply:IsPlayer() then return false end
 
-    local ucl = ULib and ULib.ucl
-    if !ucl or !ucl.query or !ucl.authed or !ucl.authed[ply:UniqueID()] then return false end
-
-    return ucl.query(ply, "ulx permamodel") == true
+    return zb.HasAccess(ply, "ulx permamodel")
 end
 
 local function LoadPermamodelPreference(ply)

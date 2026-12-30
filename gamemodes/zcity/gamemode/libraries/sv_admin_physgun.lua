@@ -6,27 +6,6 @@ local HELD_MODE_PHYSGUN = "physgun"
 local HELD_MODE_GRAVGUN_NATIVE = "gravgun_native"
 local HELD_MODE_GRAVGUN_MANUAL = "gravgun_manual"
 
-local adminPhysgunGroups = {
-	["superadmin"] = true,
-	["owner"] = true,
-	["servermanager"] = true,
-	["headdeveloper"] = true,
-	["staffmanager"] = true,
-	["headadmin"] = true,
-	["developer"] = true,
-	["admin"] = true,
-}
-
-local function canUseAdminPhysgun(ply)
-	if not IsValid(ply) or not ply:IsPlayer() then
-		return false
-	end
-
-	local userGroup = string.lower(ply:GetUserGroup() or "")
-
-	return adminPhysgunGroups[userGroup] == true
-end
-
 local function getPlayerFromEntity(ent)
 	if not IsValid(ent) then return end
 	if ent:IsPlayer() then return ent end
@@ -299,7 +278,7 @@ local function tracePhysgunTarget(ply)
 end
 
 hook.Add("StartCommand", "ZC_AdminPhysgunPrime", function(ply, cmd)
-	if not canUseAdminPhysgun(ply) then return end
+	if not zb.HasAccess(ply, "ulx physgunplayer") then return end
 
 	local weapon = ply:GetActiveWeapon()
 	if not IsValid(weapon) then
@@ -346,7 +325,7 @@ hook.Add("StartCommand", "ZC_AdminPhysgunPrime", function(ply, cmd)
 end)
 
 hook.Add("PhysgunPickup", "ZC_AdminPhysgunPickup", function(ply, ent)
-	if not canUseAdminPhysgun(ply) then return end
+	if not zb.HasAccess(ply, "ulx physgunplayer") then return end
 
 	local target = getPlayerFromEntity(ent)
 	if not IsValid(target) or target == ply or not target:Alive() then return end
@@ -367,7 +346,7 @@ hook.Add("PhysgunPickup", "ZC_AdminPhysgunPickup", function(ply, ent)
 end)
 
 hook.Add("GravGunPickupAllowed", "ZC_AdminPhysgunGravPickupAllowed", function(ply, ent)
-	if not canUseAdminPhysgun(ply) then return end
+	if not zb.HasAccess(ply, "ulx physgunplayer") then return end
 
 	local target = getPlayerFromEntity(ent)
 	if not IsValid(target) or target == ply then return end
@@ -392,7 +371,7 @@ hook.Add("GravGunPickupAllowed", "ZC_AdminPhysgunGravPickupAllowed", function(pl
 end)
 
 hook.Add("OnPhysgunPickup", "ZC_AdminPhysgunOnPickup", function(ply, ent)
-	if not canUseAdminPhysgun(ply) then return end
+	if not zb.HasAccess(ply, "ulx physgunplayer") then return end
 
 	local target = getPlayerFromEntity(ent)
 	if not IsValid(target) or target == ply or not target:Alive() then return end
@@ -404,7 +383,7 @@ hook.Add("OnPhysgunPickup", "ZC_AdminPhysgunOnPickup", function(ply, ent)
 end)
 
 hook.Add("GravGunOnPickedUp", "ZC_AdminPhysgunGravOnPickedUp", function(ply, ent)
-	if not canUseAdminPhysgun(ply) then return end
+	if not zb.HasAccess(ply, "ulx physgunplayer") then return end
 
 	local target, rag = getHeldRagdollTarget(ply, ent)
 	if not IsValid(target) then return end
@@ -436,7 +415,7 @@ hook.Add("GravGunOnDropped", "ZC_AdminPhysgunGravOnDropped", function(ply, ent)
 end)
 
 hook.Add("GravGunPunt", "ZC_AdminPhysgunGravPunt", function(ply, ent)
-	if not canUseAdminPhysgun(ply) then return end
+	if not zb.HasAccess(ply, "ulx physgunplayer") then return end
 
 	local target, rag = getHeldRagdollTarget(ply, ent)
 	if not IsValid(target) or not IsValid(rag) then return end

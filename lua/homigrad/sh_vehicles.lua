@@ -115,7 +115,7 @@ if SERVER then
 	end
 
 	local function CanManageBlacklists(ply)
-		return not IsValid(ply) or ply:IsSuperAdmin()
+		return not IsValid(ply) or zb.HasAccess(ply, "staff server config")
 	end
 
 	local function SetBlacklistEntry(ply, args, blacklist, blocked)
@@ -210,7 +210,7 @@ else
 		local addButton = panel:Button("Add", "")
 		addButton.DoClick = function()
 			local ply = LocalPlayer()
-			if not IsValid(ply) or not ply:IsSuperAdmin() then return end
+			if not IsValid(ply) or not zb.HasAccess(ply, "staff server config") then return end
 
 			local class = NormalizeClass(textEntry:GetValue())
 			if class then
@@ -221,7 +221,7 @@ else
 		local removeButton = panel:Button("Remove", "")
 		removeButton.DoClick = function()
 			local ply = LocalPlayer()
-			if not IsValid(ply) or not ply:IsSuperAdmin() then return end
+			if not IsValid(ply) or not zb.HasAccess(ply, "staff server config") then return end
 
 			local index = listView:GetSelectedLine()
 			local line = index and listView:GetLine(index)

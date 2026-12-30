@@ -562,19 +562,19 @@ util.AddNetworkString("ZB_SB_StaffOpt")
 
 hook.Add("UCLAuthed", "ZB_SB_StaffOpt", function(ply)
 	if not IsValid(ply) then return end
-	ply:SetNWBool("ZB_SB_HideSelf", zb.HasAccess(ply, "scoreboard hide") and ply:GetPData("zb_sb_hideself", "0") == "1")
-	ply:SetNWBool("ZB_SB_ShowRole", zb.HasAccess(ply, "scoreboard role") and ply:GetPData("zb_sb_showrole", "0") == "1")
+	ply:SetNWBool("ZB_SB_HideSelf", zb.HasAccess(ply, "staff hide self") and ply:GetPData("zb_sb_hideself", "0") == "1")
+	ply:SetNWBool("ZB_SB_ShowRole", zb.HasAccess(ply, "staff hide rank") and ply:GetPData("zb_sb_showrole", "0") == "1")
 end)
 
 net.Receive("ZB_SB_StaffOpt", function(_, ply)
 	if not IsValid(ply) then return end
 	local hideSelf = net.ReadBool()
 	local showRole = net.ReadBool()
-	if zb.HasAccess(ply, "scoreboard hide") then
+	if zb.HasAccess(ply, "staff hide self") then
 		ply:SetNWBool("ZB_SB_HideSelf", hideSelf)
 		ply:SetPData("zb_sb_hideself", hideSelf and "1" or "0")
 	end
-	if zb.HasAccess(ply, "scoreboard role") then
+	if zb.HasAccess(ply, "staff hide rank") then
 		ply:SetNWBool("ZB_SB_ShowRole", showRole)
 		ply:SetPData("zb_sb_showrole", showRole and "1" or "0")
 	end

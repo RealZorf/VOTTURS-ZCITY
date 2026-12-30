@@ -1,16 +1,6 @@
 ZC_Killzone = ZC_Killzone or {}
 
 local DIR = "zcity/killzones"
-local ACCESS = "zc_killzone"
-
-local function allowed(ply)
-	if not IsValid(ply) then return true end
-
-	local ucl = ULib and ULib.ucl
-	if not ucl or not ucl.query or not ucl.authed or not ucl.authed[ply:UniqueID()] then return false end
-
-	return ucl.query(ply, ACCESS) == true
-end
 
 local function path()
 	local map = string.lower(game.GetMap() or "unknown")
@@ -112,7 +102,7 @@ timer.Create("ZC_Killzone_Check", 0.5, 0, function()
 end)
 
 concommand.Add("zc_killzone_set_z", function(ply, _, args)
-	if IsValid(ply) and not allowed(ply) then return end
+	if IsValid(ply) and not zb.HasAccess(ply, "tool killzone") then return end
 
 	local z = tonumber(args[1])
 	if not z then
@@ -124,24 +114,20 @@ concommand.Add("zc_killzone_set_z", function(ply, _, args)
 end)
 
 concommand.Add("zc_killzone_here", function(ply)
-	if not IsValid(ply) or not allowed(ply) then return end
+	if not IsValid(ply) or not zb.HasAccess(ply, "tool killzone") then return end
 	ZC_Killzone.SetZ(ply:GetPos().z, ply)
 end)
 
 concommand.Add("zc_killzone_clear", function(ply)
-	if IsValid(ply) and not allowed(ply) then return end
+	if IsValid(ply) and not zb.HasAccess(ply, "tool killzone") then return end
 	ZC_Killzone.Clear(ply)
 end)
 
 concommand.Add("zc_killzone_print", function(ply)
-	if IsValid(ply) and not allowed(ply) then return end
+	if IsValid(ply) and not zb.HasAccess(ply, "tool killzone") then return end
 	ZC_Killzone.Print(ply)
 end)
 
 hook.Add("Initialize", "ZC_Killzone", function()
-	if ULib and ULib.ucl and ULib.ucl.registerAccess then
-		ULib.ucl.registerAccess(ACCESS, nil, "Set, clear, and view the map killzone.", "Z-City")
-	end
-
 	load()
 end)

@@ -641,7 +641,7 @@ end
 
 concommand.Add("hg_debug_dislocation", function(_, _, args)
 	local ply = LocalPlayer()
-	if not IsValid(ply) or not ply:IsAdmin() then
+	if not IsValid(ply) or not zb.HasAccess(ply, "staff debug") then
 		print("hg_debug_dislocation is restricted to admins.")
 		return
 	end

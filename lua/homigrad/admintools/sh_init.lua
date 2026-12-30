@@ -13,21 +13,6 @@ Admin tools
 
 hg.AdminTools = hg.AdminTools or {}
 
-local plyMeta = FindMetaTable("Player")
-
-local ZCToolsFullAccessGroups = {
-    staffmanager = true,
-    headadmin = true,
-}
-
-function plyMeta:ZCTools_GetAccess( bSAdmin )
-    local group = self.GetUserGroup and string.lower(tostring(self:GetUserGroup() or "")) or ""
-    local hasFullAccess = self:IsSuperAdmin() or ZCToolsFullAccessGroups[group] == true
-
-    if bSAdmin then return hasFullAccess end
-    return hasFullAccess or self:IsAdmin()
-end
-
 if CLIENT then
     net.Receive("HG_AdminTools",function()
         local func = net.ReadString()
@@ -142,6 +127,6 @@ function hg.AdminTools:Point( str, vec )
 end
 
 concommand.Add("hg_timer",function( ply, _, args )
-    if not ply:IsAdmin() then return end
+    if IsValid(ply) and not zb.HasAccess(ply, "staff debug") then return end
     hg.AdminTools:Timer( args[2], args[1] )
 end)

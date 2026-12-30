@@ -18,17 +18,6 @@ local adminESPMetersToUnits = 52.49
 local adminESPSpectatorCacheFrame = -1
 local adminESPSpectatorCache = {}
 
-local adminESPUserGroups = {
-	["superadmin"] = true,
-	["owner"] = true,
-	["servermanager"] = true,
-	["headdeveloper"] = true,
-	["staffmanager"] = true,
-	["headadmin"] = true,
-	["developer"] = true,
-	["admin"] = true,
-}
-
 local adminESPDefaultColor = Color(255, 0, 0)
 local adminESPRoleColors = {
 	traitor = Color(255, 60, 60),
@@ -47,11 +36,6 @@ local adminESPRoleModes = {
 local ROLE_SYNC_TRAITOR_KEY = "AS_ESP_IsTraitor"
 local ROLE_SYNC_GUNNER_KEY = "AS_ESP_IsGunner"
 local ROLE_SYNC_KNOWN_KEY = "AS_ESP_RoleKnown"
-
-local function CanUseAdminESP(ply)
-	if not IsValid(ply) then return false end
-	return adminESPUserGroups[string.lower(ply:GetUserGroup() or "")] == true
-end
 
 local function IsAdminESPActive()
 	return IsValid(LocalPlayer()) and ESP.Enabled
@@ -281,7 +265,7 @@ function ESP:SetupHooks()
 
 	hook.Add("SetupOutlines", "ZB_AdminESP_Outlines", function(outline_Add)
 		if not IsAdminESPActive() then return end
-		if not CanUseAdminESP(LocalPlayer()) then return end
+		if not zb.HasAccess(LocalPlayer(), "staff esp") then return end
 		if not zb.ESPPerf or not zb.ESPPerf.ShouldDrawOutlines() then return end
 
 		local ply = LocalPlayer()
@@ -297,7 +281,7 @@ function ESP:SetupHooks()
 
 	hook.Add("PreDrawHUD", "ZB_AdminESP_EyeTrace", function()
 		if not IsAdminESPActive() then return end
-		if not CanUseAdminESP(LocalPlayer()) then return end
+		if not zb.HasAccess(LocalPlayer(), "staff esp") then return end
 
 		local ply = LocalPlayer()
 		local showEyes = adminESPEye:GetBool()
@@ -341,7 +325,7 @@ function ESP:SetupHooks()
 
 	hook.Add("HUDPaint", "ZB_AdminESP_HUD", function()
 		if not IsAdminESPActive() then return end
-		if not CanUseAdminESP(LocalPlayer()) then return end
+		if not zb.HasAccess(LocalPlayer(), "staff esp") then return end
 		if not zb.ESPPerf or not zb.ESPPerf.ShouldDrawHUDThisFrame() then return end
 
 		local ply = LocalPlayer()

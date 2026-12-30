@@ -1225,7 +1225,7 @@ hook.Add("Org Think", "regenerationnoradrenaline", function(owner, org, timeValu
 end)
 
 concommand.Add("hg_organism_setvalue", function(ply, cmd, args)
-	if not ply:IsAdmin() then return end
+	if not zb.HasAccess(ply, "staff debug") then return end
 
 	if not args[3] then
 		if isbool(ply.organism[args[1]]) then
@@ -1247,13 +1247,13 @@ concommand.Add("hg_organism_setvalue", function(ply, cmd, args)
 end)
 
 concommand.Add("hg_organism_setvalue2", function(ply, cmd, args)
-	if not ply:IsAdmin() then return end
+	if not zb.HasAccess(ply, "staff debug") then return end
 
 	ply.organism[args[1]][tonumber(args[2])] = tonumber(args[3])
 end)
 
 concommand.Add("hg_organism_clear", function(ply, cmd, args)
-	if not ply:IsAdmin() then return end
+	if not zb.HasAccess(ply, "staff debug") then return end
 
 	if not args[1] then
 		hg.organism.Clear(ply.organism)

@@ -149,11 +149,6 @@ function hg.ClearMapsTable()
     sql.Query("DROP TABLE IF EXISTS coop_maps;")
 end
 
-COMMANDS.clearmaps = {function(ply)
-    ply:ChatPrint("Completed maps cleared!")
-    hg.ClearMapsTable()
-end, 1}
-
 function hg.AddMapToTable(map)
     map = map or game.GetMap()
 
@@ -509,7 +504,7 @@ local function CanPossessNPC(ply, npc)
     if ply:Alive() then return false end
     if CurrentRound().name ~= "coop" then return false end
     if not coop_rts:GetBool() then return false end
-    if (ply.RTSUses or 0) >= zb_coop_maxpossesses:GetInt() and not ply:IsAdmin() then return false end
+    if (ply.RTSUses or 0) >= zb_coop_maxpossesses:GetInt() and not zb.HasAccess(ply, "staff no limits") then return false end
 
     local npcClass = npc:GetClass()
     if friendlyNPCClasses[npcClass] then return true end
@@ -616,7 +611,7 @@ hook.Add("PlayerButtonDown", "checks", function(ply, button)
     if CurrentRound().name ~= "coop" then return end
     if not coop_rts:GetBool() then return end
     if ply:Alive() then return end
-    if (ply.RTSUses or 0) >= zb_coop_maxpossesses:GetInt() and not ply:IsAdmin() then return end
+    if (ply.RTSUses or 0) >= zb_coop_maxpossesses:GetInt() and not zb.HasAccess(ply, "staff no limits") then return end
     
     local observeTarget = ply:GetObserverTarget()
     local searchPos

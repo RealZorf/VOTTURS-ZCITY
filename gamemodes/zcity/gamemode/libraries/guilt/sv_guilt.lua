@@ -18,22 +18,6 @@ local function cfg()
     return ZCITY_GUILT.Config or ZCITY_GUILT.DefaultConfig
 end
 
-local function hasGuiltAccess(ply, access)
-    local ucl = ULib and ULib.ucl
-    if not IsValid(ply) or not ply:IsPlayer() or not ucl or not ucl.query or not ucl.authed or not ucl.authed[ply:UniqueID()] then return false end
-    return ucl.query(ply, access) == true
-end
-
-local function registerGuiltAccess()
-    if not ULib or not ULib.ucl or not ULib.ucl.registerAccess then return end
-    ULib.ucl.registerAccess("ulx guiltbanimmune", nil, "Exempts the player from guilt bans and low-karma seizures and vomiting", "Guilt")
-    ULib.ucl.registerAccess("ulx getkarma", nil, "Grants access to view player karma", "Guilt")
-    ULib.ucl.registerAccess("ulx setkarma", nil, "Grants access to set player karma", "Guilt")
-end
-
-registerGuiltAccess()
-hook.Add("Initialize", "ZC_GuiltAccess", registerGuiltAccess)
-
 zb.GuiltRoundId = zb.GuiltRoundId or 0
 
 local function IsHomicideRound(rnd)
@@ -110,7 +94,7 @@ end
 zb.GetPlayerKarmaCap = GetPlayerKarmaCap
 
 local function IsBanImmune(ply)
-    return hasGuiltAccess(ply, "ulx guiltbanimmune")
+    return zb.HasAccess(ply, "staff guilt immune")
 end
 
 local function IsRefundableWrongKill(attacker, victim, rnd)
@@ -1251,7 +1235,7 @@ end)
 
 util.AddNetworkString("get_karma")
 net.Receive("get_karma",function(len, ply)
-    if not hasGuiltAccess(ply, "ulx getkarma") then return end
+    if not zb.HasAccess(ply, "staff see karma") then return end
 
     local tbl = {}
 
@@ -1265,7 +1249,7 @@ net.Receive("get_karma",function(len, ply)
 end)
 
 concommand.Add("hg_setkarma",function(ply,cmd,args)
-    if not hasGuiltAccess(ply, "ulx setkarma") then return end
+    if not zb.HasAccess(ply, "ulx setkarma") then return end
     
     local lenargs = #args
     local newply = player.GetListByName(lenargs > 1 and args[1] or ply:Name())[1]

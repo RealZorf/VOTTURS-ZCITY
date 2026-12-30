@@ -298,7 +298,7 @@ hook.Add("HUDPaint", "homigrad-organism-debug", function()
 	
 	--LerpVariables(FrameTime(),organism,new_organism)
 	if !organism then return end
-	if not LocalPlayer():IsAdmin() then return end
+	if not zb.HasAccess(LocalPlayer(), "staff debug") then return end
 	if !hg_stats:GetBool() then return end
 	local textList = getTextTable(organism)
 	local h = math.Round(ScreenScaleH(5.5))

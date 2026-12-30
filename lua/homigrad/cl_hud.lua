@@ -425,11 +425,6 @@ local firstTime4 = true
 local firstTime5 = true
 local firstTime6 = true
 
-local function ZCTools_HasULXAccess(ply, access)
-	if not IsValid(ply) or not zb or not zb.HasAccess then return false end
-	return zb.HasAccess(ply, access)
-end
-
 hook.Add("HG_OnOtrub", "resetshit", function(ply)
 	if ply == lply then
 		hook_Run("RadialMenuPressed")
@@ -442,7 +437,7 @@ end)
 
 hook.Add("PlayerBindPress", "PlayerBindPressExample2huy", function(ply, bind, pressed)
 	if bind == "gm_showhelp" then
-		if not (game.SinglePlayer() or zb.CROUND == "sandbox" or ZCTools_HasULXAccess(lply, "openSpawnmenu")) then return end
+		if not (game.SinglePlayer() or zb.CROUND == "sandbox" or zb.HasAccess(lply, "spawnmenu open")) then return end
 
 		if not pressed then return true end
 
@@ -467,7 +462,7 @@ hook.Add("PlayerBindPress", "PlayerBindPressExample2huy", function(ply, bind, pr
 			else
 				PressRadialMenu(1)
 			end
-		elseif game.SinglePlayer() or ZCTools_HasULXAccess(lply, "openContextmenu") then
+		elseif game.SinglePlayer() or zb.HasAccess(lply, "context open") then
 			return
 		end
 

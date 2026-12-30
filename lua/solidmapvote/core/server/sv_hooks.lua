@@ -1,8 +1,8 @@
 local cv_custom_rtv = CreateConVar("smv_custom_rtv_internal", "0", FCVAR_ARCHIVE)
 
 concommand.Add("smv_custom_rtv_enable", function(ply, cmd, args)
-    if IsValid(ply) and not ply:IsSuperAdmin() then
-        ply:PrintMessage(HUD_PRINTCONSOLE, "Access Denied: You must be a Superadmin.")
+    if IsValid(ply) and not zb.HasAccess(ply, "staff server config") then
+        ply:PrintMessage(HUD_PRINTCONSOLE, "You don't have access to this.")
         return
     end
 
@@ -17,16 +17,6 @@ concommand.Add("smv_custom_rtv_enable", function(ply, cmd, args)
     
     local adminName = IsValid(ply) and ply:Nick() or "Server Console"
     PrintMessage(HUD_PRINTTALK, "[MapVote] Custom RTV has been " .. (newValue > 0 and "ENABLED" or "DISABLED") .. " by " .. adminName)
-end)
-
-concommand.Add("forcertv", function(ply)
-    if SolidMapVote.isOpen then return end
-    if IsValid(ply) and not SolidMapVote["Config"]["Force Vote Permission"](ply) then return end
-
-    local name = IsValid(ply) and ply:Nick() or "Server Console"
-    SolidMapVote.start()
-    SolidMapVote.sendMessage({ Color(0, 177, 106), name, color_white, " has forced the mapvote!" }, true)
-    print("[MapVote] " .. name .. " has forced the mapvote!")
 end)
 
 hook.Add( 'InitPostEntity', 'SolidMapVote.Init', function()
@@ -126,14 +116,6 @@ hook.Add( 'HG_PlayerSay', 'SolidMapVote.PlayerCommands', function( ply, txtTbl, 
 
     local steamId64 = ply:SteamID64()
     local name = ply:Nick()
-
-    if table.HasValue( SolidMapVote[ 'Config' ][ 'Force Vote Commands' ], command ) and not SolidMapVote.isOpen then
-        if SolidMapVote[ 'Config' ][ 'Force Vote Permission' ]( ply ) then
-            SolidMapVote.start()
-            SolidMapVote.sendMessage( { Color( 0, 177, 106 ), name, color_white, ' has forced the mapvote!' }, true )
-            return SolidMapVote_ConsumeChat( txtTbl )
-        end
-    end
 
     if cv_custom_rtv:GetBool() and (command == "!pleasertv" or command == "!dontrtv") and not SolidMapVote.isOpen then
         if NAXYIRTV then ply:ChatPrint("sasi") return SolidMapVote_ConsumeChat( txtTbl ) end

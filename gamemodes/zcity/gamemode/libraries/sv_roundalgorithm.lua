@@ -77,7 +77,7 @@ function zb.RerollChances(resume)
 end
 
 net.Receive("ZB_RoundAlgorithm", function(_, ply)
-	if not ply:IsSuperAdmin() then return end
+	if not zb.HasAccess(ply, "staff server config") then return end
 
 	local save = net.ReadBool()
 	if save then

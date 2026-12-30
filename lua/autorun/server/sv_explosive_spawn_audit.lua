@@ -17,18 +17,6 @@ local classPatterns = {
     "rocket"
 }
 
-local trustedGroups = {
-    ["mapper"] = true,
-    ["superadmin"] = true,
-    ["owner"] = true,
-    ["servermanager"] = true,
-    ["headdeveloper"] = true,
-    ["staffmanager"] = true,
-    ["headadmin"] = true,
-    ["developer"] = true,
-    ["admin"] = true
-}
-
 local function isExplosiveEntity(class)
     class = string.lower(class or "")
     if exactClasses[class] then return true end
@@ -63,7 +51,7 @@ local function appendAudit(line)
 end
 
 local function isTrustedPlayer(ply)
-    return IsValid(ply) and (ply:IsAdmin() or trustedGroups[ply:GetUserGroup()] or false)
+    return zb.HasAccess(ply, "spawnmenu explosives")
 end
 
 local function logSpawnRequest(ply, class, result)

@@ -1076,8 +1076,8 @@ hook.Add("HG_PlayerSay", "HMCD_InnoclassCommand", function(ply, txtTbl, text)
 	local target_ply = ply
 
 	if(target_name and target_name != "")then
-		if(!ply:IsAdmin())then
-			ply:ChatPrint("You can only set another player's innocent class as an admin.")
+		if(!zb.HasAccess(ply, "ulx innoclass"))then
+			ply:ChatPrint("You don't have access to set another player's innocent class.")
 			return
 		end
 
@@ -2839,7 +2839,7 @@ util.AddNetworkString("hmcd_roundend")
 MODE.NextRoundMainTraitors = MODE.NextRoundMainTraitors or {}
 
 concommand.Add("hmcd_request_main_traitor", function(ply, cmd, args)
-    if not IsValid(ply) or not ply:IsAdmin() then return end
+    if not zb.HasAccess(ply, "staff debug") then return end
     
 
     if zb.ROUND_STATE == 1 then

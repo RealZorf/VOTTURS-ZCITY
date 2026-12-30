@@ -370,7 +370,7 @@ if CLIENT then
 	hook.Add("Think", "HGNotificationsThink", NotificationsThink)
 else
 	concommand.Add("hg_notify", function(ply, cmd, args)
-		if not ply:IsAdmin() then return end
+		if not zb.HasAccess(ply, "ulx notify") then return end
 		for i, ply in pairs(player.GetListByName(args[1])) do
 			--(ply, msg, delay, msgKey, showTime, func, clr)
 			ply:Notify(args[2], 6, nil, 0, nil, Color(args[3] or 255, args[4] or 255, args[5] or 255))

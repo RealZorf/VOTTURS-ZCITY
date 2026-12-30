@@ -181,7 +181,7 @@ loadDeferredPunish()
 local CFG = ZCITY_GUILT.Config
 
 local function canEditGuiltConfig(ply)
-    return IsValid(ply) and ply:IsPlayer() and ULib and ULib.ucl and ULib.ucl.query(ply, "ulx guiltadmin") == true
+    return IsValid(ply) and ply:IsPlayer() and zb.HasAccess(ply, "ulx guiltadmin")
 end
 
 local function canUseDebugTestMenu(ply)
@@ -242,7 +242,7 @@ local function notifyStaff(msg)
     msg = tostring(msg or "")
 
     for _, v in ipairs(player.GetHumans()) do
-        if not IsValid(v) or not v:IsAdmin() then continue end
+        if not zb.HasAccess(v, "staff guilt reports") then continue end
 
         if ULib and ULib.tsayColor then
             ULib.tsayColor(v, false, Color(255, 80, 80), CFG.StaffReportPrefix, color_white, msg)
@@ -1856,7 +1856,7 @@ concommand.Add("zcity_guilt_menu", function(ply)
 end)
 
 local function canUseGuiltDebug(ply)
-    return IsValid(ply) and ply:IsPlayer() and ply:IsAdmin()
+    return zb.HasAccess(ply, "staff debug")
 end
 
 local function debugOut(ply, msg)
@@ -2510,7 +2510,7 @@ concommand.Add("zcity_guilt_test_menu", function(ply)
 end)
 
 concommand.Add("zcity_guilt_preview", function(ply)
-    if not IsValid(ply) or not ply:IsPlayer() or not ply:IsAdmin() then
+    if not zb.HasAccess(ply, "staff debug") then
         return
     end
 

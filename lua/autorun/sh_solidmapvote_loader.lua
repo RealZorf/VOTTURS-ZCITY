@@ -81,13 +81,6 @@ if SERVER then
         zb.EndRTV = function() end
         zb.ThinkRTV = function() end
         zb.RTVMenu = function() end
-
-        if COMMANDS then
-            COMMANDS.rtv = nil
-            COMMANDS.forcertv = nil
-            COMMANDS.who = nil
-            COMMANDS["кем"] = nil
-        end
     end
 
     hook.Add("PostGamemodeLoaded", "SolidMapVote_OverrideZCity", OverrideZCityVoteSystem)

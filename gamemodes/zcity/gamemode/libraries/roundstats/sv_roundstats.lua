@@ -710,7 +710,7 @@ for _, ent in ipairs(ents.GetAll()) do
 end
 
 concommand.Add("zb_stats_test", function(ply)
-	if IsValid(ply) and not ply:IsSuperAdmin() then return end
+	if IsValid(ply) and not zb.HasAccess(ply, "staff server config") then return end
 	local function reply(msg)
 		if IsValid(ply) then ply:ChatPrint("[RoundStats] " .. msg) else log(msg) end
 	end

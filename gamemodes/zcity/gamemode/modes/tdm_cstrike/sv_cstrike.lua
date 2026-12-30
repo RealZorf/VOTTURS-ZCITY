@@ -157,7 +157,7 @@ function MODE:Intermission()
 end
 
 concommand.Add("tdm_setrounds", function(ply, cmd, args)
-    if not ply:IsAdmin() then return end--idiot
+    if IsValid(ply) and not zb.HasAccess(ply, "ulx csround") then return end
 	if not args[1] then return end
 	local oldRounds = MODE.Rounds
     local oldLeft = zb.RoundsLeft or oldRounds
@@ -167,23 +167,6 @@ concommand.Add("tdm_setrounds", function(ply, cmd, args)
     SyncTDMRoundGlobals()
     PrintMessage(HUD_PRINTTALK, "TDM rounds set to "..MODE.Rounds..". Rounds left: "..zb.RoundsLeft)
 end)
-
-COMMANDS.nextcsround = {
-	function(ply, args)
-		if not ply:IsAdmin() then ply:ChatPrint("You don't have access") return end
-		if string.lower(args[1]) == "bomb" then
-            zb.nextcsround = "bomb"
-            PrintMessage(HUD_PRINTTALK, "Chosen CS round - Bomb")
-        end
-
-        if string.lower(args[1]) == "hostage" then
-            zb.nextcsround = "hostage"
-            PrintMessage(HUD_PRINTTALK, "Chosen CS round - Hostage")
-        end
-	end,
-	0
-}
-
 
 function MODE:EndRound()
     zb.RoundsLeft = zb.RoundsLeft or self.Rounds

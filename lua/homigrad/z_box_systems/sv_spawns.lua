@@ -140,39 +140,6 @@ Hook["Player Spawn"]= function(ply)
     ply:Give("weapon_spawnmenu_pda")
 end
 
-function Hook.HG_PlayerSay(ply, txtTbl, text)
-    if not ply:IsAdmin() then return end
-
-   --local args = string.Split(text, " ")
-   --if args[1] == "!sspawn" and args[2] then
-   --    local targetName = args[2]
-   --    local targetPlayer = nil
-
-   --   
-   --    for _, player in ipairs(player.GetAll()) do
-   --        if string.find(string.lower(player:Nick()), string.lower(targetName)) then
-   --            targetPlayer = player
-   --            break
-   --        end
-   --    end
-
-   --    if targetPlayer then
-   --        
-   --        local randomSpawn = findRandomSpawnLocation()
-   --        if randomSpawn then
-   --            targetPlayer:SetPos(randomSpawn)
-   --ply:ChatPrint("sucker " .. targetPlayer:Nick() .. " spawned.")
-   --        else
-   --ply:ChatPrint("not found.")
-   --        end
-   --    else
-   --ply:ChatPrint("sucker \"" .. targetName .. "\" not found")
-   --    end
-
-   --    return "" 
-   --end
-end
-
 --NPCSPAWN
 
 local npcSpawnPoints = {

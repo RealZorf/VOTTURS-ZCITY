@@ -1004,7 +1004,7 @@ function Config:OpenFrame()
     ----- Console variables -----
     local NOOP = function() end
 
-    if LocalPlayer():IsSuperAdmin() then
+    if zb.HasAccess(LocalPlayer(), "staff server config") then
         local panelCVars = frame:AddTab( "styledstrike/icons/feature_list.png", L"settings.cvars" )
 
         CreateHeader( panelCVars, L"settings.cvars", 0 )

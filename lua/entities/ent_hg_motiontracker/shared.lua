@@ -19,7 +19,7 @@ function ENT:Think()
 	tr.collisiongroup = COLLISION_GROUP_PLAYER
 	local tr = util.TraceLine(tr)
 
-	if developer:GetBool() and LocalPlayer():IsAdmin() then
+	if developer:GetBool() and zb.HasAccess(LocalPlayer(), "staff debug") then
 		debugoverlay.Line(pos, tr.HitPos, 1, color_white, true)
 	end
 
