@@ -284,7 +284,7 @@ function zb:EndRoundThink()
 
 			CurrentRound().saved = {}
 
-			CurrentRound():Intermission()
+			ProtectedCall(mode.Intermission, mode)
 			if not zb.DynamicSpawns or not zb.DynamicSpawns.Pending(mode) then
 				CurrentRound():GiveEquipment()
 			end

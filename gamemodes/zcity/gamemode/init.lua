@@ -26,7 +26,9 @@ local default_spawns = {
 	"ins_spawnpoint", "aoc_spawnpoint", "dys_spawn_point", "info_player_pirate",
 	"info_player_viking", "info_player_knight", "diprip_start_team_blue", "diprip_start_team_red",
 	"info_player_red", "info_player_blue", "info_player_coop", "info_player_human", "info_player_zombie",
-	"info_player_zombiemaster", "info_player_fof", "info_player_desperado", "info_player_vigilante", "info_survivor_rescue"
+	"info_player_zombiemaster", "info_player_fof", "info_player_desperado", "info_player_vigilante", "info_survivor_rescue",
+	"info_spawnpoint", "info_player_attacker", "info_player_defender", "info_player_usa", "info_player_vc",
+	"info_deathmatch_spawn", "info_coop_spawn", "info_ff_teamspawn"
 }
 
 local vecup = Vector(0, 0, 64)
@@ -58,6 +60,8 @@ local function getRandSpawn()
 			spawners[#spawners + 1] = SpawnPos
 		end--]]
 	end
+
+	if #spawners == 0 then spawners = zb.TranslatePointsToVectors(zb.GetMapPoints("RandomSpawns")) end
 end
 
 getRandSpawn()
@@ -126,6 +130,7 @@ end
 
 function zb:GetRandomSpawn(target, spawns)
 	if !spawns or table.IsEmpty(spawns) then
+		if #spawners == 0 then getRandSpawn() end
 		spawns = spawners
 	end
 	
@@ -177,21 +182,8 @@ function GM:PlayerSelectSpawn(ply, transition)
 end
 
 local function PlayerSelectSpawn(ply, transition)
-	if CurrentRound().randomSpawns then
-		local randSpawn = zb:GetRandomSpawn()
-		ply:SetPos(randSpawn)
-
-		return
-	end
-
-	local spawnPos = zb:GetTeamSpawn(ply)
-
-	if not spawnPos then
-		local randSpawn = zb:GetRandomSpawn()
-		ply:SetPos(randSpawn)
-	else
-		ply:SetPos(spawnPos)
-	end
+	local spawnPos = not CurrentRound().randomSpawns and zb:GetTeamSpawn(ply) or zb:GetRandomSpawn()
+	if spawnPos then ply:SetPos(spawnPos) end
 end
 
 function PLAYER:SetupTeam(team_)

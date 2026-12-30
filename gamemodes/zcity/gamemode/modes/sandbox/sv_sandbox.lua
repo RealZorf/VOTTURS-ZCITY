@@ -221,12 +221,12 @@ end
 
 function MODE:Tick()
 	local now = SysTime()
-	tickLoad = Lerp(0.02, tickLoad, math.min((now - lastTick) / engine.TickInterval(), 10))
+	tickLoad = Lerp(0.02, tickLoad, math.min((now - lastTick) * game.GetTimeScale() / engine.TickInterval(), 10))
 	lastTick = now
 
-	if tickLoad < 2.5 or now < nextPurge then return end
-	local remove = now < lastPurge + 30
-	nextPurge, lastPurge = now + 5, now
+	if tickLoad < 2.5 or now < nextPurge or zb.ROUND_STATE ~= 1 then return end
+	local remove, found = now < lastPurge + 30
+	nextPurge = now + 5
 
 	for _, lists in pairs(g_SBoxObjects) do
 		for kind, list in pairs(lists) do
@@ -234,6 +234,7 @@ function MODE:Tick()
 
 			for _, ent in pairs(list) do
 				if not IsValid(ent) or ent:IsWeapon() and IsValid(ent:GetOwner()) then continue end
+				found = true
 
 				if remove then
 					ent:Remove()
@@ -248,6 +249,8 @@ function MODE:Tick()
 		end
 	end
 
+	if not found then return end
+	lastPurge = now
 	PrintMessage(HUD_PRINTTALK, remove and "The server was overloaded, spawned entities, vehicles and NPCs were removed." or "The server is overloaded, spawned objects were stopped.")
 end
 
