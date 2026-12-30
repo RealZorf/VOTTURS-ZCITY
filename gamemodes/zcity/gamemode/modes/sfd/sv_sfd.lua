@@ -121,7 +121,7 @@ function MODE:GiveEquipment()
 end
 
 MODE.LootTable = {
-	{50, {
+	{20, {
 		{4,"weapon_leadpipe"},
 		{3,"weapon_hg_crowbar"},
 		{2,"weapon_tomahawk"},
@@ -129,8 +129,8 @@ MODE.LootTable = {
 		{1,"weapon_hg_axe"},
 		{1,"weapon_hg_crossbow"},
 	}},
-	{50, {
-		{9,"*ammo*"},
+	{80, {
+		{18,"*ammo*"},
 		{9,"weapon_hk_usp"},
 		{8,"weapon_revolver357"},
 		{8,"weapon_deagle"},
@@ -140,6 +140,18 @@ MODE.LootTable = {
 		{8,"weapon_glock18c"},
 		{7,"weapon_mp5"},
 		{6,"weapon_xm1014"},
+		{6,"weapon_m9beretta"},
+		{6,"weapon_tec9"},
+		{6,"weapon_uzi"},
+		{6,"weapon_mac11"},
+		{5,"weapon_draco"},
+		{5,"weapon_p90"},
+		{5,"weapon_vector"},
+		{5,"weapon_saiga12"},
+		{5,"weapon_ak74"},
+		{5,"weapon_m4a1"},
+		{5,"weapon_m16a2"},
+		{5,"weapon_hk416"},
 
 		{6,"ent_armor_vest3"},
 		{5,"ent_armor_helmet1"},
@@ -164,14 +176,15 @@ MODE.LootTable = {
 		{5,"weapon_m98b"},
 		{2,"weapon_hg_rpg"},
 		{3,"weapon_sr25"},
+		{3,"weapon_svd"},
+		{2,"weapon_m249"},
 	}},
 }
 
 function MODE:RoundThink()
 	local now = CurTime()
-	if (self.nextBoxesThink or 0) < now then
-		self.nextBoxesThink = now + 2
-
+	if (self.nextBoxesThink or 0) <= now then
+		self.nextBoxesThink = now + (now < zb.ROUND_START + 60 and 1 or 2)
 		hook.Run("Boxes Think")
 	end
 
