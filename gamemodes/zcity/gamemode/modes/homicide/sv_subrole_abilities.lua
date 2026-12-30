@@ -1884,6 +1884,7 @@ function MODE.FinishCannibalConsume(ply, corpse, victim)
 
 	if victim:Alive() then
 		victim.HMCD_CannibalConsumedBy = ply
+		victim.hurtBy = {[ply] = {harm = 1, time = CurTime()}}
 		victim:Kill()
 		timer.Simple(0.08, function()
 			if not IsValid(victim) then return end
@@ -2670,6 +2671,7 @@ function MODE.FinishJuggernautStomp(ply, rag, victim)
 		hook.Run("HarmDone", ply, victim, harm)
 	end
 
+	victim.hurtBy = {[ply] = {harm = 1, time = CurTime()}}
 	victim:Kill()
 end
 

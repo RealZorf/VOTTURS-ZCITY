@@ -423,6 +423,7 @@ function MODE:FinishZombieConsume(ply)
 
 	if victim:Alive() then
 		victim.ZSConsumedBy = ply
+		victim.hurtBy = {[ply] = {harm = 1, time = CurTime()}}
 		victim:Kill()
 
 		timer.Simple(0.08, function()

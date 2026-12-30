@@ -524,6 +524,7 @@ function MODE.BreakOtherNeck(ply, other_ply, aim_ent)
 	if(other_ply:Alive())then
 		ServerLog(string.format("[HMCD] %s [%s] neck-snapped %s [%s] at %s\n", ply:Nick(), ply:SteamID(), other_ply:Nick(), other_ply:SteamID(), tostring(other_ply:GetPos())))
 		aim_ent.organism.spine3 = 1
+		other_ply.hurtBy = {[ply] = {harm = 1, time = CurTime()}}
 		other_ply:Kill()
 		other_ply:ViewPunch(Angle(0, 0, -10))
 		aim_ent:EmitSound("neck_snap_01.wav", 60, 100, 1, CHAN_AUTO)
@@ -605,6 +606,7 @@ function MODE.SawOffOtherHead(ply, other_ply, aim_ent)
 	end
 
 	if IsValid(other_ply) and other_ply:Alive() then
+		other_ply.hurtBy = {[ply] = {harm = 1, time = CurTime()}}
 		other_ply:Kill()
 	end
 

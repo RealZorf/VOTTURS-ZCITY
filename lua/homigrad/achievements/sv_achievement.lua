@@ -305,6 +305,7 @@ hook.Add("ZB_StartRound","hg_killemall_Acchivment",function()
     for k,v in player.Iterator() do
         roundply = roundply + 1
         v.hotpotato = nil
+        v.hurtBy = nil
         v.hgPeaceful = true
         if not v.hgAchievements then loadPlayer(v) end -- the query on join failed
 
@@ -334,21 +335,21 @@ hook.Add("PlayerDeath", "hg_killemall_Acchivment", function(ply)
     hg.achievements.SetPlayerAchievement(ply, "deadlygambling", 0)
     hg.achievements.SetPlayerAchievement(ply, "graveyard", 1)
 
-    local hurtWith = ply.hurtWith or {}
-    ply.hurtWith = nil
     ply.hgPeaceful = nil
 
-    local killer, most = nil, 0
-    for attacker, harm in pairs(zb.HarmDone[ply] or {}) do
-        if harm > most then killer, most = attacker, harm end
+    local killer, weapon, most = nil, nil, 0
+    for attacker, hurt in pairs(ply.hurtBy or {}) do
+        local score = CurTime() - hurt.time < 3 and 1000000 + hurt.time or hurt.harm
+        if IsValid(attacker) and score > most then killer, weapon, most = attacker, hurt.weapon, score end
     end
-    if not IsValid(killer) or killer == ply then return end
+    ply.hurtBy = nil
+    if not killer or killer == ply then return end
 
     killer.hgPeaceful = nil
     hg.achievements.SetPlayerAchievement(killer, "firstblood", 1)
     hg.achievements.AddPlayerAchievement(killer, "tryhard", 1)
 
-    local weaponAchievement = weaponAchievements[hurtWith[killer]]
+    local weaponAchievement = weaponAchievements[weapon]
     if weaponAchievement then
         hg.achievements.AddPlayerAchievement(killer, weaponAchievement, 1)
     end
@@ -399,12 +400,17 @@ end)
 
 hook.Add("HomigradDamage","hg_illbeback_Acchivment",function(ply, dmgInfo, hitgroup, ent, harm, hitBoxs)
     --if gmod.GetGamemode() ~= "zcity" then return end
-    if not ply:IsPlayer() then return end
+    if not ply:IsPlayer() then ply = hg.RagdollOwner(ply) end
+    if not IsValid(ply) then return end
 
     local attacker, inflictor = dmgInfo:GetAttacker(), dmgInfo:GetInflictor()
-    if IsValid(attacker) and IsValid(inflictor) then
-        ply.hurtWith = ply.hurtWith or {}
-        ply.hurtWith[attacker] = inflictor.wep or inflictor:GetClass()
+    if zb.ROUND_STATE == 1 and IsValid(attacker) and attacker:IsPlayer() and not zb.IsKarmaExemptDamage(dmgInfo) then
+        ply.hurtBy = ply.hurtBy or {}
+        local hurt = ply.hurtBy[attacker] or {harm = 0}
+        hurt.harm = hurt.harm + harm
+        hurt.time = CurTime()
+        if IsValid(inflictor) then hurt.weapon = inflictor.wep or inflictor:GetClass() end
+        ply.hurtBy[attacker] = hurt
     end
 
     if ply.isTraitor and IsValid(inflictor) and inflictor.ishggrenade and inflictor.owner2 == ply and inflictor.owner ~= ply then
@@ -431,6 +437,7 @@ hook.Add("PlayerDeath","hg_illbeback_Acchivment",function(ply)
 end)
 
 hook.Add("PlayerSilentDeath","hg_illbeback_Acchivment",function(ply)
+    ply.hurtBy = nil
     hg.achievements.SetPlayerAchievement(ply,"illbeback",0)
 end)
 
