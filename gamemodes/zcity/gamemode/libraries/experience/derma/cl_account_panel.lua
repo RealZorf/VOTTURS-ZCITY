@@ -19,8 +19,9 @@ local SND_CLICK = "shitty/tap_depress.wav"
 local SND_HOVER = "shitty/tap-resonant.wav"
 
 local boardList = {
-	{"level", "LEVEL"}, {"kills", "KILLS"}, {"wins", "WINS"}, {"headshots", "HEADSHOT KILLS"}, {"damage", "DAMAGE"},
-	{"longest", "LONGEST KILL"}, {"revives", "REVIVES"}, {"time", "TIME ALIVE"}, {"skill", "SKILL"}, {"points", "POINTS"},
+	{"level", "LEVEL"}, {"kills", "KILLS"}, {"wins", "WINS"}, {"headshots", "HEADSHOTS"}, {"damage", "DAMAGE"},
+	{"longest", "LONGEST"}, {"revives", "REVIVES"}, {"time", "TIME ALIVE"}, {"skill", "SKILL"}, {"points", "POINTS"},
+	{"traitorwins", "TRAITOR WINS"}, {"traitorkills", "TRAITOR KILLS"}, {"traitorskilled", "TRAITORS KILLED"},
 }
 
 local podium = {Material("icon16/medal_gold_1.png"), Material("icon16/medal_silver_1.png"), (Material("icon16/medal_bronze_1.png"))}
@@ -273,11 +274,35 @@ local function BuildProfile(scroll, steamID64, data)
 		{"POINTSHOP ITEMS", Num(data.items)},
 	})
 
-	StatGrid(scroll, "COMBAT", "icon16/bomb.png", {
+	local progress = data.progress
+	StatGrid(scroll, "ALL TIME", "icon16/time.png", {
 		{"KILLS", Num(data.kills), color_live},
 		{"DEATHS", Num(data.deaths)},
 		{"K/D", Ratio(data.kills, data.deaths)},
 		{"SUICIDES", Num(data.suicides)},
+		{"KILLS PER HOUR", (data.playtime or 0) > 0 and Ratio(data.kills, data.playtime / 3600) or "-"},
+		{"TRAITOR WINS", Num(data.traitorWins), color_danger},
+		{"KILLS AS TRAITOR", Num(data.traitorKills)},
+		{"TRAITORS KILLED", Num(data.traitorsKilled), color_live},
+		{"KATANA KILLS", progress.banzai or "0"},
+		{"HATCHET KILLS", progress.feral or "0"},
+		{"LONGSWORD KILLS", progress.tisbutascratch or "0"},
+		{"DEFIB REVIVES", progress.stayingalive or "0"},
+		{"CONTAINERS SEARCHED", progress.hoarder or "0"},
+		{"TDM WINS AS CT", progress.countermeasure or "0"},
+		{"TDM WINS AS T", progress.hostileintent or "0"},
+		{"ROUNDS WITHOUT KILLING", progress.pacifist or "0"},
+		{"BODIES EATEN", progress.wisconsin or "0"},
+		{"WINS AS SHOOTER", progress.tragedy or "0"},
+		{"TOKENS SPENT", Num(data.tokensSpent)},
+		{"TOKENS FROM PLAYTIME", Num(data.tokensEarned)},
+	}, "SAVED BY THE OLDER SYSTEMS, + MEANS IT STOPPED COUNTING THERE")
+
+	StatGrid(scroll, "COMBAT", "icon16/bomb.png", {
+		{"KILLS", Num(stats.kills), color_live},
+		{"DEATHS", Num(stats.deaths)},
+		{"K/D", Ratio(stats.kills, stats.deaths)},
+		{"DAMAGE PER ROUND", Num((stats.damage_dealt or 0) / math.max(stats.rounds or 0, 1))},
 		{"MOST KILLS IN A ROUND", Num(stats.best_kills)},
 		{"HEADSHOT KILLS", Num(stats.headshot_kills)},
 		{"SHOTS FIRED", Num(stats.shots)},
@@ -294,7 +319,7 @@ local function BuildProfile(scroll, steamID64, data)
 		{"THROATS CUT", Num(stats.throats)},
 		{"NPC KILLS", Num(stats.npc_kills)},
 		{"NPC DAMAGE", Num(stats.damage_npcs)},
-	}, since and "KILLS, DEATHS AND SUICIDES ARE ALL TIME, THE REST IS " .. since)
+	}, since)
 
 	local innocent = (stats.rounds or 0) - (stats.traitor_rounds or 0)
 	StatGrid(scroll, "ROUNDS", "icon16/flag_green.png", {
@@ -539,15 +564,18 @@ function EXP.DrawAccount(parent, steamID64)
 	end
 
 	if parent.Close then HeaderChip("X", 30, nil, function() parent:Close() end) end
-	HeaderChip("LEADERBOARD", 120, function() return view == "board" end, function() Show("board") end)
+	HeaderChip("LEADERBOARD", 120, function() return view == "board" end, function()
+		boards = {}
+		Show("board")
+	end)
 	HeaderChip("MY ACCOUNT", 110, function() return view == "profile" and steamID64 == own end, function()
-		if steamID64 ~= own then steamID64, account = own, nil end
+		steamID64, account = own, nil
 		Show("profile")
 	end)
 	if steamID64 ~= own then
 		local first = steamID64
 		HeaderChip("PROFILE", 90, function() return view == "profile" and steamID64 == first end, function()
-			if steamID64 ~= first then steamID64, account = first, nil end
+			steamID64, account = first, nil
 			Show("profile")
 		end)
 	end
