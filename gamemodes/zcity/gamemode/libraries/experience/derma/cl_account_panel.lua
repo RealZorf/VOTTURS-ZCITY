@@ -77,13 +77,6 @@ local function DrawIcon(mat, x, y, size, alpha)
 	render.PopFilterMag()
 end
 
-local function DrawBox(w, h, hover, active)
-	surface.SetDrawColor(32, 34, 33, hover and 210 or 160)
-	surface.DrawRect(0, 0, w, h)
-	surface.SetDrawColor(active and CRT_R or FRAME_R, active and CRT_G or FRAME_G, active and CRT_B or FRAME_B, active and 160 or 70)
-	surface.DrawOutlinedRect(0, 0, w, h, 1)
-end
-
 local function Chip(parent, label, wide, isActive, doClick)
 	local btn = vgui.Create("DButton", parent)
 	btn:SetText("")
@@ -208,7 +201,10 @@ local function BuildProfile(scroll, steamID64, data)
 	local sideW = math.max(surface.GetTextSize(rank), badgeSize)
 
 	local card = Block(scroll, cardH, function(_, w, h)
-		DrawBox(w, h, false, true)
+		surface.SetDrawColor(32, 34, 33, 160)
+		surface.DrawRect(0, 0, w, h)
+		surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 160)
+		surface.DrawOutlinedRect(0, 0, w, h, 1)
 		local x, right = S(12) + avatarSize + S(16), w - S(32) - sideW
 		if clippedAt ~= w then
 			clippedAt = w
@@ -459,17 +455,26 @@ function EXP.DrawAccount(parent, steamID64)
 	scroll:Dock(FILL)
 	scroll:DockMargin(INSET, S(8), INSET, INSET)
 	scroll:SetPaintBackground(false)
-	local bar = scroll:GetVBar()
-	bar:SetWide(S(8))
-	bar:SetHideButtons(true)
-	bar.Paint = function(_, w, h)
-		surface.SetDrawColor(0, 0, 0, 70)
-		surface.DrawRect(1, 0, w - 2, h)
-	end
-	bar.btnGrip.Paint = function(self, w, h)
-		local hover = self:IsHovered()
-		surface.SetDrawColor(hover and CRT_R or FRAME_R, hover and CRT_G or FRAME_G, hover and CRT_B or FRAME_B, hover and 180 or 130)
-		surface.DrawRect(1, 0, w - 2, h)
+
+	local list = vgui.Create("DButton", parent)
+	list:SetText("")
+	list:Dock(FILL)
+	list:DockMargin(INSET, S(8), INSET, INSET)
+	local listBar = vgui.Create("DVScrollBar", list)
+	listBar:Dock(RIGHT)
+
+	for _, bar in ipairs({scroll:GetVBar(), listBar}) do
+		bar:SetWide(S(8))
+		bar:SetHideButtons(true)
+		bar.Paint = function(_, w, h)
+			surface.SetDrawColor(0, 0, 0, 70)
+			surface.DrawRect(1, 0, w - 2, h)
+		end
+		bar.btnGrip.Paint = function(self, w, h)
+			local hover = self:IsHovered()
+			surface.SetDrawColor(hover and CRT_R or FRAME_R, hover and CRT_G or FRAME_G, hover and CRT_B or FRAME_B, hover and 180 or 130)
+			surface.DrawRect(1, 0, w - 2, h)
+		end
 	end
 
 	local function Message(text)
@@ -480,62 +485,108 @@ function EXP.DrawAccount(parent, steamID64)
 
 	local Show
 
-	local function BuildBoard()
-		local rows = boards[board]
-		if #rows == 0 then Message("Nobody is on this board yet") return end
+	local rowH, step, hovered = S(38), S(42), nil
+	local rankX, badgeX, nameX, rightX = S(14), S(60), S(90), S(16)
 
-		for i, entry in ipairs(rows) do
-			local level = EXP.GetLevel(entry.xp)
-			local badge = EXP.GetBadge(level).mat
-			local value = BoardValue(board, entry.value)
-			local levelText = "LEVEL " .. level
+	function list:OnVScroll() end
 
-			local row = vgui.Create("DButton", scroll)
-			row:SetText("")
-			row:Dock(TOP)
-			row:SetTall(S(38))
-			row:DockMargin(0, 0, S(8), S(4))
-			row.OnCursorEntered = function() ClickSound(SND_HOVER) end
-			row.DoClick = function()
-				ClickSound(SND_CLICK)
-				steamID64, account = entry.id, nil
-				Show("profile")
+	function list:OnMouseWheeled(delta)
+		return listBar:OnMouseWheeled(delta)
+	end
+
+	function list:PerformLayout(_, h)
+		listBar:SetUp(h, boards[board] and #boards[board].rows * step or 0)
+	end
+
+	function list:DoClick()
+		local entry = boards[board].rows[hovered]
+		if not entry then return end
+		ClickSound(SND_CLICK)
+		steamID64, account = entry.id, nil
+		Show("profile")
+	end
+
+	function list:Paint(w, h)
+		local data = boards[board]
+		local rows = data.rows
+		local offset = math.floor(listBar:GetScroll())
+		local last = math.min(math.ceil((offset + h) / step), #rows)
+
+		if not data.done and last > #rows - 50 and data.wait < RealTime() then
+			data.wait = RealTime() + 2
+			net.Start("zb_leaderboard")
+				net.WriteString(board)
+				net.WriteUInt(data.page, 8)
+			net.SendToServer()
+		end
+
+		if #rows == 0 then
+			draw.SimpleText(data.done and "Nobody is on this board yet" or "Loading", "ZC_MM_Tiny", rankX, rowH * 0.5, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			return
+		end
+
+		local _, mouseY = self:CursorPos()
+		local hover = self:IsHovered() and math.floor((mouseY + offset) / step) + 1 or 0
+		if hover ~= hovered then
+			hovered = hover
+			if rows[hover] then ClickSound(SND_HOVER) end
+		end
+
+		w = w - rightX
+		for i = math.floor(offset / step) + 1, last do
+			local entry, y = rows[i], (i - 1) * step - offset
+			local cy, isOwn = y + rowH * 0.5, entry.id == own
+
+			if entry.name == "" then
+				entry.name = "Unknown"
+				steamworks.RequestPlayerInfo(entry.id, function(name)
+					if name and name ~= "" then entry.name = name end
+				end)
 			end
-			row.Paint = function(self, w, h)
-				local cy = h * 0.5
-				DrawBox(w, h, self:IsHovered(), entry.id == own)
-				if entry.id == own then
-					surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 220)
-					surface.DrawRect(0, 0, 3, h)
-				end
-				if podium[i] then
-					DrawIcon(podium[i], S(14), cy - 8, 16)
-				else
-					draw.SimpleText("#" .. i, "ZC_MM_Tiny", S(14), cy, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-				end
-				DrawIcon(badge, S(60), cy - 8, 16)
-				draw.SimpleText(entry.name, "ZC_MM_Header", S(90), cy, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-				draw.SimpleText(levelText, "ZC_MM_Tiny", w * 0.7, cy, color_idle, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
-				draw.SimpleText(value, "ZC_MM_Header", w - S(14), cy, i <= 3 and color_gold or color_text, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+
+			surface.SetDrawColor(32, 34, 33, i == hover and 210 or 160)
+			surface.DrawRect(0, y, w, rowH)
+			surface.SetDrawColor(isOwn and CRT_R or FRAME_R, isOwn and CRT_G or FRAME_G, isOwn and CRT_B or FRAME_B, isOwn and 160 or 70)
+			surface.DrawOutlinedRect(0, y, w, rowH, 1)
+			if isOwn then
+				surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 220)
+				surface.DrawRect(0, y, 3, rowH)
 			end
+
+			if podium[i] then
+				DrawIcon(podium[i], rankX, cy - 8, 16)
+			else
+				draw.SimpleText("#" .. i, "ZC_MM_Tiny", rankX, cy, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			end
+			DrawIcon(entry.badge, badgeX, cy - 8, 16)
+			draw.SimpleText(entry.name, "ZC_MM_Header", nameX, cy, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			draw.SimpleText(entry.level, "ZC_MM_Tiny", w * 0.7, cy, color_idle, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+			draw.SimpleText(entry.text, "ZC_MM_Header", w - rankX, cy, i <= 3 and color_gold or color_text, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
 		end
 	end
 
 	function Show(newView)
 		view = newView
 		chips:SetVisible(view == "board")
+		list:SetVisible(view == "board")
+		scroll:SetVisible(view == "profile")
 		parent:InvalidateLayout()
-		scroll:Clear()
-		bar:SetScroll(0)
 
-		if view == "board" and boards[board] then
-			BuildBoard()
-		elseif view == "profile" and account then
+		if view == "board" then
+			boards[board] = boards[board] or {rows = {}, seen = {}, page = 0, wait = 0}
+			listBar:SetScroll(0)
+			list:InvalidateLayout()
+			return
+		end
+
+		scroll:Clear()
+		scroll:GetVBar():SetScroll(0)
+		if account then
 			BuildProfile(scroll, steamID64, account)
 		else
 			Message("Loading")
-			net.Start(view == "board" and "zb_leaderboard" or "zb_account")
-				net.WriteString(view == "board" and board or steamID64)
+			net.Start("zb_account")
+				net.WriteString(steamID64)
 			net.SendToServer()
 		end
 	end
@@ -552,9 +603,21 @@ function EXP.DrawAccount(parent, steamID64)
 		end
 	end
 
-	function parent:OnBoard(id, rows)
-		boards[id] = rows
-		if view == "board" and id == board then Show("board") end
+	function parent:OnBoard(id, page, rows)
+		local data = boards[id]
+		if not data or page ~= data.page then return end
+
+		for _, entry in ipairs(rows) do
+			if data.seen[entry.id] then continue end
+			data.seen[entry.id] = true
+
+			local level = EXP.GetLevel(entry.xp)
+			entry.badge, entry.level, entry.text = EXP.GetBadge(level).mat, "LEVEL " .. level, BoardValue(id, entry.value)
+			data.rows[#data.rows + 1] = entry
+		end
+
+		data.page, data.wait, data.done = page + 1, 0, #rows < 200 or page == 255
+		if id == board then list:InvalidateLayout() end
 	end
 
 	local function HeaderChip(label, wide, isActive, doClick)

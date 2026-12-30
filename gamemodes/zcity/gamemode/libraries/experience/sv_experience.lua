@@ -348,19 +348,27 @@ net.Receive("zb_account", function(_, ply)
 	local saved
 
 	mysql:RawQuery("SELECT e.steam_name, e.skill, e.experience, e.kills, e.deaths, e.suicides"
+		.. ", (SELECT steam_name FROM hg_pointshop" .. where .. " LIMIT 1) AS shop_name"
+		.. ", (SELECT steam_name FROM zb_guilt" .. where .. " LIMIT 1) AS guilt_name"
 		.. ", (SELECT value FROM zb_guilt" .. where .. " LIMIT 1) AS karma"
 		.. ", (SELECT points FROM hg_pointshop" .. where .. " LIMIT 1) AS points"
 		.. ", (SELECT donpoints FROM hg_pointshop" .. where .. " LIMIT 1) AS donpoints"
 		.. ", (SELECT items FROM hg_pointshop" .. where .. " LIMIT 1) AS items"
 		.. ", (SELECT achievements FROM hg_achievements" .. where .. " LIMIT 1) AS achievements"
 		.. (ZCStore and ZCStore.SqlActive and ", (SELECT data FROM zc_store_players" .. where .. " LIMIT 1) AS store" or "")
-		.. ", (SELECT COUNT(*) FROM zb_experience WHERE experience > e.experience AND steamid LIKE '7656%') AS above"
+		.. ", (SELECT COUNT(*) FROM zb_experience WHERE experience > COALESCE(e.experience, 0) AND steamid LIKE '7656%') AS above"
 		.. ", (SELECT COUNT(*) FROM zb_experience WHERE steamid LIKE '7656%') AS players"
-		.. " FROM zb_experience e WHERE e.steamid = '" .. steamID64 .. "'", function(rows)
+		.. " FROM (SELECT 1 AS one) o LEFT JOIN zb_experience e ON e.steamid = '" .. steamID64 .. "' LIMIT 1", function(rows)
 		local row = istable(rows) and rows[1]
 		if not row then return end
 
-		data.name = row.steam_name
+		data.name = "Unknown"
+		for _, column in ipairs({"steam_name", "shop_name", "guilt_name"}) do
+			if row[column] and row[column] ~= "" and row[column] ~= "NULL" then
+				data.name = row[column]
+				break
+			end
+		end
 		for _, column in ipairs({"skill", "experience", "kills", "deaths", "suicides", "karma", "points", "donpoints", "above", "players"}) do
 			data[column] = tonumber(row[column])
 		end
@@ -449,46 +457,60 @@ net.Receive("zb_account", function(_, ply)
 end)
 
 net.Receive("zb_leaderboard", function(_, ply)
-	local id = net.ReadString()
+	local id, page = net.ReadString(), net.ReadUInt(8)
 	local board = boards[id]
 	if not EXP.Active or not board or throttled(ply) then return end
 
+	local key = id .. page
 	local function send()
 		if not IsValid(ply) then return end
+		local rows = EXP.Boards[key].rows
 		net.Start("zb_leaderboard")
 			net.WriteString(id)
-			net.WriteTable(EXP.Boards[id].rows)
+			net.WriteUInt(page, 8)
+			net.WriteUInt(#rows, 8)
+			for _, row in ipairs(rows) do
+				net.WriteUInt64(row.id)
+				net.WriteString(row.name)
+				net.WriteDouble(row.value)
+				net.WriteUInt(row.xp, 32)
+			end
 		net.Send(ply)
 	end
 
-	if EXP.Boards[id] and EXP.Boards[id].time > CurTime() then
+	if EXP.Boards[key] and EXP.Boards[key].time > CurTime() then
 		send()
 		return
 	end
 
-	local column = board[2]
-	mysql:RawQuery("SELECT steamid, " .. column .. " AS value FROM " .. board[1] .. " WHERE steamid LIKE '7656%' AND " .. column .. " > 0 ORDER BY " .. column .. " DESC LIMIT 50", function(rows)
-		local list, ids, bySteamID = {}, {}, {}
-		for _, row in ipairs(rows or {}) do
-			if bySteamID[row.steamid] then continue end
-			bySteamID[row.steamid] = {id = row.steamid, value = tonumber(row.value), name = "Unknown", xp = 0}
-			list[#list + 1] = bySteamID[row.steamid]
-			ids[#ids + 1] = "'" .. row.steamid .. "'"
+	mysql:RawQuery("SELECT CAST(steamid AS CHAR) AS id, MAX(" .. board[2] .. ") AS value FROM " .. board[1] .. " WHERE steamid LIKE '7656%' AND " .. board[2]
+		.. " > 0 GROUP BY steamid ORDER BY value DESC, steamid LIMIT 200 OFFSET " .. page * 200, function(rows)
+		local list, ids, byId = {}, {}, {}
+		for i, row in ipairs(rows or {}) do
+			list[i] = {id = row.id, value = tonumber(row.value), name = "", xp = 0}
+			ids[i] = "'" .. row.id .. "'"
+			byId[row.id] = list[i]
 		end
 
 		if #list == 0 then
-			EXP.Boards[id] = {rows = list, time = CurTime() + 60}
+			EXP.Boards[key] = {rows = list, time = CurTime() + 60}
 			send()
 			return
 		end
 
-		mysql:RawQuery("SELECT steamid, steam_name, experience FROM zb_experience WHERE steamid IN (" .. table.concat(ids, ", ") .. ")", function(names)
-			for _, row in ipairs(names or {}) do
-				bySteamID[row.steamid].name = row.steam_name
-				bySteamID[row.steamid].xp = tonumber(row.experience)
-			end
-			EXP.Boards[id] = {rows = list, time = CurTime() + 60}
-			send()
-		end)
+		for i, source in ipairs({"zb_experience", "hg_pointshop", "zb_guilt", "hg_achievements"}) do
+			mysql:RawQuery("SELECT CAST(steamid AS CHAR) AS id, steam_name" .. (i == 1 and ", experience" or "") .. " FROM " .. source
+				.. " WHERE steamid IN (" .. table.concat(ids, ", ") .. ")", function(names)
+				for _, row in ipairs(names or {}) do
+					local entry = byId[row.id]
+					if entry.name == "" then entry.name = row.steam_name end
+					entry.xp = tonumber(row.experience) or entry.xp
+				end
+
+				if i < 4 then return end
+				EXP.Boards[key] = {rows = list, time = CurTime() + 60}
+				send()
+			end)
+		end
 	end)
 end)
