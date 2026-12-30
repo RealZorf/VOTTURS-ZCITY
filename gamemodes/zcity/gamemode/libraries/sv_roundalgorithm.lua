@@ -56,7 +56,7 @@ function zb.GetPlayableModes()
 end
 
 function zb.RerollChances(resume)
-	local keep = not resume and zb.nextround and (zb.ROUND_STATE == 0 or zb.forcemode ~= "random" or zb.RoundsLeft and zb.nextround == zb.CROUND)
+	local keep = not resume and zb.nextround and (zb.IsRoundPicked() or zb.forcemode ~= "random" or zb.RoundsLeft and zb.nextround == zb.CROUND)
 	local history = zb.RoundHistory
 	if keep and not (zb.RoundsLeft and zb.nextround == zb.CROUND and history[#history] == zb.nextround) then
 		history = table.Copy(history)
@@ -87,7 +87,7 @@ net.Receive("ZB_RoundAlgorithm", function(_, ply)
 		zb.RoundAlgorithm = cfg
 		file.CreateDir("zbattle")
 		file.Write(algorithmFile, util.TableToJSON(cfg, true))
-		if zb.RoundListIsAutomatic then zb.RerollChances() end
+		zb.RerollChances()
 
 		local admins = zb.GetAllAdmins()
 		net.Start("ZB_NotifyRoundListChange")

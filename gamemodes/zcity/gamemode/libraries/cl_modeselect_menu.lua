@@ -18,6 +18,7 @@ local color_text = Color(236, 238, 236)
 local color_gold = Color(GOLD_R, GOLD_G, GOLD_B)
 local color_live = Color(CRT_R, CRT_G, CRT_B)
 local color_danger = Color(TRAITOR_R, TRAITOR_G, TRAITOR_B)
+local color_frame = Color(FRAME_R, FRAME_G, FRAME_B)
 local color_select = Color(CRT_R, CRT_G, CRT_B, 80)
 
 local BEZEL = 3
@@ -269,6 +270,17 @@ local function DrawGrip(h)
 			surface.DrawRect(S(10) + x * S(5), h * 0.5 - S(7) + y * S(6), S(3), S(3))
 		end
 	end
+end
+
+local function DrawDragged(self, text)
+	local x, y = self:LocalCursorPos()
+	surface.SetFont("ZC_MM_Tiny")
+	local w = surface.GetTextSize(text) + S(24)
+	surface.SetDrawColor(48, 52, 50, 240)
+	surface.DrawRect(x + S(10), y - S(14), w, S(28))
+	surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 200)
+	surface.DrawOutlinedRect(x + S(10), y - S(14), w, S(28), 1)
+	draw.SimpleText(text, "ZC_MM_Tiny", x + S(22), y, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 end
 
 local function BuildSetup(parent, preview)
@@ -738,14 +750,7 @@ local function BuildSetup(parent, preview)
 		if target then
 			text = target.blocked and "Already in this group" or target.remove and "Remove " .. text or target.into and "Add " .. text .. " to group" or text
 		end
-		local x, y = self:LocalCursorPos()
-		surface.SetFont("ZC_MM_Tiny")
-		local w = surface.GetTextSize(text) + S(24)
-		surface.SetDrawColor(48, 52, 50, 240)
-		surface.DrawRect(x + S(10), y - S(14), w, S(28))
-		surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 200)
-		surface.DrawOutlinedRect(x + S(10), y - S(14), w, S(28), 1)
-		draw.SimpleText(text, "ZC_MM_Tiny", x + S(22), y, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		DrawDragged(self, text)
 	end
 
 	return setup
@@ -759,8 +764,7 @@ local function OpenModeSelect()
 		return
 	end
 
-	local rowH, rowGap = S(52), S(6)
-	local stride = rowH + rowGap
+	local rowH = S(52)
 	local frame = vgui.Create("ZFrame")
 	menuFrame = frame
 	local queueW, queueH = math.Clamp(S(1100), 820, math.min(1280, ScrW() - S(40))), math.Clamp(S(720), 520, math.min(780, ScrH() - S(40)))
@@ -838,7 +842,7 @@ local function OpenModeSelect()
 	left:SetWide(math.floor(frame:GetWide() * 0.55) - S(12))
 	left:DockMargin(0, 0, S(12), 0)
 
-	SectionHead(left, "AVAILABLE MODES")
+	SectionHead(left, "AVAILABLE MODES", "Drag a mode into the queue on the right or force it 24/7")
 	local filter = ""
 	SearchEntry(left, function(text)
 		filter = text
@@ -849,143 +853,119 @@ local function OpenModeSelect()
 	modeScroll:Dock(FILL)
 	StyleScroll(modeScroll)
 
-	local queue = Box(body)
-	queue:Dock(FILL)
+	local right = Box(body)
+	right:Dock(FILL)
 
-	SectionHead(queue, "ROUND QUEUE")
-	local btnBar = ButtonBar(queue)
-	local applyBtn = CRTButton(btnBar, "APPLY", color_live)
-	local clearBtn = CRTButton(btnBar, "CLEAR", color_gold)
+	SectionHead(right, "ROUND QUEUE", "What plays next, picked from Round Setup")
+	local btnBar = ButtonBar(right)
+	local applyBtn = CRTButton(btnBar, "APPLY")
+	local resetBtn = CRTButton(btnBar, "RESET")
+	resetBtn:SetTooltip("Go back to the rounds from Round Setup")
 	local endBtn = CRTButton(btnBar, "END ROUND", color_danger)
 
-	local queueList = vgui.Create("DPanel", queue)
-	queueList:Dock(FILL)
-	queueList:SetPaintBackground(false)
-	queueList.rows = {}
-	queueList.scroll, queueList.scrollTarget = 0, 0
+	local drag, target, pending
+	local queue, rows = {}, {}
 
-	queueList.Paint = function(self, w, h)
-		if #self.rows == 0 then
-			draw.SimpleText("Queue is empty, modes are picked at random", "ZC_MM_Tiny", S(6), S(8), color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
-		end
-	end
-	queueList.PaintOver = function(self, w, h)
-		local contentH = #self.rows * stride
-		if contentH <= h + 2 then return end
-		local barH = math.max(S(24), h * (h / contentH))
-		local maxScroll = contentH - h
-		local barY = maxScroll > 0 and (self.scroll / maxScroll) * (h - barH) or 0
-		surface.SetDrawColor(0, 0, 0, 70)
-		surface.DrawRect(w - S(8) + 1, 0, S(8) - 2, h)
-		surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, 130)
-		surface.DrawRect(w - S(8) + 1, barY, S(8) - 2, barH)
-	end
-	queueList.OnMouseWheeled = function(self, delta)
-		self.scrollTarget = self.scrollTarget - delta * stride
-		return true
-	end
-	queueList.Think = function(self)
-		local h, w = self:GetTall(), self:GetWide()
-		local maxScroll = math.max(0, #self.rows * stride - h)
-		if IsValid(self.dragging) then
-			local _, my = self:LocalCursorPos()
-			local desiredY = math.Clamp(my - self.grabDY, -rowH * 0.5, h - rowH * 0.5)
-			self.dragging.animY = desiredY
-			self.dragging:SetPos(0, desiredY)
-			self.dragging:MoveToFront()
-			local minIndex = ForceActive() and 2 or 1
-			local newIndex = math.Clamp(math.Round((desiredY + self.scroll) / stride) + 1, minIndex, #self.rows)
-			if newIndex ~= self.dragIndex then
-				local row = table.remove(self.rows, self.dragIndex)
-				table.insert(self.rows, newIndex, row)
-				local key = table.remove(zb.RoundList, self.dragIndex)
-				table.insert(zb.RoundList, newIndex, key)
-				self.dragIndex = newIndex
-				ClickSound(SND_HOVER)
-			end
-			if my < S(26) then self.scrollTarget = self.scrollTarget - 8 end
-			if my > h - S(26) then self.scrollTarget = self.scrollTarget + 8 end
-		end
-		self.scrollTarget = math.Clamp(self.scrollTarget, 0, maxScroll)
-		self.scroll = Lerp(FrameTime() * 12, self.scroll, self.scrollTarget)
-		if math.abs(self.scroll - self.scrollTarget) < 0.4 then self.scroll = self.scrollTarget end
-		for i, row in ipairs(self.rows) do
-			if not IsValid(row) then continue end
-			row.queueIndex = i
-			if row:GetWide() ~= w then row:SetSize(w, rowH) end
-			row:SetCursor((ForceActive() and i == 1) and "arrow" or "sizeall")
-			if row ~= self.dragging then
-				local targetY = (i - 1) * stride - self.scroll
-				row.animY = Lerp(FrameTime() * 16, row.animY or targetY, targetY)
-				if math.abs(row.animY - targetY) < 0.4 then row.animY = targetY end
-				row:SetPos(0, row.animY)
-			end
-		end
+	local queueScroll = vgui.Create("DScrollPanel", right)
+	queueScroll:Dock(FILL)
+	StyleScroll(queueScroll)
+	queueScroll.Paint = function()
+		if #rows == 0 then draw.SimpleText("No rounds planned yet", "ZC_MM_Tiny", S(12), S(8), color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP) end
 	end
 
-	local function MakeQueueRow(modeKey)
-		local row = vgui.Create("DPanel", queueList)
-		row:SetTall(rowH)
-		row:SetCursor("sizeall")
-		row.animY = 0
-		row.Paint = function(self, w, h)
-			local idx = self.queueIndex or 1
-			local isNext, forced, dragging = idx == 1, idx == 1 and ForceActive(), queueList.dragging == self
-			if dragging then
-				surface.SetDrawColor(48, 52, 50, 250)
-			else
-				surface.SetDrawColor(32, 34, 33, self:IsHovered() and 210 or 160)
-			end
-			surface.DrawRect(0, 0, w, h)
-			local ar, ag, ab = FRAME_R, FRAME_G, FRAME_B
-			if forced then ar, ag, ab = GOLD_R, GOLD_G, GOLD_B elseif isNext then ar, ag, ab = CRT_R, CRT_G, CRT_B end
-			surface.SetDrawColor(ar, ag, ab, (isNext or dragging) and 180 or 70)
-			surface.DrawOutlinedRect(0, 0, w, h, 1)
-			if isNext then
-				surface.SetDrawColor(ar, ag, ab, 200)
-				surface.DrawRect(0, 0, 3, h)
-			end
-			if forced then
-				surface.SetDrawColor(GOLD_R, GOLD_G, GOLD_B, 220)
-				surface.DrawRect(S(10), h * 0.5 - S(4), S(10), S(8))
-			else
-				DrawGrip(h)
-			end
-			local tag = isNext and (forced and "FORCE" or "NEXT") or ("#" .. idx)
-			draw.SimpleText(tag, "ZC_MM_Tiny", S(30), h * 0.5, forced and color_gold or (isNext and color_live or color_idle_dim), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-			draw.SimpleText(ModeName(modeKey), "ZC_MM_Header", S(84), h * 0.5, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	local function RebuildQueue()
+		local vbar = queueScroll:GetVBar()
+		local scroll = vbar:GetScroll()
+		for _, row in ipairs(rows) do
+			row:SetVisible(false)
+			row:Remove()
 		end
-		row.OnMousePressed = function(self, code)
-			if code ~= MOUSE_LEFT or (ForceActive() and (self.queueIndex or 1) == 1) then
-				if code == MOUSE_LEFT then ClickSound(SND_RELEASE) end
-				return
+		rows, pending = {}, false
+
+		for i, entry in ipairs(queue) do
+			pending = pending or entry.added
+			local forced = ForceActive()
+			local accent = (forced or entry.added) and color_gold or i == 1 and color_live
+			local tag = forced and "FORCED" or entry.added and "NEW" or i == 1 and "NEXT" or "#" .. i
+
+			local row = vgui.Create("DPanel", queueScroll)
+			rows[i] = row
+			row:Dock(TOP)
+			row:SetTall(rowH)
+			row:DockMargin(0, 0, S(4), S(6))
+			row.Paint = function(_, w, h)
+				local col = accent or color_frame
+				surface.SetDrawColor(32, 34, 33, 160)
+				surface.DrawRect(0, 0, w, h)
+				surface.SetDrawColor(col.r, col.g, col.b, accent and 180 or 70)
+				surface.DrawOutlinedRect(0, 0, w, h, 1)
+				if accent then
+					surface.SetDrawColor(col.r, col.g, col.b, 200)
+					surface.DrawRect(0, 0, 3, h)
+				end
+				draw.SimpleText(tag, "ZC_MM_Tiny", S(14), h * 0.5, accent or color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+				draw.SimpleText(ModeName(entry.mode), "ZC_MM_Header", S(76), h * 0.5 - (forced and S(8) or 0), color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+				if forced then draw.SimpleText("Every round until you turn it off", "ZC_MM_Tiny", S(76), h * 0.5 + S(12), color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER) end
 			end
-			queueList.dragging, queueList.dragIndex = self, self.queueIndex
-			local _, my = queueList:LocalCursorPos()
-			queueList.grabDY = my - self.animY
-			self:MouseCapture(true)
+			if not entry.added then continue end
+
+			local remove = CRTButton(row, "X", color_danger)
+			remove:Dock(RIGHT)
+			remove:SetWide(S(28))
+			remove:DockMargin(0, S(12), S(12), S(12))
+			remove.DoClick = function()
+				ClickSound(SND_CLICK)
+				table.remove(queue, i)
+				RebuildQueue()
+			end
+		end
+
+		queueScroll:GetCanvas():InvalidateLayout(true)
+		queueScroll:InvalidateLayout(true)
+		vbar:SetScroll(scroll)
+	end
+
+	body.Think = function()
+		if not drag then return end
+		local mx, my = gui.MousePos()
+		if not drag.active and math.abs(mx - drag.x) + math.abs(my - drag.y) > S(6) then
+			drag.active = true
 			ClickSound(SND_CLICK)
 		end
-		row.OnMouseReleased = function(self)
-			if queueList.dragging == self then
-				queueList.dragging, queueList.dragIndex = nil, nil
-				self:MouseCapture(false)
-				ClickSound(SND_RELEASE)
+
+		target = nil
+		local x, y = queueScroll:LocalToScreen(0, 0)
+		if drag.active and mx >= x and mx < x + queueScroll:GetWide() and my >= y and my < y + queueScroll:GetTall() then
+			if my < y + S(30) then queueScroll:GetVBar():AddScroll(FrameTime() * -20) elseif my > y + queueScroll:GetTall() - S(30) then queueScroll:GetVBar():AddScroll(FrameTime() * 20) end
+			target = #rows + 1
+			for i, row in ipairs(rows) do
+				local _, rowY = row:LocalToScreen(0, 0)
+				if my < rowY + rowH * 0.5 then target = i break end
 			end
 		end
-		local removeBtn = CRTButton(row, "X", color_danger)
-		removeBtn:SetWide(S(28))
-		removeBtn:Dock(RIGHT)
-		removeBtn:DockMargin(S(4), S(12), S(12), S(12))
-		removeBtn.Think = function(self)
-			self:SetVisible(not (ForceActive() and (row.queueIndex or 1) == 1))
+		if input.IsMouseDown(MOUSE_LEFT) then return end
+
+		if target then
+			table.insert(queue, target, {mode = drag.mode, added = true})
+			RebuildQueue()
+			ClickSound(SND_CLICK)
 		end
-		removeBtn.DoClick = function()
-			if ForceActive() and (row.queueIndex or 1) == 1 then return end
-			table.remove(zb.RoundList, row.queueIndex or 1)
-			frame:QueueUpdate()
+		drag, target = nil, nil
+	end
+
+	body.PaintOver = function(self)
+		if not drag or not drag.active then return end
+		if target then
+			local x, y = self:ScreenToLocal(queueScroll:LocalToScreen(0, 0))
+			local row = rows[math.min(target, #rows)]
+			if row then
+				local _, rowY = self:ScreenToLocal(row:LocalToScreen(0, 0))
+				y = rowY + (target > #rows and rowH + S(2) or -S(4))
+			end
+			surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 200)
+			surface.DrawRect(x, y, queueScroll:GetWide(), 2)
 		end
-		return row
+		DrawDragged(self, ModeName(drag.mode))
 	end
 
 	function frame:RebuildModes()
@@ -998,7 +978,7 @@ local function OpenModeSelect()
 			local row = vgui.Create("DPanel", modeScroll)
 			row:Dock(TOP)
 			row:SetTall(rowH)
-			row:DockMargin(0, 0, 0, rowGap)
+			row:DockMargin(0, 0, S(4), S(6))
 			row:SetTooltip((mode.description and mode.description ~= "" and mode.description) or mode.key)
 			row.Paint = function(self, w, h)
 				local forced = zb.forcemode == mode.key
@@ -1010,16 +990,23 @@ local function OpenModeSelect()
 					surface.SetDrawColor(GOLD_R, GOLD_G, GOLD_B, 200)
 					surface.DrawRect(0, 0, 3, h)
 				end
+				DrawGrip(h)
 				local color, status = color_danger, "BLOCKED"
 				if forced then
 					color, status = color_gold, "FORCED"
 				elseif mode.canlaunch == 1 then
 					color, status = color_live, "READY"
 				end
-				surface.SetDrawColor(color.r, color.g, color.b, 220)
-				surface.DrawRect(S(10), h * 0.5 - S(4), S(8), S(8))
+				draw.SimpleText("FORCE 24/7", "ZC_MM_Tiny", w - S(72), h * 0.5, forced and color_gold or color_idle_dim, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
 				draw.SimpleText(mode.name, "ZC_MM_Header", S(28), h * 0.5 - S(8), color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 				draw.SimpleText(status, "ZC_MM_Tiny", S(28), h * 0.5 + S(12), color, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			end
+
+			row:SetCursor("sizeall")
+			row.OnMousePressed = function(_, code)
+				if code ~= MOUSE_LEFT or ForceActive() then return end
+				drag = {mode = mode.key}
+				drag.x, drag.y = gui.MousePos()
 			end
 
 			local force = vgui.Create("DButton", row)
@@ -1027,7 +1014,7 @@ local function OpenModeSelect()
 			force:SetWide(S(52))
 			force:Dock(RIGHT)
 			force:DockMargin(S(6), S(14), S(12), S(14))
-			force:SetTooltip("Force this mode every round")
+			force:SetTooltip("Play this mode every round, even after map changes and server restarts")
 			force.Paint = function(self, w, h)
 				local on = zb.forcemode == mode.key
 				local hover = self:IsHovered()
@@ -1050,49 +1037,45 @@ local function OpenModeSelect()
 				zb.forcemode = target
 				self:QueueUpdate()
 			end
-
-			local add = CRTButton(row, "+ QUEUE", color_live)
-			add:SetWide(S(80))
-			add:Dock(RIGHT)
-			add:DockMargin(S(6), S(10), 0, S(10))
-			add.DoClick = function()
-				table.insert(zb.RoundList, mode.key)
-				ClickSound(SND_CLICK)
-				self:QueueUpdate()
-			end
 		end
 	end
 
 	function frame:QueueUpdate()
-		for _, row in ipairs(queueList.rows) do
-			if IsValid(row) then row:Remove() end
+		local new, dropped = {}, 0
+		for i, key in ipairs(ForceActive() and {zb.forcemode} or zb.RoundList) do new[i] = {mode = key} end
+		for _, entry in ipairs(queue) do
+			if entry.added then dropped = dropped + 1 end
 		end
-		queueList.rows, queueList.dragging, queueList.dragIndex = {}, nil, nil
-		local w = queueList:GetWide()
-		for i, key in ipairs(zb.RoundList) do
-			local row = MakeQueueRow(key)
-			row.queueIndex = i
-			row.animY = (i - 1) * stride - queueList.scroll
-			row:SetSize(w, rowH)
-			row:SetPos(0, row.animY)
-			queueList.rows[i] = row
+		local played = math.max(#queue - dropped - #new, 0)
+		for i, entry in ipairs(queue) do
+			if entry.added and not ForceActive() then table.insert(new, math.Clamp(i - played, 1, #new + 1), entry) end
 		end
-		queueList.scrollTarget = math.Clamp(queueList.scrollTarget, 0, math.max(0, #zb.RoundList * stride - queueList:GetTall()))
+		queue = new
+		RebuildQueue()
 	end
 
-	applyBtn.DoClick = function()
+	local function SendQueue(list)
+		ClickSound(SND_CLICK)
 		net.Start("ZB_UpdateRoundList")
-		net.WriteTable(zb.RoundList)
+		net.WriteTable(list)
 		net.WriteBool(true)
 		net.SendToServer()
-		chat.AddText(color_live, "Game mode queue has been set.")
-		ClickSound(SND_CLICK)
 	end
-	clearBtn.DoClick = function()
-		zb.RoundList = {}
-		frame:QueueUpdate()
-		ClickSound(SND_CLICK)
-		chat.AddText(color_gold, "Queue cleared locally. Press APPLY to save.")
+
+	applyBtn.Think = function(self) self.Accent = pending and color_gold or nil end
+	applyBtn.DoClick = function()
+		if not pending then return end
+		local list = {}
+		for i, entry in ipairs(queue) do
+			list[i] = entry.mode
+			entry.added = nil
+		end
+		SendQueue(list)
+		RebuildQueue()
+	end
+	resetBtn.DoClick = function()
+		queue = {}
+		SendQueue(queue)
 	end
 	endBtn.DoClick = function()
 		ClickSound(SND_CLICK)

@@ -71,7 +71,28 @@ hook.Add("InitPostEntity", "ZB_CacheChangeLevel", CacheChangeLevel)
 hook.Add("PostCleanupMap", "ZB_CacheChangeLevel", CacheChangeLevel)
 
 local forcemodeconvar = CreateConVar("zb_forcemode", "random", nil, "Set force mode (set to 'random' to disable)")
-forcemodeconvar:SetString("random")
+
+hook.Add("InitPostEntity", "ZB_LoadForceMode", function()
+	local saved = file.Read("zbattle/forcemode.txt", "DATA")
+	if not saved or not zb:GetMode(saved) then saved = "random" end
+	forcemodeconvar:SetString(saved)
+	zb.forcemode = saved
+	if saved ~= "random" then NextRound(saved) end
+end)
+
+function zb.SetForceMode(modeKey)
+	forcemodeconvar:SetString(modeKey)
+	zb.forcemode = modeKey
+	file.CreateDir("zbattle")
+	file.Write("zbattle/forcemode.txt", modeKey)
+	if modeKey == "random" then zb.RerollChances() else NextRound(modeKey) end
+	zb.SyncForceModeToAdmins()
+end
+
+function zb.IsRoundPicked()
+	return zb.ROUND_STATE == 0 and (zb.MapJoinWindow.complete or zb.MapJoinWindow.prepared)
+end
+
 function zb:GetMode(round)
 	if zb.modes[round] then return round end
 
@@ -268,6 +289,8 @@ function zb:EndRoundThink()
 				CurrentRound():GiveEquipment()
 			end
 			self.MapJoinWindow.prepared = true
+			if zb.RoundListIsAutomatic and #zb.RoundHistory == 0 then zb.RerollChances() end
+			zb.SyncForceModeToAdmins()
 		end
 	end
 end
@@ -494,7 +517,7 @@ function zb.SetRoundList(newList)
 	local newLista = table.Copy(newList)
 	if #newLista > 0 then
 		zb.RoundListIsAutomatic = false
-		zb.nextround = table.remove(newLista, 1)
+		if not zb.IsRoundPicked() then zb.nextround = table.remove(newLista, 1) end
 		zb.RoundList = newLista
 	else
 		zb.RerollChances()
@@ -517,12 +540,13 @@ end
 
 
 function zb.SendRoundListToClient(ply)
+	if zb.RoundListIsAutomatic and not zb.nextround and #zb.RoundList == 0 then zb.RerollChances() end
 	local force = forcemodeconvar:GetString()
 	if force == "" then force = zb.forcemode or "random" end
 	zb.forcemode = force
 	net.Start("ZB_SendRoundList")
 		net.WriteTable(zb.RoundList)
-		net.WriteString(zb.nextround or "")
+		net.WriteString(not zb.IsRoundPicked() and zb.nextround or "")
 		net.WriteString(force)
 	net.Send(ply)
 end
@@ -645,15 +669,9 @@ net.Receive("AdminSetGameMode", function(_, ply)
 		NextRound(modeKey)
 		ply:ChatPrint("Game mode set to: " .. modeKey)
 	elseif command == "setforcemode" then
-		forcemodeconvar:SetString(modeKey)
-		zb.forcemode = modeKey
-		if modeKey == "random" then
-			ply:ChatPrint("Force mode disabled")
-		else
-			NextRound(modeKey)
-			ply:ChatPrint("Force mode set to: " .. modeKey)
-		end
-		zb.SyncForceModeToAdmins()
+		if modeKey ~= "random" and not zb:GetMode(modeKey) then return end
+		zb.SetForceMode(modeKey)
+		ply:ChatPrint(modeKey == "random" and "Force mode disabled" or "Force mode set to: " .. modeKey)
 	end
 end)
 
@@ -705,13 +723,8 @@ COMMANDS.setforcemode = {
 	function(ply, args)
 		if not ply:IsAdmin() then ply:ChatPrint("You don't have access") return end
 		if not args[1] or (not zb:GetMode(args[1]) and args[1] ~= "random") then return end
-		forcemodeconvar:SetString(args[1])
-		zb.forcemode = args[1]
+		zb.SetForceMode(args[1])
 		ply:ChatPrint(args[1])
-		if args[1] ~= "random" then
-			NextRound(args[1])
-		end
-		zb.SyncForceModeToAdmins()
 	end, 0
 }
 
