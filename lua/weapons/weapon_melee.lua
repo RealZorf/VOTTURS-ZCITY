@@ -119,7 +119,7 @@ SWEP.HeavyAttackAnimTimeBegin = 1.0
 SWEP.HeavyAttackAnimTimeIdle = 0.5
 SWEP.HeavyAttackAnimTimeEnd = 1.5
 
-SWEP.HeavyAttackStamina = 20
+SWEP.HeavyAttackStamina = 24
 SWEP.HeavyAttackDelay = 0.35
 SWEP.HeavyAttackTimeLength = 0.15
 SWEP.HeavyAttackMaxChargeTime = 2.0
@@ -157,7 +157,7 @@ SWEP.HoldAng = Angle(-10,5,0)
 SWEP.HeavyChargeHoldPos = Vector(0,0,0)
 SWEP.HeavyChargeHoldAng = Angle(0,0,0)
 SWEP.HeavyBladePos = Vector(0,0,0)
-SWEP.HeavyChargeStaminaDrainPerSecond = 5
+SWEP.HeavyChargeStaminaDrainPerSecond = 8
 
 SWEP.basebone = 1
 
@@ -1280,7 +1280,7 @@ function SWEP:CustomThink()
                     self:SetInAttack(true)
 
                     if SERVER and org and org.stamina then
-                        org.stamina.subadd = org.stamina.subadd + self.HeavyAttackStamina * (self.TraitorOwner == owner and 0.8 or 1)
+                        org.stamina.subadd = org.stamina.subadd + self.HeavyAttackStamina * (self.TwoHanded and 2 or 1.5) * (self.TraitorOwner == owner and 0.8 or 1) * math.min(org.stamina.range / 240, 1)
                     end
 
                     if CLIENT and not self:IsLocal() and owner.AnimRestartGesture then
@@ -1293,7 +1293,7 @@ function SWEP:CustomThink()
             end
         elseif self:GetChargeState() == 3 then
             if not self:GetInAttack() then self:SetChargeState(0) end
-        elseif attackDown and useDown and not door and not self.HeavyNeedsRelease and stamina >= 60
+        elseif attackDown and useDown and not door and not self.HeavyNeedsRelease and stamina >= 80
             and (self.HeavyReadyAt or 0) < now and self:GetLastAttack() + self:GetAttackWait() < now
             and not self:GetInAttack() and not self:GetBlocking() and not self:IsEquipLocked() then
             self.HeavyFull = nil

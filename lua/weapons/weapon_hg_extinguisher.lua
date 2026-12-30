@@ -98,7 +98,7 @@ SWEP.HeavyAttackTimeLength = 0.15
 SWEP.HeavyAttackMaxChargeTime = 2.0
 SWEP.HeavyAttackSwingAng = -40
 SWEP.HeavyAttackRads = 60
-SWEP.HeavyAttackStamina = 35
+SWEP.HeavyAttackStamina = 28
 SWEP.HeavyChargeHoldPos = Vector(12,5.5,-1.45)
 
 SWEP.CanHeavyAttack = true

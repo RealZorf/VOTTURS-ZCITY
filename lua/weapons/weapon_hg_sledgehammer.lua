@@ -52,7 +52,7 @@ SWEP.PenetrationSizeSecondary = 1.25
 
 SWEP.StaminaPrimary = 39
 SWEP.StaminaSecondary = 30
-SWEP.HeavyAttackStamina = 43
+SWEP.HeavyAttackStamina = 30
 
 SWEP.AttackLen1 = 60
 SWEP.AttackLen2 = 45

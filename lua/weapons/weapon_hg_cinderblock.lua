@@ -106,6 +106,7 @@ SWEP.AnimList["Attack_Charge_Idle"] = "idle"
 SWEP.AnimList["Attack_Charge_End"] = SWEP.AnimList["attack"]
 
 SWEP.CanHeavyAttack = true
+SWEP.HeavyAttackStamina = 35
 SWEP.HeavyAttackDamageType = DMG_CLUB
 SWEP.HeavyAttackDamageMul = 2.5
 SWEP.HeavyAttackWaitTime = 2.0

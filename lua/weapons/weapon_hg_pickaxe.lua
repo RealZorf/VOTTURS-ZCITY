@@ -102,6 +102,7 @@ SWEP.HeavyAttackSwingAng = -95
 SWEP.HeavyAttackRads = 95
 
 SWEP.CanHeavyAttack = true
+SWEP.HeavyAttackStamina = 35
 SWEP.HeavyAttackDamageType = DMG_SLASH
 SWEP.HeavyChargeHoldPos = Vector(5, 3, 0)
 

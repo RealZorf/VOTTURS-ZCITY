@@ -94,6 +94,7 @@ SWEP.HeavyAttackSwingAng = -40
 SWEP.HeavyAttackRads = 75
 
 SWEP.CanHeavyAttack = true
+SWEP.HeavyAttackStamina = 32
 SWEP.HeavyChargeHoldPos = Vector(9, -2, -4)
 
 SWEP.BreakBoneMul = 0.55
