@@ -15,7 +15,6 @@ SWEP.ViewModel = ""
 SWEP.CanSuicide = false
 
 SWEP.ThroatCutChance = 1
-SWEP.bloodID = 3
 
 SWEP.NoHolster = true
 

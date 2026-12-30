@@ -1636,8 +1636,9 @@ function hg.DragHands(ply,self)
 	end
 
 	local rh,lh = cachedLookupBone(ply, "ValveBiped.Bip01_R_Hand"), cachedLookupBone(ply, "ValveBiped.Bip01_L_Hand")
-	local rhmat,lhmat = ply:GetBoneMatrix(rh), ply:GetBoneMatrix(lh)
-    
+	local rhmat, lhmat = rh and ply:GetBoneMatrix(rh), lh and ply:GetBoneMatrix(lh)
+	if not rhmat or not lhmat then return end
+
 	if pos then
         local dot = (pos - ply_spine_pos):GetNormalized():Dot(ply:GetAimVector():Angle():Right())
 
@@ -1724,8 +1725,9 @@ function hg.DragRightHand(ply,self,pos,norm,anglh)
 	local norm = norm
 
 	local rh = cachedLookupBone(ply, "ValveBiped.Bip01_R_Hand")
-	local rhmat = ply:GetBoneMatrix(rh)
-    
+	local rhmat = rh and ply:GetBoneMatrix(rh)
+	if not rhmat then return end
+
     self.rhandik = true
     
 	if pos then
@@ -1757,8 +1759,9 @@ function hg.DragLeftHand(ply, self, pos, norm, anglh)
 	local norm = norm
 
 	local lh = cachedLookupBone(ply, "ValveBiped.Bip01_L_Hand")
-	local lhmat = ply:GetBoneMatrix(lh)
-    
+	local lhmat = lh and ply:GetBoneMatrix(lh)
+	if not lhmat then return end
+
     self.lhandik = true
     
 	if pos then
@@ -1782,8 +1785,9 @@ function hg.DragLeftHand_Ex(ply, self, pos, ang, anglh)
     if not IsValid(ply) then return end
 
 	local lh = cachedLookupBone(ply, "ValveBiped.Bip01_L_Hand")
-	local lhmat = ply:GetBoneMatrix(lh)
-    
+	local lhmat = lh and ply:GetBoneMatrix(lh)
+	if not lhmat then return end
+
     self.lhandik = true
     
 	if pos then
@@ -1807,8 +1811,9 @@ function hg.DragRightHand_Ex(ply, self, pos, ang, angrh)
     if not IsValid(ply) then return end
 
 	local rh = cachedLookupBone(ply, "ValveBiped.Bip01_R_Hand")
-	local rhmat = ply:GetBoneMatrix(rh)
-    
+	local rhmat = rh and ply:GetBoneMatrix(rh)
+	if not rhmat then return end
+
     self.rhandik = true
     
 	if pos then
@@ -1846,8 +1851,9 @@ function hg.DragHandsToPos(ply,self,pos,twohanded,twohanddist,norm,angrh,anglh)
 	local norm = norm
 
 	local rh,lh = cachedLookupBone(ply, "ValveBiped.Bip01_R_Hand"), cachedLookupBone(ply, "ValveBiped.Bip01_L_Hand")
-	local rhmat,lhmat = ply:GetBoneMatrix(rh),ply:GetBoneMatrix(lh)
-    
+	local rhmat, lhmat = rh and ply:GetBoneMatrix(rh), lh and ply:GetBoneMatrix(lh)
+	if not rhmat or not lhmat then return end
+
     self.lhandik = true
     
 	if pos then

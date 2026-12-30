@@ -2429,7 +2429,7 @@ function SWEP:PlayAnim(anim, data, cycling, callback, reverse, sendtoclient)
 	local mdl = self:GetWM()
 	self.tries = 10
 	self.seq = self.AnimList[anim] or anim
-	if mdl:GetSequenceCount() > 0 and mdl:LookupSequence(self.seq) < 0 then self.seq = self.AnimList["idle"] end
+	if (mdl:GetSequenceCount() or 0) > 0 and mdl:LookupSequence(self.seq) < 0 then self.seq = self.AnimList["idle"] end
 	mdl:SetSequence(self.seq)
     self.animtime = CurTime() + time - start
     self.animspeed = time
