@@ -14,23 +14,28 @@ do
     end
 end
 
+function Glide.TraceAim( vehicle, start, dir )
+    return util.TraceLine( {
+        start = start,
+        endpos = start + dir * 50000,
+        filter = function( ent )
+            while IsValid( ent:GetParent() ) do
+                ent = ent:GetParent()
+            end
+
+            return ent ~= vehicle
+        end
+    } )
+end
+
 if SERVER then
     --- Get the player's Glide camera angles.
     function PlayerMeta:GlideGetCameraAngles()
-        return self:GetAimVector():Angle()//self:LocalEyeAngles()
+        return self:GetAimVector():Angle()
     end
 
-    local TraceLine = util.TraceLine
-    local eyePos = EntityMeta.EyePos
-
     function PlayerMeta:GlideGetAimPos()
-        local origin = eyePos( self )
-
-        return TraceLine( {
-            start = origin,
-            endpos = origin + self:GlideGetCameraAngles():Forward() * 50000,
-            filter = { self, self:GlideGetVehicle() }
-        } ).HitPos
+        return Glide.TraceAim( self:GlideGetVehicle(), self:EyePos(), self:GetAimVector() ).HitPos
     end
 
     --- Utility function to get the entity creator

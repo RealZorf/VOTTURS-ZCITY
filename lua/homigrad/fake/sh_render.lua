@@ -67,6 +67,7 @@ local IsValid, math_Clamp = IsValid, math.Clamp
 
 	local vector_full = Vector(1, 1, 1)
 	local vector_small = Vector(0.01, 0.01, 0.01)
+	local headLookAng = Angle(-80, 0, 90)
 	local FULL_POSE_RENDER_DIST_SQR = 1100 * 1100
 	local ARMOR_RENDER_DIST_SQR = 1450 * 1450
 	local DETAIL_RENDER_DIST_SQR = 2000 * 2000
@@ -184,6 +185,17 @@ local IsValid, math_Clamp = IsValid, math.Clamp
 
 		if fullPoseRender then
 			ent:SetupBones()
+
+			local seat = ply.InVehicle and ply:InVehicle() and ply:GetVehicle()
+			if IsValid(seat) and ply:Alive() and ent ~= ply and ent == hg.GetCurrentCharacter(ply) and !(ply.organism and ply.organism.otrub) and (ply ~= lply or Glide and Glide.Camera.isThirdPerson) then
+				local mat = ent:GetBoneMatrix(lkp)
+				if mat then
+					local look = ply == lply and ply:GetAimVector() or ply:EyeAngles():Forward()
+					local _, headAng = LocalToWorld(vector_origin, headLookAng, vector_origin, hg.CapVehicleLook(ply, look, 110))
+					mat:SetAngles(headAng)
+					hg.bone_apply_matrix(ent, lkp, mat)
+				end
+			end
 		end
 
 		if fullPoseRender then

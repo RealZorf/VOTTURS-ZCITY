@@ -18,6 +18,10 @@ Camera.isInFirstPerson = false
 Camera.FIRST_PERSON_DSP = 30
 
 function Glide.GetCameraAimPos()
+    if not Camera.isThirdPerson and IsValid( Camera.vehicle ) then
+        Camera.lastAimPos = Glide.TraceAim( Camera.vehicle, Camera.user:EyePos(), Camera.user:GetAimVector() ).HitPos
+    end
+
     return Camera.lastAimPos
 end
 
@@ -58,8 +62,10 @@ function Camera:Activate( vehicle, seatIndex )
     self.fov = 80
     self.origin = Vector()
     self.angles = vehicle:GetAngles()
+    self.viewAngles = vehicle:GetAngles()
 
     self.isActive = false
+    self.isThirdPerson = false
     self.isUsingDirectMouse = false
     self.allowRolling = false
 
@@ -79,7 +85,7 @@ function Camera:Activate( vehicle, seatIndex )
     end )
 
     hook.Add( "PostPostHGCalcView", "GlideCamera.CalcView", function()
-        if ShouldUseGlideCamera( self.vehicle ) and !self.isInFirstPerson then return self:CalcView() end
+        if self.isThirdPerson then return self:CalcView() end
     end, HOOK_HIGH )
 
     hook.Add( "CreateMove", "GlideCamera.CreateMove", function( cmd )
@@ -87,7 +93,7 @@ function Camera:Activate( vehicle, seatIndex )
     end, HOOK_HIGH )
 
     hook.Add( "InputMouseApply", "GlideCamera.InputMouseApply", function( tbl, x, y, ang )
-        if ShouldUseGlideCamera( self.vehicle ) then self:InputMouseApply( {x = x, y = y} ) end
+        if self.isThirdPerson then self:InputMouseApply( x, y ) end
     end, HOOK_HIGH )
 
     hook.Add( "PlayerBindPress", "GlideCamera.PlayerBindPress", function( ply, bind )
@@ -126,6 +132,7 @@ function Camera:Deactivate()
     end
 
     self.isActive = false
+    self.isThirdPerson = false
     self.user = nil
     self.vehicle = nil
     self.seatIndex = nil
@@ -275,6 +282,15 @@ function Camera:Think()
         end
     end
 
+    self.isThirdPerson = not self.isInFirstPerson and ShouldUseGlideCamera( vehicle )
+
+    if not self.isThirdPerson then
+        self.viewAngles = self.user:GetAimVector():Angle()
+        self.angles = self:IsFixed() and vehicle:WorldToLocalAngles( self.viewAngles ) or self.viewAngles
+
+        return
+    end
+
     local t = RealTime()
     local dt = FrameTime()
 
@@ -398,6 +414,7 @@ function Camera:CalcView()
         local localEyePos = vehicle:WorldToLocal( user:EyePos() )
         local localPos = vehicle:GetFirstPersonOffset( self.seatIndex, localEyePos )
         self.origin = vehicle:LocalToWorld( localPos )
+        self.aimStart = self.origin
     else
         local fraction = self.traceFraction
         local offset = self.shakeOffset + vehicle.CameraOffset * Vector( Config.cameraDistance, 1, Config.cameraHeight ) * fraction
@@ -429,24 +446,21 @@ function Camera:CalcView()
         end
 
         self.origin = endPos
+
+        local forward = angles:Forward()
+        self.aimStart = endPos + forward * math.max( ( startPos - endPos ):Dot( forward ), 0 )
     end
 
     -- Update aim position and entity
     local origin = self.origin
-
-    local tr = TraceLine( {
-        start = origin,
-        endpos = origin + angles:Forward() * 50000,
-        filter = { user, vehicle }
-    } )
+    local tr = Glide.TraceAim( vehicle, self.aimStart, angles:Forward() )
 
     self.lastAimEntity = tr.Entity
     self.lastAimPos = tr.HitPos
 
     -- Make the player's EyeAngles look at the same spot as the camera
-    local aimDir = self.lastAimPos - user:EyePos()
-    aimDir:Normalize()
-    self.viewAngles = aimDir:Angle()
+    local aimDistance = math.max( self.aimStart:Distance( tr.HitPos ), 300 )
+    self.viewAngles = ( self.aimStart + angles:Forward() * aimDistance - user:EyePos() ):Angle()
 
     return {
         origin = origin,
@@ -457,11 +471,21 @@ function Camera:CalcView()
 end
 
 function Camera:CreateMove( cmd )
-    //cmd:SetViewAngles( self.viewAngles )
+    local seat = self.user:GetParent()
+
+    if self.isThirdPerson and IsValid( seat ) then
+        if not IsValid( follow ) and not hg.NoFakeInCar( seat ) then
+            cmd:SetViewAngles( angle_zero )
+            return
+        end
+
+        local ang = seat:WorldToLocalAngles( self.viewAngles )
+        ang[3] = 0
+        cmd:SetViewAngles( ang )
+    end
 end
 
-function Camera:InputMouseApply( tbl )
-    local x, y = tbl.x, tbl.y
+function Camera:InputMouseApply( x, y )
     local vehicle = self.vehicle
     if not IsValid( vehicle ) then return end
     if self.isUsingDirectMouse then return end

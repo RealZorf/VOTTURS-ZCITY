@@ -545,8 +545,9 @@ hook.Add("Think", "Fake", function()
 			local att = ragdoll:GetAttachment(eyesAttachment)
 			if att then
 				local _, LocalAng = WorldToLocal(vector_origin, angles, att.Pos, att.Ang)
-				LocalAng[1] = math.Clamp(LocalAng[1], -30, 30)
-				LocalAng[2] = math.Clamp(LocalAng[2], -30, 30)
+				local eyeLimit = ply:InVehicle() and 0 or 30
+				LocalAng[1] = math.Clamp(LocalAng[1], -eyeLimit, eyeLimit)
+				LocalAng[2] = math.Clamp(LocalAng[2], -eyeLimit, eyeLimit)
 				
 				if ragdoll.organism and not ragdoll.organism.otrub then
 					ragdoll.LastAng = LocalAng
@@ -559,6 +560,10 @@ hook.Add("Think", "Fake", function()
 		end
 
 		ang:Set(angles)
+
+		if ply:InVehicle() and !ishgweapon(wep) and IsValid(ply:GlideGetVehicle()) and ply:GetInfoNum("zcity_glide_thirdperson", 0) == 1 then
+			ang:Set(hg.CapVehicleLook(ply, angles:Forward(), 45))
+		end
 		
 		if ishgweapon(wep) and !wep:IsPistolHoldType() then
 			ang:RotateAroundAxis(ang:Up(), 30)

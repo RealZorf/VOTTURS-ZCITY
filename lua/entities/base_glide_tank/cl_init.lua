@@ -220,6 +220,8 @@ local matTrackR = CreateMaterial( "glide_tank_track_r", "VertexLitGeneric", {
 local scrollMatrix = Matrix()
 
 function ENT:Draw()
+    if self:IsOccluded() then return end
+
     if self.leftTrackBumpMap then
         matTrackL:SetTexture( "$bumpmap", self.leftTrackBumpMap )
     end

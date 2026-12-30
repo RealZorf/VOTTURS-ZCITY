@@ -74,7 +74,7 @@ function ENT:UpdateTurret( parent, body, t )
 
         local fromPos = body:GetPos() + body:GetUp() * self:GetBulletOffset()[3]
         local aimPos = SERVER and user:GlideGetAimPos() or Glide.GetCameraAimPos()
-        local dir = user:GetAimVector()--aimPos - fromPos
+        local dir = aimPos - fromPos
         dir:Normalize()
 
         local ang = parent:WorldToLocalAngles( dir:Angle() )
@@ -84,7 +84,8 @@ function ENT:UpdateTurret( parent, body, t )
         local minYaw, maxYaw = self:GetMinYaw(), self:GetMaxYaw()
 
         if minYaw ~= -1 and maxYaw ~= -1 then
-            ang[2] = Clamp( ang[2], minYaw, maxYaw )
+            local middle, range = ( minYaw + maxYaw ) * 0.5, ( maxYaw - minYaw ) * 0.5
+            ang[2] = middle + Clamp( math.NormalizeAngle( ang[2] - middle ), -range, range )
         end
 
         ang[3] = 0

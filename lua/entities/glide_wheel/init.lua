@@ -198,6 +198,9 @@ do
     function ENT:Update( vehicle, steerAngle, isAsleep, dt )
         local state, params = self.state, self.params
 
+        if isAsleep and state.angularVelocity == 0 and state.torque == 0 and state.restingSteer == steerAngle[2] then return end
+        state.restingSteer = isAsleep and steerAngle[2] or nil
+
         -- Get the wheel rotation relative to the vehicle, while applying the steering angle
         local ang = vehicle:LocalToWorldAngles( steerAngle * params.steerMultiplier )
 

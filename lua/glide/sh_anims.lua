@@ -15,13 +15,7 @@ hook.Add( "UpdateAnimation", "Glide.OverridePlayerAnim", function( ply )
         local parent = ply:GetParent()
 
         if IsValid( parent ) then
-            local ang = parent:WorldToLocalAngles( ply:EyeAngles() )
-
-            -- For other clients, EyeAngles seems to have
-            -- "local-to-world" applied twice somehow
-            if ply ~= LocalPlayer() then
-                ang = parent:WorldToLocalAngles( ang )
-            end
+            local ang = ply == LocalPlayer() and ply:LocalEyeAngles() or parent:WorldToLocalAngles( ply:EyeAngles() )
 
             ang[2] = NormalizeAngle( ang[2] - 90 )
 

@@ -72,7 +72,7 @@ local function getAreaPortalByTarget(targetName)
 	return nil
 end
 
-local function callbackBullet(self, tr, dmg, force, bullet, penetration)
+local function callbackBullet(self, tr, dmg, force, bullet, vehiclePos, stopDist)
 	if CLIENT then return end
 	if not bullet then return end
 	bullet.limit_ricochet = bullet.limit_ricochet or 0
@@ -88,12 +88,20 @@ local function callbackBullet(self, tr, dmg, force, bullet, penetration)
 	
 	-- all the way through
 	--print(ApproachAngle > MaxRicAngle * 0.7  )
-	if ApproachAngle > MaxRicAngle * 1 or tr.Entity:IsVehicle() then
+	if vehiclePos or ApproachAngle > MaxRicAngle then
 		local Pen = (bullet.Penetration or 5) * 3 or dmg
 		local MaxDist, SearchPos, SearchDist, Penetrated = math.min(Pen / hardness * 0.4, 100), hitPos, 5, false
 		
+		if vehiclePos then
+			if not IsValid(tr.Entity) then return end
+
+			Penetrated = true
+			hitPos = tr.Entity:LocalToWorld(vehiclePos)
+			bullet.Penetration = Pen / 3 * 0.8
+		end
+
 		local hit
-		while SearchDist < MaxDist do
+		while not Penetrated and SearchDist < MaxDist do
 			SearchPos = hitPos + dir * SearchDist
 			local PeneTrace = util.QuickTrace(SearchPos, -dir * SearchDist)
 			if not PeneTrace.StartSolid then
@@ -107,12 +115,8 @@ local function callbackBullet(self, tr, dmg, force, bullet, penetration)
 			end
 		end
 
-		if tr.Entity:IsVehicle() then
-			Penetrated = penetration
-		end
-
 		if Penetrated then
-			util.Decal("Impact.Concrete",SearchPos + dir*5, SearchPos - dir*15)
+			if hit then util.Decal("Impact.Concrete",SearchPos + dir*5, SearchPos - dir*15) end
 			timer.Simple(0.15,function()
 				if effect[tr.MatType] then
 					local effectdata2 = EffectData()
@@ -123,30 +127,20 @@ local function callbackBullet(self, tr, dmg, force, bullet, penetration)
 				end
 			end)
 
-			local filter = {}
-			if tr.Entity:IsVehicle() then
-				filter = {tr.Entity}
-
-				if tr.Entity.seats then
-					for i, seat in pairs(tr.Entity.seats) do
-						table.insert(filter, seat)
-					end
-				end
-			end
-
 			local tBullet = {
 				Attacker = IsValid(self) and IsValid(self:GetOwner()) and self:GetOwner() or self,
-				Damage = dmg * 0.65,
+				Damage = dmg * (vehiclePos and 0.85 or 0.65),
 				Force = force / 3,
 				Num = 1,
 				Tracer = 0,
 				TracerName = "nil",
 				Dir = dir,
 				Spread = vector_origin,
-				Src = tr.Entity:IsVehicle() and hitPos or (SearchPos + dir),
+				Src = vehiclePos and hitPos or (SearchPos + dir),
+				Distance = stopDist,
 				Callback = bulletHit,
 				DisableLagComp = true,
-				Filter = filter,
+				Filter = vehiclePos and {tr.Entity} or {},
 				Penetration = bullet.Penetration,
 				Diameter = bullet.Diameter,
 				penetrated = bullet.penetrated + 1,
@@ -161,7 +155,7 @@ local function callbackBullet(self, tr, dmg, force, bullet, penetration)
 			
 			self:FireLuaBullets( tBullet )
 
-			if hg_bulletholes:GetBool() then
+			if hit and hg_bulletholes:GetBool() then
 				local ent = IsValid(tr.Entity) and tr.Entity or Entity(0)
 								
 				local hitPos2, dir2 = WorldToLocal(hitPos, dir:Angle(), ent:GetPos(), ent:GetAngles())
@@ -332,16 +326,17 @@ bulletHit = function(ply, tr, dmgInfo, bullet, Weapon)
 	-- gasInertia(trPos, force * 3, -tr.Normal, Weapon, tr)
 	-- gasInertia(trStart, force * 3, tr.Normal, Weapon, tr)
 
-	local penetration, dmgmul
+	local vehiclePos, stopDist, dmgmul
 	if tr.Entity:IsVehicle() then
-		penetration, dmgmul = hg.VehiclePenetration(tr.Entity, tr, bullet)
+		vehiclePos = tr.Entity:WorldToLocal(trPos)
+		stopDist, dmgmul = hg.VehiclePenetration(tr.Entity, tr, bullet)
 		
 		dmgInfo:SetDamage(dmgInfo:GetDamage() * dmgmul)
 	end
 
 	timer.Simple(0,function()
 		if not bullet then return end
-		callbackBullet(Weapon or inflictor, tr, dmg, force, bullet, penetration, penmul)
+		callbackBullet(Weapon or inflictor, tr, dmg, force, bullet, vehiclePos, stopDist)
 	end)
 end
 

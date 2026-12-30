@@ -6,6 +6,11 @@ include( "sh_vehicle_compat.lua" )
 
 ENT.AutomaticFrameAdvance = true
 
+ENT.isOccluded = false
+ENT.occlusionCD = 0
+ENT.occlusionSample = 0
+ENT.lastDrawFrame = 0
+
 function ENT:OnReloaded()
     -- Let UpdateHeadlights recreate the lights
     self.headlightState = 0
@@ -272,6 +277,59 @@ function ENT:UpdateMisc()
 end
 
 local LocalPlayer = LocalPlayer
+local FrameNumber = FrameNumber
+
+local occlusionRay = {}
+local occlusionTrace = { mask = CONTENTS_SOLID, output = occlusionRay }
+
+function ENT:IsOccluded()
+    local t = RealTime()
+
+    if t > self.occlusionCD then
+        self.occlusionCD = t + 0.05
+        self.isOccluded = false
+
+        local eyePos = Glide.GetLocalViewLocation()
+
+        if eyePos:DistToSqr( self:GetPos() ) > 1000000 and LocalPlayer():GlideGetVehicle() ~= self then
+            local mins, maxs = self:OBBMins() * 1.1, self:OBBMaxs() * 1.1
+
+            self.isOccluded = true
+            occlusionTrace.start = eyePos
+
+            for i = 0, 19 do
+                local sample = ( self.occlusionSample + i ) % 20
+
+                occlusionTrace.endpos = self:LocalToWorld( Vector(
+                    Lerp( sample % 5 / 4, mins[1], maxs[1] ),
+                    math.floor( sample / 5 ) % 2 == 0 and mins[2] or maxs[2],
+                    sample < 10 and maxs[3] or ( mins[3] + maxs[3] ) * 0.5
+                ) )
+
+                util.TraceLine( occlusionTrace )
+
+                if not occlusionRay.HitWorld or occlusionRay.StartSolid or occlusionRay.HitTexture == "**studio**" or bit.band( occlusionRay.SurfaceFlags, SURF_NODRAW ) ~= 0 then
+                    self.isOccluded = false
+                    self.occlusionSample = sample
+
+                    break
+                end
+            end
+        end
+    end
+
+    if not self.isOccluded then
+        self.lastDrawFrame = FrameNumber()
+    end
+
+    return self.isOccluded
+end
+
+function ENT:Draw( flags )
+    if self:IsOccluded() then return end
+
+    self:DrawModel( flags )
+end
 
 function ENT:Think()
     self:SetNextClientThink( CurTime() )
@@ -279,7 +337,8 @@ function ENT:Think()
     -- Run some things less frequently when the
     -- local player is not inside this vehicle.
     local t = RealTime()
-    local isLazy = LocalPlayer():GlideGetVehicle() ~= self
+    local isOther = LocalPlayer():GlideGetVehicle() ~= self
+    local isLazy = isOther
 
     if isLazy and t > self.lazyThinkCD then
         isLazy = false
@@ -287,6 +346,7 @@ function ENT:Think()
     end
 
     self.isLazyThink = isLazy
+    self.isVisible = not isOther or FrameNumber() - self.lastDrawFrame < 3
 
     if self.rfSounds then
         self.rfSounds:Think()
@@ -294,6 +354,10 @@ function ENT:Think()
 
     if self.rfMisc then
         self.rfMisc:Think()
+    end
+
+    if isOther and not ( self.rfSounds and self.rfSounds.isActive ) and not ( self.rfMisc and self.rfMisc.isActive ) then
+        self:SetNextClientThink( CurTime() + 0.1 )
     end
 
     return true

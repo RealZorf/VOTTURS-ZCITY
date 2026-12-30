@@ -72,6 +72,13 @@ function ENT:ProcessSound( vehicle, id, surfaceId, soundSet, altSurface, volume,
     snd:ChangePitch( pitch )
 end
 
+function ENT:Draw( flags )
+    local parent = self:GetParent()
+    if IsValid( parent ) and parent.IsOccluded and parent:IsOccluded() then return end
+
+    self:DrawModel( flags )
+end
+
 local WHEEL_SOUNDS = Glide.WHEEL_SOUNDS
 local ROLL_VOLUME = Glide.WHEEL_SOUNDS.ROLL_VOLUME
 local ROLL_MARK_SURFACES = Glide.ROLL_MARK_SURFACES
@@ -112,8 +119,14 @@ function ENT:Think()
     -- Stop processing when the "rfMisc" RangedFeature
     -- from our parent vehicle is not active.
     -- (When the player is too far away or out of the PVS).
-    local isActive = parent.rfMisc.isActive
-    if not isActive then return true end
+    if not parent.rfMisc.isActive then
+        self:SetNextClientThink( t + 0.2 )
+        return true
+    end
+
+    if LocalPlayer():GlideGetVehicle() ~= parent then
+        self:SetNextClientThink( t + 0.05 )
+    end
 
     local velocity = parent:GetVelocity()
     local speed = Abs( parent:WorldToLocal( parent:GetPos() + velocity )[1] )

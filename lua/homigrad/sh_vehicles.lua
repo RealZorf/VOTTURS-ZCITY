@@ -48,6 +48,27 @@ function hg.NoCameraInCar(vehicle)
 	return IsVehicleBlocked(vehicle, hg.vehiclecamblacklist)
 end
 
+function hg.CapVehicleLook(ply, dir, maxYaw)
+	local seat = ply:GetVehicle()
+	local vehicle, forward = seat:GetParent(), 90
+	if IsValid(vehicle) then
+		forward = seat:GetLocalAngles().y + 90
+	else
+		vehicle = seat
+	end
+
+	local ang = vehicle:WorldToLocalAngles(dir:Angle())
+	local yaw = math.NormalizeAngle(ang.y - forward)
+	local oldYaw = ply.vehicleLookYaw or 0
+	if math.abs(yaw) > 140 and yaw * oldYaw < 0 then yaw = -yaw end
+
+	oldYaw = math.Approach(oldYaw, math.Clamp(yaw, -maxYaw, maxYaw), (CurTime() - (ply.vehicleLookTime or 0)) * 600)
+	ply.vehicleLookYaw = oldYaw
+	ply.vehicleLookTime = CurTime()
+
+	return vehicle:LocalToWorldAngles(Angle(math.Clamp(ang.p, -60, 60), forward + oldYaw, 0))
+end
+
 local NET_BLACKLISTS = "SendVehicleRagBlacklist"
 
 if SERVER then

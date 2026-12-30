@@ -1166,8 +1166,6 @@ function hg.DoTPIK(ply, ent)
     if !ply_l_hand_index then return end
     if !ply_r_hand_index then return end
 
-    local eyeang = ply:EyeAngles() + (IsValid(ply:GetVehicle()) and hg.IsLocal(ply) and ply:GetVehicle():GetAngles() or angle_zero)
-
     local origin = ent:GetPos()
     local ply_r_upperarm_matrix = ent:GetBoneMatrix(ply_r_upperarm_index)
     local ply_r_forearm_matrix = ent:GetBoneMatrix(ply_r_forearm_index)
@@ -1271,7 +1269,12 @@ function hg.DoTPIK(ply, ent)
     ensureArmSegments( ply.segmentsl, ply_l_upperarm_matrix, ply_l_forearm_matrix, ply_l_hand_matrix, limblength )
     
     local spinepos = ply_spine_matrix:GetTranslation()
-    local poleAng = Angle(math.NormalizeAngle(eyeang.p) * 0.5, eyeang.y, eyeang.r)
+    local seat = ply:GetVehicle()
+    local poleAng = ply:EyeAngles()
+    if IsValid(seat) then
+        poleAng = not ishgweapon(self) and seat:LocalToWorldAngles(Angle(0, 90, 0)) or ply == LocalPlayer() and ply:GetAimVector():Angle() or poleAng
+    end
+    poleAng.p = math.NormalizeAngle(poleAng.p) * 0.5
     local rootMatrix = ply_pelvis_matrix or ply_spine_matrix
     local rootPos = solveInterval > 0 and rootMatrix:GetTranslation()
     local rootAng = solveInterval > 0 and rootMatrix:GetAngles()

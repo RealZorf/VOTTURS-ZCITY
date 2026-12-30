@@ -276,7 +276,9 @@ local DEFAULT_SIREN_COLOR = Color( 255, 255, 255, 255 )
 
 --- Implement this base class function.
 function ENT:OnUpdateMisc()
-    self:OnUpdateAnimations()
+    if self.isVisible then
+        self:OnUpdateAnimations()
+    end
 
     local dt = FrameTime()
     local rpmFraction = ( self:GetEngineRPM() - self:GetMinRPM() ) / ( self:GetMaxRPM() - self:GetMinRPM() )
@@ -397,7 +399,7 @@ function ENT:OnUpdateParticles()
     local rpmFraction = self.rpmFraction
     local velocity = self:GetVelocity()
 
-    if rpmFraction < 0.5 and self:IsEngineOn() then
+    if self.isVisible and rpmFraction < 0.5 and self:IsEngineOn() then
         rpmFraction = rpmFraction * 2
 
         local emit

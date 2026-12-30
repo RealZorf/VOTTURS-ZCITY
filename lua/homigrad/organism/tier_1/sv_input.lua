@@ -2128,7 +2128,7 @@ end)
 
 function hg.VehicleHitFunc(ent, tr, bullet, details)
 	local maxdmg = 0
-	local penetration = true
+	local stopDist
 
 	for i, detail in pairs(details) do
 		local lpos, lang, mins, maxs = detail.lpos, detail.lang, detail.mins, detail.maxs
@@ -2148,13 +2148,15 @@ function hg.VehicleHitFunc(ent, tr, bullet, details)
 		
 		if hitpos then
 			maxdmg = math.max(maxdmg, detail.dmgmul)
-			penetration = penetration and detail.penetration < bullet.Penetration
+			if detail.penetration >= (bullet.Penetration or 5) then
+				stopDist = math.min(stopDist or math.huge, tr.HitPos:Distance(hitpos))
+			end
 
 			-- maybe some other effects
 		end
 	end
 	
-	return penetration, maxdmg
+	return stopDist, maxdmg
 end
 
 local defaultEngineMins = Vector(-25, -35, -8)

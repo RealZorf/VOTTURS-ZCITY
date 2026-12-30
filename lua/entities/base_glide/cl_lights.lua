@@ -74,15 +74,16 @@ function ENT:UpdateLights()
     end
 
     -- Handle projected lights
-    if self.headlightState ~= headlightState then
-        self.headlightState = headlightState
-        self:RemoveHeadlights()
+    local beamRange = ( self.headlightState or 0 ) > 0 and 3200 or 3000
+    local beamState = self.rfMisc.lastDistance < beamRange * beamRange and headlightState or 0
 
-        if headlightState == 0 then return end
+    if self.headlightState ~= beamState then
+        self.headlightState = beamState
+        self:RemoveHeadlights()
 
         local enable
 
-        for index, v in ipairs( self.Headlights ) do
+        for index, v in ipairs( beamState > 0 and self.Headlights or {} ) do
             enable = true
 
             -- Check for optional bodygroup requirement
@@ -97,14 +98,18 @@ function ENT:UpdateLights()
         end
     end
 
-    if headlightState > 0 and not self.isLazyThink then
+    if beamState > 0 and not self.isLazyThink then
         local l, hasLight
+        local pos, ang = self:GetPos(), self:GetAngles()
+        local hasMoved = pos ~= self.lastBeamPos or ang ~= self.lastBeamAng
+
+        self.lastBeamPos, self.lastBeamAng = pos, ang
 
         for index, data in ipairs( self.Headlights ) do
             l = self.activeHeadlights[index]
             hasLight = IsValid( l )
 
-            if hasLight then
+            if hasLight and hasMoved then
                 l:SetPos( self:LocalToWorld( data.offset ) )
                 l:SetAngles( self:LocalToWorldAngles( data.angles ) )
                 l:Update()
@@ -126,6 +131,8 @@ function ENT:UpdateLights()
     lightState.taillight = headlightState > 0
 
     local signal = self:GetTurnSignalState()
+    if not self.isVisible or not allowLights and signal == 0 then return end
+
     local signalBlink = ( CurTime() % self.TurnSignalCycle ) > self.TurnSignalCycle * 0.5
 
     lightState.signal_left = signal == 1 or signal == 3
@@ -135,8 +142,6 @@ function ENT:UpdateLights()
     local pos, dir, ltype, enable
 
     for _, l in ipairs( self.LightSprites ) do
-        pos = self:LocalToWorld( l.offset )
-        dir = self:LocalToWorld( l.dir ) - myPos
         ltype = l.type
         enable = lightState[ltype]
 
@@ -167,6 +172,11 @@ function ENT:UpdateLights()
         -- Check for optional bodygroup requirement
         if l.ifBodygroupId then
             enable = enable and self:GetBodygroup( l.ifBodygroupId ) == ( l.ifSubModelId or 0 )
+        end
+
+        if enable then
+            pos = self:LocalToWorld( l.offset )
+            dir = self:LocalToWorld( l.dir ) - myPos
         end
 
         if enable and ltype == "headlight" then
