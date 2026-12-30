@@ -355,6 +355,23 @@ local stations = {
 	0.27,
 }
 
+local loadingStations = {}
+local function playStation(name, path, onLoad)
+	if loadingStations[name] then return end
+	loadingStations[name] = true
+
+	sound.PlayFile("sound/" .. path, "noblock noplay", function(station)
+		if !IsValid(station) then return end
+
+		loadingStations[name] = nil
+		station:SetVolume(0)
+		station:Play()
+		station:EnableLooping(true)
+		if onLoad then onLoad(station) end
+		_G[name] = station
+	end)
+end
+
 local choosera = 1
 local tempolerp = 0
 local lerpblood = 0
@@ -410,14 +427,8 @@ hook.Add("Post Post Processing", "ItHurts", function()
 	end
 
 	if !IsValid(PainStation) or PainStation:GetState() != GMOD_CHANNEL_PLAYING then
-		sound.PlayFile("sound/zbattle/pain_beat.ogg", "noblock noplay", function(station)
-			if IsValid(station) then
-				station:SetVolume(0)
-				station:Play()
-				station:SetTime(math.min(math.Rand(0, station:GetLength()), 139))
-				PainStation = station
-				station:EnableLooping(true)
-			end
+		playStation("PainStation", "zbattle/pain_beat.ogg", function(station)
+			station:SetTime(math.min(math.Rand(0, station:GetLength()), 139))
 		end)
 	end
 
@@ -466,14 +477,7 @@ hook.Add("Post Post Processing", "ItHurts", function()
 		assimilationMat:SetFloat("$c1_x", val2 - 0.5)
 
 		if !IsValid(AssimilationStation) or AssimilationStation:GetState() != GMOD_CHANNEL_PLAYING then
-			sound.PlayFile("sound/zbattle/furry/conversion/assimilation_noise3.ogg", "noblock noplay", function(station, err)
-				if IsValid(station) then
-					station:SetVolume(0)
-					station:Play()
-					AssimilationStation = station
-					station:EnableLooping(true)
-				end
-			end)
+			playStation("AssimilationStation", "zbattle/furry/conversion/assimilation_noise3.ogg")
 		else
 			AssimilationStation:SetVolume(assimilatedLerp * 2)
 			--AssimilationStation:SetPlaybackRate(assimilatedLerp * 1)
@@ -488,8 +492,8 @@ hook.Add("Post Post Processing", "ItHurts", function()
 		end
 	end
 
-	if (org.consciousness or 0) < 1 then
-		local consciousness = 1 - consciousnessLerp
+	local consciousness = 1 - consciousnessLerp
+	if consciousness > 0.01 then
 		render.UpdateScreenEffectTexture()
 		render.UpdateFullScreenDepthTexture()
 		
@@ -580,15 +584,7 @@ hook.Add("Post Post Processing", "ItHurts", function()
 				BrainTraumaStation = nil
 			end
 
-			sound.PlayFile("sound/zcitysnd/real_sonar/brainhemorrhagestage"..chooser..".mp3", "noblock noplay", function(station, err)
-				if IsValid(station) then
-					station:SetVolume(0)
-					station:Play()
-					BrainTraumaStation = station
-					station:EnableLooping(true)
-				end
-			end)
-			choosera = chooser
+			playStation("BrainTraumaStation", "zcitysnd/real_sonar/brainhemorrhagestage"..chooser..".mp3", function() choosera = chooser end)
 		end
 
 		if IsValid(BrainTraumaStation) then
@@ -605,14 +601,7 @@ hook.Add("Post Post Processing", "ItHurts", function()
 	local temporalTinnitus = math.Clamp((brainTemporalLerp - 0.08) / 0.72, 0, 1)
 	if ((lply.tinnitus and lply.tinnitus > CurTime()) or temporalTinnitus > 0.01) and lply:Alive() then
 		if !IsValid(Tinnitus) or Tinnitus:GetState() != GMOD_CHANNEL_PLAYING  then
-			sound.PlayFile("sound/zcitysnd/real_sonar/tinnitus"..math.random(3)..".mp3", "noblock noplay", function(station, err)
-				if IsValid(station) then
-					station:SetVolume(0)
-					station:Play()
-					Tinnitus = station
-					station:EnableLooping(true)
-				end
-			end)
+			playStation("Tinnitus", "zcitysnd/real_sonar/tinnitus"..math.random(3)..".mp3")
 		end
 
 		if IsValid(Tinnitus) then
@@ -673,14 +662,8 @@ hook.Add("Post Post Processing", "ItHurts", function()
 		
 		if o2 > 50 and !org.otrub then
 			if !IsValid(NoiseStation2) or NoiseStation2:GetState() != GMOD_CHANNEL_PLAYING then
-				sound.PlayFile("sound/zbattle/conscioustypebeat.ogg", "noblock noplay", function(station)
-					if IsValid(station) then
-						station:SetVolume(0)
-						station:Play()
-						station:SetTime(math.min(brain / 0.5 * station:GetLength()), 87)
-						NoiseStation2 = station
-						station:EnableLooping(true)
-					end
+				playStation("NoiseStation2", "zbattle/conscioustypebeat.ogg", function(station)
+					station:SetTime(math.min(brain / 0.5 * station:GetLength()), 87)
 				end)
 			end
 			
@@ -695,14 +678,8 @@ hook.Add("Post Post Processing", "ItHurts", function()
 		
 		if o2 > 20 and org.otrub then
 			if !IsValid(NoiseStation) or NoiseStation:GetState() != GMOD_CHANNEL_PLAYING then
-				sound.PlayFile("sound/zbattle/unconscious_type_beat.ogg", "noblock noplay", function(station)
-					if IsValid(station) then
-						station:SetVolume(0)
-						station:Play()
-						station:SetTime(math.min(brain / 0.5 * station:GetLength(), 200))
-						NoiseStation = station
-						station:EnableLooping(true)
-					end
+				playStation("NoiseStation", "zbattle/unconscious_type_beat.ogg", function(station)
+					station:SetTime(math.min(brain / 0.5 * station:GetLength(), 200))
 				end)
 			end
 

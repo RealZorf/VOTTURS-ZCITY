@@ -168,7 +168,6 @@ local screened = 0
 local curscreen = 1
 local switch = false
 local file_Delete = file.Delete
-hg.alivecntr = hg.alivecntr or 0
 
 local function remove_imgs()
 	if file.Exists("dreams", "DATA") then
@@ -218,21 +217,13 @@ hook.Add("Player Spawn", "screenshot_game", function(ply)
 		alivestart = CurTime()
 		lply.tried_fixing_limb = nil
 
-		hg.alivecntr = hg.alivecntr + 1
-
 		for i, screen in ipairs(hg.screens) do
 			hg.screens[i] = nil
 		end
-
-		remove_imgs()
 	end
 end)
 
 hook.Add("InitPostEntity", "removeshits", function()
-	remove_imgs()
-end)
-
-hook.Add("Player Disconnected", "removeshits", function()
 	remove_imgs()
 end)
 
@@ -759,7 +750,6 @@ hook.Add("radialOptions", "DislocatedJaw", function()
     end
 end)
 
-local dreamRT = GetRenderTarget("hg_dream_capture", 512, 256)
 hook.Add("PostRender", "screenshot_think", function()
 	local org = lply.organism
 	
@@ -773,25 +763,24 @@ hook.Add("PostRender", "screenshot_think", function()
 
 		if gui.IsGameUIVisible() or gui.IsConsoleVisible() or IsValid(vgui.GetHoveredPanel()) then return end
 
+		local index = #screens + 1
+		local dreamRT = GetRenderTarget("hg_dream"..index, 512, 256)
+
 		render.UpdateScreenEffectTexture()
 		render.PushRenderTarget(dreamRT)
+			render.Clear(0, 0, 0, 255)
+			render.OverrideAlphaWriteEnable(true, false)
 			cam.Start2D()
 				render.DrawTextureToScreen(render.GetScreenEffectTexture())
 			cam.End2D()
-
-			local data = render.Capture({format = "jpeg", x = 0, y = 0, w = 512, h = 256, quality = 40})
+			render.OverrideAlphaWriteEnable(false)
 		render.PopRenderTarget()
 
-		if not data then return end
-
-		local name = "dreams/dream"..hg.alivecntr.."_"..(#screens + 1)..".jpeg"
-		
-		if not file.Exists("dreams", "DATA") then file.CreateDir("dreams") end
-		file.Write(name, data)
-		
-		timer.Simple(1, function()
-			screens[#screens + 1] = Material("data/"..name)
-		end)
+		screens[index] = CreateMaterial("hg_dream"..index, "UnlitGeneric", {
+			["$basetexture"] = dreamRT:GetName(),
+			["$vertexcolor"] = 1,
+			["$vertexalpha"] = 1
+		})
 	end
 end)
 
@@ -976,7 +965,7 @@ hook.Add("Post Post Pre Post Processing", "organism-effects", function()
 
 	if (disorientationLerp > 1) and lply:Alive() or brain > 0 then
 		local add2 = disorientationLerp - 1
-		if not brain_motionblur and lply.PlayerClassName ~= "headcrabzombie" and lply.PlayerClassName ~= "fastzombie" and lply.PlayerClassName ~= "poisonzombie" then DrawMotionBlur(0.15 - math.Clamp(add2 / 1, 0, 0.1), add2 * 2, 0.001) end
+		if add2 > 0 and not brain_motionblur and lply.PlayerClassName ~= "headcrabzombie" and lply.PlayerClassName ~= "fastzombie" and lply.PlayerClassName ~= "poisonzombie" then DrawMotionBlur(0.15 - math.Clamp(add2 / 1, 0, 0.1), add2 * 2, 0.001) end
 		if disorientationLerp > 2 then
 			local add = (disorientationLerp - 2) * 2
 			local time = CurTime() * 3
@@ -1015,7 +1004,7 @@ hook.Add("Post Post Pre Post Processing", "organism-effects", function()
 	hg_potatopc = hg_potatopc or hg.ConVars.potatopc
 	local potato = hg_potatopc:GetBool()
 	local blurHeight = (k3 * 3 + k2 + brain * 10) * ScrH() / 2
-	if !potato and blurHeight >= 1 then DrawToyTown(2, blurHeight) end
+	if !potato and blurHeight > ScrH() * 0.03 then DrawToyTown(2, blurHeight) end
 
 	--DrawMaterialOverlay( "homigrad/vgui/bloodblur.png", 0)
 	--RenderSuperDoF(view.origin,view.angles,0)

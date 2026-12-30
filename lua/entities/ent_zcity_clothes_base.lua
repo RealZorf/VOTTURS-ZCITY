@@ -38,6 +38,7 @@ local textcolor = Color(0, 0, 0)
 function ENT:Draw()
     if self:GetMoveType() == MOVETYPE_NONE or self.GetEquiped and self:GetEquiped() then self:DrawShadow(false) return end
     self:DrawModel()
+    if self:GetPos():DistToSqr(EyePos()) > 90000 then return end
 
     local pos, ang = LocalToWorld(self.NamePos * self:GetModelScale(), self.NameAng, self:GetPos(), self:GetAngles())
     cam.Start3D2D(pos,ang, 0.10 * self:GetModelScale())

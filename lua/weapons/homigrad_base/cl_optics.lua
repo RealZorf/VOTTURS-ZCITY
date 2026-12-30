@@ -347,7 +347,8 @@ local blured
 --local hg_blur_holo = GetConVar("hg_blur_holo") or CreateClientConVar("hg_blur_holo", "1", true, false, "Disable this if holo blur makes your fps cry.", 0, 1)
 
 local invcolor = Color(0,0,0,0)
-hook.Add("PostDrawTranslucentRenderables","stencil-test-holo2",function()
+hook.Add("PostDrawTranslucentRenderables","stencil-test-holo2",function(depth, _, sky3d)
+	if depth or sky3d then return end
 	local ply = not LocalPlayer():Alive() and LocalPlayer():GetNWEntity("spect",LocalPlayer()) or LocalPlayer()
 	if not IsValid(ply) then return end
 	local self = ply.GetActiveWeapon and ply:GetActiveWeapon() or nil
