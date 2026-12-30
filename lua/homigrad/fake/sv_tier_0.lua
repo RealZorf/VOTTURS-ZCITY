@@ -284,16 +284,25 @@ function hg.Ragdoll_Create(ply)
 
 	local offset = ply:GetPos() - ply:GetBoneMatrix(0):GetTranslation() + vector_up * 36
 	
-	local seatFrom, seatTo
+	local hipPos, untwist
 	if ply:InVehicle() then
 		local veh = ply:GetVehicle()
 		veh.rags = veh.rags or {}
 		table.insert(veh.rags, ragdoll)
 
-		local spine = ply:LookupBone("ValveBiped.Bip01_Spine2")
-		if spine then
-			seatFrom = hg.FlatFacing(-ply:GetBoneMatrix(spine):GetAngles():Right(), ply:GetUp())
-			seatTo = hg.FlatFacing(-veh:GetRight(), ply:GetUp())
+		local lthigh, rthigh = ply:LookupBone("ValveBiped.Bip01_L_Thigh"), ply:LookupBone("ValveBiped.Bip01_R_Thigh")
+		local larm, rarm = ply:LookupBone("ValveBiped.Bip01_L_UpperArm"), ply:LookupBone("ValveBiped.Bip01_R_UpperArm")
+		if lthigh and rthigh and larm and rarm then
+			local leftHip, rightHip = ply:GetBoneMatrix(lthigh):GetTranslation(), ply:GetBoneMatrix(rthigh):GetTranslation()
+			local hips = leftHip - rightHip
+			local shoulders = ply:GetBoneMatrix(larm):GetTranslation() - ply:GetBoneMatrix(rarm):GetTranslation()
+			local axis = shoulders:Cross(hips)
+			local twist = math.deg(math.atan2(axis:Length(), shoulders:Dot(hips)))
+
+			if twist > 1 then
+				hipPos, untwist = (leftHip + rightHip) / 2, Angle()
+				untwist:RotateAroundAxis(axis:GetNormalized(), twist)
+			end
 		end
 	end
 
@@ -302,9 +311,9 @@ function hg.Ragdoll_Create(ply)
 		local bone = ragdoll:TranslatePhysBoneToBone(physNum)
 		if bone < 0 then continue end
 		local matrix = ply:GetBoneMatrix(bone)
-		if seatTo then
-			local pos, ang = WorldToLocal(matrix:GetTranslation(), matrix:GetAngles(), ply:GetPos(), seatFrom)
-			pos, ang = LocalToWorld(pos, ang, ply:GetPos(), seatTo)
+		local bonename = ragdoll:GetBoneName(bone)
+		if untwist and not fixbones[bonename] and not string.find(bonename, "Foot", 1, true) then
+			local pos, ang = LocalToWorld(matrix:GetTranslation() - hipPos, matrix:GetAngles(), hipPos, untwist)
 			matrix:SetTranslation(pos)
 			matrix:SetAngles(ang)
 		end
@@ -329,7 +338,6 @@ function hg.Ragdoll_Create(ply)
 			print( ent:GetPoseParameterName( i ) .. ' ' .. min .. " / " .. max )
 		end*/
 
-		local bonename = ragdoll:GetBoneName(bone)
 		local hitgroup = hg.bonetohitgroup[bonename]--( ent:IsPlayer() and tr.HitGroup or hg.bonetohitgroup[bonename])
 		
 		if hg.amputeetable[bonename] and ply.organism[hg.amputeetable[bonename].."amputated"] then
