@@ -93,9 +93,10 @@ function plyMeta:GiveExp( ammout )
 
     local steamID64 = self:SteamID64()
 
-    if !zb.Experience or !zb.Experience.PlayerInstances or !zb.Experience.PlayerInstances[steamID64] then return end
+    local data = zb.Experience.PlayerInstances[steamID64]
+    if not data or not data.experience then return end
 
-    zb.Experience.PlayerInstances[steamID64].experience =  math.max( (zb.Experience.PlayerInstances[steamID64].experience or 0) + ammout, 0 )
+    data.experience = math.max( data.experience + ammout, 0 )
 
 	local updateQuery = mysql:Update("zb_experience")
 		updateQuery:Update("experience", self:GetExp(),0)
@@ -119,13 +120,10 @@ function plyMeta:GiveSkill( ammout )
 
     local steamID64 = self:SteamID64()
 
-    if not zb.Experience.Active then
-        zb.Experience.PlayerInstances[steamID64] = {}
-        return
-    end 
+    local data = zb.Experience.PlayerInstances[steamID64]
+    if not data or not data.skill then return end
 
-
-    zb.Experience.PlayerInstances[steamID64].skill = math.max( zb.Experience.PlayerInstances[steamID64].skill + ammout, 0 )
+    data.skill = math.max( data.skill + ammout, 0 )
 
 	local updateQuery = mysql:Update("zb_experience")
 		updateQuery:Update("skill", self:GetSkill())

@@ -1000,7 +1000,7 @@ local function SnapshotScoreboardKarma()
 	zb.SBKarma = {}
 	for _, ply in player.Iterator() do
 		if IsValid(ply) then
-			zb.SBKarma[ply:SteamID()] = tonumber(ply.GetNetVar and ply:GetNetVar("Karma", 100)) or 100
+			zb.SBKarma[ply:SteamID()] = tonumber(ply.GetNetVar and ply:GetNetVar("Karma"))
 		end
 	end
 end
@@ -1011,12 +1011,12 @@ if (zb.ROUND_STATE or 0) == 1 then
 end
 
 local function GetScoreboardKarma(ply)
-	if not IsValid(ply) then return 100 end
+	if not IsValid(ply) then return end
 	zb.SBKarma = zb.SBKarma or {}
 	local sid = ply:SteamID()
 	local karma = zb.SBKarma[sid]
 	if karma == nil then
-		karma = tonumber(ply.GetNetVar and ply:GetNetVar("Karma", 100)) or 100
+		karma = tonumber(ply.GetNetVar and ply:GetNetVar("Karma"))
 		zb.SBKarma[sid] = karma
 	end
 	return karma
@@ -1340,7 +1340,7 @@ local function AddStaffULXMenu(menu, ply)
 			end)
 		end},
 		{"Guilt", "icon16/heart.png", "Set karma", "icon16/heart.png", "ulx setkarma", function()
-			RequestULXAmount("Set karma", "What should " .. nick .. "'s karma be?", GetScoreboardKarma(ply), function(value)
+			RequestULXAmount("Set karma", "What should " .. nick .. "'s karma be?", GetScoreboardKarma(ply) or 100, function(value)
 				RunULXCommand("ulx setkarma " .. quoted .. " " .. value)
 			end)
 		end},
@@ -1582,7 +1582,8 @@ local function CreatePlayerRow(parent, ply, accent, hideKarma, gunGame, rank)
 	elseif not hideKarma then
 		CreateStatColumn(but, "KARMA", "000", function()
 			if not IsValid(ply) then return "-" end
-			return math.Round(GetScoreboardKarma(ply) or 100)
+			local karma = GetScoreboardKarma(ply)
+			return karma and math.Round(karma) or "-"
 		end, "Karma at the start of this round")
 	end
 

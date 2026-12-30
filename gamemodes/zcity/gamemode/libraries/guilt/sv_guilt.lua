@@ -379,6 +379,10 @@ end
 
 local SyncKarmaRuntime, EnforceLowKarma
 
+local function NetworkKarma(ply)
+    if ply.GuiltKarmaLoaded ~= false then ply:SetNetVar("Karma", ply.Karma) end
+end
+
 hook.Add("DatabaseConnected", "GuiltCreateData", function()
 	local query
 
@@ -398,59 +402,58 @@ hook.Add( "PlayerInitialSpawn","ZB_GuiltSQL", function( ply )
 	local steamID64 = ply:SteamID64()
 	local revision = ply.GuiltKarmaRevision or 0
 
-	local query = mysql:Select("zb_guilt")
-		query:Select("value")
-		query:Where("steamid", steamID64)
-		query:Callback(function(result)
-			if not IsValid(ply) then return end
-			if (ply.GuiltKarmaRevision or 0) ~= revision then
-				if not (istable(result) and #result > 0) then
-					local amount = tonumber(ply.Karma) or cfg().DefaultKarma
+	local function loadKarma()
+		local query = mysql:Select("zb_guilt")
+			query:Select("value")
+			query:Where("steamid", steamID64)
+			query:Callback(function(result)
+				if not IsValid(ply) or ply.GuiltKarmaLoaded then return end
+
+				if istable(result) and #result > 0 and result[1].value ~= nil then
+					if (ply.GuiltKarmaRevision or 0) == revision then
+						local updateQuery = mysql:Update("zb_guilt")
+							updateQuery:Update("steam_name", name)
+							updateQuery:Where("steamid", steamID64)
+						updateQuery:Execute()
+
+						local value = tonumber(result[1].value)
+						local changed = (tonumber(ply.Karma) or cfg().DefaultKarma) - cfg().DefaultKarma
+						zb.GuiltSQL.PlayerInstances[steamID64] = {value = value}
+
+						ply.Karma = changed > 0 and math.max(value, math.min(value + changed, GetPlayerKarmaCap(ply))) or value + changed
+						ply:SetNetVar("Karma", ply.Karma)
+
+						if value < 0 then
+							if IsBanImmune(ply) then SyncKarmaRuntime(ply, cfg().BanResetKarma)
+							else EnforceLowKarma(ply, cfg().BanResetKarma) end
+						end
+					end
+				else
+					ply.Karma = tonumber(ply.Karma) or cfg().DefaultKarma
+					ply:SetNetVar("Karma", ply.Karma)
+
 					local insertQuery = mysql:Insert("zb_guilt")
 						insertQuery:Insert("steamid", steamID64)
 						insertQuery:Insert("steam_name", name)
-						insertQuery:Insert("value", amount)
+						insertQuery:Insert("value", ply.Karma)
 					insertQuery:Execute()
 
-					zb.GuiltSQL.PlayerInstances[steamID64] = zb.GuiltSQL.PlayerInstances[steamID64] or {}
-					zb.GuiltSQL.PlayerInstances[steamID64].value = amount
+					zb.GuiltSQL.PlayerInstances[steamID64] = {value = ply.Karma}
 				end
-			elseif istable(result) and #result > 0 and result[1].value ~= nil then
-				local updateQuery = mysql:Update("zb_guilt")
-					updateQuery:Update("steam_name", name)
-					updateQuery:Where("steamid", steamID64)
-				updateQuery:Execute()
 
-				zb.GuiltSQL.PlayerInstances[steamID64] = {}
-				zb.GuiltSQL.PlayerInstances[steamID64].value = tonumber(result[1].value)
+				ply.GuiltKarmaLoaded = true
+				hook.Run("ZB_KarmaLoaded", ply)
+			end)
+		query:Execute()
+	end
 
-				ply.Karma = ply:guilt_GetValue()
-				ply:SetNetVar("Karma", ply.Karma)
+	local timerName = "ZB_GuiltLoad" .. ply:UserID()
+	timer.Create(timerName, 15, 0, function()
+		if not IsValid(ply) or ply.GuiltKarmaLoaded then timer.Remove(timerName) return end
+		if zb.GuiltSQL.Active then loadKarma() end
+	end)
 
-				if zb.GuiltSQL.PlayerInstances[steamID64].value < 0 then
-					if IsBanImmune(ply) then SyncKarmaRuntime(ply, cfg().BanResetKarma)
-					else EnforceLowKarma(ply, cfg().BanResetKarma) end
-				end
-			else
-				local amount = cfg().DefaultKarma
-				local insertQuery = mysql:Insert("zb_guilt")
-					insertQuery:Insert("steamid", steamID64)
-					insertQuery:Insert("steam_name", name)
-					insertQuery:Insert("value", amount)
-				insertQuery:Execute()
-
-				zb.GuiltSQL.PlayerInstances[steamID64] = {}
-				zb.GuiltSQL.PlayerInstances[steamID64].value = amount
-
-				ply.Karma = amount
-				ply:SetNetVar("Karma", amount)
-			end
-
-			ply.GuiltKarmaLoaded = true
-			hook.Run("ZB_KarmaLoaded", ply)
-		end)
-	query:Execute()
-
+	loadKarma()
 end)
 
 local plyMeta = FindMetaTable("Player")
@@ -999,7 +1002,7 @@ hook.Add("HomigradDamage", "GuiltReg", function(ply, dmgInfo, hitgroup, ent, har
     local c = cfg()
     if newharm >= maxharm and oldharmdone < newharm and player.GetCount() >= c.HelpfulActionMinPlayers and zb.IsTraitorLike(Victim) and not zb.IsTraitorLike(Attacker) then
         Attacker.Karma = math.Clamp((Attacker.Karma or c.DefaultKarma) + c.TraitorKillKarmaReward, c.MinKarma, GetPlayerKarmaCap(Attacker))
-        Attacker:SetNetVar("Karma", Attacker.Karma)
+        NetworkKarma(Attacker)
     end
 
     if ShouldSkipHmcdGuiltPenalty(Attacker, Victim, rnd) then return end
@@ -1082,7 +1085,7 @@ hook.Add("HomigradDamage", "GuiltReg", function(ply, dmgInfo, hitgroup, ent, har
         end
     end
 
-    Attacker:SetNetVar("Karma", Attacker.Karma)
+    NetworkKarma(Attacker)
     
     zb.GuiltTable[Attacker][Victim] = math.Clamp((zb.GuiltTable[Attacker][Victim] or 0) + guiltadd, 0, c.NativeGuiltPairCap)
 
@@ -1113,7 +1116,7 @@ hook.Add("Player Spawn","SlowlyRestoreKarma",function(ply)
     ply.lastwarning = nil
     --ply.firstwarning = nil
     ply.Karma = ply.Karma or cfg().DefaultKarma
-    ply:SetNetVar("Karma",ply.Karma)
+    NetworkKarma(ply)
     --ply:guilt_SetValue( ply.Karma or 100 )
     
     ply.Guilt = 0
@@ -1133,7 +1136,7 @@ hook.Add("Player Think", "karmagain", function(ply)
 
     ply.Karma = math.Clamp(ply.Karma + (ply.KarmaGain or c.KarmaRegenDefault), c.MinKarma, GetPlayerKarmaCap(ply))
     
-    if ply:GetNetVar("Karma") ~= ply.Karma then ply:SetNetVar("Karma", ply.Karma) end
+    if ply:GetNetVar("Karma") ~= ply.Karma then NetworkKarma(ply) end
     --ply:guilt_SetValue( ply.Karma or 100 )
 end)
 
@@ -1201,7 +1204,7 @@ hook.Add("ZB_EndRound","savevalues",function()
             if not IsValid(ply) or not ply:Alive() or ply:Team() == TEAM_SPECTATOR or zb.IsTraitorLike(ply) then continue end
 
             ply.Karma = math.Clamp((ply.Karma or c.DefaultKarma) + c.RoundSurviveKarma, c.MinKarma, GetPlayerKarmaCap(ply))
-            ply:SetNetVar("Karma", ply.Karma)
+            NetworkKarma(ply)
         end
     end
 
@@ -1219,7 +1222,7 @@ hook.Add("ZB_PlayerBandaged", "GuiltReg", function(healer, patient)
     if not IsValid(healer) or not healer:IsPlayer() or not IsValid(patient) or not patient:IsPlayer() or healer == patient then return end
 
     healer.Karma = math.Clamp((healer.Karma or c.DefaultKarma) + c.BandageKarma, c.MinKarma, GetPlayerKarmaCap(healer))
-    healer:SetNetVar("Karma", healer.Karma)
+    NetworkKarma(healer)
 end)
 
 hook.Add("ZB_StartRound","NO_HARM",function()
@@ -1318,7 +1321,7 @@ hook.Add("PlayerDeath", "GuiltRefundOnSuicide", function(ply)
 
         ply.GuiltSuicideRefundUsed = true
         ply.Karma = math.Clamp((ply.Karma or c.DefaultKarma) + refund, 0, GetPlayerKarmaCap(ply))
-        ply:SetNetVar("Karma", ply.Karma)
+        NetworkKarma(ply)
         ply.GuiltPendingRefundAmount = refund
         ply.GuiltPendingRefundRound = (zb.GuiltRoundId or 0) + 1
 
@@ -1328,7 +1331,7 @@ end)
 
 hook.Add("Player Spawn", "GuiltKnown",function(ply)
     if zb.ROUND_STATE ~= 1 then return end
-    if ply.Karma then
+    if ply.Karma and ply.GuiltKarmaLoaded ~= false then
         local roundStamp = zb.ROUND_BEGIN or zb.ROUND_START or 0
         if ply.GuiltKnownRoundStamp == roundStamp then return end
 
