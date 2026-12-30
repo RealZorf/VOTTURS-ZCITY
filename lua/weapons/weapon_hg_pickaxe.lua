@@ -103,7 +103,7 @@ SWEP.HeavyAttackRads = 95
 
 SWEP.CanHeavyAttack = true
 SWEP.HeavyAttackDamageType = DMG_SLASH
-SWEP.HeavyChargeHoldPos = Vector(6, -4, -4)
+SWEP.HeavyChargeHoldPos = Vector(5, 3, 0)
 
 function SWEP:CanSecondaryAttack()
     self.DamageType = DMG_CLUB

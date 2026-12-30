@@ -1361,9 +1361,9 @@ function SWEP:CustomThink()
     if hit and CLIENT and not second and IsFirstTimePredicted() and (self.weight or 0) > 0.4 and (not self.stopanim or not soft and not self.HitWorld) and not hg_nomeleestop:GetBool() then
         util.ScreenShake(self:GetPos(), heavy and 25 or 15, 5, soft and 0.1 or 0.2, 100)
 
-        if not soft or self.AnimAlwaysBack or self.HitWorld then
-            self.HitWorld = true
+        self.HitWorld = self.HitWorld or not soft or self.AnimAlwaysBack
 
+        if self.HitWorld and not heavy then
             if not self.NoReverse then
                 self.animspeed = self.animspeed * 3
                 self.animtime = now - (self.animtime - now) * 3 + self.animspeed - 0.1
