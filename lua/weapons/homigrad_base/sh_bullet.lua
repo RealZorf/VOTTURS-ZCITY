@@ -809,7 +809,7 @@ function SWEP:FireBullet()
 		end
 	end
 
-	self:PostFireBullet(bullet)
+	if SERVER or IsValid(self:GetWM()) then self:PostFireBullet(bullet) end
 end
 
 function SWEP:PostFireBullet()

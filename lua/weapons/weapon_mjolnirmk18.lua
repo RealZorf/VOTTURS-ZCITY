@@ -214,7 +214,7 @@ SWEP.LHAng = Angle(-110,-180,-5)
 SWEP.ShootAnimMul = 5
 
 function SWEP:PrimaryShootPost()
-	if CLIENT then
+	if CLIENT and IsValid(self:GetWM()) then
 		if self:Clip1() < 3 then
 			self:GetWM():ManipulateBoneScale(95, vecPochtiZero)
 			if self:Clip1() < 2 then

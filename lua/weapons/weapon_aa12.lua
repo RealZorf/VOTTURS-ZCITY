@@ -189,7 +189,7 @@ function SWEP:PrimaryShootPost()
 	if CLIENT then
 		if self:Clip1() < 1 then
 			self:PlayAnim("idle_empty",1)
-			self:GetWM():SetBodygroup(7,0)
+			if IsValid(self:GetWM()) then self:GetWM():SetBodygroup(7,0) end
 			self.AnimList["idle"] = "idle_empty"
 		else
 			self.AnimList["idle"] = "idle"

@@ -84,7 +84,7 @@ SWEP.FakeReloadEvents = {
 }
 
 function SWEP:PrimaryShootPost()
-	if CLIENT then
+	if CLIENT and IsValid(self:GetWM()) then
 		self:GetWM():ManipulateBoneScale(78, vector_origin)
 	end
 end

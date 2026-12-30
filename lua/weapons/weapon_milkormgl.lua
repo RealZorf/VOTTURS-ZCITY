@@ -192,7 +192,7 @@ function SWEP:InitializePost()
 end
 
 function SWEP:PrimaryShootPost()
-	if CLIENT then
+	if CLIENT and IsValid(self:GetWM()) then
 		if self:Clip1() < 1 then
 			self:GetWM():ManipulateBoneScale(73, vector_origin)
 		end

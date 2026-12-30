@@ -185,7 +185,7 @@ function SWEP:Step()
 end
 
 function SWEP:PrimaryShootPost()
-	if CLIENT then
+	if CLIENT and IsValid(self:GetWM()) then
 		self:GetWM():ManipulateBoneScale(48, vector_origin)
 	end
 end
