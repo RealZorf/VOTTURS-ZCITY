@@ -561,8 +561,9 @@ hook.Add("Think", "Fake", function()
 
 		ang:Set(angles)
 
-		if ply:InVehicle() and !ishgweapon(wep) and IsValid(ply:GlideGetVehicle()) and ply:GetInfoNum("zcity_glide_thirdperson", 0) == 1 then
-			ang:Set(hg.CapVehicleLook(ply, angles:Forward(), 45))
+		local seatedTorso = ply:InVehicle() and !ishgweapon(wep) and ragdoll.seatedTorso and IsValid(ragdoll:GetParent()) and ragdoll:GetParent():LocalToWorldAngles(ragdoll.seatedTorso)
+		if seatedTorso then
+			ang:Set(hg.CapVehicleLook(ply, seatedTorso, angles:Forward(), 20))
 		end
 		
 		if ishgweapon(wep) and !wep:IsPistolHoldType() then
@@ -581,7 +582,7 @@ hook.Add("Think", "Fake", function()
 				angl:RotateAroundAxis(angl:Up(), 90)
 				angl:RotateAroundAxis(angl:Forward(), ishgweapon(wep) and not wep:IsPistolHoldType() and 120 or 180)
 				angl:RotateAroundAxis(angl:Up(), ishgweapon(wep) and wep:IsResting() and 50 - ply:EyeAngles().p or 0)
-				shadowControl(ragdoll, 1, 0.1, angl, 180, 20)
+				shadowControl(ragdoll, 1, 0.1, seatedTorso or angl, 180, 20)
 			end
 
 			if org.canmovehead then

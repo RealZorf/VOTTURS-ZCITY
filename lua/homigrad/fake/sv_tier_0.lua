@@ -284,10 +284,17 @@ function hg.Ragdoll_Create(ply)
 
 	local offset = ply:GetPos() - ply:GetBoneMatrix(0):GetTranslation() + vector_up * 36
 	
+	local seatFrom, seatTo
 	if ply:InVehicle() then
 		local veh = ply:GetVehicle()
 		veh.rags = veh.rags or {}
 		table.insert(veh.rags, ragdoll)
+
+		local spine = ply:LookupBone("ValveBiped.Bip01_Spine2")
+		if spine then
+			seatFrom = hg.FlatFacing(-ply:GetBoneMatrix(spine):GetAngles():Right(), ply:GetUp())
+			seatTo = hg.FlatFacing(-veh:GetRight(), ply:GetUp())
+		end
 	end
 
 	for physNum = 0, ragdoll:GetPhysicsObjectCount() - 1 do
@@ -295,6 +302,13 @@ function hg.Ragdoll_Create(ply)
 		local bone = ragdoll:TranslatePhysBoneToBone(physNum)
 		if bone < 0 then continue end
 		local matrix = ply:GetBoneMatrix(bone)
+		if seatTo then
+			local pos, ang = WorldToLocal(matrix:GetTranslation(), matrix:GetAngles(), ply:GetPos(), seatFrom)
+			pos, ang = LocalToWorld(pos, ang, ply:GetPos(), seatTo)
+			matrix:SetTranslation(pos)
+			matrix:SetAngles(ang)
+		end
+
 		ply.AddForceRag = ply.AddForceRag or {}
 		ply.AddForceRag[physNum] = ply.AddForceRag[physNum] or {}
 		local vel = (ply.AddForceRag[physNum][2] or vecZero) * math.max(0, (ply.AddForceRag[physNum][1] or CurTime()) - CurTime()) / 0.25
@@ -345,7 +359,9 @@ function hg.Ragdoll_Create(ply)
 				OwOcar = true
 			end
 
-			local matrix = ply:GetBoneMatrix(bone)
+			if bonename == "ValveBiped.Bip01_Spine2" then
+				ragdoll.seatedTorso = ragdoll:GetParent():WorldToLocalAngles(matrix:GetAngles())
+			end
 
 			local pos = matrix:GetTranslation() + veh:GetAngles():Up() * 5-- + (OwOcar and veh:GetAngles():Right() * 3 + veh:GetAngles():Forward() * 2 or vector_origin)
 			if veh:GetClass() == "prop_vehicle_airboat" and veh:GetInternalVariable("EnableGun") then
@@ -419,7 +435,7 @@ function hg.Ragdoll_Create(ply)
 
 		phys:SetPos(matrix:GetTranslation() + (ply:InVehicle() and vector_origin or offset))
 		phys:SetAngles(matrix:GetAngles())
-		if ragdoll:GetBoneName(bone) == "ValveBiped.Bip01_Head1" then
+		if bonename == "ValveBiped.Bip01_Head1" and not ply:InVehicle() then
 			local _,ang = LocalToWorld(vecZero,Angle(-80,0,90),vecZero,ply:EyeAngles())
 			phys:SetAngles(ang)
 		end

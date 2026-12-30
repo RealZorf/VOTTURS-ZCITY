@@ -188,10 +188,10 @@ local IsValid, math_Clamp = IsValid, math.Clamp
 
 			local seat = ply.InVehicle and ply:InVehicle() and ply:GetVehicle()
 			if IsValid(seat) and ply:Alive() and ent ~= ply and ent == hg.GetCurrentCharacter(ply) and !(ply.organism and ply.organism.otrub) and (ply ~= lply or Glide and Glide.Camera.isThirdPerson) then
-				local mat = ent:GetBoneMatrix(lkp)
-				if mat then
+				local mat, torso = ent:GetBoneMatrix(lkp), ent:LookupBone("ValveBiped.Bip01_Spine2")
+				if mat and torso then
 					local look = ply == lply and ply:GetAimVector() or ply:EyeAngles():Forward()
-					local _, headAng = LocalToWorld(vector_origin, headLookAng, vector_origin, hg.CapVehicleLook(ply, look, 110))
+					local _, headAng = LocalToWorld(vector_origin, headLookAng, vector_origin, hg.CapVehicleLook(ply, ent:GetBoneMatrix(torso):GetAngles(), look, 75))
 					mat:SetAngles(headAng)
 					hg.bone_apply_matrix(ent, lkp, mat)
 				end

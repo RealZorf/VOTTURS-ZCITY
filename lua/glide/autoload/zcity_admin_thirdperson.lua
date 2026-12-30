@@ -8,7 +8,7 @@ local STATE_CONVAR = CreateClientConVar(
     "zcity_glide_thirdperson",
     "0",
     true,
-    true,
+    false,
     "Toggle third person while inside Glide vehicles.",
     0,
     1

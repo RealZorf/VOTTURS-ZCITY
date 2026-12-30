@@ -48,25 +48,22 @@ function hg.NoCameraInCar(vehicle)
 	return IsVehicleBlocked(vehicle, hg.vehiclecamblacklist)
 end
 
-function hg.CapVehicleLook(ply, dir, maxYaw)
-	local seat = ply:GetVehicle()
-	local vehicle, forward = seat:GetParent(), 90
-	if IsValid(vehicle) then
-		forward = seat:GetLocalAngles().y + 90
-	else
-		vehicle = seat
-	end
+function hg.FlatFacing(forward, up)
+	return (forward - up * forward:Dot(up)):AngleEx(up)
+end
 
-	local ang = vehicle:WorldToLocalAngles(dir:Angle())
-	local yaw = math.NormalizeAngle(ang.y - forward)
-	local oldYaw = ply.vehicleLookYaw or 0
+function hg.CapVehicleLook(ply, torsoAng, look, maxYaw)
+	local seat = ply:GetVehicle()
+	local body = hg.FlatFacing(-torsoAng:Right(), (IsValid(seat:GetParent()) and seat:GetParent() or seat):GetUp())
+	local _, ang = WorldToLocal(vector_origin, look:Angle(), vector_origin, body)
+	local yaw, oldYaw = ang.y, ply.vehicleLookYaw or 0
 	if math.abs(yaw) > 140 and yaw * oldYaw < 0 then yaw = -yaw end
 
-	oldYaw = math.Approach(oldYaw, math.Clamp(yaw, -maxYaw, maxYaw), (CurTime() - (ply.vehicleLookTime or 0)) * 600)
-	ply.vehicleLookYaw = oldYaw
+	ply.vehicleLookYaw = math.Approach(oldYaw, math.Clamp(yaw, -maxYaw, maxYaw), (CurTime() - (ply.vehicleLookTime or 0)) * 500)
 	ply.vehicleLookTime = CurTime()
+	_, ang = LocalToWorld(vector_origin, Angle(math.Clamp(ang.p, -50, 50), ply.vehicleLookYaw, 0), vector_origin, body)
 
-	return vehicle:LocalToWorldAngles(Angle(math.Clamp(ang.p, -60, 60), forward + oldYaw, 0))
+	return ang
 end
 
 local NET_BLACKLISTS = "SendVehicleRagBlacklist"
