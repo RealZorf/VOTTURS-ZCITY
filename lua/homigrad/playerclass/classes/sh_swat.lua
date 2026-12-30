@@ -5,7 +5,7 @@ function CLASS.Off(self)
 end
 
 local models = {
-    "models/css_seb_swat/css_swat.mdl",
+    Model("models/css_seb_swat/css_swat.mdl"),
 }
 
 function CLASS.On(self)

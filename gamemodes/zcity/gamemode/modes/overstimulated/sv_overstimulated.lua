@@ -486,11 +486,7 @@ function MODE:GiveEquipment()
 		local shooterDelay = math.max((self.ShooterSpawnAt or CurTime()) - CurTime(), 0)
 		timer.Create("OverstimulatedShooterSpawnAll", shooterDelay, 1, function()
 			self.ShootersActivated = true
-			local shooters = team.GetPlayers(2)
-			local slots = zb.DynamicSpawns.Wave(self, 2, #shooters)
-			for i, ply in ipairs(shooters) do
-				self:SpawnShooter(ply, slots[i])
-			end
+			zb.DynamicSpawns.SpawnWave(self, 2, team.GetPlayers(2), function(ply, pos) self:SpawnShooter(ply, pos) end)
 		end)
 
 		local copsDelay = math.max((self.CopsArrivalAt or CurTime()) - CurTime(), 1)
@@ -505,14 +501,12 @@ function MODE:GiveEquipment()
 
 			shuffle(candidates)
 
-			local copCount = math.min(self.PendingCopCount or 0, #candidates)
-			local slots = zb.DynamicSpawns.Wave(self, 0, copCount)
-			for i = 1, copCount do
-				local ply = candidates[i]
-				if not IsValid(ply) then continue end
+			local cops = {unpack(candidates, 1, math.min(self.PendingCopCount or 0, #candidates))}
+			zb.DynamicSpawns.SpawnWave(self, 0, cops, function(ply, pos)
+				if ply:Alive() or ply:Team() ~= 1 then return end
 				ply:SetTeam(0)
-				self:SpawnCop(ply, slots[i])
-			end
+				self:SpawnCop(ply, pos)
+			end)
 
 			net.Start("overstimulated_audio_cue")
 				net.WriteString("laststand")

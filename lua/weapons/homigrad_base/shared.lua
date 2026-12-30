@@ -247,8 +247,6 @@ if CLIENT then
 	end)
 else
 	function hg.SyncWeapons()
-		if timer.Exists("hg_SyncWeapons") then return end
-
 		timer.Create("hg_SyncWeapons", 0.25, 1, function()
 			SetNetVar("weapons", hg.weapons)
 		end)

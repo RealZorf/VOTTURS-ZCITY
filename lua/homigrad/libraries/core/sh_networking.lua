@@ -337,6 +337,17 @@ else
     	return default
     end
 
+    local batchedKeys = {Inventory = true, Armor = true}
+    local batched = {}
+
+    hook.Add("Tick", "ZB_BatchedNetVars", function()
+    	for ent, keys in pairs(batched) do
+    		batched[ent] = nil
+    		if not IsValid(ent) then continue end
+    		for key in pairs(keys) do ent:SendNetVar(key) end
+    	end
+    end)
+
     function entityMeta:SetNetVar(key, value, receiver)
     	if (CheckBadType(key, value)) then return end
 		if hg.WoundNet and hg.WoundNet.HandleLegacySet and hg.WoundNet.HandleLegacySet(self, key, value) then return end
@@ -349,6 +360,12 @@ else
     		zb.net.list[self][key] = value 
     	end
 		
+		if batchedKeys[key] and receiver == nil then
+			batched[self] = batched[self] or {}
+			batched[self][key] = true
+			return
+		end
+
 		self:SendNetVar(key, receiver)
 	end
 
@@ -375,6 +392,7 @@ else
     	local networked = zb.net.list[self] or zb.net.locals[self] or self:IsRagdoll()
     	zb.net.list[self] = nil
     	zb.net.locals[self] = nil
+    	batched[self] = nil
     	if not networked then return end
 
     	net.Start("zbNetVarDelete")

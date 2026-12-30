@@ -6,7 +6,7 @@ end
 
 local models = {}
 for i = 1, 9 do
-    table.insert(models,"models/dejtriyev/enhancednatguard/male_0"..i..".mdl")
+    table.insert(models, Model("models/dejtriyev/enhancednatguard/male_0"..i..".mdl"))
 end
 
 

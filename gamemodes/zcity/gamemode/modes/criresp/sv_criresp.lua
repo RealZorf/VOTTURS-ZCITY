@@ -209,13 +209,14 @@ function MODE:GiveEquipment()
 			for _, ply in ipairs(pending) do
 				if IsValid(ply) and ply:Team() == 0 then wave[#wave + 1] = ply end
 			end
-			local slots = zb.DynamicSpawns.Wave(self, 0, #wave)
-			for i, ply in ipairs(wave) do
+			zb.DynamicSpawns.SpawnWave(self, 0, wave, function(ply, pos)
+				if ply:Team() ~= 0 then return end
+
 				ply:Spawn()
 				ply:SetSuppressPickupNotices(true)
 				ply.noSound = true
 
-				zb.DynamicSpawns.Place(ply, 0, slots[i])
+				zb.DynamicSpawns.Place(ply, 0, pos)
 
 				ply:SetPlayerClass("swat")
 
@@ -247,11 +248,11 @@ function MODE:GiveEquipment()
 					ply:Give(item)
 				end
 
-				local hands = ply:Give("weapon_hands_sh")
+				ply:Give("weapon_hands_sh")
 
 				ply:SetSuppressPickupNotices(false)
 				ply.noSound = false
-			end
+			end)
 		end)
 
 		timer.Create("SWATSpawn",91,1,function()

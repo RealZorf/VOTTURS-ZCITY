@@ -727,6 +727,8 @@ function playerMeta:OpenInventory(ent)
     self.cooldown_takeitem = CurTime() + 0.5
     local visibilityMask = buildSearchVisibilityMask(ent)
     local liveThiefSearch = ent:IsPlayer() and not IsValid(ent.FakeRagdoll) and canThiefSearchLive(self, ent)
+    ent:SendNetVar("Inventory")
+    ent:SendNetVar("Armor")
     net.Start("should_open_inv")
     net.WriteEntity(ent)
     net.WriteBool(visibilityMask ~= nil)

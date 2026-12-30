@@ -6,13 +6,13 @@ end
 
 local models = {
     -- Male
-    ["male 01"] = "models/monolithservers/mpd/male_01.mdl",
-    ["male 03"] = "models/monolithservers/mpd/male_03.mdl",
-    ["male 04"] = "models/monolithservers/mpd/male_04_2.mdl",
-    ["male 05"] = "models/monolithservers/mpd/male_05.mdl",
-    ["male 07"] = "models/monolithservers/mpd/male_07_2.mdl",
-    ["male 08"] = "models/monolithservers/mpd/male_08.mdl",
-    ["male 09"] = "models/monolithservers/mpd/male_09_2.mdl",
+    ["male 01"] = Model("models/monolithservers/mpd/male_01.mdl"),
+    ["male 03"] = Model("models/monolithservers/mpd/male_03.mdl"),
+    ["male 04"] = Model("models/monolithservers/mpd/male_04_2.mdl"),
+    ["male 05"] = Model("models/monolithservers/mpd/male_05.mdl"),
+    ["male 07"] = Model("models/monolithservers/mpd/male_07_2.mdl"),
+    ["male 08"] = Model("models/monolithservers/mpd/male_08.mdl"),
+    ["male 09"] = Model("models/monolithservers/mpd/male_09_2.mdl"),
     -- FEMKI
 }
 

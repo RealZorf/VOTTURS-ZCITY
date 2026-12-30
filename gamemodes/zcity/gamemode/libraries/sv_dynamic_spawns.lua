@@ -470,7 +470,7 @@ function Dynamic.Start(mode, players, finish)
 	end)
 end
 
-function Dynamic.Wave(mode, id, count)
+local function planWave(mode, id, count)
 	local config = settings(mode, id)
 	if count == 0 or not config then return {} end
 	local points = mode.DynamicSpawnPoints
@@ -542,4 +542,30 @@ function Dynamic.Wave(mode, id, count)
 		end
 	end
 	return result
+end
+
+function Dynamic.SpawnWave(mode, id, players, func)
+	local saved, name = mode.saved, "zb.DynamicWave" .. id
+	local worker = coroutine.create(planWave)
+	zb.SpawnsDoneAt = CurTime() + 5
+
+	hook.Add("Tick", name, function()
+		if zb.ROUND_STATE ~= 1 or CurrentRound() ~= mode or mode.saved ~= saved then
+			hook.Remove("Tick", name)
+			return
+		end
+
+		sliceEnd = SysTime() + 0.002
+		local ok, slots = coroutine.resume(worker, mode, id, #players)
+		sliceEnd = nil
+		if ok and coroutine.status(worker) ~= "dead" then return end
+
+		hook.Remove("Tick", name)
+		if not ok then
+			ErrorNoHalt("[DynamicSpawns] " .. tostring(slots) .. "\n")
+			slots = {}
+		end
+
+		zb.StaggerPlayers(players, function(ply, i) func(ply, slots[i]) end)
+	end)
 end

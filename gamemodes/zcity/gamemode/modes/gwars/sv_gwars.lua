@@ -161,43 +161,38 @@ end
 
 function MODE:RoundThink()
     if not swatSpawned and (CurTime() - zb.ROUND_BEGIN) >= 120 then
-        local deadPlayers = {}
+        local players = {}
 
         for _, ply in player.Iterator() do
             if not ply:Alive() and ply:Team() != TEAM_SPECTATOR then
-                table.insert(deadPlayers, ply)
+                players[#players + 1] = ply
+                if #players == 4 then break end
             end
         end
 
-		local startpos = self.TPoints and #self.TPoints > 0 and self.TPoints[1].pos or zb:GetRandomSpawn()
+        local startpos = self.TPoints and #self.TPoints > 0 and self.TPoints[1].pos or zb:GetRandomSpawn()
 
-		for i = 1, math.min(4, #deadPlayers) do
-            local ply = deadPlayers[i]
+        zb.StaggerPlayers(players, function(ply, i)
+            if ply:Alive() or ply:Team() == TEAM_SPECTATOR then return end
 
-            --if self.TPoints and #self.TPoints > 0 then
-                ply:Spawn()
-				ply:SetTeam(2)
-				if !startpos then
-					startpos = ply:GetPos()
-				else
-					hg.tpPlayer(startpos, ply, i, 0)
-				end
+            ply:Spawn()
+            ply:SetTeam(2)
+            hg.tpPlayer(startpos, ply, i, 0)
 
-                ply:SetPlayerClass("swat")
-				zb.GiveRole(ply, "SWAT", Color(0,0,122))
-				local gun = ply:Give("weapon_ar15")
-                ply:GiveAmmo(gun:GetMaxClip1() * 3, gun:GetPrimaryAmmoType(), true)
-                ply:Give("weapon_medkit_sh")
-                ply:Give("weapon_tourniquet")
-                ply:Give("weapon_walkie_talkie")
-                ply:Give("weapon_hg_flashbang_tpik")
-                hg.AddArmor(ply, "ent_armor_helmet1")
-                hg.AddArmor(ply, "ent_armor_vest4")
+            ply:SetPlayerClass("swat")
+            zb.GiveRole(ply, "SWAT", Color(0,0,122))
+            local gun = ply:Give("weapon_ar15")
+            ply:GiveAmmo(gun:GetMaxClip1() * 3, gun:GetPrimaryAmmoType(), true)
+            ply:Give("weapon_medkit_sh")
+            ply:Give("weapon_tourniquet")
+            ply:Give("weapon_walkie_talkie")
+            ply:Give("weapon_hg_flashbang_tpik")
+            hg.AddArmor(ply, "ent_armor_helmet1")
+            hg.AddArmor(ply, "ent_armor_vest4")
 
-                local hands = ply:Give("weapon_hands_sh")
-                ply:SelectWeapon("weapon_hands_sh")
-            --end
-        end
+            ply:Give("weapon_hands_sh")
+            ply:SelectWeapon("weapon_hands_sh")
+        end)
 
         swatSpawned = true
     end

@@ -1898,37 +1898,40 @@ function MODE:RoundThink()
 end
 
 function MODE:SpawnForce(teamtype, count)
-    local spawned = 0
-    local basepos = nil
+	local players = {}
 
-    for i, ply in RandomPairs(player.GetAll()) do
-        if ply:Alive() or ply.isTraitor or ply:Team() == TEAM_SPECTATOR or ply.afkTime2 > 60 then continue end
-        if spawned >= count then break end
+	for _, ply in RandomPairs(player.GetAll()) do
+		if ply:Alive() or ply.isTraitor or ply:Team() == TEAM_SPECTATOR or ply.afkTime2 > 60 then continue end
+		players[#players + 1] = ply
+		if #players >= count then break end
+	end
 
-        ply.isPolice = true
-        ply.isTraitor = false
-        ply.isGunner = false
-        ply:Spawn()
+	local basepos = zb:GetRandomSpawn()
 
-        if not basepos then
-            basepos = zb:GetRandomSpawn()            
+	zb.StaggerPlayers(players, function(ply, i)
+		if ply:Alive() or ply:Team() == TEAM_SPECTATOR then return end
+
+		ply.isPolice = true
+		ply.isTraitor = false
+		ply.isGunner = false
+		ply:Spawn()
+
+		if i == 1 then
 			ply:SetPos(basepos)
 		else
 			hg.tpPlayer(basepos, ply, i)
 		end
 
-        if teamtype == "police" then
-            self.Types[self.Type].PoliceEquipment(ply)
-        elseif teamtype == "swat" then
-            self:EquipSWAT(ply, spawned + 1)
-        elseif teamtype == "nationalguard" then
-            self:EquipNationalGuard(ply, spawned + 1)
-        end
+		if teamtype == "police" then
+			self.Types[self.Type].PoliceEquipment(ply)
+		elseif teamtype == "swat" then
+			self:EquipSWAT(ply, i)
+		elseif teamtype == "nationalguard" then
+			self:EquipNationalGuard(ply, i)
+		end
+	end)
 
-        spawned = spawned + 1
-    end
-
-    return spawned
+	return #players
 end
 
 local function tbl_Random(tbl) -- when you can't even say
