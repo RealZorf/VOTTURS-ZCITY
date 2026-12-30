@@ -1253,7 +1253,6 @@ hg.attachments.grip = {
 		LHandPos = Vector(-2,0.5,-1.5),
 		LHandAng = Angle(0, 10, -30),
 		ShouldtUseLHand = false,
-		hold = "",
 	},
 }
 
