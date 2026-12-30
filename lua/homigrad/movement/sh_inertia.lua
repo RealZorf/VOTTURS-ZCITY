@@ -428,7 +428,7 @@ local Angle, Vector, AngleRand, VectorRand, math, hook, util, game = Angle, Vect
 			if lpos then
 				if not ent:IsRagdoll()then
 					pos = ent:LocalToWorld(lpos)
-				else
+				elseif mat then
 					pos = LocalToWorld(lpos, angle_zero, mat:GetTranslation(), mat:GetAngles())
 				end
 			end
