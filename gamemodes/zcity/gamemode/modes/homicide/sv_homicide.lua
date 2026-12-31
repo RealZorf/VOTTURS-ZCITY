@@ -55,6 +55,7 @@ MODE.LootTable = {
 		{1.2,"weapon_hg_cigarette"},
 		{1.2,"weapon_pat_beer"},
 		{0.8,"weapon_pat_whiskey"},
+		{0.2,"flaregun_homigrad"},
 
 		{1,"ent_armor_mask2"},
 		{1.2,"ent_armor_helmet2"},
@@ -220,6 +221,7 @@ MODE.LootTableStandard = {
 		{1.2,"weapon_hg_cigarette"},
 		{1.2,"weapon_pat_beer"},
 		{0.6,"weapon_pat_whiskey"},
+		{1.5,"flaregun_homigrad"},
 	}},
 	{31, {
 		{8,"weapon_hammer"},

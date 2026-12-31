@@ -97,6 +97,8 @@ AddItemToBUY( "Ruger 10/22", "Weapon", "weapon_ruger", 1000, "Carbines", {} )
 AddItemToBUY( "Mini-30", "Weapon", "weapon_mini30762", 2100, "Carbines", {}, nil, 0 )
 AddItemToBUY( "Mini-14", "Weapon", "weapon_mini14", 2100, "Carbines", {}, nil, 1 )
 
+AddItemToBUY( "Flare Gun", "Weapon", "flaregun_homigrad", 2000, "Special", {} )
+
 -- SUBMACHINE GUNS
 AddItemToBUY( "IWI UZI", "Weapon", "weapon_mp2ger", 1300, "Submachine", {"supressor4"} )
 AddItemToBUY( "Skorpion", "Weapon", "weapon_skorpion", 1400, "Submachine", {} )
