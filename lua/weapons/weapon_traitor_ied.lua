@@ -18,7 +18,7 @@ SWEP.Secondary.Ammo = "none"
 SWEP.HoldType = "normal"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_ied")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_ied"
+	SWEP.IconOverride = "entities/zcity/weapon_traitor_ied.png"
 	SWEP.BounceWeaponIcon = false
 end
 

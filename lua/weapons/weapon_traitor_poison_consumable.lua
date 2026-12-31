@@ -27,7 +27,7 @@ SWEP.Secondary.Ammo = "none"
 SWEP.HoldType = "normal"
 SWEP.ViewModel = ""
 SWEP.WorldModel = "models/morphine_syrette/morphine.mdl"
-SWEP.Model = "models/Items/Flare.mdl"
+SWEP.Model = "models/hunter/misc/sphere025x025.mdl"
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_poisonpowder")
@@ -44,8 +44,7 @@ SWEP.Slot = 3
 SWEP.SlotPos = 4
 SWEP.WorkWithFake = false
 SWEP.offsetVec = Vector(5, -1.5, -0.6)
-SWEP.offsetAng = Angle(0, 60, 90)
-SWEP.ModelScale = 0.3
+SWEP.offsetAng = Angle(0, 0, 0)
 
 if SERVER then
 	function SWEP:OnRemove() end
@@ -75,14 +74,20 @@ function SWEP:MarkupUpdate()
 	end
 end
 
-local mat, clr = "debug/env_cubemap_model", Color(185, 180, 180)
-local dropPos, dropAng = Vector(0, 0, 0.9), Angle(-38, 0, 90)
+local dropPos = Vector(0, 0, 0.9)
+local white, red = Matrix(), Matrix()
+white:Translate(Vector(0, 0, -0.35))
+white:Scale(Vector(0.085, 0.085, 0.16))
+red:Translate(Vector(0, 0, 0.35))
+red:Scale(Vector(0.088, 0.088, 0.16))
 function SWEP:DrawWorldModel()
-	self.model = IsValid(self.model) and self.model or ClientsideModel(self.Model)
+	if not IsValid(self.model) then
+		self.model = ClientsideModel(self.Model)
+		self.model:SetNoDraw(true)
+		self.model:SetMaterial("models/zcity/capsule")
+	end
 	local WorldModel = self.model
 	local owner = self:GetOwner()
-	WorldModel:SetNoDraw(true)
-	WorldModel:SetModelScale(self.ModelScale or 1)
 	if IsValid(owner) then
 		local offsetVec = self.offsetVec
 		local offsetAng = self.offsetAng
@@ -96,12 +101,15 @@ function SWEP:DrawWorldModel()
 		WorldModel:SetupBones()
 	else
 		WorldModel:SetPos(self:LocalToWorld(dropPos))
-		WorldModel:SetAngles(self:LocalToWorldAngles(dropAng))
+		WorldModel:SetAngles(self:GetAngles())
 	end
-	WorldModel:SetMaterial(mat)
-	WorldModel:SetColor(clr)
 
+	WorldModel:EnableMatrix("RenderMultiply", white)
 	WorldModel:DrawModel()
+	render.SetColorModulation(0.75, 0.08, 0.06)
+	WorldModel:EnableMatrix("RenderMultiply", red)
+	WorldModel:DrawModel()
+	render.SetColorModulation(1, 1, 1)
 end
 
 function SWEP:SetHold(value)
