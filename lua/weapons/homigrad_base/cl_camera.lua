@@ -10,8 +10,6 @@ SWEP.ZoomPos = Vector()
 SWEP.attAng = Angle(0, 0, 0)
 SWEP.attPos = Vector(0, 0, 0)
 
-SWEP.Ergonomics = 1
-
 local Lerp, LerpVector, LerpAngle = Lerp, LerpVector, LerpAngle
 local ply
 local math_sin, math_cos = math.sin, math.cos
