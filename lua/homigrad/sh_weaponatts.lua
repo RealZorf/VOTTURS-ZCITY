@@ -1524,6 +1524,10 @@ local attNames = {
 }
 
 local attachmentsIcons = {
+	["ironsight2"] = "vgui/icons/att_ironsight2.png",
+	["ironsight3"] = "vgui/icons/att_ironsight3.png",
+	["ironsight4"] = "vgui/icons/att_ironsight4.png",
+	["grip3"] = "vgui/icons/att_grip3.png",
 	["supressor1"] = "vgui/icons/silencer_akm",
 	["supressor2"] = "vgui/icons/silencer_assaultrifle",
 	["supressor3"] = "vgui/icons/silencer_usp",

@@ -68,7 +68,7 @@ SWEP.AnimList = {
 SWEP.NoIdleLoop = true
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/weapon_f90ron.png")
-SWEP.IconOverride = "vgui/hud/weapon_f90ron.png"
+SWEP.IconOverride = "entities/zcity/weapon_f90ron.png"
 
 SWEP.CustomShell = "556x45"
 

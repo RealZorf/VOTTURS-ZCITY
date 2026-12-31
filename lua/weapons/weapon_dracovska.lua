@@ -71,7 +71,7 @@ SWEP.Primary.Wait = 0.12
 SWEP.ReloadTime = 4.8
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/weapon_dracovska.png")
-SWEP.IconOverride = "vgui/hud/weapon_dracovska.png"
+SWEP.IconOverride = "entities/zcity/weapon_dracovska.png"
 SWEP.ScrappersSlot = "Primary"
 SWEP.availableAttachments = {
 	sight = {

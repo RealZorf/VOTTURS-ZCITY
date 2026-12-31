@@ -94,7 +94,7 @@ end
 SWEP.FakeMagDropBone = "magazine"
 
 SWEP.WepSelectIcon2 = Material("pwb2/vgui/weapons/m249paratrooper.png")
-SWEP.IconOverride = "pwb2/vgui/weapons/m249paratrooper.png"
+SWEP.IconOverride = "entities/zcity/weapon_m249.png"
 
 --"models/weapons/v_m249.mdl"
 SWEP.CustomShell = "556x45"

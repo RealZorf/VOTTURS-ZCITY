@@ -74,7 +74,7 @@ end
 SWEP.FakeMagDropBone = "30rndassaultclip"
 
 SWEP.WepSelectIcon2 = Material("vgui/entities/tfa_mp_9_pro_v2")
-SWEP.IconOverride = "vgui/entities/tfa_mp_9_pro_v2"
+SWEP.IconOverride = "entities/zcity/weapon_swmp9.png"
 
 SWEP.CustomShell = "9x19"
 

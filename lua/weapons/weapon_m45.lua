@@ -12,7 +12,7 @@ SWEP.SlotPos = 10
 SWEP.ViewModel = ""
 SWEP.Category = "Weapons - Pistols"
 SWEP.WepSelectIcon2 = Material("entities/arc9_eft_m45.png")
-SWEP.IconOverride = "entities/arc9_eft_m45.png"
+SWEP.IconOverride = "entities/zcity/weapon_m45.png"
 
 SWEP.cameraShakeMul = 1
 

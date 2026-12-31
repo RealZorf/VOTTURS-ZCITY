@@ -77,7 +77,7 @@ SWEP.FakeViewBobBaseBone = "ValveBiped.Bip01_R_Forearm"
 SWEP.ViewPunchDiv = 50
 
 SWEP.WepSelectIcon2 = Material("vgui/wep_jack_hmcd_smallpistol")
-SWEP.IconOverride = "vgui/wep_jack_hmcd_smallpistol"
+SWEP.IconOverride = "entities/zcity/weapon_px4beretta.png"
 
 SWEP.CustomShell = "9x19"
 SWEP.EjectAng = Angle(-45,0,90)

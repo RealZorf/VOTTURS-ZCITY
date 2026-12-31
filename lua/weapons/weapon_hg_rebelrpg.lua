@@ -19,7 +19,7 @@ SWEP.FakeAttachment = "laser"
 SWEP.FakeVPShouldUseHand = true
 
 SWEP.WepSelectIcon2 = Material("entities/zcity/rebelrpg.png")
-SWEP.IconOverride = "entities/zcity/rebelrpg.png"
+SWEP.IconOverride = "entities/zcity/weapon_hg_rebelrpg.png"
 
 SWEP.weight = 6
 SWEP.ScrappersSlot = "Primary"

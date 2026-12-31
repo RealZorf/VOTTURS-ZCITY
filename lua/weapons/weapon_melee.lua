@@ -136,7 +136,7 @@ local MELEE_GLOBAL_ACCURACY_MUL = 0.75
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/hud/tfa_iw7_tactical_knife")
-	SWEP.IconOverride = "vgui/hud/tfa_iw7_tactical_knife.png"
+	SWEP.IconOverride = "entities/zcity/weapon_melee.png"
 	SWEP.BounceWeaponIcon = false
 end
 

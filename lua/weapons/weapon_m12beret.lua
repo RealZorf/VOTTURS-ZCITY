@@ -58,7 +58,7 @@ SWEP.AnimList = {
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_coldwar_m12")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/hud/tfa_coldwar_m12"
+SWEP.IconOverride = "entities/zcity/weapon_m12beret.png"
 
 SWEP.weight = 2.5
 SWEP.ScrappersSlot = "Primary"

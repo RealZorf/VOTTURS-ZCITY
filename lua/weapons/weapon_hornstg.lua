@@ -94,7 +94,7 @@ SWEP.Primary.SoundEmpty = {"weapons/ak47/ak47_empty.wav", 75, 100, 105, CHAN_WEA
 SWEP.DistSound = "weapons/ak47/ak47_dist.wav"
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ww2_grossfuss")
-SWEP.IconOverride = "vgui/hud/tfa_ww2_grossfuss"
+SWEP.IconOverride = "entities/zcity/weapon_hornstg.png"
 SWEP.ScrappersSlot = "Primary"
 
 SWEP.Primary.Wait = 0.11

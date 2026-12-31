@@ -13,7 +13,7 @@ SWEP.DropPos = Vector(0, 0, 2.2)
 SWEP.Model = "models/weapons/w_models/w_jyringe_jroj.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_adrenaline")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_adrenaline.png"
+	SWEP.IconOverride = "entities/zcity/weapon_adrenaline.png"
 	SWEP.BounceWeaponIcon = false
 end
 

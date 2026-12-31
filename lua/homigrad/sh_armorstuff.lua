@@ -796,6 +796,7 @@ local armorNames = {
 }
 hg.armorNames = armorNames
 local armorIcons = {
+	["gordon_helmet"] = "vgui/icons/armor_gordon_helmet.png",
 	["vest1"] = "scrappers/armor1.png",
 	["helmet1"] = "vgui/icons/armor_helmet1.png",
 	["helmet2"] = "vgui/icons/mothelmet.png",

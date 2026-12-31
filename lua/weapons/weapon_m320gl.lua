@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/weapons/tfa_ins2/w_m1014.mdl"
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_l4d2_m320")
-SWEP.IconOverride = "vgui/hud/tfa_l4d2_m320"
+SWEP.IconOverride = "entities/zcity/weapon_m320gl.png"
 
 SWEP.ShellEject = false
 SWEP.CustomShell = "12x70"

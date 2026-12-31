@@ -5,7 +5,7 @@ SWEP.PrintName = "PTRD-41 Fun Auto"
 SWEP.Category = "Weapons - Sniper Rifles"
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/weapon_ptrd_fun_auto.png")
-SWEP.IconOverride = "vgui/hud/weapon_ptrd_fun_auto.png"
+SWEP.IconOverride = "entities/zcity/weapon_ptrd_fun_auto.png"
 
 SWEP.Primary.Wait = 0.15
 SWEP.Primary.ClipSize = 1000

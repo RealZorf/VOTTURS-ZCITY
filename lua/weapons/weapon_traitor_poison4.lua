@@ -21,7 +21,7 @@ SWEP.WorldModel = "models/props_junk/PopCan01a.mdl"
 SWEP.Model = "models/props_lab/jar01b.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_poisongoo")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_poisongoo"
+	SWEP.IconOverride = "entities/zcity/weapon_traitor_poison4.png"
 	SWEP.BounceWeaponIcon = false
 end
 
@@ -35,18 +35,22 @@ SWEP.SlotPos = 4
 SWEP.WorkWithFake = false
 SWEP.offsetVec = Vector(4, -2.5, -0.6)
 SWEP.offsetAng = Angle(0, 0, -10)
-SWEP.ModelScale = 0.55
 
 if SERVER then
     function SWEP:OnRemove() end
 end
 
+local scale = Matrix()
+scale:Scale(Vector(0.45, 0.45, 0.55))
 function SWEP:DrawWorldModel()
-	self.model = IsValid(self.model) and self.model or ClientsideModel(self.Model)
+	if not IsValid(self.model) then
+		self.model = ClientsideModel(self.Model)
+		self.model:SetNoDraw(true)
+		self.model:SetMaterial("models/zcity/vials/curare")
+		self.model:EnableMatrix("RenderMultiply", scale)
+	end
 	local WorldModel = self.model
 	local owner = self:GetOwner()
-	WorldModel:SetNoDraw(true)
-	WorldModel:SetModelScale(self.ModelScale or 1)
 	if IsValid(owner) then
 		local offsetVec = self.offsetVec
 		local offsetAng = self.offsetAng
@@ -63,9 +67,9 @@ function SWEP:DrawWorldModel()
 		WorldModel:SetAngles(self:GetAngles())
 	end
 
-	render.SetColorModulation(1, 0.72, 0.45)
+	render.OverrideDepthEnable(true, true)
 	WorldModel:DrawModel()
-	render.SetColorModulation(1, 1, 1)
+	render.OverrideDepthEnable(false, false)
 end
 
 function SWEP:SetHold(value)

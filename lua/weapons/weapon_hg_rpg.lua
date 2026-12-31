@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/weapons/tfa_ins2/w_rpg.mdl"
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/weapon_rpg7")
-SWEP.IconOverride = "vgui/inventory/weapon_rpg7"
+SWEP.IconOverride = "entities/zcity/weapon_hg_rpg.png"
 
 SWEP.weight = 6
 SWEP.ScrappersSlot = "Primary"

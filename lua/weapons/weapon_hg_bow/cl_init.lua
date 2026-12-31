@@ -10,7 +10,7 @@ SWEP.Weight = 0
 SWEP.AutoSwitchTo = false
 SWEP.AutoSwitchFrom = false
 SWEP.WepSelectIcon = Material("entities/zcity/deerhunterbow.png")
-SWEP.IconOverride = "entities/zcity/deerhunterbow.png"
+SWEP.IconOverride = "entities/zcity/weapon_hg_bow.png"
 SWEP.BounceWeaponIcon = false
 
 SWEP.HoldPos = Vector(0,0,0)

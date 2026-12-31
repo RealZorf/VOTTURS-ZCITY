@@ -28,7 +28,7 @@ SWEP.AdminOnly = false
 SWEP.Ammo = "Nails"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_hammer")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_hammer"
+	SWEP.IconOverride = "entities/zcity/weapon_hammer.png"
 	SWEP.BounceWeaponIcon = false
 end
 

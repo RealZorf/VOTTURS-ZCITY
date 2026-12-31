@@ -51,7 +51,7 @@ SWEP.AttackLen2 = 45
 
 if CLIENT then
     SWEP.WepSelectIcon = Material("vgui/hud/weapon_hg_crowbar_gordon.png")
-    SWEP.IconOverride = "vgui/hud/weapon_hg_crowbar_gordon.png"
+    SWEP.IconOverride = "entities/zcity/weapon_hg_crowbar_gordon.png"
     SWEP.BounceWeaponIcon = false
 end
 

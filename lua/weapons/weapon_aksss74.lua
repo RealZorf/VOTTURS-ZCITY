@@ -14,5 +14,5 @@ for i = 1, 30 do
 end
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/weapon_aksss74.png")
-SWEP.IconOverride = "vgui/hud/weapon_aksss74.png"
+SWEP.IconOverride = "entities/zcity/weapon_aksss74.png"
 SWEP.Ergonomics = 1.05

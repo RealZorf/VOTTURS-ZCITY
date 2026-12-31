@@ -52,7 +52,7 @@ SWEP.MagModel = "models/weapons/zcity/w_glockmag.mdl"
 
 SWEP.RestPosition = Vector(18, 2, 6)
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_verdun_madsen")
-SWEP.IconOverride = "vgui/hud/tfa_verdun_madsen"
+SWEP.IconOverride = "entities/zcity/weapon_madguylmg.png"
 
 SWEP.CustomShell = "762x54"
 SWEP.ShellEject = "EjectBrass_762Nato"

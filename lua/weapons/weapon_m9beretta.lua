@@ -38,7 +38,7 @@ SWEP.FakeEmptyReloadSounds = {
 }
 
 SWEP.WepSelectIcon2 = Material("vgui/icons/ico_berreta_m9.png")
-SWEP.IconOverride = "vgui/icons/ico_berreta_m9.png"
+SWEP.IconOverride = "entities/zcity/weapon_m9beretta.png"
 
 SWEP.CustomShell = "9x19"
 SWEP.EjectPos = Vector(0,2,4)

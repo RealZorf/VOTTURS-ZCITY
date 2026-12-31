@@ -20,7 +20,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/jordfood/jtun.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_poisoncanister")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_poisoncanister"
+	SWEP.IconOverride = "entities/zcity/weapon_traitor_poison3.png"
 	SWEP.BounceWeaponIcon = false
 end
 

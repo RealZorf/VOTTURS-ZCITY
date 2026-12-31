@@ -25,7 +25,7 @@ SWEP.AnimList = {
 }
 
 SWEP.WepSelectIcon2 = Material("entities/zcity/osa.png")
-SWEP.IconOverride = "entities/zcity/osa.png"
+SWEP.IconOverride = "entities/zcity/weapon_osapb.png"
 
 SWEP.CustomShell = ""
 

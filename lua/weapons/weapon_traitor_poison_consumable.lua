@@ -31,7 +31,7 @@ SWEP.Model = "models/Items/Flare.mdl"
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_poisonpowder")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_poisonpowder"
+	SWEP.IconOverride = "entities/zcity/weapon_traitor_poison_consumable.png"
 	SWEP.BounceWeaponIcon = false
 end
 

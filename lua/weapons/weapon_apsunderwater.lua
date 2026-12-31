@@ -78,7 +78,7 @@ end
 
 SWEP.FakeMagDropBone = 81
 SWEP.WepSelectIcon2 = Material("vgui/inventory/77399eb90b0c46ce.png")
-SWEP.IconOverride = "vgui/hud/tfa_ghosts_aps"
+SWEP.IconOverride = "entities/zcity/weapon_apsunderwater.png"
 SWEP.ScrappersSlot = "Primary"
 SWEP.weaponInvCategory = 1
 SWEP.Primary.ClipSize = 26

@@ -77,7 +77,7 @@ end
 SWEP.FakeMagDropBone = "glock_mag"
 SWEP.WepSelectIcon2 = Material("vgui/inventory/nailgun.png")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/inventory/nailgun.png"
+SWEP.IconOverride = "entities/zcity/weapon_nailgun.png"
 SWEP.ScrappersSlot = "Primary"
 SWEP.weaponInvCategory = 2
 SWEP.ShellEject = ""

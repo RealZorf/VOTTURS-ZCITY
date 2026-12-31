@@ -109,7 +109,7 @@ if CLIENT then
 end
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/newericons/M686_Sin.png")
-SWEP.IconOverride = "vgui/inventory/newericons/M686_Sin.png"
+SWEP.IconOverride = "entities/zcity/weapon_revolversw686.png"
 
 SWEP.weight = 2.5
 

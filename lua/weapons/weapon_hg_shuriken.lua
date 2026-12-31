@@ -23,7 +23,7 @@ SWEP.ScrappersSlot = "Other"
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_shuriken")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_shuriken"
+	SWEP.IconOverride = "entities/zcity/weapon_hg_shuriken.png"
 	SWEP.BounceWeaponIcon = false
 end
 

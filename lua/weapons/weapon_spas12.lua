@@ -54,7 +54,7 @@ SWEP.DistSound = "weapons/arccw_ud/870/fire_dist.ogg"
 
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ins2_spas12")
-SWEP.IconOverride = "vgui/hud/tfa_ins2_spas12"
+SWEP.IconOverride = "entities/zcity/weapon_spas12.png"
 SWEP.ScrappersSlot = "Primary"
 SWEP.CustomShell = "12x70"
 

@@ -38,7 +38,7 @@ SWEP.WorldModelExchange = false
 SWEP.ENT = "ent_hg_grenade_rpg40"
 
 SWEP.WepSelectIcon = Material("entities/arc9_cb_ru_rpg40.png")
-SWEP.IconOverride = "entities/arc9_cb_ru_rpg40.png"
+SWEP.IconOverride = "entities/zcity/weapon_hg_rpg40.png"
 SWEP.WepSelectIcon2box = false
 
 SWEP.Weight = 0

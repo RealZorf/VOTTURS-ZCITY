@@ -23,7 +23,7 @@ SWEP.CanSuicide = false
 SWEP.WorkWithFake = true
 SWEP.WepSelectIcon = Material("entities/shit.png")
 SWEP.WepSelectIcon2 = Material("entities/shit.png")
-SWEP.IconOverride = "entities/shit.png"
+SWEP.IconOverride = "entities/zcity/weapon_ballistic_shield.png"
 
 SWEP.HoldPos = Vector(5, 1, 2)
 SWEP.HoldAng = Angle(0, 0, 0)

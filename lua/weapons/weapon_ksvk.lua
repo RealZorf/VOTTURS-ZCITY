@@ -72,7 +72,7 @@ SWEP.AnimList = {
 
 SWEP.ScrappersSlot = "Primary"
 SWEP.WepSelectIcon2 = Material("vgui/inventory/newericons/Neskvik_12.7.png")
-SWEP.IconOverride = "vgui/inventory/newericons/Neskvik_12.7.png"
+SWEP.IconOverride = "entities/zcity/weapon_ksvk.png"
 SWEP.weight = 10
 SWEP.weaponInvCategory = 1
 SWEP.CustomShell = "50cal"

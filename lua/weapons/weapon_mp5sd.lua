@@ -118,7 +118,7 @@ SWEP.GunCamAng = Angle(190,-5,-100)
 SWEP.FakeVPShouldUseHand = false
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/mp5sd.png")
-SWEP.IconOverride = "vgui/inventory/mp5sd.png"
+SWEP.IconOverride = "entities/zcity/weapon_mp5sd.png"
 
 SWEP.CustomShell = "9x19"
 

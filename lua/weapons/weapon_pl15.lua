@@ -85,7 +85,7 @@ SWEP.FakeViewBobBaseBone = "ValveBiped.Bip01_Spine4"
 SWEP.ViewPunchDiv = 1
 
 SWEP.WepSelectIcon2 = Material("entities/arc9_eft_pl15.png")
-SWEP.IconOverride = "entities/arc9_eft_pl15.png"
+SWEP.IconOverride = "entities/zcity/weapon_pl15.png"
 
 SWEP.CustomShell = "9x19"
 SWEP.EjectPos = Vector(4.3,2,-22)

@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/morphine_syrette/morphine.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/icons/ico_fent.png")
-	SWEP.IconOverride = "vgui/icons/ico_fent.png"
+	SWEP.IconOverride = "entities/zcity/weapon_fentanyl.png"
 	SWEP.BounceWeaponIcon = false
 end
 SWEP.AutoSwitchTo = false

@@ -104,7 +104,7 @@ SWEP.NoIdleLoop = true
 SWEP.FakeMagDropBone = 56
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_nmrih_mkiii")
-SWEP.IconOverride = "vgui/hud/tfa_nmrih_mkiii"
+SWEP.IconOverride = "entities/zcity/weapon_rugermk3.png"
 
 SWEP.weaponInvCategory = 4
 

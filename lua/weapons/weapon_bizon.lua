@@ -112,7 +112,7 @@ SWEP.LHandPos = Vector(7, -2, -2)
 SWEP.Penetration = 4
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/newernewer/Bizon_19.png")
-SWEP.IconOverride = "vgui/inventory/newernewer/Bizon_19.png"
+SWEP.IconOverride = "entities/zcity/weapon_bizon.png"
 
 SWEP.Ergonomics = 1.05
 SWEP.WorldPos = Vector(5, -0.8, -1.1)

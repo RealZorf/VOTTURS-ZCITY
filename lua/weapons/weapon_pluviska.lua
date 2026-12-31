@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/gibs/hgibs_spine.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("pluv/pluv.png")
-	SWEP.IconOverride = "pluv/pluv.png"
+	SWEP.IconOverride = "entities/zcity/weapon_pluviska.png"
 	SWEP.BounceWeaponIcon = true
 end
 

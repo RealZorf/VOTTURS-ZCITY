@@ -19,7 +19,7 @@ SWEP.FakeAttachment = "1"
 SWEP.FakeVPShouldUseHand = true
 
 SWEP.WepSelectIcon2 = Material("entities/weapon_sw_rshg2.png")
-SWEP.IconOverride = "entities/weapon_sw_rshg2.png"
+SWEP.IconOverride = "entities/zcity/weapon_rshg2.png"
 
 SWEP.weight = 4
 SWEP.ScrappersSlot = "Primary"

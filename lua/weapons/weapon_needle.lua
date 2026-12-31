@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/bloocobalt/l4d/items/w_eq_adrenaline.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/icons/ico_decompression_needle.png")
-	SWEP.IconOverride = "vgui/icons/ico_decompression_needle.png"
+	SWEP.IconOverride = "entities/zcity/weapon_needle.png"
 	SWEP.BounceWeaponIcon = false
 end
 SWEP.AutoSwitchTo = false

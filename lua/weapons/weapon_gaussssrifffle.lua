@@ -57,7 +57,7 @@ SWEP.AnimList = {
 
 SWEP.ScrappersSlot = "Primary"
 SWEP.WepSelectIcon2 = Material("vgui/hud/vgui_gauss")
-SWEP.IconOverride = "vgui/hud/vgui_gauss"
+SWEP.IconOverride = "entities/zcity/weapon_gaussssrifffle.png"
 SWEP.weight = 4.5
 SWEP.weaponInvCategory = 1
 

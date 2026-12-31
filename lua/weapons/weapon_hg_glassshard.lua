@@ -33,7 +33,7 @@ SWEP.modelscale2 = 1
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("entities/zcity/glassshard.png")
-	SWEP.IconOverride = "entities/zcity/glassshard.png"
+	SWEP.IconOverride = "entities/zcity/weapon_hg_glassshard.png"
 	SWEP.BounceWeaponIcon = false
 end
 

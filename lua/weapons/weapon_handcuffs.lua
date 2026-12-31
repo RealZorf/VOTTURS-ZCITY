@@ -24,7 +24,7 @@ SWEP.WorldModelExchange = false
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_handcuffs")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_handcuffs"
+	SWEP.IconOverride = "entities/zcity/weapon_handcuffs.png"
 	SWEP.BounceWeaponIcon = false
 end
 

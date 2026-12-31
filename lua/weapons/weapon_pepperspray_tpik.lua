@@ -10,7 +10,7 @@ SWEP.Spawnable = true
 SWEP.AdminOnly = false
 SWEP.Slot = 1
 SWEP.SlotPos = 1
-SWEP.IconOverride = "entities/weapon_pepperspray_tpik.png"
+SWEP.IconOverride = "entities/zcity/weapon_pepperspray_tpik.png"
 if CLIENT then
     SWEP.WepSelectIcon = Material("entities/weapon_pepperspray_tpik.png")
     SWEP.WepSelectIcon2 = Material("entities/weapon_pepperspray_tpik.png")

@@ -30,7 +30,7 @@ SWEP.WaitTime1 = 0.5
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/hud/weapon_hg_vilka.png")
-	SWEP.IconOverride = "vgui/hud/weapon_hg_vilka.png"
+	SWEP.IconOverride = "entities/zcity/weapon_hg_vilka.png"
 
 	SWEP.BounceWeaponIcon = false
 end

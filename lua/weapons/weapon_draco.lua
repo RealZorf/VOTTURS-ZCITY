@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/draco/w_draco.mdl"
 
 SWEP.WepSelectIcon2 = Material("entities/zcity/drako.png")
-SWEP.IconOverride = "entities/zcity/drako.png"
+SWEP.IconOverride = "entities/zcity/weapon_draco.png"
 
 SWEP.CustomShell = "762x39"
 --SWEP.EjectPos = Vector(0,10,5)

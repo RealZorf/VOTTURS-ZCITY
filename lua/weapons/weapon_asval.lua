@@ -73,7 +73,7 @@ function SWEP:ModelCreated(model)
 end
 
 SWEP.WepSelectIcon2 = Material("pwb2/vgui/weapons/asval.png")
-SWEP.IconOverride = "pwb2/vgui/weapons/asval.png"
+SWEP.IconOverride = "entities/zcity/weapon_asval.png"
 SWEP.ScrappersSlot = "Primary"
 SWEP.weaponInvCategory = 1
 SWEP.dwr_customIsSuppressed = true

@@ -121,7 +121,7 @@ SWEP.EjectPos = Vector(6,20,-6)
 SWEP.EjectAng = Angle(90,0,0)
 SWEP.EjectAddAng = Angle(-60,0,0)
 SWEP.WepSelectIcon2 = Material("vgui/entities/hud/weapon_tfa_dp28")
-SWEP.IconOverride = "vgui/entities/hud/weapon_tfa_dp28"
+SWEP.IconOverride = "entities/zcity/weapon_dp27.png"
 
 SWEP.weaponInvCategory = 1
 SWEP.HoldType = "rpg"

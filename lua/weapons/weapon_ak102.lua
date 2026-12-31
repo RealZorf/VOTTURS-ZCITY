@@ -108,7 +108,7 @@ SWEP.SupressedSound = {"weapons/tfa_ins2/ak103/ak103_suppressed_fp.wav", 65, 90,
 SWEP.Primary.SoundEmpty = {"zcitysnd/sound/weapons/ak47/handling/ak47_empty.wav", 75, 100, 105, CHAN_WEAPON, 2}
 
 SWEP.WepSelectIcon2 = Material("vgui/entities/hud/weapon_tfa_dmak102")
-SWEP.IconOverride = "vgui/entities/hud/weapon_tfa_dmak102"
+SWEP.IconOverride = "entities/zcity/weapon_ak102.png"
 SWEP.ScrappersSlot = "Primary"
 SWEP.availableAttachments = {
 	sight = {

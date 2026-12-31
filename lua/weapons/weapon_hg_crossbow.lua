@@ -63,7 +63,7 @@ end
 
 SWEP.FakeMagDropBone = "glock_mag"
 SWEP.WepSelectIcon2 = Material("vgui/wep_jack_hmcd_crossbow")
-SWEP.IconOverride = "vgui/wep_jack_hmcd_crossbow"
+SWEP.IconOverride = "entities/zcity/weapon_hg_crossbow.png"
 SWEP.ScrappersSlot = "Primary"
 SWEP.weaponInvCategory = 1
 SWEP.ShellEject = ""

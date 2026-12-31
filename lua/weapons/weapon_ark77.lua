@@ -100,7 +100,7 @@ SWEP.Primary.SoundEmpty = {"weapons/newakm/akmm_empty.wav", 75, 100, 105, CHAN_W
 SWEP.DistSound = "weapons/newakm/akmm_dist.wav"
 
 SWEP.WepSelectIcon2 = Material("vgui/entities/hud/tfa_dmi_ak_pulsev2")
-SWEP.IconOverride = "vgui/entities/hud/tfa_dmi_ak_pulsev2"
+SWEP.IconOverride = "entities/zcity/weapon_ark77.png"
 SWEP.ScrappersSlot = "Primary"
 SWEP.availableAttachments = {
 	sight = {

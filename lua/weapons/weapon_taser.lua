@@ -20,7 +20,7 @@ SWEP.AnimList = {
 }
 
 SWEP.WepSelectIcon2 = Material("vgui/wep_jack_hmcd_taser")
-SWEP.IconOverride = "vgui/wep_jack_hmcd_taser"
+SWEP.IconOverride = "entities/zcity/weapon_taser.png"
 --SWEP.EjectPos = Vector(0,-20,5)
 --SWEP.EjectAng = Angle(0,90,0)
 

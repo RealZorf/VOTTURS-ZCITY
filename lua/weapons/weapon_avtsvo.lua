@@ -8,4 +8,4 @@ SWEP.Primary.Automatic = true
 SWEP.Primary.Wait = 0.082
 SWEP.WepSelectIcon2 = Material("vgui/inventory/newernewer/isoki40.png")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/inventory/newernewer/isoki40.png"
+SWEP.IconOverride = "entities/zcity/weapon_avtsvo.png"

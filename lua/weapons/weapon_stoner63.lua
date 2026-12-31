@@ -120,7 +120,7 @@ end
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_coldwar_stoner63a")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/hud/tfa_coldwar_stoner63a"
+SWEP.IconOverride = "entities/zcity/weapon_stoner63.png"
 
 SWEP.Ergonomics = 1.1
 SWEP.WorldPos = Vector(5, -0.8, -1.1)

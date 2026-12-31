@@ -43,7 +43,7 @@ SWEP.ViewModel = "models/props_junk/cardboard_jox004a.mdl"
 SWEP.WorldModel = "models/props_junk/cardboard_jox004a.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_jihad")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_jihad"
+	SWEP.IconOverride = "entities/zcity/weapon_bombvest.png"
 	SWEP.BounceWeaponIcon = false
 end
 SWEP.PrintName = "Explosive Belt"

@@ -58,7 +58,7 @@ end
 SWEP.FakeMagDropBone = 102
 
 SWEP.WepSelectIcon2 = Material("entities/arc9_cb_ger_p38_walther.png")
-SWEP.IconOverride = "entities/arc9_cb_ger_p38_walther.png"
+SWEP.IconOverride = "entities/zcity/weapon_p38.png"
 
 SWEP.CustomShell = "9x19"
 

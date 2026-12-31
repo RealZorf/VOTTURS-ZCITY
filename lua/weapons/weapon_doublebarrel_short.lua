@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/weapons/w_shot_m3super90.mdl"
 
 SWEP.WepSelectIcon2 = Material("entities/tfa_ins2_doublebarrel_sawnoff.png")
-SWEP.IconOverride = "entities/tfa_ins2_doublebarrel_sawnoff.png"
+SWEP.IconOverride = "entities/zcity/weapon_doublebarrel_short.png"
 
 SWEP.addSprayMul = 2
 SWEP.ShellEject = false

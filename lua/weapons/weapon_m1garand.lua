@@ -206,7 +206,7 @@ end
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/eddd/Garantus.png")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/inventory/eddd/Garantus.png"
+SWEP.IconOverride = "entities/zcity/weapon_m1garand.png"
 
 SWEP.Ergonomics = 1.0
 SWEP.WorldPos = Vector(5, -0.8, -1.1)

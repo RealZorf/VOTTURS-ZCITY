@@ -44,7 +44,7 @@ SWEP.HoldType = "knife"
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/icons/ico_buck120.png")
-	SWEP.IconOverride = "vgui/icons/ico_buck120.png"
+	SWEP.IconOverride = "entities/zcity/weapon_buck200knife.png"
 	SWEP.BounceWeaponIcon = false
 end
 

@@ -9,7 +9,7 @@ if CLIENT then
     SWEP.DrawAmmo = false
     SWEP.DrawCrosshair = false
     SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_matchbox")
-    SWEP.IconOverride = "vgui/wep_jack_hmcd_matchbox"
+    SWEP.IconOverride = "entities/zcity/weapon_matches.png"
     SWEP.BounceWeaponIcon = false
 end
 

@@ -9,7 +9,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/zcity/weapons/zoraki/zoraki.mdl"
 
 SWEP.WepSelectIcon2 = Material("entities/zcity/zoraki.png")
-SWEP.IconOverride = "entities/zcity/zoraki.png"
+SWEP.IconOverride = "entities/zcity/weapon_zoraki.png"
 
 SWEP.CustomShell = "9x18"
 --SWEP.EjectPos = Vector(0,-20,5)

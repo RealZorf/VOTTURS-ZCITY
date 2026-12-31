@@ -16,7 +16,7 @@ SWEP.Instructions = "This is a heavy steel grappling hook with an attached rope.
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_grapl")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_grapl"
+	SWEP.IconOverride = "entities/zcity/weapon_grapplinghook.png"
 	SWEP.BounceWeaponIcon = false
 end
 

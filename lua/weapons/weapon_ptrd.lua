@@ -30,7 +30,7 @@ SWEP.FakeVPShouldUseHand = false
 
 SWEP.WepSelectIcon2 = Material("vgui/wep_jack_hmcd_ptrd")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/wep_jack_hmcd_ptrd"
+SWEP.IconOverride = "entities/zcity/weapon_ptrd.png"
 
 SWEP.LocalMuzzlePos = Vector(47, 0.5, 4)
 SWEP.LocalMuzzleAng = Angle(.3,0,0)

@@ -147,7 +147,7 @@ end
 
 
 SWEP.WepSelectIcon2 = Material("vgui/wep_jack_hmcd_revolver")
-SWEP.IconOverride = "vgui/wep_jack_hmcd_revolver"
+SWEP.IconOverride = "entities/zcity/weapon_revolver2.png"
 
 SWEP.weight = 1.5
 

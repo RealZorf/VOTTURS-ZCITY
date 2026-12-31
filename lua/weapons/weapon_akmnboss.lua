@@ -131,7 +131,7 @@ for i = 1, 75 do
 end
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/7be0f793c206f2aa.png")
-SWEP.IconOverride = "vgui/inventory/7be0f793c206f2aa.png"
+SWEP.IconOverride = "entities/zcity/weapon_akmnboss.png"
 
 SWEP.Ergonomics = 1.1
 SWEP.WorldPos = Vector(5, -0.8, -1.1)

@@ -61,7 +61,7 @@ SWEP.AnimList = {
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ins2_sc_evo")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/hud/tfa_ins2_sc_evo"
+SWEP.IconOverride = "entities/zcity/weapon_scorpievo3.png"
 
 SWEP.weight = 2
 SWEP.ScrappersSlot = "Primary"

@@ -157,7 +157,7 @@ SWEP.AnimList = {
 }
 
 SWEP.WepSelectIcon2 = Material("entities/tfa_ins2_thanez_cobra.png")
-SWEP.IconOverride = "entities/tfa_ins2_thanez_cobra.png"
+SWEP.IconOverride = "entities/zcity/weapon_revolver357.png"
 
 SWEP.PPSMuzzleEffect = "muzzleflash_pistol_rbull" -- shared in sh_effects.lua
 

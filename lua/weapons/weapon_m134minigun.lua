@@ -194,7 +194,7 @@ SWEP.CustomShell = "762x51"
 
 SWEP.WepSelectIcon2 = Material("vgui/spawnicons/icon_cac_lm_dblmg")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/spawnicons/icon_cac_lm_dblmg"
+SWEP.IconOverride = "entities/zcity/weapon_m134minigun.png"
 
 SWEP.weaponInvCategory = 1
 SWEP.HoldType = "rpg"

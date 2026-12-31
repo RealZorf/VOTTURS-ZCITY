@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/weapons/w_shot_xm1014.mdl"
 SWEP.ReloadSound = "weapons/tfa_ins2/m1014/toz_shell_insert_2.wav"
 SWEP.WepSelectIcon2 = Material("pwb/sprites/protecta")
-SWEP.IconOverride = "pwb/sprites/protecta"
+SWEP.IconOverride = "entities/zcity/weapon_protecta.png"
 SWEP.WorldModelFake = "models/weapons/arc9/c_arc9_streetsweeper_bocw.mdl"
 
 SWEP.FakePos = Vector(-9, 3.5, 2.2)

@@ -8,7 +8,7 @@ SWEP.Spawnable = true
 SWEP.AdminOnly = false
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/newwrench.png")
-	SWEP.IconOverride = "vgui/newwrench.png"
+	SWEP.IconOverride = "entities/zcity/weapon_heavy_wrench.png"
 	SWEP.BounceWeaponIcon = false
 end
 

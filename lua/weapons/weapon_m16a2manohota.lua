@@ -171,7 +171,7 @@ end
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_wpn_ins_m16a2")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/hud/tfa_wpn_ins_m16a2"
+SWEP.IconOverride = "entities/zcity/weapon_m16a2manohota.png"
 
 SWEP.Ergonomics = 1
 SWEP.WorldPos = Vector(5, -0.8, -1.1)

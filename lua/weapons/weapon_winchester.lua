@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/weapons/tfa_ins2/w_winchester_1894.mdl"
 
 SWEP.WepSelectIcon2 = Material("vgui/icons/ico_winchester1984.png")
-SWEP.IconOverride = "vgui/icons/ico_winchester1984.png"
+SWEP.IconOverride = "entities/zcity/weapon_winchester.png"
 
 SWEP.CustomShell = "EjectBrass_57"
 SWEP.EjectPos = Vector(0,15,2)

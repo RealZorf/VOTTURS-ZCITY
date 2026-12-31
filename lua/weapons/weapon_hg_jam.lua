@@ -25,7 +25,7 @@ SWEP.ViewModel = ""
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_jam")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_jam"
+	SWEP.IconOverride = "entities/zcity/weapon_hg_jam.png"
 	SWEP.BounceWeaponIcon = false
 end
 

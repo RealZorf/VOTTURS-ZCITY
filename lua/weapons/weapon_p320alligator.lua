@@ -189,7 +189,7 @@ end
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/huesos.png")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/inventory/huesos.png"
+SWEP.IconOverride = "entities/zcity/weapon_p320alligator.png"
 
 SWEP.CustomShell = "9x19"
 

@@ -61,7 +61,7 @@ if CLIENT then
 end
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_rs2_thompson")
-SWEP.IconOverride = "vgui/hud/tfa_rs2_thompson"
+SWEP.IconOverride = "entities/zcity/weapon_thompson.png"
 
 SWEP.LocalMuzzlePos = Vector(21,1.15,5.7)
 SWEP.LocalMuzzleAng = Angle(0,-0.0,0)

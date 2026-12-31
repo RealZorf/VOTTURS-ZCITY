@@ -57,7 +57,7 @@ SWEP.ModelScale2 = 1.5
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_smokebomb")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_smokebomb.png"
+	SWEP.IconOverride = "entities/zcity/weapon_hg_smokenade_tpik.png"
 	SWEP.BounceWeaponIcon = false
 end
 

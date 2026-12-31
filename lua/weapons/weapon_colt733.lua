@@ -176,7 +176,7 @@ end
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/733.png")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/inventory/733.png"
+SWEP.IconOverride = "entities/zcity/weapon_colt733.png"
 
 SWEP.Ergonomics = 1.05
 SWEP.WorldPos = Vector(5, -0.8, -1.1)

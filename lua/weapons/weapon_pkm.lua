@@ -133,7 +133,7 @@ SWEP.EjectPos = Vector(2,13,-3)
 SWEP.EjectAng = Angle(0,90,0)
 
 SWEP.WepSelectIcon2 = Material("pwb2/vgui/weapons/pkm.png")
-SWEP.IconOverride = "pwb2/vgui/weapons/pkm.png"
+SWEP.IconOverride = "entities/zcity/weapon_pkm.png"
 
 SWEP.weaponInvCategory = 1
 SWEP.HoldType = "rpg"

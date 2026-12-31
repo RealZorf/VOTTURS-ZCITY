@@ -54,7 +54,7 @@ end
 SWEP.FakeMagDropBone = 102
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_357_1911")
-SWEP.IconOverride = "vgui/hud/tfa_357_1911"
+SWEP.IconOverride = "entities/zcity/weapon_conan357.png"
 
 SWEP.CustomShell = "10mm"
 

@@ -13,7 +13,7 @@ SWEP.WorldModelFake = "models/weapons/arccw/c_ur_m1911.mdl"
 SWEP.GetDebug = false
 
 SWEP.WepSelectIcon2 = Material("entities/arc9_eft_m1911.png")
-SWEP.IconOverride = "entities/arc9_eft_m1911.png"
+SWEP.IconOverride = "entities/zcity/weapon_m1911.png"
 SWEP.FakeBodyGroups = "00000000"
 
 SWEP.FakeBodyGroupsPresets = {

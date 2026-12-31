@@ -108,7 +108,7 @@ SWEP.AnimList = {
 
 SWEP.ScrappersSlot = "Primary"
 SWEP.WepSelectIcon2 = Material("vgui/inventory/eddd/de_lisle_carbine_bla.png")
-SWEP.IconOverride = "vgui/inventory/eddd/de_lisle_carbine_bla.png"
+SWEP.IconOverride = "entities/zcity/weapon_delisle.png"
 SWEP.weight = 3.5
 SWEP.weaponInvCategory = 1
 SWEP.CustomShell = "45acp"

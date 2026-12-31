@@ -68,7 +68,7 @@ SWEP.AnimList = {
 }
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/weapon_suomi")
-SWEP.IconOverride = "vgui/inventory/weapon_suomi"
+SWEP.IconOverride = "entities/zcity/weapon_kp31.png"
 
 SWEP.weight = 2.5
 SWEP.ScrappersSlot = "Primary"

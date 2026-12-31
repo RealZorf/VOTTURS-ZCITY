@@ -30,7 +30,7 @@ SWEP.ViewPunchDiv = 60
 SWEP.FakeVPShouldUseHand = false
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/eddd/karabiner_98k_late.png")
-SWEP.IconOverride = "vgui/inventory/eddd/karabiner_98k_late.png"
+SWEP.IconOverride = "entities/zcity/weapon_kar98kriegsmod.png"
 
 SWEP.LocalMuzzlePos = Vector(35.9, 0.55, 8)
 SWEP.LocalMuzzleAng = Angle(0.0,-0.0,0)

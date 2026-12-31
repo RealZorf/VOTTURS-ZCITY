@@ -15,7 +15,7 @@ SWEP.DontChangeDropped = true
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_brick")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_brick"
+	SWEP.IconOverride = "entities/zcity/weapon_brick.png"
 	SWEP.BounceWeaponIcon = false
 end
 

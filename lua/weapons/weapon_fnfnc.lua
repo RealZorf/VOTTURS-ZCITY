@@ -49,7 +49,7 @@ SWEP.AnimList = {
 }
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ins2_fn_fnc")
-SWEP.IconOverride = "vgui/hud/tfa_ins2_fn_fnc"
+SWEP.IconOverride = "entities/zcity/weapon_fnfnc.png"
 
 SWEP.CustomShell = "556x45"
 

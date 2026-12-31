@@ -13,7 +13,7 @@ SWEP.DropPos = Vector(0, 0, 2.2)
 SWEP.Model = "models/weapons/w_models/w_jyringe_jroj.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/icons/ico_manitol.png")
-	SWEP.IconOverride = "vgui/icons/ico_manitol.png"
+	SWEP.IconOverride = "entities/zcity/weapon_mannitol.png"
 	SWEP.BounceWeaponIcon = false
 end
 

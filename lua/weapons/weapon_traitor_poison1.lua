@@ -22,7 +22,7 @@ SWEP.Model = "models/weapons/w_models/w_jyringe_proj.mdl"
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_poisonneedle")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_poisonneedle"
+	SWEP.IconOverride = "entities/zcity/weapon_traitor_poison1.png"
 	SWEP.BounceWeaponIcon = false
 end
 

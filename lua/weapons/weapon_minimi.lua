@@ -88,7 +88,7 @@ end
 SWEP.FakeMagDropBone = "magazine"
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ins2_minimi")
-SWEP.IconOverride = "vgui/hud/tfa_ins2_minimi"
+SWEP.IconOverride = "entities/zcity/weapon_minimi.png"
 
 SWEP.CustomShell = "556x45"
 SWEP.CustomSecShell = "m249len"

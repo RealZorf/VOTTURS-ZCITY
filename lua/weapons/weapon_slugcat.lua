@@ -88,7 +88,7 @@ SWEP.AnimList = {
 }
 
 SWEP.WepSelectIcon2 = Material("vgui/wep_jack_hmcd_suppressed.png")
-SWEP.IconOverride = "vgui/wep_jack_hmcd_suppressed.png"
+SWEP.IconOverride = "entities/zcity/weapon_slugcat.png"
 
 SWEP.weaponInvCategory = 4
 

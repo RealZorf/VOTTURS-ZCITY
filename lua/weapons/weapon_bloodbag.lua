@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/zcity/other/bloodbag.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("zcity/hud/wepicons/bloodbag.png")
-	SWEP.IconOverride = "zcity/hud/wepicons/bloodbag.png"
+	SWEP.IconOverride = "entities/zcity/weapon_bloodbag.png"
 	SWEP.BounceWeaponIcon = false
 end
 SWEP.AutoSwitchTo = false
