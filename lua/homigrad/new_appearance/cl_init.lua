@@ -268,6 +268,8 @@ end
 function DrawAccesories(ply, ent, accessories,accessData, islply, force, setup)
 	if not accessories then return end
 	if not accessData then return end
+	if ply.armors and accessData["placement"] and ply.armors[accessData["placement"]] then return end
+	if not force and ((ent.NotSeen or not ent.shouldTransmit) or (ply:IsPlayer() and not ply:Alive())) then return end
 
 	ply.modelAccess = ply.modelAccess or {}
 
@@ -328,16 +330,6 @@ function DrawAccesories(ply, ent, accessories,accessData, islply, force, setup)
 	model:SetSkin( isfunction(accessData["skin"]) and accessData["skin"](ent) or accessData["skin"] )
 
 	if not IsValid(model) then ply.modelAccess[accessories] = nil return end
-
-	if ply.armors and accessData["placement"] and ply.armors[accessData["placement"]] then
-
-		return
-	end
-
-	if not force and ((ent.NotSeen or not ent.shouldTransmit) or (ply:IsPlayer() and not ply:Alive())) then
-
-		return
-	end
 
 	if ply.organism and hg.amputatedlimbs2[accessData["bone"]] and ent.organism and ent.organism[hg.amputatedlimbs2[accessData["bone"]].."amputated"] then return end
 

@@ -144,12 +144,10 @@ function plyMeta:PS_AddItem(uid)
 end
 
 function plyMeta:PS_HasItem(uid)
-	if self:GetPointshopVars().items[uid] then return true end
-
 	for key, ach in pairs(hg.achievements.GetAchievements()) do
 		if ach.reward == uid then return (hg.achievements.GetPlayerAchievement(self, key).value or 0) >= ach.needed_value end
 	end
-	return false
+	return self:GetPointshopVars().items[uid] or false
 end
 
 util.AddNetworkString("hg_pointshop_net")

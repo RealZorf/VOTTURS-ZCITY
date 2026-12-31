@@ -52,15 +52,6 @@ function hg.achievements.GetLocalAchievements()
 	return saved[id]
 end
 
-local function AchState(ach)
-	local data = hg.achievements.GetLocalAchievements()[ach.key]
-	local val = tonumber(data and data.value) or tonumber(ach.start_value) or 0
-	local need = tonumber(ach.needed_value) or 1
-	if need <= 0 then need = 1 end
-	local frac = math.Clamp(val / need, 0, 1)
-	return val, need, frac, frac >= 1
-end
-
 function hg.DrawAchievmentsMenu(parent)
 	if not IsValid(parent) then return end
 	parent:Clear()
@@ -96,6 +87,8 @@ function hg.DrawAchievmentsMenu(parent)
 		end
 	end
 
+	local rows, empty, doneCount = {}, nil, 0
+
 	local header = vgui.Create("DPanel", parent)
 	header:Dock(TOP)
 	header:SetTall(S(36))
@@ -107,15 +100,7 @@ function hg.DrawAchievmentsMenu(parent)
 		surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 36)
 		surface.DrawRect(0, 0, w, h)
 		draw.SimpleText("ACHIEVEMENTS", "ZC_MM_Header", S(12), h * 0.5, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-
-		local done, total = 0, 0
-		for _, ach in pairs(hg.achievements.achievements_data.created_achevements) do
-			if istable(ach) and ach.key then
-				total = total + 1
-				if select(4, AchState(ach)) then done = done + 1 end
-			end
-		end
-		draw.SimpleText(done .. " / " .. total, "ZC_MM_Header", w - S(12), h * 0.5, color_text, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+		draw.SimpleText(doneCount .. " / " .. #rows, "ZC_MM_Header", w - S(12), h * 0.5, color_text, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
 	end
 
 	local search = vgui.Create("DPanel", parent)
@@ -141,7 +126,6 @@ function hg.DrawAchievmentsMenu(parent)
 		surface.DrawRect(1, 0, w - 2, h)
 	end
 
-	local rows, empty = {}, nil
 	local filter = "all"
 	local entry
 
@@ -153,7 +137,7 @@ function hg.DrawAchievmentsMenu(parent)
 		local any = false
 		for i = 1, #rows do
 			local row = rows[i]
-			local ok = filter == "all" or (filter == "done") == select(4, AchState(row.Ach))
+			local ok = filter == "all" or (filter == "done") == row.Done
 			if ok then
 				for j = 1, #words do
 					if not string.find(row.Hay, words[j], 1, true) then
@@ -257,7 +241,9 @@ function hg.DrawAchievmentsMenu(parent)
 		local pos = bar:GetScroll()
 		scroll:Clear()
 		rows = {}
+		doneCount = 0
 
+		local saved = hg.achievements.GetLocalAchievements()
 		local list = {}
 		for _, ach in pairs(hg.achievements.achievements_data.created_achevements) do
 			if istable(ach) and ach.key then list[#list + 1] = ach end
@@ -291,15 +277,29 @@ function hg.DrawAchievmentsMenu(parent)
 
 		for i = 1, #list do
 			local ach = list[i]
+			local val, need = saved[ach.key] and saved[ach.key].value or 0, ach.needed_value
+			local frac = math.Clamp(val / need, 0, 1)
+			local done = frac >= 1
+			if done then doneCount = doneCount + 1 end
+
+			local status, statusCol = "", color_text
+			if done then
+				status, statusCol = "DONE", color_live
+			elseif need > 1 and (ach.save_progress or not ach.unlocked_description) then
+				status = math.floor(val) .. " / " .. need
+			end
+			local desc = done and ach.unlocked_description or ach.description
+			local percent = (ach.percent or 0) .. "% of players"
+			local wrapped, name, line, rest
+
 			local row = vgui.Create("DPanel", scroll)
 			row:Dock(TOP)
 			row:SetTall(rowH)
 			row:DockMargin(0, 0, S(8), S(6))
 			row:SetPaintBackground(false)
-			row.Ach = ach
-			row.Hay = string.lower(ach.name .. " " .. (select(4, AchState(ach)) and ach.unlocked_description or ach.description))
+			row.Done = done
+			row.Hay = string.lower(ach.name .. " " .. desc)
 			row.Paint = function(self, w, h)
-				local val, need, frac, done = AchState(ach)
 				local hover = self:IsHovered()
 				surface.SetDrawColor(32, 34, 33, hover and 210 or 160)
 				surface.DrawRect(0, 0, w, h)
@@ -324,40 +324,34 @@ function hg.DrawAchievmentsMenu(parent)
 				local textX = ix + icon + S(12)
 				local right = w - S(12)
 				local maxW = math.max(right - textX, S(40))
-				local status, statusCol = "", color_text
-				if done then
-					status, statusCol = "DONE", color_live
-				elseif need > 1 and (ach.save_progress or not ach.unlocked_description) then
-					status = math.floor(val) .. " / " .. math.floor(need)
+				if wrapped ~= w then
+					wrapped = w
+					surface.SetFont("ZC_MM_Tiny")
+					local nameMax = math.max(maxW - surface.GetTextSize(status) - S(10), S(40))
+					local descW = maxW - surface.GetTextSize(percent) - S(10)
+					line, rest = desc, ""
+					if surface.GetTextSize(desc) > descW then
+						line = ""
+						for word in string.gmatch(desc, "%S+") do
+							local trial = line == "" and word or (line .. " " .. word)
+							if line ~= "" and surface.GetTextSize(trial) > descW then break end
+							line = trial
+						end
+						rest = string.Trim(string.sub(desc, #line + 1))
+					end
+					line, rest = clip(line, descW), clip(rest, descW)
+					surface.SetFont("ZC_MM_Header")
+					name = clip(ach.name, nameMax)
 				end
-				surface.SetFont("ZC_MM_Tiny")
-				local statusW = surface.GetTextSize(status)
-				local nameMax = math.max(maxW - statusW - S(10), S(40))
-				surface.SetFont("ZC_MM_Header")
-				local name = clip(ach.name or ach.key, nameMax)
+
 				local nameY = S(8)
 				draw.SimpleText(name, "ZC_MM_Header", textX, nameY, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
 				if status ~= "" then
 					draw.SimpleText(status, "ZC_MM_Tiny", right, nameY + nameH * 0.5, statusCol, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
 				end
 
-				local desc = done and ach.unlocked_description or ach.description
-				local percent = (ach.percent or 0) .. "% of players"
 				local descY = nameY + nameH + S(3)
-				surface.SetFont("ZC_MM_Tiny")
-				local descW = maxW - surface.GetTextSize(percent) - S(10)
 				draw.SimpleText(percent, "ZC_MM_Tiny", right, descY, color_idle_dim, TEXT_ALIGN_RIGHT, TEXT_ALIGN_TOP)
-				local line, rest = desc, ""
-				if surface.GetTextSize(desc) > descW then
-					line = ""
-					for word in string.gmatch(desc, "%S+") do
-						local trial = line == "" and word or (line .. " " .. word)
-						if line ~= "" and surface.GetTextSize(trial) > descW then break end
-						line = trial
-					end
-					rest = string.Trim(string.sub(desc, #line + 1))
-				end
-				line, rest = clip(line, descW), clip(rest, descW)
 				draw.SimpleText(line, "ZC_MM_Tiny", textX, descY, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
 				if rest ~= "" then
 					draw.SimpleText(rest, "ZC_MM_Tiny", textX, descY + tinyH, color_idle_dim, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
