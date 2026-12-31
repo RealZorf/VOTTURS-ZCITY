@@ -79,6 +79,8 @@ end)
 if Cinematic:GetBool() then ApplyCinematic(true) end
 hg.settings:AddOpt("HUD", "hg_cinematic", "Cinematic mode", nil, nil, "bool", "Removes a bunch of hud stuff")
 hg.settings:AddOpt("HUD", "mzb_MoodleHud_enabled", "Moodle HUD", nil, nil, "bool", "Show status icons like pain and bleeding")
+hg.settings:AddOpt("HUD", "mzb_popalimbs", "Always show body", nil, nil, "bool", "Keep the moodle body picture visible while you are unhurt")
+hg.settings:AddOpt("HUD", "mzb_nopixelicons", "Smooth moodle icons", nil, nil, "bool", "Use smooth moodle icons instead of pixel ones")
 hg.settings:AddOpt("HUD", "zchat_hidepopups", "Disable chat popups", nil, nil, "bool", "Hide new messages until you open chat")
 hg.settings:AddOpt("HUD", "hg_hide_weaponselector", "Disable weapon selector", nil, nil, "bool", "Hide the slot weapon menu")
 hg.settings:AddOpt("HUD", "hg_hide_weaponinfo", "Disable weapon info", nil, nil, "bool", "Hide the weapon information panel")

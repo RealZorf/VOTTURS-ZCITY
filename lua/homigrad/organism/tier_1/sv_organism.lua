@@ -456,6 +456,8 @@ local function send_organism(org, ply)
 	sendtable.rarm = org.rarm
 	sendtable.larm = org.larm
 	sendtable.pelvis = org.pelvis
+	sendtable.headDamage = math.max(org.skull or 0, (org.jaw or 0) * 0.7)
+	sendtable.torsoDamage = math.max(org.chest or 0, org.spine1 or 0, org.spine2 or 0, org.spine3 or 0, (org.pelvis or 0) * 0.9)
 	sendtable.disorientation = org.disorientation
 	sendtable.brain = org.brain
 	sendtable.brainFrontal = org.brainFrontal
