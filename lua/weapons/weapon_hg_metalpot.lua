@@ -8,7 +8,7 @@ SWEP.AdminOnly = false
 
 SWEP.Weight = 0
 SWEP.weight = 1.25
-SWEP.WorldModelExchange =  "models/props_c17/metalpot001a.mdl"
+SWEP.WorldModel = "models/props_c17/metalpot001a.mdl"
 SWEP.WorldModelReal = "models/weapons/tfa_nmrih/v_tool_extinguisher.mdl"
 SWEP.WorldModelExchange =  "models/props_c17/metalpot001a.mdl"
 SWEP.ViewModel = ""

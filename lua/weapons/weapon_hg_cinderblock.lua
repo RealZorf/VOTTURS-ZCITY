@@ -9,7 +9,7 @@ SWEP.Spawnable = true
 SWEP.AdminOnly = false
 
 SWEP.Weight = 0
-SWEP.WorldModelExchange =  "models/props_junk/cinderblock01a.mdl"
+SWEP.WorldModel = "models/props_junk/cinderblock01a.mdl"
 SWEP.WorldModelReal = "models/viper/mw/weapons/v_cinderblock.mdl"
 SWEP.WorldModelExchange =  "models/props_junk/cinderblock01a.mdl"
 SWEP.ViewModel = ""
