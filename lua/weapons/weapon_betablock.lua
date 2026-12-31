@@ -12,8 +12,8 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/bloocobalt/l4d/items/w_eq_pills.mdl"
 
 if CLIENT then
-	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_painpills")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_painpills.png"
+	SWEP.WepSelectIcon = Material("vgui/hud/weapon_betablock.png")
+	SWEP.IconOverride = "entities/weapon_betablock.png"
     SWEP.BounceWeaponIcon = false
 end
 

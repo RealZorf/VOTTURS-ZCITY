@@ -13,8 +13,8 @@ SWEP.WorldModel = "models/weapons/nmrih/items/phalanx/w_phalanx.mdl"
 SWEP.WorldModelReal = "models/weapons/nmrih/items/phalanx/v_item_phalanx.mdl"
 SWEP.WorldModelExchange = false
 if CLIENT then
-	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_painpills")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_painpills.png"
+	SWEP.WepSelectIcon = Material("vgui/hud/weapon_painkillers_tpik.png")
+	SWEP.IconOverride = "entities/weapon_painkillers_tpik.png"
 	SWEP.BounceWeaponIcon = false
 end
 SWEP.AutoSwitchTo = false

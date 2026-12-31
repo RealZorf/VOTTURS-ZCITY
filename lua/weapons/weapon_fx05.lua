@@ -55,8 +55,8 @@ SWEP.AnimList = {
 	["reload_empty"] = "reload_empty",
 }
 
-SWEP.WepSelectIcon2 = Material("vgui/inventory/weapon_g36c")
-SWEP.IconOverride = "vgui/inventory/weapon_g36c"
+SWEP.WepSelectIcon2 = Material("vgui/hud/weapon_fx05.png")
+SWEP.IconOverride = "vgui/hud/weapon_fx05.png"
 
 SWEP.CustomShell = "556x45"
 

@@ -17,7 +17,7 @@ SWEP.Secondary.Automatic = false
 SWEP.Secondary.Ammo = "none"
 SWEP.HoldType = "normal"
 SWEP.ViewModel = ""
-SWEP.WorldModel = "models/weapons/tfa_ins2/upgrades/phy_optic_eotech.mdl"
+SWEP.WorldModel = "models/morphine_syrette/morphine.mdl"
 SWEP.Model = "models/weapons/w_models/w_jyringe_proj.mdl"
 
 if CLIENT then
@@ -42,6 +42,7 @@ if SERVER then
     function SWEP:OnRemove() end
 end
 
+local dropPos = Vector(0, 0, 1.6)
 function SWEP:DrawWorldModel()
 	self.model = IsValid(self.model) and self.model or ClientsideModel(self.Model)
 	local WorldModel = self.model
@@ -60,7 +61,7 @@ function SWEP:DrawWorldModel()
 		WorldModel:SetAngles(newAng)
 		WorldModel:SetupBones()
 	else
-		WorldModel:SetPos(self:GetPos())
+		WorldModel:SetPos(self:LocalToWorld(dropPos))
 		WorldModel:SetAngles(self:GetAngles())
 	end
 

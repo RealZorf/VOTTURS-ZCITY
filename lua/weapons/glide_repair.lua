@@ -22,8 +22,8 @@ SWEP.offsetAng = Angle(0, 90, -90)
 if CLIENT then
     SWEP.DrawCrosshair = false
     SWEP.BounceWeaponIcon = false
-    SWEP.WepSelectIcon = surface.GetTextureID( "glide/vgui/glide_repair_wrench_icon" )
-    SWEP.IconOverride = "glide/vgui/glide_repair_wrench.png"
+    SWEP.WepSelectIcon = Material("vgui/hud/glide_repair.png")
+    SWEP.IconOverride = "entities/glide_repair.png"
 end
 
 SWEP.DrawAmmo = false

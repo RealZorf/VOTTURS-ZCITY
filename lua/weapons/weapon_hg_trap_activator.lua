@@ -102,8 +102,8 @@ function SWEP:SetHold(value)
 end
 
 if CLIENT then
-	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_walkietalkie")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_walkietalkie.png"
+	SWEP.WepSelectIcon = Material("vgui/hud/weapon_hg_trap_activator.png")
+	SWEP.IconOverride = "entities/weapon_hg_trap_activator.png"
 	SWEP.BounceWeaponIcon = false
 end
 

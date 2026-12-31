@@ -5,7 +5,7 @@ ENT.Author = "Deka"
 ENT.Category = "ZCity Other" -- deka/uzelezz/salat - shit
 ENT.Spawnable = true
 ENT.Model = "models/props/cs_office/radio.mdl"
-ENT.IconOverride = "vgui/wep_jack_hmcd_walkietalkie"
+ENT.IconOverride = "entities/ent_hg_hmcd_radio.png"
 
 playingents = playingents or {}
 

@@ -41,8 +41,8 @@ SWEP.ReloadTime = 2.8
 SWEP.AttachmentPos = Vector(-0.1,-1.2,-6.5)
 SWEP.AttachmentAng = Angle(0,0,0)
 
-SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ins2_glock_p80.png")
-SWEP.IconOverride = "entities/weapon_pwb_glock17.png"
+SWEP.WepSelectIcon2 = Material("vgui/hud/weapon_glock26.png")
+SWEP.IconOverride = "entities/weapon_glock26.png"
 
 SWEP.Primary.ClipSize = 10
 SWEP.Primary.DefaultClip = 10

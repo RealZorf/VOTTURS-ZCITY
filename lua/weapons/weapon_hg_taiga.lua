@@ -21,7 +21,7 @@ SWEP.Category = "Weapons - Melee"
 SWEP.Spawnable = true
 SWEP.AdminOnly = false
 
-SWEP.WorldModel = "models/weapons/tfa_nmrih/w_me_cleaver.mdl"
+SWEP.WorldModel = "models/bf4_sweps/w_knife_machete.mdl"
 SWEP.WorldModelReal = "models/weapons/tfa_nmrih/v_me_cleaver.mdl"
 SWEP.WorldModelExchange = "models/bf4_sweps/w_knife_machete.mdl"
 SWEP.ViewModel = ""
@@ -127,8 +127,7 @@ function SWEP:CanPrimaryAttack()
     self.AttackHit = "snd_jack_hmcd_knifehit.wav"
     self.Attack2Hit = "snd_jack_hmcd_knifehit.wav"
 
-    self.TaigaFleshSound = "taiga/hit"..math.random(3)..".wav"
-    self.AttackHitFlesh = ""
+    self.AttackHitFlesh = "taiga/hit"..math.random(3)..".wav"
     return true
 end
 
@@ -150,22 +149,6 @@ function SWEP:SecondaryAttackAdd(ent, trace)
 
     if IsValid(phys) then
         phys:ApplyForceOffset(trace.Normal * 42 * 100,trace.HitPos)
-    end
-end
-
-function SWEP:PrimaryAttackAdd(ent, trace)
-
-    if SERVER and self:IsEntSoft(trace.Entity) and self.TaigaFleshSound then
-        local owner = self:GetOwner()
-        if IsValid(owner) then
-
-            local currentTime = CurTime()
-            if not self.LastFleshSoundTime or (currentTime - self.LastFleshSoundTime) > 0.15 then
-                self.LastFleshSoundTime = currentTime
-
-                owner:EmitSound(self.TaigaFleshSound, 50, math.random(95, 110))
-            end
-        end
     end
 end
 

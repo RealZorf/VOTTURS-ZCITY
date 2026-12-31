@@ -10,8 +10,8 @@ SWEP.HoldType = "slam"
 SWEP.ViewModel = ""
 SWEP.WorldModel = "models/jordfood/canned_burger.mdl"
 if CLIENT then
-	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_fooddrink")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_fooddrink.png"
+	SWEP.WepSelectIcon = Material("vgui/hud/weapon_smallconsumable.png")
+	SWEP.IconOverride = "entities/weapon_smallconsumable.png"
 	SWEP.BounceWeaponIcon = false
 end
 

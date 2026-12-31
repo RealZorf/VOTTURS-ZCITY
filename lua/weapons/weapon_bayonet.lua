@@ -52,8 +52,8 @@ SWEP.weaponAng = Angle(0,0,100)
 SWEP.HoldType = "knife"
 
 if CLIENT then
-	SWEP.WepSelectIcon = Material("vgui/hud/tfa_ins2_kabar")
-	SWEP.IconOverride = "vgui/hud/tfa_ins2_kabar"
+	SWEP.WepSelectIcon = Material("vgui/hud/weapon_bayonet.png")
+	SWEP.IconOverride = "vgui/hud/weapon_bayonet.png"
 	SWEP.BounceWeaponIcon = false
 end
 

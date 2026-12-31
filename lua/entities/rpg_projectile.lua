@@ -11,7 +11,7 @@ ENT.SoundFar = "mortar_strike_far_dist_03.wav"
 ENT.SoundWater = "iedins/water/ied_water_detonate_01.wav"
 ENT.Speed = 5249
 ENT.TruhstTime = 0.4
-ENT.IconOverride = "vgui/inventory/weapon_rpg7"
+ENT.IconOverride = "entities/rpg_projectile.png"
 
 ENT.BlastDamage = 200
 ENT.BlastDis = 7

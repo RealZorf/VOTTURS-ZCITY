@@ -19,7 +19,6 @@ SWEP.FakeAttachment = "1"
 SWEP.FakeVPShouldUseHand = true
 
 SWEP.WepSelectIcon2 = Material("entities/weapon_sw_rshg2.png")
-SWEP.WepSelectIcon2box = true
 SWEP.IconOverride = "entities/weapon_sw_rshg2.png"
 
 SWEP.weight = 4

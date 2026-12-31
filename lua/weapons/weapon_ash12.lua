@@ -62,7 +62,6 @@ for i = 1, 30 do
 end
 
 SWEP.WepSelectIcon2 = Material("entities/tfa_pd2_ash12.png")
-SWEP.WepSelectIcon2box = true
 SWEP.IconOverride = "entities/tfa_pd2_ash12.png"
 
 SWEP.Ergonomics = 1

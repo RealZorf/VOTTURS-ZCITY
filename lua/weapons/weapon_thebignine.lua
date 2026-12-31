@@ -74,7 +74,7 @@ end
 SWEP.FakeMagDropBone = "glock_mag"
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/eddd/big_glock.png")
-SWEP.IconOverride = "entities/weapon_pwb_glock17.png"
+SWEP.IconOverride = "entities/weapon_thebignine.png"
 
 SWEP.CustomShell = "50cal"
 

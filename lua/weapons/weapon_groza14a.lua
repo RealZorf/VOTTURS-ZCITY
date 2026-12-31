@@ -54,7 +54,7 @@ SWEP.AnimList = {
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/1.png")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "entities/arccw_eap_groza.png"
+SWEP.IconOverride = "entities/weapon_groza14a.png"
 SWEP.ScrappersSlot = "Primary"
 SWEP.weaponInvCategory = 1
 SWEP.Primary.ClipSize = 30

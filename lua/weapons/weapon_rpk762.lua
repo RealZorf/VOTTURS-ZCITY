@@ -123,7 +123,6 @@ for i = 1, 75 do
 end
 
 SWEP.WepSelectIcon2 = Material("entities/rpk.png")
-SWEP.WepSelectIcon2box = true
 SWEP.IconOverride = "entities/rpk.png"
 
 SWEP.Ergonomics = 0.9

@@ -10,8 +10,8 @@ SWEP.SlotPos = 10
 SWEP.ViewModel = ""
 SWEP.WorldModel = "models/escape from tarkov/static/weapons/ags-30.mdl"
 
-SWEP.WepSelectIcon2 = Material("pwb/sprites/hk23e.png")
-SWEP.IconOverride = "entities/weapon_pwb_hk23e.png"
+SWEP.WepSelectIcon2 = Material("vgui/hud/weapon_ags_30_handheld.png")
+SWEP.IconOverride = "entities/weapon_ags_30_handheld.png"
 
 SWEP.CustomShell = "762x51"
 SWEP.EjectPos = Vector(11,0,19)

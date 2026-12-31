@@ -26,7 +26,7 @@ SWEP.Secondary.Automatic = false
 SWEP.Secondary.Ammo = "none"
 SWEP.HoldType = "normal"
 SWEP.ViewModel = ""
-SWEP.WorldModel = "models/weapons/tfa_ins2/upgrades/phy_optic_eotech.mdl"
+SWEP.WorldModel = "models/morphine_syrette/morphine.mdl"
 SWEP.Model = "models/Items/Flare.mdl"
 
 if CLIENT then
@@ -76,6 +76,7 @@ function SWEP:MarkupUpdate()
 end
 
 local mat, clr = "debug/env_cubemap_model", Color(185, 180, 180)
+local dropPos, dropAng = Vector(0, 0, 0.9), Angle(-38, 0, 90)
 function SWEP:DrawWorldModel()
 	self.model = IsValid(self.model) and self.model or ClientsideModel(self.Model)
 	local WorldModel = self.model
@@ -94,8 +95,8 @@ function SWEP:DrawWorldModel()
 		WorldModel:SetAngles(newAng)
 		WorldModel:SetupBones()
 	else
-		WorldModel:SetPos(self:GetPos())
-		WorldModel:SetAngles(self:GetAngles())
+		WorldModel:SetPos(self:LocalToWorld(dropPos))
+		WorldModel:SetAngles(self:LocalToWorldAngles(dropAng))
 	end
 	WorldModel:SetMaterial(mat)
 	WorldModel:SetColor(clr)

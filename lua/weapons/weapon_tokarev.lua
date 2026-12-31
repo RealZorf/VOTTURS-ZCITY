@@ -15,7 +15,6 @@ SWEP.FakeScale = 1.2
 
 SWEP.WepSelectIcon2 = Material("entities/arc9_eft_tt33.png")
 SWEP.IconOverride = "entities/arc9_eft_tt33.png"
-SWEP.WepSelectIcon2box = true
 
 SWEP.FakeAttachment = "muzzle"
 SWEP.FakePos = Vector(-15, 2.5, 9)

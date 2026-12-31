@@ -54,7 +54,6 @@ SWEP.ViewPunchDiv = 5
 SWEP.FakeVPShouldUseHand = false
 
 SWEP.WepSelectIcon2 = Material("entities/arc9_eft_ks23.png")
-SWEP.WepSelectIcon2box = true
 SWEP.IconOverride = "entities/arc9_eft_ks23.png"
 
 SWEP.LocalMuzzlePos = Vector(32,0.09,5.098)

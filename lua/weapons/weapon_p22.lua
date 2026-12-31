@@ -92,8 +92,8 @@ function SWEP:ModelCreated(model)
 end
 
 
-SWEP.WepSelectIcon2 = Material("vgui/wep_jack_hmcd_suppressed.png")
-SWEP.IconOverride = "vgui/wep_jack_hmcd_suppressed.png"
+SWEP.WepSelectIcon2 = Material("vgui/hud/weapon_p22.png")
+SWEP.IconOverride = "vgui/hud/weapon_p22.png"
 
 SWEP.weaponInvCategory = 4
 

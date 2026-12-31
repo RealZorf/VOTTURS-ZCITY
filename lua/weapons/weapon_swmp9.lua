@@ -75,7 +75,6 @@ SWEP.FakeMagDropBone = "30rndassaultclip"
 
 SWEP.WepSelectIcon2 = Material("vgui/entities/tfa_mp_9_pro_v2")
 SWEP.IconOverride = "vgui/entities/tfa_mp_9_pro_v2"
-SWEP.WepSelectIcon2box = true
 
 SWEP.CustomShell = "9x19"
 

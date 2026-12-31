@@ -21,7 +21,6 @@ SWEP.WorldPos = Vector(0, 0, 0)
 SWEP.WorldAng = Angle(0, 0, 0)
 
 SWEP.WepSelectIcon2 = Material("vgui/flaregun_homigrad.png")
-SWEP.WepSelectIcon2box = true
 SWEP.IconOverride = "vgui/flaregun_homigrad.png"
 
 SWEP.AnimList = {

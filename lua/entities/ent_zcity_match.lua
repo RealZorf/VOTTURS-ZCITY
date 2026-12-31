@@ -8,7 +8,7 @@ ENT.PrintName = "Fire Match"
 ENT.Category = "ZCity Other"
 ENT.Spawnable = true
 ENT.Model = "models/weapons/gleb/matchhead.mdl"
-ENT.IconOverride = "vgui/wep_jack_hmcd_matchbox"
+ENT.IconOverride = "entities/ent_zcity_match.png"
 
 ENT.PhysicsSounds = true
 

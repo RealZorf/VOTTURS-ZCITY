@@ -11,7 +11,6 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/weapons/w_shot_xm1014.mdl"
 
 SWEP.WepSelectIcon2 = Material("entities/tfa_ins2_doublebarrel.png")
-SWEP.WepSelectIcon2box = true
 SWEP.IconOverride = "entities/tfa_ins2_doublebarrel.png"
 
 SWEP.SprayRand = {Angle(-0.2, -0.4, 0), Angle(-0.4, 0.4, 0)}

@@ -14,7 +14,6 @@ SWEP.GetDebug = false
 
 SWEP.WepSelectIcon2 = Material("entities/arc9_eft_m1911.png")
 SWEP.IconOverride = "entities/arc9_eft_m1911.png"
-SWEP.WepSelectIcon2box = true
 SWEP.FakeBodyGroups = "00000000"
 
 SWEP.FakeBodyGroupsPresets = {

@@ -36,8 +36,8 @@ SWEP.WorldModelReal = "models/weapons/eqp/arccw_r_clbr_zarya.mdl"
 SWEP.WorldModelExchange = false
 
 if CLIENT then
-	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_flashbang")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_flashbang"
+	SWEP.WepSelectIcon = Material("vgui/hud/weapon_hg_flaszarya_tpik.png")
+	SWEP.IconOverride = "vgui/hud/weapon_hg_flaszarya_tpik.png"
 	SWEP.BounceWeaponIcon = false
 end
 

@@ -60,8 +60,8 @@ SWEP.AnimList = {
 }
 
 if CLIENT then
-	SWEP.WepSelectIcon = Material("pwb/sprites/tomahawk")
-	SWEP.IconOverride = "pwb/sprites/tomahawk.png"
+	SWEP.WepSelectIcon = Material("vgui/hud/weapon_tomahawkasspocket.png")
+	SWEP.IconOverride = "entities/weapon_tomahawkasspocket.png"
 	SWEP.BounceWeaponIcon = false
 end
 

@@ -18,6 +18,7 @@ SWEP.Secondary.Ammo = "none"
 SWEP.HoldType = "normal"
 SWEP.ViewModel = ""
 SWEP.WorldModel = "models/props_junk/PopCan01a.mdl"
+SWEP.Model = "models/props_lab/jar01b.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_poisongoo")
 	SWEP.IconOverride = "vgui/wep_jack_hmcd_poisongoo"
@@ -32,17 +33,16 @@ SWEP.DrawCrosshair = false
 SWEP.Slot = 3
 SWEP.SlotPos = 4
 SWEP.WorkWithFake = false
-SWEP.offsetVec = Vector(5, -1.5, -0.6)
+SWEP.offsetVec = Vector(4, -2.5, -0.6)
 SWEP.offsetAng = Angle(0, 0, -10)
-SWEP.ModelScale = 0.3
+SWEP.ModelScale = 0.55
 
 if SERVER then
     function SWEP:OnRemove() end
 end
 
-local mat = "models/mat_jack_hmcd_armor"
 function SWEP:DrawWorldModel()
-	self.model = IsValid(self.model) and self.model or ClientsideModel(self.WorldModel)
+	self.model = IsValid(self.model) and self.model or ClientsideModel(self.Model)
 	local WorldModel = self.model
 	local owner = self:GetOwner()
 	WorldModel:SetNoDraw(true)
@@ -55,7 +55,6 @@ function SWEP:DrawWorldModel()
 		local matrix = owner:GetBoneMatrix(boneid)
 		if not matrix then return end
 		local newPos, newAng = LocalToWorld(offsetVec, offsetAng, matrix:GetTranslation(), matrix:GetAngles())
-		WorldModel:SetMaterial(mat)
 		WorldModel:SetPos(newPos)
 		WorldModel:SetAngles(newAng)
 		WorldModel:SetupBones()
@@ -64,7 +63,9 @@ function SWEP:DrawWorldModel()
 		WorldModel:SetAngles(self:GetAngles())
 	end
 
+	render.SetColorModulation(1, 0.72, 0.45)
 	WorldModel:DrawModel()
+	render.SetColorModulation(1, 1, 1)
 end
 
 function SWEP:SetHold(value)
@@ -283,8 +284,6 @@ end
 
 function SWEP:Initialize()
 	self:SetHold(self.HoldType)
-	self:SetModelScale(self.ModelScale)
-	self:Activate()
 	if IsValid(self:GetPhysicsObject()) then
 		self:GetPhysicsObject():SetMass(5)
 	end

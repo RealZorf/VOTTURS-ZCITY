@@ -8,7 +8,8 @@ SWEP.Primary.Wait = 1
 SWEP.Primary.Next = 0
 SWEP.HoldType = "normal"
 SWEP.ViewModel = ""
-SWEP.WorldModel = "models/weapons/tfa_ins2/upgrades/phy_optic_eotech.mdl"
+SWEP.WorldModel = "models/morphine_syrette/morphine.mdl"
+SWEP.DropPos = Vector(0, 0, 2.2)
 SWEP.Model = "models/weapons/w_models/w_jyringe_jroj.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_adrenaline")

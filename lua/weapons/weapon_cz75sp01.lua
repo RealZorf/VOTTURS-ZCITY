@@ -104,7 +104,7 @@ if CLIENT then
 end
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ins2_cz75_sp01")
-SWEP.IconOverride = "entities/weapon_pwb_cz75.png"
+SWEP.IconOverride = "entities/weapon_cz75sp01.png"
 
 SWEP.CustomShell = "9x19"
 
