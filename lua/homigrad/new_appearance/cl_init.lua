@@ -188,6 +188,15 @@ function RenderAccessories(ply, accessories, setup)
 
 	if not IsValid(ply) or not accessories then return end
 
+	if ply.WornAccessories ~= accessories then
+		ply.WornAccessories = accessories
+		for id, model in pairs(ply.modelAccess or {}) do
+			if id == accessories or istable(accessories) and table.HasValue(accessories, id) then continue end
+			if IsValid(model) then model:Remove() end
+			ply.modelAccess[id] = nil
+		end
+	end
+
 	if accessories == "none" then return end
 
 	local ent = IsValid(ply.FakeRagdoll) and ply.FakeRagdoll or ply
@@ -222,17 +231,6 @@ function RenderAccessories(ply, accessories, setup)
 
 		DrawAccesories(ply, ent, accessories, accessData, islply, nil, setup)
 	end
-end
-
-local function ShouldHideAccessoryInFirstPerson(accessData, islply)
-	if not islply or not istable(accessData) then return false end
-
-	local placement = accessData.placement
-	if placement == "head" or placement == "face" then
-		return true
-	end
-
-	return accessData.bone == "ValveBiped.Bip01_Head1"
 end
 
 local function accessoryFit(model, ent, data, fem, force)
@@ -276,11 +274,11 @@ function DrawAccesories(ply, ent, accessories,accessData, islply, force, setup)
 	local fem = ThatPlyIsFemale(ent)
 	if not IsValid(ply.modelAccess[accessories]) then
 		if not accessData["model"] then return end
-		ply.modelAccess[accessories] = ClientsideModel(fem and accessData["femmodel"] or accessData["model"], RENDERGROUP_BOTH)
+		local model = ClientsideModel(fem and accessData["femmodel"] or accessData["model"], RENDERGROUP_BOTH)
+		if not IsValid(model) then return end
 
-		local model = ply.modelAccess[accessories]
+		ply.modelAccess[accessories] = model
 		model:SetNoDraw(true)
-		model:SetSkin( isfunction(accessData["skin"]) and accessData["skin"](ent) or accessData["skin"] )
 		model:SetBodyGroups( accessData["bodygroups"] or "" )
 		model:SetParent(ent, ent:LookupBone(accessData["bone"]))
 		if accessData.bonemerge then
@@ -329,8 +327,6 @@ function DrawAccesories(ply, ent, accessories,accessData, islply, force, setup)
 
 	model:SetSkin( isfunction(accessData["skin"]) and accessData["skin"](ent) or accessData["skin"] )
 
-	if not IsValid(model) then ply.modelAccess[accessories] = nil return end
-
 	if ply.organism and hg.amputatedlimbs2[accessData["bone"]] and ent.organism and ent.organism[hg.amputatedlimbs2[accessData["bone"]].."amputated"] then return end
 
 	if setup != false then
@@ -350,7 +346,7 @@ function DrawAccesories(ply, ent, accessories,accessData, islply, force, setup)
 	end
 
 	if model:GetParent() != ent then model:SetParent(ent, bone) end
-	if not ShouldHideAccessoryInFirstPerson(accessData, islply) and !(islply and accessData.norender) and (!setup or accessData.bonemerge) then
+	if !setup or accessData.bonemerge then
 		if accessData["bSetColor"] then
 			local colorDraw = accessData["vecColorOveride"] or ( ply.GetPlayerColor and ply:GetPlayerColor() or ply:GetNWVector("PlayerColor",Vector(1,1,1)) )
 			render.SetColorModulation( colorDraw[1],colorDraw[2],colorDraw[3] )

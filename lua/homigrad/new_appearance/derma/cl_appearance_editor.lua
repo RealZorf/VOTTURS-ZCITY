@@ -391,6 +391,10 @@ function PANEL:Think()
 		bar:SetScroll(self.ScrollTo)
 		if bar:GetScroll() == self.ScrollTo or RealTime() > self.ScrollUntil then self.ScrollTo = nil end
 	end
+	if self.NextLook and RealTime() > self.NextLookAt then
+		self:ShowLook(self.NextLook)
+		self.NextLook = nil
+	end
 	if self.Look ~= self.AppearanceTable then
 		local hovered = vgui.GetHoveredPanel()
 		while IsValid(hovered) and not hovered.IsLookTile do
@@ -452,6 +456,7 @@ function PANEL:ApplyFilter()
 				end
 			end
 			tile:SetVisible(ok)
+			if not ok and IsValid(tile.Preview) then tile.Preview:Remove() end
 			any = any or ok
 		end
 		layout:SetVisible(any)
@@ -472,10 +477,11 @@ function PANEL:AddTile(layout, opts, change)
 
 	local cam = cams[opts.cam or CategoryById[self.CategoryId].label .. (self.Fit and " OPTIONS" or "")]
 	local strip = S(18)
-	local lastSeen, label, preview = 0
+	local lastSeen, lastFrame, shownAt, label = 0, 0, 0
 
 	function icon:Paint(w, h)
-		lastSeen = RealTime()
+		if FrameNumber() - lastFrame > 1 then shownAt = RealTime() end
+		lastFrame, lastSeen = FrameNumber(), RealTime()
 		local hover = self:IsHovered()
 		local shade = hover and 52 or 30
 		surface.SetDrawColor(shade, shade + 2, shade, 230)
@@ -525,11 +531,11 @@ function PANEL:AddTile(layout, opts, change)
 
 	-- The model is only there while the tile is on screen. New ones come with a pause in between, so loading them doesn't freeze the game.
 	function icon:Think()
-		local seen = RealTime() - lastSeen < 1
+		local preview = self.Preview
 		if IsValid(preview) then
 			-- the map cleanup between rounds deletes the models
-			if not seen or not IsValid(preview.Entity) then preview:Remove() end
-		elseif seen and opts.name ~= "None" and FrameNumber() - lastCreated > 2 then
+			if RealTime() - lastSeen > 1 or not IsValid(preview.Entity) then preview:Remove() end
+		elseif opts.name ~= "None" and FrameNumber() - lastFrame < 2 and RealTime() - shownAt > 0.15 and FrameNumber() - lastCreated > 2 then
 			lastCreated = FrameNumber()
 			if opts.create then
 				preview = opts.create(self)
@@ -542,6 +548,7 @@ function PANEL:AddTile(layout, opts, change)
 					function preview:PostDrawModel(ent) DrawWorn(ent, look.AAttachments) end
 				end
 			end
+			self.Preview = preview
 			preview:Dock(FILL)
 			preview:DockMargin(2, 2, 2, strip + 2)
 			preview:SetMouseInputEnabled(false)
@@ -557,7 +564,11 @@ function PANEL:AddTile(layout, opts, change)
 		local look = table.Copy(main.AppearanceTable)
 		change(look)
 		APmodule.NormalizeAppearance(look)
-		main:ShowLook(look)
+		main.NextLook, main.NextLookAt = look, RealTime() + 0.1
+	end
+
+	function icon:OnCursorExited()
+		main.NextLook = nil
 	end
 
 	function icon:DoClick()
@@ -1239,18 +1250,6 @@ function PANEL:OnRemove()
 end
 
 vgui.Register("HG_AppearanceMenu", PANEL, "DPanel")
-
-hook.Add("InitPostEntity", "HG_PrecacheAppearanceModels", function()
-	local models = {}
-	for iSex = 1, 2 do
-		for _, tMdl in pairs(APmodule.PlayerModels[iSex]) do models[#models + 1] = tMdl.mdl end
-	end
-	for _, data in pairs(hg.Accessories) do
-		models[#models + 1] = data.model
-		models[#models + 1] = data.femmodel
-	end
-	timer.Create("HG_PrecacheAppearanceModels", 0.1, #models, function() util.PrecacheModel(table.remove(models)) end)
-end)
 
 concommand.Add("hg_appearance_menu", function()
 	print("use esc menu")
