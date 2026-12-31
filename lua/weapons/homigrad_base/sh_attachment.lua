@@ -504,53 +504,29 @@ if CLIENT then
 
 		if (self.lasertoggle == 2 or self.lasertoggle == 3) and attachmentData.supportFlashlight and (not attachmentData.nvgFlashlight or (lply.NVGEnabled)) then
 			self.flashlight = self.flashlight or ProjectedTexture()
-			local tr = util.TraceLine({
-				start = pos + ang:Forward() * 10,
-				endpos = pos + ang:Forward() * 400 ,
-				filter = {self, self:GetOwner(), self:GetWeaponEntity(), model, LocalPlayer()},
-				mask = MASK_VISIBLE
-			})
-			if tr.Hit then
-				--local dlight = DynamicLight( self:EntIndex() )
-				--if ( dlight ) then
-				--	local frac = (1 - tr.Fraction)
-				--	if (1 - tr.Fraction) > 0.96 then
-				--		frac = 0
-				--	end
-				--	self.DynmanicFlashlightLerpFrac = LerpFT(0.05,self.DynmanicFlashlightLerpFrac or frac, frac)
-				--	dlight.pos = tr.HitPos + tr.HitNormal * 30
-				--	dlight.r = 255
-				--	dlight.g = 255
-				--	dlight.b = 255
-				--	dlight.brightness = 1 * self.DynmanicFlashlightLerpFrac
-				--	dlight.decay = 200
-				--	dlight.size = 556 * self.DynmanicFlashlightLerpFrac
-				--	dlight.dietime = CurTime() + 0.1
-				--end
-			end
 			if self.flashlight and self.flashlight:IsValid() then
-				self.flashlight:SetTexture((attachmentData.mat or mat3):GetTexture("$basetexture"))
-				self.flashlight:SetFarZ(attachmentData.farZ or 1500)
-				self.flashlight:SetHorizontalFOV(attachmentData.size or 50)
-				self.flashlight:SetVerticalFOV(attachmentData.size or 50)
-				self.flashlight:SetConstantAttenuation(attachmentData.brightness2 or 1)
-				self.flashlight:SetLinearAttenuation(attachmentData.brightness or 50)
-				self.flashlight:SetPos(pos + ang:Forward() * 10)
-				self.flashlight:SetAngles(ang)
-				if (self.flashlightupdate or 0) < CurTime() then 
+				if (self.flashlightupdate or 0) < CurTime() then
 					self.flashlightupdate = CurTime() + 0.01
+					self.flashlight:SetTexture((attachmentData.mat or mat3):GetTexture("$basetexture"))
+					self.flashlight:SetFarZ(attachmentData.farZ or 1500)
+					self.flashlight:SetHorizontalFOV(attachmentData.size or 50)
+					self.flashlight:SetVerticalFOV(attachmentData.size or 50)
+					self.flashlight:SetConstantAttenuation(attachmentData.brightness2 or 1)
+					self.flashlight:SetLinearAttenuation(attachmentData.brightness or 50)
+					self.flashlight:SetPos(pos + ang:Forward() * 10)
+					self.flashlight:SetAngles(ang)
 					self.flashlight:Update()
 				end
+
 				local view = render.GetViewSetup(true)
 				local deg = ang:Forward():Dot(view.angles:Forward())
-				
-				local chekvisible = util.TraceLine({
+
+				if deg < 0 and not util.TraceLine({
 					start = pos + ang:Forward() * 10,
 					endpos = view.origin,
 					filter = {self, self:GetOwner(), self:GetWeaponEntity(), model, LocalPlayer()},
 					mask = MASK_VISIBLE
-				})
-				if deg < 0 and not chekvisible.Hit then
+				}).Hit then
 					render.SetMaterial(mat2)
 					render.DrawSprite(pos + ang:Forward() * 0.5, 200 * math.min(deg, 0), 20 * math.min(deg, 0), color_white)
 					render.DrawSprite(pos + ang:Forward() * 0.5, 50 * math.min(deg, 0), 150 * math.min(deg, 0), color_white)
@@ -624,13 +600,13 @@ if CLIENT then
 				deg = math.ease.InBack(-deg-0.355)*40
 				deg = -deg
 				local distance = math.min(pos:Distance(view.origin)/200,3)
-				local chekvisible = util.TraceLine({
+
+				if deg < 0 and not util.TraceLine({
 					start = pos + ang:Forward() * 10,
 					endpos = view.origin,
 					filter = {self, self:GetOwner(), self:GetWeaponEntity(), model, LocalPlayer()},
 					mask = MASK_VISIBLE
-				})
-				if deg < 0 and not chekvisible.Hit then
+				}).Hit then
 					render.SetMaterial(mat2)
 					render.DrawSprite(pos + ang:Forward() * 3, 125 * math.min(deg, 0)*math.max(distance,1), 55 * math.min(deg, 0)*math.max(distance,1), attachmentData.color)
 					render.DrawSprite(pos + ang:Forward() * 3, 55 * math.min(deg, 0)*math.max(distance,1), 125 * math.min(deg, 0)*math.max(distance,1), attachmentData.color)

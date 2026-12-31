@@ -65,8 +65,8 @@ if CLIENT then
 			hg.matrix:Close()
 		end
 
-		for i = 1, sw / 4 do
-			surface.SetDrawColor(0, 0, 0, 50)
+		surface.SetDrawColor(0, 0, 0, 50)
+		for i = 1, sh / 4 do
 			surface.DrawRect(0, i * 4, sw, 2)
 		end
 

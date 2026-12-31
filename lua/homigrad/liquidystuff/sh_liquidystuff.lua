@@ -257,10 +257,7 @@ else
 
 	hg.effparticles = hg.effparticles or {}
 
-	local oldgas = {}
 	net.Receive("gasoline_path", function()
-		table.CopyFromTo(hg.gasolinePath, oldgas)
-
 		hg.gasolinePath = net.ReadTable()
 
 		for i, eff in pairs(hg.effparticles) do

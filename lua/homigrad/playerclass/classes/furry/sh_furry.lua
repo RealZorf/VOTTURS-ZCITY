@@ -560,7 +560,9 @@ if CLIENT then
 	hook.Add("PostDrawTranslucentRenderables", "FindPrey", function()
 		if scan then
 			scanRadius = math.Approach(scanRadius, 100000, FrameTime() * 1000)
-			BorderSphereUnit(ColorAlpha(scancolor, 255 - (math.min(scanRadius / 30, 255))), scanPos, scanRadius, 32, scanRadius / 30)
+			if scanRadius < 7650 then
+				BorderSphereUnit(ColorAlpha(scancolor, 255 - scanRadius / 30), scanPos, scanRadius, 32, scanRadius / 30)
+			end
 
 			for _, ply in player.Iterator() do
 				if ply == lply then continue end
@@ -610,6 +612,8 @@ if CLIENT then
 		local scrW, scrH = ScrW(), ScrH()
 
 		for _, v in pairs(foundPrey) do
+			if v.time <= CurTime() then continue end
+
 			local screenPosition = v.pos:ToScreen()
 
 			local marginX, marginY = scrH * .1, scrH * .1
@@ -617,7 +621,7 @@ if CLIENT then
 
 			local size = 100
 
-			surface.SetDrawColor(ColorAlpha(v.color, math.max(0, (v.time - CurTime()) * 100)))
+			surface.SetDrawColor(ColorAlpha(v.color, (v.time - CurTime()) * 100))
 			surface.SetMaterial(glow)
 			surface.DrawTexturedRect(x - size / 2, y - size / 2, size, size)
 		end
@@ -862,9 +866,12 @@ if CLIENT then
             hook.Add("RenderScreenspaceEffects","PNV_ColorCorrectionFur",function()
                 if ply.PlayerClassName ~= "furry" then return end
                 local progress = math.min((CurTime() - transition_start)/transition_time,1)
-                local cc = table.Copy(pnv_color_1)
-                for k,v in pairs(cc) do
-                    cc[k] = v * progress
+                local cc = pnv_color_1
+                if progress < 1 then
+                    cc = table.Copy(cc)
+                    for k,v in pairs(cc) do
+                        cc[k] = v * progress
+                    end
                 end
                 DrawColorModify(cc)
                 DrawBloom(0.1*progress,1*progress,2*progress,2*progress,1*progress,0.4*progress,1,1,1)

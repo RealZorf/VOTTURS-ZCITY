@@ -37,7 +37,6 @@ local math_random = math.random
 local util_Decal = util.Decal
 local util_TraceLine = util.TraceLine
 local render_SetMaterial = render.SetMaterial
-local render_DrawSprite = render.DrawSprite
 local col = Color( 131, 70, 21, 250)
 
 local function hash_hit(pos, nrm)
@@ -64,12 +63,12 @@ local function place_decal(hit_pos, normal, hit_tex)
 end
 
 gasparticles_hook[1] = function(anim_pos)
+	render_SetMaterial(mat)
 	for i = 1, #gasparticles do
 		local part = gasparticles[i]
 		local pos = LerpVector(anim_pos, part[2], part[1])
-		render_SetMaterial(mat)
-		--render_DrawSprite(pos, part[5], part[6])
-		render.DrawBeam(pos - (part[2] - part[1]) * 2,pos + (part[2] - part[1]) * 2, 10, 0, 1, col)
+		local half = (part[2] - part[1]) * 2
+		render.DrawBeam(pos - half, pos + half, 10, 0, 1, col)
 	end
 end
 

@@ -484,14 +484,13 @@ function DrawAppearance(ent, ply, setup)
 		local deg = ply.flmodel:GetAngles():Forward():Dot(view.angles:Forward())
 		deg = math.ease.InBack(-deg + 0.05) * 2
 		deg = -deg
-		local chekvisible = util.TraceLine({
+
+		if deg < 0 and not util.TraceLine({
 			start = ply.flmodel:GetPos() + ply.flmodel:GetAngles():Forward() * 6,
 			endpos = view.origin,
 			filter = {ply, ent, ply.flmodel, LocalPlayer()},
 			mask = MASK_VISIBLE
-		})
-
-		if deg < 0 and not chekvisible.Hit then
+		}).Hit then
 			render.SetMaterial(mat2)
 			render.DrawSprite(ply.flmodel:GetPos() + ply.flmodel:GetAngles():Forward() * 5 + ply.flmodel:GetAngles():Right() * -0.5, 50 * math.min(deg, 0), 50 * math.min(deg, 0), color_white)
 		end

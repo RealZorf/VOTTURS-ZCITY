@@ -10,10 +10,12 @@ local laserMaterial = CreateMaterial("tripmine_laser", "UnlitGeneric", {
 	["$textureScrollRate"] = "25.6",
 })
 
+local laserColor = Color(255, 55, 52, 64)
+
 function ENT:CreateLaserHook()
 	self.HookAdded = true
-	hook.Add("PostDrawOpaqueRenderables","SlamRender"..self:EntIndex(),function() -- a crutch cuz draw is not being called if entity is not in player view
-		if not self.TraceStart or not self.TraceHitPos then return end
+	hook.Add("PostDrawOpaqueRenderables","SlamRender"..self:EntIndex(),function(depth, _, sky3d) -- a crutch cuz draw is not being called if entity is not in player view
+		if depth or sky3d or not self.TraceStart or not self.TraceHitPos then return end
 
 		render.SetMaterial(laserMaterial)
 		render.DrawBeam(
@@ -22,7 +24,7 @@ function ENT:CreateLaserHook()
 			0.35,
 			0,
 			1,
-			Color(255, 55, 52, 64)
+			laserColor
 		)
 	end)
 end

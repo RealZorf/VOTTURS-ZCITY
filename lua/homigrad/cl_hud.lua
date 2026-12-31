@@ -133,13 +133,6 @@ surface.CreateFont("HomigradFontVSmall", {
 	outline = false
 })
 
-local w, h
-
-hook.Add("HUDPaint", "homigrad-dev", function()
-	if engine.ActiveGamemode() ~= "sandbox" then return end
-	w, h = ScrW(), ScrH()
-end)
-
 --draw.SimpleText(lply:Health(),"HomigradFontBig",100,h - 50,white,TEXT_ALIGN_CENTER,TEXT_ALIGN_CENTER)
 function draw.CirclePart(x, y, radius, seg, parts, pos)
 	local cir = {}
@@ -418,11 +411,7 @@ end
 hg.CreateRadialMenu = CreateRadialMenu
 hg.PressRadialMenu = PressRadialMenu
 
-local firstTime = true
-local firstTime2 = true
 local firstTime3 = true
-local firstTime4 = true
-local firstTime5 = true
 local firstTime6 = true
 
 hook.Add("HG_OnOtrub", "resetshit", function(ply)
@@ -484,54 +473,18 @@ hook.Add("Think", "hg-radial-menu", function()
 		return
 	end
 	
-	if (engine.ActiveGamemode() ~= "sandbox" and input.IsKeyDown(KEY_Q)) or (engine.ActiveGamemode() == "sandbox" and input.IsKeyDown(KEY_C)) then
-		if firstTime then
-			firstTime = false
-			--CreateRadialMenu()
-		end
-
-		firstTime4 = true
-	else
-		if firstTime4 then
-			firstTime4 = false
-			--PressRadialMenu()
-		end
-
-		firstTime = true
-	end
-
 	if input.IsMouseDown(MOUSE_LEFT) then
-		if firstTime2 then
-			firstTime2 = false
-			--print("pressed")
-		end
-
 		firstTime3 = true
-	else
-		if firstTime3 then
-			firstTime3 = false
-			--print("released")
-			PressRadialMenu(1)
-		end
-
-		firstTime2 = true
+	elseif firstTime3 then
+		firstTime3 = false
+		PressRadialMenu(1)
 	end
 
 	if input.IsMouseDown(MOUSE_RIGHT) then
-		if firstTime5 then
-			firstTime5 = false
-			--print("pressed")
-		end
-
 		firstTime6 = true
-	else
-		if firstTime6 then
-			firstTime6 = false
-			--print("released")
-			PressRadialMenu(2)
-		end
-
-		firstTime5 = true
+	elseif firstTime6 then
+		firstTime6 = false
+		PressRadialMenu(2)
 	end
 end)
 

@@ -965,6 +965,8 @@ if CLIENT then
 			end
 
 			lerpAmmoCheck = LerpFT((ammoCheck > CurTime()) and 0.2 or 0.1, lerpAmmoCheck, ammoCheck > CurTime() and 1 or 0)
+			if lerpAmmoCheck < 0.002 then return end
+
 			local Yellow = (( clipsize/clip )-1)/(clipsize/5)
 			--print(Yellow)
 			color_bg.r = 55*Yellow

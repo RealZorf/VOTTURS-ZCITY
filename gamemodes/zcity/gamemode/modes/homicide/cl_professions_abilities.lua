@@ -116,15 +116,13 @@ hook.Add("PostDrawTranslucentRenderables", "HMCD_Professions_Abilities", functio
 	end
 	
 	cam.Start3D(ply_pos, ply_angs)
-		for footstep_key, footstep_info in ipairs(MODE.ArrangedFootSteps) do
-			local length = 20
-			
-			render.SetMaterial(footMat)
-			
+		render.SetMaterial(footMat)
+		for _, footstep_info in ipairs(MODE.ArrangedFootSteps) do
 			local dist_sqr = footstep_info.Pos:DistToSqr(ply_pos)
-			footstep_info.Color.a = math.max((1 - (dist_sqr / MODE.FootStepsCurDrawDistanceSqr)), 0) * 255
-			
-			render.DrawQuadEasy(footstep_info.Pos, footstep_info.Normal, 10, length, footstep_info.Color, footstep_info.Ang)
+			if(dist_sqr >= MODE.FootStepsCurDrawDistanceSqr)then continue end
+
+			footstep_info.Color.a = (1 - dist_sqr / MODE.FootStepsCurDrawDistanceSqr) * 255
+			render.DrawQuadEasy(footstep_info.Pos, footstep_info.Normal, 10, 20, footstep_info.Color, footstep_info.Ang)
 		end
 	cam.End3D()
 end)

@@ -1168,29 +1168,24 @@ players : 1 humans, 0 bots (20 max)
 
 		local cachedLerp = Lerp
 
+		local mouthFlexes = {"jaw_drop", "left_part", "right_part", "left_mouth_drop", "right_mouth_drop", "lower_lip"}
+		local eyeFlexes = {"blink", "wrinkler", "half_closed"}
+
 		local function mouthmove(ply)
 			if not ply:Alive() then return end
 			local ent = IsValid(ply.FakeRagdoll) and ply.FakeRagdoll or ply
 
+			local org = ent.organism
+			if ent.NotSeen and not (org and org.otrub) then return end
 			if lply:GetPos():DistToSqr(ent:GetPos()) > 1500 * 1500 then return end
-			
-			local flexes = {
-				[1] = ent:GetFlexIDByName( "jaw_drop" ),
-				[2] = ent:GetFlexIDByName( "left_part" ),
-				[3] = ent:GetFlexIDByName( "right_part" ),
-				[4] = ent:GetFlexIDByName( "left_mouth_drop" ),
-				[5] = ent:GetFlexIDByName( "right_mouth_drop" ),
-				[6] = ent:GetFlexIDByName( "lower_lip" )
-			}
 
 			local weight = (ply:IsSpeaking() and math.Clamp( ply:VoiceVolume() * 5, 0, 2 )) or 0
 
-			for k = 1, #flexes do
-				v = flexes[ k ]
-				ent:SetFlexWeight( v, weight )
+			for i = 1, #mouthFlexes do
+				local id = ent:GetFlexIDByName(mouthFlexes[i])
+				if id then ent:SetFlexWeight(id, weight) end
 			end
 
-			local org = ent.organism
 			if org then
 				if ply:IsPlayer() and ply:Alive() and not org.otrub then
 					ent.Blink = ent.Blink or 0
@@ -1212,16 +1207,9 @@ players : 1 humans, 0 bots (20 max)
 					ent.Blinking = 1
 				end
 
-				if ent:GetFlexIDByName("blink") then
-					ent:SetFlexWeight(ent:GetFlexIDByName("blink"), ent.Blinking or 0)
-				end
-
-				if ent:GetFlexIDByName("wrinkler") then
-					ent:SetFlexWeight(ent:GetFlexIDByName("wrinkler"), ent.Blinking or 0)
-				end
-
-				if ent:GetFlexIDByName("half_closed") then
-					ent:SetFlexWeight(ent:GetFlexIDByName("half_closed"), ent.Blinking or 0)
+				for i = 1, #eyeFlexes do
+					local id = ent:GetFlexIDByName(eyeFlexes[i])
+					if id then ent:SetFlexWeight(id, ent.Blinking or 0) end
 				end
 			end
 		end

@@ -93,44 +93,11 @@ hook.Add("RenderScreenspaceEffects", "homigrad", function()
 end)
 
 local postprs = hg.postprocess
-postprs.LayerAdd("main", {
-	bloom_darken = 0.64,
-	bloom_mul = 0.5,
-	bloom_sizex = 4,
-	bloom_sizey = 4,
-	bloom_passes = 2,
-	bloom_colormul = 1,
-	bloom_colorr = 1,
-	bloom_colorg = 1,
-	bloom_colorb = 1
-})
-
-postprs.LayerAdd("water", {
-	bloom_darken = 0.15,
-	bloom_mul = 1,
-	bloom_sizex = 30,
-	bloom_sizey = 30,
-	bloom_passes = 2,
-	bloom_colormul = 1,
-	bloom_colorr = 0.05,
-	bloom_colorg = 0.5,
-	bloom_colorb = 1,
-	blur_addalpha = 0.1,
-	blur_drawalpha = 0.5,
-	blur_delay = 0.01
-})
-
-postprs.LayerAdd("water2", {
-	toytown = 6,
-	toytown_h = 4
-})
-
 postprs.LayerAdd("water3", {
 	brightness = -0.5
 })
 
 local oldWaterLevel, lastWater = 0, 0
-local LayerWeight = postprs.LayerWeight
 local LayerSetWeight = postprs.LayerSetWeight
 local CurTime = CurTime
 local timecheck = CurTime()
@@ -156,22 +123,7 @@ hook.Add("Post Processing", "Main", function()
 		lastWater = time + 2
 	end
 
-	local animpos = lastWater - time
-	if animpos > 0 then
-		LayerSetWeight("water3", animpos)
-	else
-		LayerSetWeight("water3", 0)
-	end
-
-	if waterLevel then
-		LayerWeight("main", 0.1, 0)
-		LayerWeight("water", 0.1, 1)
-		LayerWeight("water2", 0.1, 1)
-	else
-		LayerWeight("main", 0.5, 1)
-		LayerWeight("water", 0.5, 0)
-		LayerWeight("water2", 0.01, 0)
-	end
+	LayerSetWeight("water3", math.max(lastWater - time, 0))
 
 	oldWaterLevel = waterLevel
 
@@ -296,10 +248,9 @@ local function stopthings()
 
 	lply.tinnitus = 0
 	
-	--[[if IsValid(PainStation) then
-		PainStation:Stop()
-		PainStation = nil
-	end--]]
+	if IsValid(PainStation) then
+		PainStation:Pause()
+	end
 
 	if IsValid(NoiseStation) then
 		NoiseStation:Stop()
@@ -380,10 +331,6 @@ local hurtoverlay = Material("zcity/neurotrauma/damageOverlay.png", "smooth")
 hook.Add("Post Post Processing", "ItHurts", function()
 	local spect = IsValid(lply:GetNWEntity("spect")) and lply:GetNWEntity("spect")
 	
-	if IsValid(PainStation) then
-		PainStation:SetVolume(0)
-	end
-	
 	if !lply:Alive() and !IsValid(spect) then stopthings() return end
 	if !lply:Alive() and viewmode != 1 then stopthings() return end
 	local organism = lply:Alive() and lply.organism or (IsValid(spect) and spect.organism)
@@ -426,7 +373,7 @@ hook.Add("Post Post Processing", "ItHurts", function()
 		--ViewPunch2(Angle(-amt * 1, amt2 * 1,0))
 	end
 
-	if !IsValid(PainStation) or PainStation:GetState() != GMOD_CHANNEL_PLAYING then
+	if !IsValid(PainStation) then
 		playStation("PainStation", "zbattle/pain_beat.ogg", function(station)
 			station:SetTime(math.min(math.Rand(0, station:GetLength()), 139))
 		end)
@@ -555,6 +502,7 @@ hook.Add("Post Post Processing", "ItHurts", function()
 		
 		--if pain > 10 then
 			if IsValid(PainStation) then
+				if PainStation:GetState() != GMOD_CHANNEL_PLAYING then PainStation:Play() end
 				PainStation:SetVolume(math.Clamp(math.Remap(pain, 0, 120, 0, 2), 0, 2))
 			end
 		--else
@@ -564,10 +512,9 @@ hook.Add("Post Post Processing", "ItHurts", function()
 		--	end
 		--end
 	else
-		--if IsValid(PainStation) then
-		--	PainStation:Stop()
-		--	PainStation = nil
-		--end
+		if IsValid(PainStation) then
+			PainStation:Pause()
+		end
 	end
 
 	if brain > 0.01 then
@@ -661,40 +608,47 @@ hook.Add("Post Post Processing", "ItHurts", function()
 		render.DrawScreenQuad()
 		
 		if o2 > 50 and !org.otrub then
-			if !IsValid(NoiseStation2) or NoiseStation2:GetState() != GMOD_CHANNEL_PLAYING then
+			if !IsValid(NoiseStation2) then
 				playStation("NoiseStation2", "zbattle/conscioustypebeat.ogg", function(station)
 					station:SetTime(math.min(brain / 0.5 * station:GetLength()), 87)
 				end)
 			end
 			
 			if IsValid(NoiseStation2) then
+				if NoiseStation2:GetState() != GMOD_CHANNEL_PLAYING then NoiseStation2:Play() end
 				NoiseStation2:SetVolume(math.Clamp((o2 - 50) / 100 + (brain > 0.3 and (brain - 0.3) * 5 or 0), 0, 0.25))
 			end
 		else
 			if IsValid(NoiseStation2) then
-				NoiseStation2:SetVolume(0)
+				NoiseStation2:Pause()
 			end
 		end
 		
 		if o2 > 20 and org.otrub then
-			if !IsValid(NoiseStation) or NoiseStation:GetState() != GMOD_CHANNEL_PLAYING then
+			if !IsValid(NoiseStation) then
 				playStation("NoiseStation", "zbattle/unconscious_type_beat.ogg", function(station)
 					station:SetTime(math.min(brain / 0.5 * station:GetLength(), 200))
 				end)
 			end
 
 			if IsValid(NoiseStation) then
+				if NoiseStation:GetState() != GMOD_CHANNEL_PLAYING then NoiseStation:Play() end
 				NoiseStation:SetVolume(math.Clamp((o2 - 30) / 100 + (brain > 0.3 and (brain - 0.3) * 5 or 0), 0, 1))
 			end
 		else
 			if IsValid(NoiseStation) then
-				NoiseStation:SetVolume(0)
+				NoiseStation:Pause()
 			end
 		end
 	else
 		if IsValid(NoiseStation) then
 			NoiseStation:Stop()
 			NoiseStation = nil
+		end
+
+		if IsValid(NoiseStation2) then
+			NoiseStation2:Stop()
+			NoiseStation2 = nil
 		end
 	end
 end)

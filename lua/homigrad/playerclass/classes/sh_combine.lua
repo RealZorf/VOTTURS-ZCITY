@@ -862,9 +862,12 @@ if CLIENT then
                 if ply.PlayerClassName ~= "Combine" then return end
                 local progress = math.min((CurTime() - transition_start)/transition_time,1)
                 local class = ply:GetNWString("PlayerRole")
-                local cc = (class == "Elite" or class == "Shotgunner") and table.Copy(pnv_color_2) or table.Copy(pnv_color_1)
-                for k,v in pairs(cc) do
-                    cc[k] = v * progress
+                local cc = (class == "Elite" or class == "Shotgunner") and pnv_color_2 or pnv_color_1
+                if progress < 1 then
+                    cc = table.Copy(cc)
+                    for k,v in pairs(cc) do
+                        cc[k] = v * progress
+                    end
                 end
                 DrawColorModify(cc)
                 DrawBloom(0.1*progress,1*progress,2*progress,2*progress,1*progress,0.4*progress,1,1,1)
@@ -911,9 +914,6 @@ if CLIENT then
                 pnv_light:SetNearZ(12)
                 pnv_light:SetFOV(70)
             end
-            pnv_light:SetPos(ply:EyePos())
-            pnv_light:SetAngles(ply:EyeAngles())
-            pnv_light:Update()
         elseif IsValid(pnv_light) then
             pnv_light:Remove()
             pnv_light = nil
