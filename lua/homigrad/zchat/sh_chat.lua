@@ -208,10 +208,6 @@ if CLIENT then
 		net.SendToServer()
 	end)
 
-	hook.Add("HG_OnOtrub", "ClearTextPresence", function()
-		if PATTextPresence then PATTextPresence.Active = {} end
-	end)
-
 	local META = FindMetaTable("Player")
 
 	function META:IsTyping()

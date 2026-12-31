@@ -9,7 +9,9 @@ hook.Add( "OnPlayerChat", "HGPlayerChat", function( ply, strText, bTeam, bDead, 
 		if hook.Run("HG_OnPlayerCommand", ply, string) then
 			return true
 		end
-		
+
+		hg.ShowSpeech(ply, strText, bWhisper)
+
 		local Hook = hook.Run("HG_OnPlayerChat", ply, string, bTeam, bDead, ply:GetNameColor():ToColor(), ply:GetPlayerName(), bWhisper)
 
 		strText = string[1]
