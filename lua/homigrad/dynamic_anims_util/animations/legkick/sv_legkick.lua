@@ -46,8 +46,35 @@ function hg.TryBlockKick(attacker, defender, hands, hitPos)
     return true
 end
 
+function hg.KickDoor(ply, door, damage, material, force)
+    door.HP = (door.HP or 200) - damage * (material == MAT_METAL and 1 or 2)
+    door:EmitSound("physics/wood/wood_crate_impact_hard" .. math.random(1, 4) .. ".wav")
+
+    if DoorIsOpen(door) then
+        if DoorIsOpen2(door) then
+            door:FastOpenDoor(ply, 2, true)
+            door:Fire("Close", "", 0, ply, ply)
+        else
+            door:FastOpenDoor(ply, 5, true)
+            local name = ply:GetName()
+            ply:SetName(name .. ply:EntIndex())
+            if door:GetClass() == "func_door_rotating" then
+                door:Fire("open", ply:GetName(), 0, ply, ply)
+            elseif door:GetClass() == "prop_door_rotating" then
+                door:Fire("openawayfrom", ply:GetName(), 0, ply, ply)
+            end
+            ply:SetName(name)
+        end
+
+        door:EmitSound("physics/wood/wood_box_impact_hard3.wav")
+    end
+
+    if door.HP <= 0 then hgBlastThatDoor(door, force) end
+end
+
 function PLAYER:LegAttack()
-    if not self:Alive() or hg.GetCurrentCharacter(self):IsRagdoll() or self:GetNWFloat("InLegKick",0) > CurTime() or not self:IsOnGround() or self:IsSprinting() then return end
+    if not self:IsOnGround() then return self:JumpKick() end
+    if not self:Alive() or hg.GetCurrentCharacter(self):IsRagdoll() or self:GetNWFloat("InLegKick",0) > CurTime() or self:IsSprinting() then return end
     if self.InLegKick and self.InLegKick > CurTime() then return end
     if self:GetNWBool("TauntStopMoving", false) then return end
     if hook.Run( "PlayerCanLegAttack", self ) == false then return end
@@ -231,33 +258,7 @@ function PLAYER:LegAttack()
                             continue
                         end
 
-                        ent.HP = ent.HP or 200
-                        ent.HP = ent.HP - dmg * (tr.MatType == MAT_METAL and 1 or 2)
-                        ent:EmitSound( "physics/wood/wood_crate_impact_hard" .. math.random(1,4) .. ".wav" )
-                        
-                        if DoorIsOpen(ent) then
-                            if !DoorIsOpen2(ent) then
-                                ent:FastOpenDoor(self, 5, true)
-                                --ent:Use(self)
-                                local oldname = self:GetName()
-                                self:SetName(oldname..self:EntIndex())
-                                if ent:GetClass() == "func_door_rotating" then
-                                    ent:Fire("open", self:GetName(), 0, self, self)
-                                elseif ent:GetClass() == "prop_door_rotating" then
-                                    ent:Fire("openawayfrom", self:GetName(), 0, self, self)
-                                end
-                                self:SetName(oldname)
-                            else
-                                ent:FastOpenDoor(self, 2, true)
-                                ent:Fire("Close", oldname, 0, self, self)
-                            end
-
-                            ent:EmitSound("physics/wood/wood_box_impact_hard3.wav")
-                        end
-
-                        if ent.HP <= 0 then
-                            hgBlastThatDoor(ent, normal * 125)
-                        end
+                        hg.KickDoor(self, ent, dmg, tr.MatType, normal * 125)
                     end
                 end
             end
