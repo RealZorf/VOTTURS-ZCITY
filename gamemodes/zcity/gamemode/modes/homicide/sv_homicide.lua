@@ -1222,55 +1222,52 @@ MODE.Types.wildwest = {
             ply:SetSubMaterial(slot, hg.Appearance.Clothes[tMdl.sex and 2 or 1][tbl.AClothes[k]] )*/
 
 	GunManLoot = function(ply)
-		for k,v in player.Iterator() do
-			timer.Simple(1,function()
-				local Appearance = v:GetNetVar("Accessories",{"none"})
-				if istable(Appearance) then
-					Appearance[1] = "stetson"
-				else
-					Appearance = "stetson"
-				end
-				v:SetNetVar("Accessories", Appearance)
-				local sex = ThatPlyIsFemale(v) and 2 or 1
-				local tbl = v.CurAppearance
-				tbl.AClothes["main"] = "formal"
-				tbl.AClothes["pants"] = "formal"
-				tbl.AClothes["boots"] = "formal"
-				tbl.AColor = Color(1 * 255,0.690196 * 255,0.537255 * 255)
-				hg.Appearance.ForceApplyAppearance(v,tbl)
-				--v:SetSubMaterial(table.Flip(v:GetMaterials())[hg.Appearance.FuckYouModels[sex][v:GetModel()].submatSlots.main] - 1, hg.Appearance.Clothes[sex]["formal"])
-				--v:SetPlayerColor(Vector(1,0.690196,0.537255))
-			end)
-			if v.isTraitor then continue end
-			if v.isGunner then
-				local shotgun = v:Give("weapon_ithaca37")
-				v:GiveAmmo(shotgun:GetMaxClip1() * 1, shotgun:GetPrimaryAmmoType(), true)
-				v:Give("weapon_revolvermodel29")
-				v:Give("weapon_handcuffs")
-				v:Give("weapon_handcuffs_key")
+		local shotgun = ply:Give("weapon_ithaca37")
+		ply:GiveAmmo(shotgun:GetMaxClip1() * 1, shotgun:GetPrimaryAmmoType(), true)
+		ply:Give("weapon_revolvermodel29")
+		ply:Give("weapon_handcuffs")
+		ply:Give("weapon_handcuffs_key")
+	end,
+	EveryoneLoot = function(ply)
+		timer.Simple(1,function()
+			if not IsValid(ply) then return end
+			local Appearance = ply:GetNetVar("Accessories",{"none"})
+			if istable(Appearance) then
+				Appearance[1] = "stetson"
 			else
-				local guns = {
-					"weapon_doublebarrel",
-					"weapon_winchester",
-					"weapon_yellowboy",
-					"weapon_revolversw686"
-				}
-
-				local weapon = v:Give(guns[math.random(#guns)], true)
-				weapon:SetClip1(weapon:GetMaxClip1())
-				
-				if IsValid(weapon) and weapon:GetClass() == "weapon_doublebarrel" then
-    				v:GiveAmmo(2, weapon:GetPrimaryAmmoType(), true)
-				end
+				Appearance = "stetson"
 			end
+			ply:SetNetVar("Accessories", Appearance)
+			local tbl = ply.CurAppearance
+			tbl.AClothes["main"] = "formal"
+			tbl.AClothes["pants"] = "formal"
+			tbl.AClothes["boots"] = "formal"
+			tbl.AColor = Color(1 * 255,0.690196 * 255,0.537255 * 255)
+			hg.Appearance.ForceApplyAppearance(ply,tbl)
+		end)
+		if ply.isTraitor then return end
+		if not ply.isGunner then
+			local guns = {
+				"weapon_doublebarrel",
+				"weapon_winchester",
+				"weapon_yellowboy",
+				"weapon_revolversw686"
+			}
 
-			v:SetNetVar("CurPluv", "pluvfancy")
+			local weapon = ply:Give(guns[math.random(#guns)], true)
+			weapon:SetClip1(weapon:GetMaxClip1())
 
-			local inv = v:GetNetVar("Inventory")
-			inv["Weapons"] = inv["Weapons"] or {}
-			inv["Weapons"]["hg_sling"] = true
-			v:SetNetVar("Inventory",inv)
+			if weapon:GetClass() == "weapon_doublebarrel" then
+				ply:GiveAmmo(2, weapon:GetPrimaryAmmoType(), true)
+			end
 		end
+
+		ply:SetNetVar("CurPluv", "pluvfancy")
+
+		local inv = ply:GetNetVar("Inventory")
+		inv["Weapons"] = inv["Weapons"] or {}
+		inv["Weapons"]["hg_sling"] = true
+		ply:SetNetVar("Inventory",inv)
 	end,
 	PoliceTime = 220,
 	PoliceAllowed = false,
@@ -3122,6 +3119,10 @@ function MODE.SpawnPlayers(spawn_with_subroles)
                     MODE.Types[MODE.Type].GunManLoot(current_ply)
                 end
             end
+
+			if MODE.Types[MODE.Type].EveryoneLoot then
+				MODE.Types[MODE.Type].EveryoneLoot(current_ply)
+			end
             
 			if current_ply.isTraitor then
 				for _, wep in ipairs(current_ply:GetWeapons()) do
