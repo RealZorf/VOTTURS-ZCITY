@@ -85,7 +85,7 @@ function SWEP:DrawWorldModel2(nodraw)
 		WorldModel:SetupBones()
 	else
 		WorldModel:SetPos(self.DropPos and self:LocalToWorld(self.DropPos) or self:GetPos())
-		WorldModel:SetAngles(self:GetAngles())
+		WorldModel:SetAngles(self.DropAng and self:LocalToWorldAngles(self.DropAng) or self:GetAngles())
 	end
 
 	WorldModel:SetupBones()

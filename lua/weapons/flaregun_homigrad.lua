@@ -13,6 +13,8 @@ SWEP.WorldModelFake = "models/weapons/c_sinabackstabber.mdl"
 
 SWEP.FakePos = Vector(-21.5, 3.2, 5.2)
 SWEP.FakeAng = Angle(0, 0, 0)
+SWEP.DropPos = Vector(27.1, -4.9, 4.8)
+SWEP.DropAng = Angle(0, 180, 0)
 SWEP.AttachmentPos = Vector(0, 0, 0)
 SWEP.AttachmentAng = Angle(0, 0, 0)
 SWEP.FakeAttachment = "muzzle"

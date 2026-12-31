@@ -734,7 +734,7 @@ function SWEP:WorldModel_Transform(bNoApply, bNoAdditional, model)
 		local pos, ang = self:GetPos(), self:GetAngles()
 
 		if self:ShouldUseFakeModel() then
-			pos, ang = LocalToWorld(self.FakePos, self.FakeAng, pos, ang)
+			pos, ang = LocalToWorld(self.DropPos or self.FakePos, self.DropAng or self.FakeAng, pos, ang)
 		end
 		
 		model:SetRenderOrigin(pos)

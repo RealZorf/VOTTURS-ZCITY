@@ -43,6 +43,7 @@ if SERVER then
 end
 
 local dropPos = Vector(0, 0, 1.6)
+local dropAng = Angle(-90, 0, 0)
 function SWEP:DrawWorldModel()
 	self.model = IsValid(self.model) and self.model or ClientsideModel(self.Model)
 	local WorldModel = self.model
@@ -62,7 +63,7 @@ function SWEP:DrawWorldModel()
 		WorldModel:SetupBones()
 	else
 		WorldModel:SetPos(self:LocalToWorld(dropPos))
-		WorldModel:SetAngles(self:GetAngles())
+		WorldModel:SetAngles(self:LocalToWorldAngles(dropAng))
 	end
 
 	WorldModel:DrawModel()

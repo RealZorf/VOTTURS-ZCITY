@@ -318,6 +318,7 @@ if CLIENT then
             WorldModel:SetAngles(ang)
 		else
             if WorldModel:GetModel() ~= self.WorldModel then WorldModel:SetModel(self.WorldModel) end
+            WorldModel:SetSequence(0)
 
             WorldModel:SetRenderOrigin(self:GetPos())
 			WorldModel:SetRenderAngles(self:GetAngles())

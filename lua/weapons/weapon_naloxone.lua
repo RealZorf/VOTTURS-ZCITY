@@ -8,8 +8,9 @@ SWEP.Primary.Wait = 1
 SWEP.Primary.Next = 0
 SWEP.HoldType = "normal"
 SWEP.ViewModel = ""
-SWEP.WorldModel = "models/morphine_syrette/morphine.mdl"
-SWEP.DropPos = Vector(0, 0, 2.2)
+SWEP.WorldModel = "models/bloocobalt/l4d/items/w_eq_adrenaline.mdl"
+SWEP.DropPos = Vector(0, 2.7, 0.75)
+SWEP.DropAng = Angle(0, 90, 0)
 SWEP.Model = "models/weapons/w_models/w_jyringe_proj.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/icons/ico_nalaxone.png")

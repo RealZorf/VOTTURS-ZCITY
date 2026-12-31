@@ -34,7 +34,7 @@ SWEP.Slot = 3
 SWEP.SlotPos = 4
 SWEP.WorkWithFake = false
 SWEP.offsetVec = Vector(4, -2.5, -0.6)
-SWEP.offsetAng = Angle(0, 0, 170)
+SWEP.offsetAng = Angle(-90, 0, 0)
 
 if SERVER then
     function SWEP:OnRemove() end

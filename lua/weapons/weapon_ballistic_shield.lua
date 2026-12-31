@@ -150,6 +150,26 @@ hook.Add("PostEntityFireBullets", "hg_shield_block", function(shooter, data)
 	return false
 end)
 
+if SERVER then
+	function SWEP:OnDrop()
+		self.BaseClass.OnDrop(self)
+
+		timer.Simple(0, function()
+			if not IsValid(self) or IsValid(self:GetOwner()) then return end
+
+			local pos = self:GetPos()
+			local depth = pos.z - self:WorldSpaceAABB().z
+			local tr = util.TraceLine({
+				start = pos,
+				endpos = pos - vector_up * depth,
+				mask = MASK_SOLID_BRUSHONLY
+			})
+
+			if tr.Hit then self:SetPos(pos + vector_up * (depth * (1 - tr.Fraction) + 2)) end
+		end)
+	end
+end
+
 if CLIENT then
 	local backModels = {}
 
