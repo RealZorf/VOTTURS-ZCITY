@@ -215,7 +215,7 @@ bloodparticles_hook[2] = function(mul)
 
 		local bone = 0
 		if hit and IsValid(ent) then
-			bone = math_max(ent:TranslatePhysBoneToBone(result.PhysicsBone), 0)
+			bone = math_max(ent:TranslatePhysBoneToBone(result.PhysicsBone) or 0, 0)
 
 			if ent.organism then
 				local limb = hg.amputatedlimbs2[ent:GetBoneName(bone)]

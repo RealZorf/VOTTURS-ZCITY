@@ -2932,7 +2932,7 @@ hook.Add("PlayerPostThink", "HMCD_SubRoles_Abilities", function(ply)
 						local aim_ent, other_ply = hg.eyeTrace(ply,85).Entity
 						other_ply = hg.RagdollOwner(aim_ent) or aim_ent
 						
-						if(IsValid(aim_ent) and aim_ent:IsRagdoll())then	--; REDO
+						if(IsValid(aim_ent) and aim_ent:IsRagdoll() and aim_ent.CurAppearance and ply.CurAppearance)then	--; REDO
 							local other_appearance = aim_ent.CurAppearance
 							local your_appearance = ply.CurAppearance
 
