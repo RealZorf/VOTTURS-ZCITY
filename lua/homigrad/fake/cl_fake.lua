@@ -1015,3 +1015,24 @@ hook.Add("Move","PushAwayRagdolls",function(ply) -- lagging
 		ent.pushCooldown = CurTime() + 0.1
     end
 end)]]
+
+local holdFade = 0
+hook.Add("HUDPaint", "HoldWoundPrompt", function()
+	local ply = LocalPlayer()
+	local org = ply.organism
+	local bleeding = ply.wounds and #ply.wounds > 0 or ply.arterialwounds and #ply.arterialwounds > 0
+	local show = bleeding and org and not org.otrub and not (org.larmamputated and org.rarmamputated) and ply:Alive() and IsValid(ply.FakeRagdoll) and not ply:InVehicle()
+
+	holdFade = LerpFT(0.12, holdFade, show and 1 or 0)
+	if holdFade < 0.01 then return end
+
+	local text = "Holding Wound"
+	if ply:GetNWInt("HoldingWound", 0) == 0 then
+		text = string.format("(HOLD)[%s + %s] Hold Wound", string.upper(input.LookupBinding("+use") or "E"), string.upper(input.LookupBinding("+jump") or "SPACE"))
+	end
+
+	-- same look as the ability prompts in homicide
+	local x, y = ScrW() * 0.5, ScrH() * 0.9
+	draw.SimpleText(text, "ZC_HMCD_Body", x + 1, y + 1, Color(12, 13, 13, 255 * holdFade), TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP)
+	draw.SimpleText(text, "ZC_HMCD_Body", x, y, Color(236, 238, 236, 255 * holdFade), TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP)
+end)

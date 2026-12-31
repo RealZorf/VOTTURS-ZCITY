@@ -111,6 +111,13 @@ local about_to_puke = {
 }
 
 local vecZero = Vector(0, 0, 0)
+
+-- how much a wound still bleeds while it's being held
+local function heldBleedMul(org, wound, artery)
+	if org.heldWound ~= wound or org.heldWoundTime + 0.1 < CurTime() then return 1 end
+	return artery and 0.2 or org.heldWoundHands == 2 and 0.55 or 0.72
+end
+
 module[2] = function(owner, org, mulTime)
 	local adrenaline = math.min(org.adrenaline, 2)
 	local bodyBleedMul = math.Clamp(org.bodyPositionBleedMul or 1, 0.85, 1.25)
@@ -166,7 +173,7 @@ module[2] = function(owner, org, mulTime)
 		for i, wound in pairs(org.wounds) do
 			local rand1 = math.Rand(4, 10) * 1
 			local rand2 = math.Rand(0.5, 1) * 1
-			local bleed = rand1 * wound[1] * mulTime * math.max(org.pulse, 20) / 70 * 2.0 * (1 - math.min(adrenaline / 6, 0.5)) * org.bleedingmul * bodyBleedMul * 0.02
+			local bleed = rand1 * wound[1] * mulTime * math.max(org.pulse, 20) / 70 * 2.0 * (1 - math.min(adrenaline / 6, 0.5)) * org.bleedingmul * bodyBleedMul * 0.02 * heldBleedMul(org, wound)
 			local coagulate = 2 * mulTime * rand2 * (adrenaline * 0.1 + 1) * 0.04-- / #org.wounds
 			bleedoutspeed = bleedoutspeed + bleed / rand1 * 3--we pray for the luck of it being in the center
 			coagulatespeed = coagulatespeed + coagulate / rand2 * 1
@@ -206,13 +213,17 @@ module[2] = function(owner, org, mulTime)
 	local hasCarotidWound = false
 	for i, wound in pairs(org.arterialwounds) do
 		if wound[7] == "arteria" then hasCarotidWound = true end
-		bleedoutspeed2 = bleedoutspeed2 + wound[1] * mulTime * 0.2 * math.max(org.pulse, 20) / 80 * bodyBleedMul
+
+		local heldMul = heldBleedMul(org, wound, true)
+		if heldMul < 1 then wound[1] = max(wound[1] - mulTime * 0.144 * org.heldWoundHands, 0) end -- pressure slowly closes it
+
+		bleedoutspeed2 = bleedoutspeed2 + wound[1] * mulTime * 0.2 * math.max(org.pulse, 20) / 80 * bodyBleedMul * heldMul
 
 		if wound[5] + next_arterypump * 2 < time then
 			local pos, ang = ent:GetBonePosition(ent:LookupBone(wound[4]))
 			wound[5] = time
 			local before = org.blood
-			org.blood = max(org.blood - wound[1] * mulTime * 4.5 * math.max(org.pulse, 20) / 80 * bodyBleedMul, 1)
+			org.blood = max(org.blood - wound[1] * mulTime * 4.5 * math.max(org.pulse, 20) / 80 * bodyBleedMul * heldMul, 1)
 			if (owner:IsPlayer() and owner:Alive()) or not owner:IsPlayer() then
 				local dir = wound[6]
 				local len = dir:Length()
