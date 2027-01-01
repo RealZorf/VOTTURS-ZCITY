@@ -21,6 +21,7 @@ hg.settings:AddOpt("Gameplay", "hg_showthoughts", "Character thoughts", nil, nil
 hg.settings:AddOpt("Gameplay", "hg_hints", "Object hints", nil, nil, nil, "Show interaction hints when you look at usable objects")
 hg.settings:AddOpt("Gameplay", "hg_deathfadeout", "Death fade", nil, nil, nil, "Fade the screen and mute sound when you die")
 hg.settings:AddOpt("Gameplay", "hg_gary", "Center gun when downed", nil, nil, nil, "When ragdolled, keep the gun pointed with your head")
+hg.settings:AddOpt("Gameplay", "hg_lean_toggle", "Toggle lean", nil, nil, "bool", "On: press the lean key to start and stop leaning. Off: lean only while you hold it")
 hg.settings:AddOpt("Gameplay", "hg_cheats", "Invert mouse and strafe", nil, nil, nil, "Flips look-left/right and A/D movement")
 hg.settings:AddOpt("Gameplay", "hg_wos_animmenus", "Emote menu", nil, nil, nil, "Adds emotes to the radial menu. Press F3 to pick which ones")
 hg.settings:AddOpt("Gameplay", "hg_cannibal_full_fury", "Cannibal: full Fury-13 effects", nil, nil, "bool", "At 6/6 stacks, replace the subtle vignette with flashing visuals, camera shake and music")
@@ -137,11 +138,9 @@ local TRAITOR_R, TRAITOR_G, TRAITOR_B = 225, 35, 35
 local FRAME_R, FRAME_G, FRAME_B = 86, 94, 90
 local color_idle_dim = Color(112, 118, 116)
 local color_bezel = Color(12, 13, 13)
-local color_panel = Color(20, 22, 21)
 local color_text = Color(236, 238, 236)
 local color_danger = Color(TRAITOR_R, TRAITOR_G, TRAITOR_B)
-local BEZEL = 3
-local INSET = BEZEL + 4
+local INSET = 7
 local SND_CLICK = "shitty/tap_depress.wav"
 local SND_HOVER = "shitty/tap-resonant.wav"
 
@@ -375,32 +374,7 @@ function hg.DrawSettings(parent)
 	if not IsValid(parent) then return end
 
 	parent.Paint = function(_, w, h)
-		surface.SetDrawColor(color_bezel.r, color_bezel.g, color_bezel.b, 230)
-		surface.DrawRect(0, 0, w, h)
-		local ix, iy, iw, ih = BEZEL, BEZEL, w - BEZEL * 2, h - BEZEL * 2
-		surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, 200)
-		surface.DrawOutlinedRect(ix, iy, iw, ih, 1)
-		surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 230)
-		surface.DrawRect(ix, iy, 10, 2)
-		surface.DrawRect(ix, iy, 2, 10)
-		surface.DrawRect(ix + iw - 10, iy, 10, 2)
-		surface.DrawRect(ix + iw - 2, iy, 2, 10)
-		surface.DrawRect(ix, iy + ih - 2, 10, 2)
-		surface.DrawRect(ix, iy + ih - 10, 2, 10)
-		surface.DrawRect(ix + iw - 10, iy + ih - 2, 10, 2)
-		surface.DrawRect(ix + iw - 2, iy + ih - 10, 2, 10)
-		local px, py, pw, ph = ix + 1, iy + 1, iw - 2, ih - 2
-		surface.SetDrawColor(color_panel.r, color_panel.g, color_panel.b, 210)
-		surface.DrawRect(px, py, pw, ph)
-		local step = S(72)
-		local ox = (CurTime() * 18) % step
-		surface.SetDrawColor(FRAME_R, FRAME_G, FRAME_B, 8)
-		for gx = 0, math.ceil(pw / step) do
-			surface.DrawRect(px + gx * step - ox, py, 2, ph)
-		end
-		for gy = 0, math.ceil(ph / step) do
-			surface.DrawRect(px, py + gy * step - ox + step, pw, 2)
-		end
+		hg.DrawCRTFrame(0, 0, w, h)
 	end
 
 	local header = vgui.Create("DPanel", parent)
@@ -409,11 +383,7 @@ function hg.DrawSettings(parent)
 	header:DockMargin(INSET, INSET, INSET, 0)
 	header:SetPaintBackground(false)
 	header.Paint = function(_, w, h)
-		surface.SetDrawColor(32, 34, 33, 210)
-		surface.DrawRect(0, 0, w, h)
-		surface.SetDrawColor(CRT_R, CRT_G, CRT_B, 36)
-		surface.DrawRect(0, 0, w, h)
-		draw.SimpleText("SETTINGS", "ZC_MM_Header", S(12), h * 0.5, color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		hg.DrawHeaderStrip(0, 0, w, h, "SETTINGS")
 	end
 
 	local search = vgui.Create("DPanel", parent)

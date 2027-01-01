@@ -116,6 +116,9 @@ local function DrawHeaderStrip(x, y, w, h, title, center)
 	draw.SimpleText(title, "ZC_MM_Header", center and (x + w * 0.5) or (x + S(12)), y + h * 0.5, color_text, center and TEXT_ALIGN_CENTER or TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 end
 
+hg.DrawCRTFrame = DrawCRTFrame
+hg.DrawHeaderStrip = DrawHeaderStrip
+
 local function MenuSound(path, vol)
 	local ply = LocalPlayer()
 	if IsValid(ply) then

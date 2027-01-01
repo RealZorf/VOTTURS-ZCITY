@@ -751,13 +751,18 @@ function playerMeta:GetLookTrace()
     return util.TraceLine(tr)
 end
 
-local function trySearchLoot(ply)
+local function trySearchLoot(ply, cratesOnly)
 	if not IsValid(ply) or not ply:Alive() then return false end
 	if ply:KeyDown(IN_USE) and ply:KeyDown(IN_ATTACK2)
 		and (IsValid(ply.FakeRagdoll) or ply:KeyDown(IN_ATTACK)) then return false end
 	local trace = hg.eyeTrace(ply, 60)
 	if not trace then return false end
-	local ent = resolveLootEntityFromTrace(ply, trace)
+	local ent = trace.Entity
+	if not cratesOnly then
+		ent = resolveLootEntityFromTrace(ply, trace)
+	elseif not IsValid(ent) or not lootableSearchClasses[ent:GetClass()] or not hg.GetLootBoxData or not hg.GetLootBoxData(ent) then
+		return false
+	end
 	local _ply, _ent, canloot = hook.Run("ZB_CanLootInventory", ply, ent)
 	if canloot == false or not IsValid(ent) or isOwnInventoryTarget(ply, ent)
 		or not canSearchPlayerInventory(ply, ent) then return false end
@@ -776,9 +781,12 @@ concommand.Add("zc_search_loot", function(ply)
 	trySearchLoot(ply)
 end)
 
-hook.Add("StartCommand", "ZCitySearchBeforeFlashlight", function(ply, cmd)
-	if cmd:GetImpulse() ~= 100 then return end
-	if trySearchLoot(ply) then cmd:SetImpulse(0) end
+hook.Add("KeyPress", "ZC_UseOpensCrates", function(ply, key)
+	if key == IN_USE and not ply:KeyDown(IN_WALK) and not ply:InVehicle() and not IsValid(ply.FakeRagdoll) then trySearchLoot(ply, true) end
+end)
+
+hook.Add("AllowPlayerPickup", "ZC_UseOpensCrates", function(ply, ent)
+	if hg.GetLootBoxData and hg.GetLootBoxData(ent) then return false end
 end)
 
 -- Prop inventory example

@@ -446,6 +446,7 @@ hook.Add("PlayerBindPress", "PlayerBindPressExample2huy", function(ply, bind, pr
 		end
 
 		if bind == "+menu" then
+			if hg.leaning then return true end
 			if pressed and not IsValid(MENUPANELHUYHUY) then
 				CreateRadialMenu()
 			else
