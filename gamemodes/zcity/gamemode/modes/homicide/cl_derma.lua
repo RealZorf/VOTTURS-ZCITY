@@ -308,10 +308,8 @@ end
 local function syncTraitorGear()
 	local entries = {}
 	for role, slots in pairs(localGear) do
-		if istable(slots) then
-			for slot, item in pairs(slots) do
-				entries[#entries + 1] = {role, slot, item}
-			end
+		for slot, item in pairs(slots) do
+			if MODE.GetTraitorGearSlot(role, slot) then entries[#entries + 1] = {role, slot, item} end
 		end
 	end
 	net.Start("HMCD(SyncTraitorGear)")
@@ -324,9 +322,7 @@ local function syncTraitorGear()
 	net.SendToServer()
 end
 
-local function setLocalTraitorGear(role, slot, item)
-	localGear[role] = localGear[role] or {}
-	localGear[role][slot] = item
+local function saveLocalGear()
 	file.CreateDir("zcity")
 	file.Write(GEAR_FILE, util.TableToJSON(localGear, true))
 	syncTraitorGear()
@@ -468,7 +464,7 @@ function TILE:FillExpand()
 	local gear = role and MODE.TraitorGear and MODE.TraitorGear[role]
 	if not gear or #gear == 0 then return end
 
-	local cardW, cardH = S(104), S(70)
+	local cardW, cardH = S(118), S(70)
 	local optionGap, slotGap = S(6), S(22)
 	local labelH = S(18)
 	local function clipLabel(text)
@@ -484,13 +480,18 @@ function TILE:FillExpand()
 		local r, g, b = selected and TRAITOR_R or FRAME_R, selected and TRAITOR_G or FRAME_G, selected and TRAITOR_B or FRAME_B
 		paintBox(w, h, r, g, b, selected and 40 or (hover and 16 or nil), (selected or hover) and 210 or 90)
 		drawWepIcon(panel.Icon, w, h - S(18))
-		draw.SimpleText(panel.Label, "ZC_MM_Tiny", w * 0.5, h - S(9), panel.Locked and Color(140, 140, 140) or color_text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		draw.SimpleText(panel.Label, "ZC_MM_Tiny", w * 0.5, panel.Icon and h - S(9) or h * 0.5, color_text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 	end
 
-	addText(self.Expand, "Given the next time you spawn as this role.", "ZC_MM_Tiny", color_idle_dim, S(12))
+	addText(self.Expand, "Given the next time you spawn as this role. Every traitor also gets a radio.", "ZC_MM_Tiny", color_idle_dim, S(12))
+
+	local actions = vgui.Create("DPanel", self.Expand)
+	actions.StackGap = S(8)
+	actions:SetTall(S(28))
+	actions:SetPaintBackground(false)
 
 	local groups = vgui.Create("DPanel", self.Expand)
-	groups.StackGap = S(8)
+	groups.StackGap = S(12)
 	groups:SetPaintBackground(false)
 	groups.Reflow = function(panel, w)
 		surface.SetFont("ZC_MM_Tiny")
@@ -571,54 +572,66 @@ function TILE:FillExpand()
 	end
 
 	for _, spec in ipairs(gear) do
-		local choices = {}
-		for i = 1, #spec do
-			if istable(spec[i]) then choices[#choices + 1] = spec[i] end
+		local selectable = not spec.all and #spec > 1
+		local group = vgui.Create("DPanel", groups)
+		group.SlotName = spec.slot
+		group.Cards = {}
+		group:SetPaintBackground(false)
+		group.Paint = function(_, w)
+			draw.SimpleText(spec.slot, "ZC_MM_Tiny", w * 0.5, 0, color_idle_dim, TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP)
 		end
-		if #choices > 0 then
-			local raw = spec.slot or "gear"
-			local slotName = #raw <= 3 and string.upper(raw) or (string.upper(string.sub(raw, 1, 1)) .. string.lower(string.sub(raw, 2)))
-			surface.SetFont("ZC_MM_Tiny")
-			local group = vgui.Create("DPanel", groups)
-			group.SlotName = slotName
-			group.Cards = {}
-			group.NaturalW = math.max(surface.GetTextSize(slotName), cardW)
-			group.NaturalH = labelH + cardH
-			group:SetPaintBackground(false)
-			group.Paint = function(_, w)
-				draw.SimpleText(slotName, "ZC_MM_Tiny", w * 0.5, 0, color_idle_dim, TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP)
+		if selectable then
+			group.Spec = spec
+			group.Selected = MODE.ResolveTraitorGearOption(nil, role, spec.slot).item
+		end
+		for n, opt in ipairs(spec) do
+			local stored = weapons.GetStored(opt.item) or (scripted_ents.GetStored(opt.item) or {}).t
+			local card = vgui.Create(selectable and "DButton" or "DPanel", group)
+			card:SetSize(cardW, cardH)
+			card:SetMouseInputEnabled(selectable)
+			card.Icon = not opt.training and gearIcon(opt.item)
+			card.Label = clipLabel(opt.name or stored and stored.PrintName or opt.item)
+			group.Cards[n] = card
+			if not selectable then
+				card.Paint = function(panel, w, h) paintCard(panel, w, h, true) end
+				continue
 			end
-			local selectable = #choices > 1
-			for n, opt in ipairs(choices) do
-				local locked = opt.placeholder or not opt.item
-				local stored = opt.item and (weapons.GetStored(opt.item) or (scripted_ents.GetStored(opt.item) or {}).t)
-				local card = vgui.Create(selectable and "DButton" or "DPanel", group)
-				card:SetPos(0, labelH)
-				card:SetSize(cardW, cardH)
-				group.Cards[#group.Cards + 1] = card
-				card:SetMouseInputEnabled(selectable)
-				card.Icon = gearIcon(opt.item)
-				card.Locked = locked
-				card.Label = clipLabel((stored and stored.PrintName) or (locked and "Placeholder" or opt.item))
-				if selectable then
-					card:SetText("")
-					card:SetCursor(locked and "arrow" or "hand")
-					card.Paint = function(panel, w, h)
-						local resolved = (not locked) and MODE.ResolveTraitorGearOption(nil, role, spec.slot)
-						local sel = resolved and resolved.item == opt.item
-						paintCard(panel, w, h, sel, panel:IsHovered() and not locked and not sel)
-					end
-					if not locked then
-						card.OnCursorEntered = function() ClickSound(SND_HOVER) end
-						card.DoClick = function()
-							ClickSound(SND_CLICK)
-							setLocalTraitorGear(role, spec.slot, opt.item)
-						end
-					end
-				else
-					card.Paint = function(panel, w, h) paintCard(panel, w, h, not panel.Locked) end
-				end
+			card:SetText("")
+			card.Paint = function(panel, w, h)
+				local sel = group.Selected == opt.item
+				paintCard(panel, w, h, sel, not sel and panel:IsHovered())
 			end
+			card.OnCursorEntered = function() ClickSound(SND_HOVER) end
+			card.DoClick = function()
+				ClickSound(SND_CLICK)
+				group.Selected = opt.item
+				localGear[role] = localGear[role] or {}
+				localGear[role][spec.slot] = opt.item
+				saveLocalGear()
+			end
+		end
+	end
+
+	for n, label in ipairs({"RANDOM LOADOUT", "RESET LOADOUT"}) do
+		local btn = vgui.Create("DButton", actions)
+		btn:SetText("")
+		btn:SetPos((n - 1) * S(168), 0)
+		btn:SetSize(S(160), S(28))
+		btn.Paint = function(panel, w, h)
+			local hover = panel:IsHovered()
+			paintBox(w, h, FRAME_R, FRAME_G, FRAME_B, hover and 16 or nil, hover and 210 or 140)
+			draw.SimpleText(label, "ZC_MM_Tiny", w * 0.5, h * 0.5, hover and color_text or color_idle_dim, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		end
+		btn.OnCursorEntered = function() ClickSound(SND_HOVER) end
+		btn.DoClick = function()
+			ClickSound(SND_CLICK)
+			localGear[role] = n == 1 and {} or nil
+			for _, group in ipairs(groups:GetChildren()) do
+				if not group.Spec then continue end
+				group.Selected = group.Spec[n == 1 and math.random(#group.Spec) or 1].item
+				if n == 1 then localGear[role][group.SlotName] = group.Selected end
+			end
+			saveLocalGear()
 		end
 	end
 end

@@ -558,7 +558,7 @@ net.Receive("HMCD(SyncTraitorGear)", function(_, ply)
 		if options then
 			for i = 1, #options do
 				local opt = options[i]
-				if not opt.placeholder and opt.item == class then
+				if opt.item == class then
 					gear[role] = gear[role] or {}
 					gear[role][slot] = class
 					break
@@ -3154,6 +3154,11 @@ function MODE.SpawnPlayers(spawn_with_subroles)
 
 			if(current_ply.MainTraitor and MODE.IsJuggernautRole and MODE.IsJuggernautRole(current_ply.SubRole) and MODE.ApplyJuggernautStats)then
 				MODE.ApplyJuggernautStats(current_ply)
+			end
+
+			if current_ply.MainTraitor then
+				local opt = MODE.ResolveTraitorGearOption(current_ply, current_ply.SubRole, "Training")
+				if opt then opt.training(current_ply) end
 			end
 
 			HMCDApplyRandomTraitorRoleBonus(current_ply)
