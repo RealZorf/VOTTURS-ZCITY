@@ -133,7 +133,7 @@ if SERVER then
 	end
 
     function ENT:Think()
-		if self.Removed then return end
+		if self.Removed or self.Exploded then return end
 		AeroDrag(self, self:GetAngles():Forward(), .75)
 		if self.Osejka then self:StopSound("weapons/ins2rpg7/rpg_rocket_loop.wav") return end
 		self.Truhst = self.Truhst or CurTime() + self.TruhstTime
@@ -184,6 +184,13 @@ if SERVER then
 		self.Exploded = true
 		local SelfPos, Owner = self:LocalToWorld(self:OBBCenter()), self
 		self:SetMoveType(MOVETYPE_NONE)
+		self:SetNoDraw(true)
+		SafeRemoveEntityDelayed(self, 3)
+
+		if self.snd then
+			self:StopLoopingSound(self.snd)
+			self.snd = nil
+		end
 
 		--; ate shit
 		local offset = VectorRand() * 10
@@ -209,35 +216,22 @@ if SERVER then
 		sendProjectileFarSound(self, SelfPos)
 
 
-		local dis = self.BlastDis / 0.01905
 		local disorientation_dis = (self.BlastDis * 1.5) / 0.01905  
 
 		local processedNearby = 0
 		for i, enta in ipairs(ents.FindInSphere(SelfPos, disorientation_dis)) do
+			local owner = enta.organism and enta.organism.owner
+			if not IsValid(owner) or not owner:IsPlayer() then continue end
+
 			processedNearby = processedNearby + 1
 			if processedNearby > nearbyEntityCap then break end
-			local tracePos = enta:IsPlayer() and (enta:GetPos() + enta:OBBCenter()) or enta:GetPos()
-			local tr = hg.ExplosionTrace(SelfPos, tracePos, {self})
-			local phys = enta:GetPhysicsObject()
-			
-			local phys = enta:GetPhysicsObject()
-			local force = (enta:GetPos() - SelfPos)
-			local len = force:Length()
-			force:Div(len)
-			local frac = math.Clamp((disorientation_dis - len) / disorientation_dis, 0.1, 1) 
-			local physics_frac = math.Clamp((dis - len) / dis, 0.5, 1)  
-			local forceadd = force * physics_frac * 50000  
 
-			if enta.organism then
-				local behindwall = tr.Entity != enta and tr.MatType != MAT_GLASS
-				if IsValid(enta.organism.owner) and enta.organism.owner:IsPlayer() and not behindwall then
-					hg.ExplosionDisorientation(enta, 5 * frac, 6 * frac)
-					hg.RunZManipAnim(enta.organism.owner, "shieldexplosion")
-				end
-			end
+			local tr = hg.ExplosionTrace(SelfPos, enta:IsPlayer() and (enta:GetPos() + enta:OBBCenter()) or enta:GetPos(), {self})
+			if tr.Entity != enta and tr.MatType != MAT_GLASS then continue end
 
-			if len > dis then continue end
-			if tr.Entity != enta then continue end
+			local frac = math.Clamp((disorientation_dis - enta:GetPos():Distance(SelfPos)) / disorientation_dis, 0.1, 1)
+			hg.ExplosionDisorientation(enta, 5 * frac, 6 * frac)
+			hg.RunZManipAnim(owner, "shieldexplosion")
 		end
 
 		--[[local boom = DamageInfo()
@@ -255,11 +249,9 @@ if SERVER then
 
 		timer.Simple(.01, function()
 			if not IsValid(self) then return end
-			for i = 0, 10 do
-				local Tr = util.QuickTrace(SelfPos, -vector_up, {self})
-				if Tr.Hit then
-					util.Decal("Scorch", Tr.HitPos + Tr.HitNormal, Tr.HitPos - Tr.HitNormal)
-				end
+			local Tr = util.QuickTrace(SelfPos, -vector_up, {self})
+			if Tr.Hit then
+				util.Decal("Scorch", Tr.HitPos + Tr.HitNormal, Tr.HitPos - Tr.HitNormal)
 			end
 			if self:WaterLevel() == 0 then
 				ParticleEffect(self.ExplosionEffect,SelfPos+vector_up*1,-vector_up:Angle())
@@ -340,6 +332,7 @@ if SERVER then
 		timer.Create("GrenadeCheck_" .. index, 0.01, 0, function()
 			if !IsValid(self) then
 				timer.Remove("GrenadeCheck_" .. index)
+				return
 			end
 			if co then
 				local ok, err = coroutine.resume(co)

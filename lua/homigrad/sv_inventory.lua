@@ -751,17 +751,42 @@ function playerMeta:GetLookTrace()
     return util.TraceLine(tr)
 end
 
+local function getHeldBody(ply)
+	local left, right = ply:GetNetVar("carryent"), ply:GetNetVar("carryent2")
+	local rag = ply.FakeRagdoll
+	if IsValid(rag) then
+		left = IsValid(rag.ConsLH) and rag.ConsLH.Ent2
+		right = IsValid(rag.ConsRH) and rag.ConsRH.Ent2
+	end
+
+	if IsValid(left) and left:IsRagdoll() and not left.IsSeveredPart then return left end
+	if IsValid(right) and right:IsRagdoll() and not right.IsSeveredPart then return right end
+end
+
 local function trySearchLoot(ply, cratesOnly)
 	if not IsValid(ply) or not ply:Alive() then return false end
 	if ply:KeyDown(IN_USE) and ply:KeyDown(IN_ATTACK2)
 		and (IsValid(ply.FakeRagdoll) or ply:KeyDown(IN_ATTACK)) then return false end
-	local trace = hg.eyeTrace(ply, 60)
-	if not trace then return false end
-	local ent = trace.Entity
-	if not cratesOnly then
-		ent = resolveLootEntityFromTrace(ply, trace)
-	elseif not IsValid(ent) or not lootableSearchClasses[ent:GetClass()] or not hg.GetLootBoxData or not hg.GetLootBoxData(ent) then
-		return false
+	local ent = not cratesOnly and getHeldBody(ply)
+	if ent then
+		local owner = hg.RagdollOwner(ent)
+		ent = IsValid(owner) and owner or ent
+	else
+		local trace = hg.eyeTrace(ply, 60)
+		if not trace then return false end
+		ent = trace.Entity
+		if not cratesOnly then
+			ent = resolveLootEntityFromTrace(ply, trace)
+			if not IsValid(ent) then return false end
+
+			local body = ent:IsPlayer() and ent.FakeRagdoll or ent
+			if IsValid(body) and body:IsRagdoll() and not body.ZCWheelchairOccupant then
+				ply:Notify("I need to grab the body first.", 3, "grabtosearch", 0)
+				return false
+			end
+		elseif not IsValid(ent) or not lootableSearchClasses[ent:GetClass()] or not hg.GetLootBoxData or not hg.GetLootBoxData(ent) then
+			return false
+		end
 	end
 	local _ply, _ent, canloot = hook.Run("ZB_CanLootInventory", ply, ent)
 	if canloot == false or not IsValid(ent) or isOwnInventoryTarget(ply, ent)
@@ -778,7 +803,7 @@ local function trySearchLoot(ply, cratesOnly)
 end
 
 concommand.Add("zc_search_loot", function(ply)
-	trySearchLoot(ply)
+	timer.Simple(0.1, function() trySearchLoot(ply) end)
 end)
 
 hook.Add("KeyPress", "ZC_UseOpensCrates", function(ply, key)
