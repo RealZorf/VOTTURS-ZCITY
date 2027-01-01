@@ -258,6 +258,8 @@ end
 
 local function RenderOutlines()
 	
+	if ( RENDERING_SCOPE ) then return end
+	
 	hook.Run( "SetupOutlines", Add )
 	
 	if ( ListSize == 0 ) then return end

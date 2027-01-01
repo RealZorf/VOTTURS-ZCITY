@@ -767,7 +767,7 @@ local IsValid = IsValid
 			if not depth and not skybox then localBodyRenderPass = localBodyRenderPass + 1 end
 		end)
 		hook.Add("PostDrawOpaqueRenderables", "ZC_ForceFirstPersonBodyRender", function(depth, skybox)
-			if depth or skybox or not IsValid(lply) or not lply:Alive() or GetViewEntity() != lply then return end
+			if depth or skybox or RENDERING_SCOPE or not IsValid(lply) or not lply:Alive() or GetViewEntity() != lply then return end
 			local body = IsValid(lply.FakeRagdoll) and lply.FakeRagdoll or lply
 			if body.ZC_LastLocalBodyRenderPass == localBodyRenderPass or body:IsDormant() then return end
 
