@@ -140,10 +140,20 @@ local function mostHarm(victim, skipSelf)
 	return best
 end
 
+local function roundSide(ply)
+	local mode = CurrentRound and CurrentRound()
+	local sides = istable(mode) and mode.saved and mode.saved.roundTeams
+	if sides and sides[ply] and ply:Team() ~= TEAM_SPECTATOR then
+		return sides[ply], mode.TeamNames and mode.TeamNames[sides[ply]]
+	end
+	return ply:Team()
+end
+
 local function roleOf(ply)
 	local profession = ply.Profession
+	local side, name = roundSide(ply)
 	return {
-		team = ply:Team(), team_name = team.GetName(ply:Team()),
+		team = side, team_name = name or team.GetName(side),
 		traitor = zb.IsTraitorLike and zb.IsTraitorLike(ply) == true or ply.isTraitor == true,
 		main_traitor = ply.MainTraitor == true or nil, gunner = ply.isGunner == true or nil, police = ply.isPolice == true or nil,
 		subrole = isstring(ply.SubRole) and ply.SubRole or nil,
@@ -230,7 +240,7 @@ function RS.StartRound()
 		if ply:Team() ~= TEAM_SPECTATOR then
 			local rec = getRec(cur, ply)
 			if ply:Alive() then startLife(cur, rec) end
-			teams[ply:Team()] = true
+			teams[rec.role_start.team] = true
 			cur.has_traitors = cur.has_traitors or rec.was_traitor
 		end
 	end
@@ -538,7 +548,7 @@ function RS.SnapshotEnd(cur)
 	for _, ply in ipairs(player.GetAll()) do
 		local rec = cur.players[sid(ply)]
 		if rec then
-			rec.alive_at_end, rec.team_end, rec.karma_end = ply:Alive(), ply:Team(), tonumber(ply.Karma)
+			rec.alive_at_end, rec.team_end, rec.karma_end = ply:Alive(), roundSide(ply), tonumber(ply.Karma)
 			if ply:Alive() then
 				rec.incapacitated_at_end = zb.CanActivelyParticipate and not zb:CanActivelyParticipate(ply) or nil
 				rec.role_end = mergeRole(roleOf(ply), rec.role_start)
@@ -582,7 +592,7 @@ local function buildPayload(cur)
 	local players = list(cur.players, function(_, rec)
 		if not rec.bot then humans = humans + 1 end
 		local roleEnd = rec.role_end or rec.role_start
-		teamsSeen[rec.role_start.team], teamsSeen[roleEnd.team] = true, true
+		teamsSeen[rec.role_start.team], teamsSeen[roleEnd.team] = rec.role_start.team_name, roleEnd.team_name
 		local p = {
 			steamid64 = rec.id, steamid = rec.steamid, name = rec.name, bot = rec.bot, usergroup = rec.usergroup,
 			joined_late = rec.joined_late, disconnected = rec.disconnected or false, team_start = rec.role_start.team,
@@ -607,8 +617,8 @@ local function buildPayload(cur)
 		end
 	end
 	local teams = {}
-	for id in pairs(teamsSeen) do
-		if isnumber(id) then teams[tostring(id)] = team.GetName(id) end
+	for id, name in pairs(teamsSeen) do
+		if isnumber(id) then teams[tostring(id)] = name end
 	end
 
 	return {

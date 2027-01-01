@@ -450,7 +450,7 @@ function ulx.votemode(calling_ply, ...)
 	end
 end
 
-register("Z-City Rounds", "votemode", "!votemode", "Starts a public mode vote.", {type = ULib.cmds.StringArg, completes = {"tdm", "gwars", "riot", "criresp", "defense", "hl2dm", "hl3", "assassinsgreed", "dm", "cstrike", "ww2", "lastmanstanding", "sandbox", "tdmmelee"}, hint = "mode", ULib.cmds.restrictToCompletes, ULib.cmds.takeRestOfLine, repeat_min = 1, repeat_max = 10})
+register("Z-City Rounds", "votemode", "!votemode", "Starts a public mode vote.", {type = ULib.cmds.StringArg, completes = {"tdm", "gwars", "riot", "criresp", "defense", "hl2dm", "hl3", "assassinsgreed", "dm", "dmduo", "cstrike", "ww2", "lastmanstanding", "sandbox", "tdmmelee"}, hint = "mode", ULib.cmds.restrictToCompletes, ULib.cmds.takeRestOfLine, repeat_min = 1, repeat_max = 10})
 
 function ulx.forcemode(calling_ply, mode)
 	if mode == "random" then zb.RerollChances() else NextRound(mode) end
