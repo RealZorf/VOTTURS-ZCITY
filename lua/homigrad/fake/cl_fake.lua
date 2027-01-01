@@ -1016,23 +1016,28 @@ hook.Add("Move","PushAwayRagdolls",function(ply) -- lagging
     end
 end)]]
 
-local holdFade = 0
+local holdFade, holdPrompt = 0
+local holdColor, holdShadow = Color(236, 238, 236), Color(12, 13, 13)
 hook.Add("HUDPaint", "HoldWoundPrompt", function()
 	local ply = LocalPlayer()
-	local org = ply.organism
-	local bleeding = ply.wounds and #ply.wounds > 0 or ply.arterialwounds and #ply.arterialwounds > 0
-	local show = bleeding and org and not org.otrub and not (org.larmamputated and org.rarmamputated) and ply:Alive() and IsValid(ply.FakeRagdoll) and not ply:InVehicle()
+	local show = IsValid(ply.FakeRagdoll)
+	if not show and holdFade == 0 then return end
 
-	holdFade = LerpFT(0.12, holdFade, show and 1 or 0)
-	if holdFade < 0.01 then return end
-
-	local text = "Holding Wound"
-	if ply:GetNWInt("HoldingWound", 0) == 0 then
-		text = string.format("(HOLD)[%s + %s] Hold Wound", string.upper(input.LookupBinding("+use") or "E"), string.upper(input.LookupBinding("+jump") or "SPACE"))
+	if show then
+		local org = ply.organism
+		show = (ply.wounds and #ply.wounds > 0 or ply.arterialwounds and #ply.arterialwounds > 0) and org and not org.otrub and not (org.larmamputated and org.rarmamputated) and ply:Alive() and not ply:InVehicle()
 	end
 
+	holdFade = LerpFT(0.12, holdFade, show and 1 or 0)
+	if not show and holdFade < 0.01 then holdFade, holdPrompt = 0 return end
+
+	holdPrompt = holdPrompt or string.format("(HOLD)[%s + %s] Hold Wound", string.upper(input.LookupBinding("+use") or "E"), string.upper(input.LookupBinding("+jump") or "SPACE"))
+	holdColor.a = 255 * holdFade
+	holdShadow.a = holdColor.a
+
 	-- same look as the ability prompts in homicide
+	local text = ply:GetNWInt("HoldingWound", 0) > 0 and "Holding Wound" or holdPrompt
 	local x, y = ScrW() * 0.5, ScrH() * 0.9
-	draw.SimpleText(text, "ZC_HMCD_Body", x + 1, y + 1, Color(12, 13, 13, 255 * holdFade), TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP)
-	draw.SimpleText(text, "ZC_HMCD_Body", x, y, Color(236, 238, 236, 255 * holdFade), TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP)
+	draw.SimpleText(text, "ZC_HMCD_Body", x + 1, y + 1, holdShadow, TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP)
+	draw.SimpleText(text, "ZC_HMCD_Body", x, y, holdColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP)
 end)

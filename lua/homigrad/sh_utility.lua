@@ -1598,7 +1598,7 @@ local IsValid = IsValid
 	function hg.CanUseLeftHand(ply)
 		local ent = IsValid(ply.FakeRagdoll) and ply.FakeRagdoll or ply
 
-		if ent.organism and ent.organism.larmamputated or bit.band(ply:GetNWInt("HoldingWound", 0), 1) ~= 0 then
+		if ent.organism and ent.organism.larmamputated or ent ~= ply and bit.band(ply:GetNWInt("HoldingWound", 0), 1) ~= 0 then
 			return false
 		end
 
@@ -1625,7 +1625,7 @@ local IsValid = IsValid
 	function hg.CanUseRightHand(ply)
 		local ent = IsValid(ply.FakeRagdoll) and ply.FakeRagdoll or ply
 
-		if ent.organism and ent.organism.rarmamputated or bit.band(ply:GetNWInt("HoldingWound", 0), 2) ~= 0 then
+		if ent.organism and ent.organism.rarmamputated or ent ~= ply and bit.band(ply:GetNWInt("HoldingWound", 0), 2) ~= 0 then
 			return false
 		end
 

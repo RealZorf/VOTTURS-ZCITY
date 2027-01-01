@@ -322,7 +322,7 @@ function SWEP:CanUse()
     local owner = self:GetOwner()
 	if not IsValid(owner) then return true end
     if owner:IsNPC() then return true end
-	if owner:IsPlayer() and owner:GetNWInt("HoldingWound", 0) >= 2 then return false end -- the right hand is on a wound
+	if IsValid(owner.FakeRagdoll) and owner:GetNWInt("HoldingWound", 0) >= 2 then return false end -- the right hand is on a wound
 	if owner.organism and owner.organism.rarmamputated and !self:IsPistolHoldType() then return false end
 	return not (self.reload or self.deploy or (owner:IsPlayer() and (self:IsSprinting() or (owner.organism and owner.organism.otrub))))
 end

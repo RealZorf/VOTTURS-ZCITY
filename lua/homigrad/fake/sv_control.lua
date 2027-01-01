@@ -431,64 +431,85 @@ local hold_arms = { -- physbone, distance from the wound, speed, damping
 	right = {{2, 14, 18, 12}, {6, 8, 55, 14}, {7, 4, 55, 14}}
 }
 
-local function pickHeldWound(org, ragdoll, left, right)
-	for _, wounds in ipairs({org.arterialwounds, org.wounds}) do -- arteries first
-		local best
+local function findHeldWound(org, ragdoll, wounds, left, right)
+	local best
 
-		for _, wound in pairs(wounds) do
-			-- an arm can't reach its own wounds
-			if not (left and not left_arm[wound[4]] or right and not right_arm[wound[4]]) or not cachedLookupBone(ragdoll, wound[4]) then continue end
-			if wound == org.heldWound then return wound end -- don't jump between wounds
-			if not best or wound[1] > best[1] then best = wound end
-		end
-
-		if best then return best end
+	for _, wound in ipairs(wounds) do
+		-- an arm can't reach its own wounds
+		if not (left and not left_arm[wound[4]] or right and not right_arm[wound[4]]) or not cachedLookupBone(ragdoll, wound[4]) then continue end
+		if wound == org.heldWound then return wound end -- don't jump between wounds
+		if not best or wound[1] > best[1] then best = wound end
 	end
+
+	return best
 end
 
--- returns which hands are busy
-local function holdWound(ply, org, ragdoll, wep)
-	if not (ply:KeyDown(IN_USE) and ply:KeyDown(IN_JUMP)) or not org.canmove or ply:InVehicle() or hg.RagdollCombatInUse(ply) then return end
-
+-- picks the wound and which hands go on it: 1 left, 2 right, 3 both
+local function pickHeldWound(ply, org, ragdoll, wep)
 	local left = not org.larmamputated and not org.larmdislocation and not IsValid(ragdoll.ConsLH)
 	local right = not org.rarmamputated and not org.rarmdislocation and not IsValid(ragdoll.ConsRH)
-	local wound = (left or right) and pickHeldWound(org, ragdoll, left, right)
+	local wound = findHeldWound(org, ragdoll, org.arterialwounds, left, right) or findHeldWound(org, ragdoll, org.wounds, left, right)
 	if not wound then return end
 
-	if not util_TraceLine({start = ragdoll:GetPos(), endpos = ragdoll:GetPos() - vector_up * 60, filter = {ply, ragdoll}}).Hit then return end
+	local start = ragdoll:GetPos()
+	if not util_TraceLine({start = start, endpos = start - vector_up * 60, filter = {ply, ragdoll}}).Hit then return end
 
 	left = left and not left_arm[wound[4]]
 	right = right and not right_arm[wound[4]]
 	if left and IsValid(wep) and wep:GetClass() ~= "weapon_hands_sh" then right = false end -- keeps the gun in the other hand
 
-	local pos = LocalToWorld(wound[2] + (wound_offsets[wound[7]] or vector_origin), wound[3], ragdoll:GetBonePosition(cachedLookupBone(ragdoll, wound[4])))
+	return wound, (left and 1 or 0) + (right and 2 or 0)
+end
 
-	for side, busy in pairs({left = left, right = right}) do
-		if not busy then continue end
+local function setHeldWound(ply, org, wound, hands)
+	if org.heldWoundHands ~= hands then ply:SetNWInt("HoldingWound", hands) end
+	org.heldWound = wound
+	org.heldWoundHands = hands
+end
 
-		for _, arm in ipairs(hold_arms[side]) do
-			local phys = ragdoll:GetPhysicsObjectNum(realPhysNum(ragdoll, arm[1]))
-			if IsValid(phys) then
-				shadowControl(ragdoll, arm[1], 0.03, nil, nil, nil, pos - (pos - phys:GetPos()):GetNormalized() * arm[2], arm[3], arm[4])
-			end
-		end
+local function moveArmToWound(ragdoll, arm, pos)
+	for _, part in ipairs(arm) do
+		local phys = ragdoll:GetPhysicsObjectNum(realPhysNum(ragdoll, part[1]))
+		if not IsValid(phys) then continue end
+
+		local target = phys:GetPos()
+		target:Sub(pos)
+		target:Normalize()
+		target:Mul(part[2])
+		target:Add(pos)
+		shadowControl(ragdoll, part[1], 0.03, nil, nil, nil, target, part[3], part[4])
+	end
+end
+
+-- returns which hands are busy
+local function holdWound(ply, org, ragdoll, wep, ragdollcombat)
+	if not ply:KeyDown(IN_JUMP) or not ply:KeyDown(IN_USE) or not org.canmove or ragdollcombat or ply:InVehicle() then
+		setHeldWound(ply, org, nil, 0)
+		return
 	end
 
-	org.heldWound = wound
-	org.heldWoundHands = left and right and 2 or 1
-	org.heldWoundTime = CurTime()
-	ply:SetNWInt("HoldingWound", (left and 1 or 0) + (right and 2 or 0))
+	local time = CurTime()
+	if (org.heldWoundPick or 0) < time then
+		org.heldWoundPick = time + 0.1
+
+		local wound, hands = pickHeldWound(ply, org, ragdoll, wep)
+		setHeldWound(ply, org, wound, hands or 0)
+	end
+
+	local wound, hands = org.heldWound, org.heldWoundHands
+	if not wound then return end
+
+	org.heldWoundTime = time
+
+	local offset = wound_offsets[wound[7]]
+	local pos = LocalToWorld(offset and wound[2] + offset or wound[2], wound[3], ragdoll:GetBonePosition(cachedLookupBone(ragdoll, wound[4])))
+	local left, right = hands ~= 2, hands ~= 1
+
+	if left then moveArmToWound(ragdoll, hold_arms.left, pos) end
+	if right then moveArmToWound(ragdoll, hold_arms.right, pos) end
 
 	return left, right
 end
-
-hook.Add("Player Think", "StopHoldingWound", function(ply)
-	local org = ply.organism
-	if not org or not org.heldWound or org.heldWoundTime + 0.1 > CurTime() then return end
-
-	org.heldWound = nil
-	ply:SetNWInt("HoldingWound", 0)
-end)
 
 hook.Add("Think", "Fake", function()
 	hg.humans_cached = player_GetHumans()
@@ -514,6 +535,7 @@ hook.Add("Think", "Fake", function()
 		end
 
 		if hook_Run("CanControlFake", ply, ragdoll) ~= nil then
+			if ply.organism then setHeldWound(ply, ply.organism, nil, 0) end
 			ply.lastFake = 0
 			--ply:SetNetVar("lastFake",0)
 			if ply:Alive() and ply.FakeRagdoll == ragdoll and !ply:InVehicle() then
@@ -688,7 +710,7 @@ hook.Add("Think", "Fake", function()
 		local back = ply:KeyDown(IN_BACK)
 		time = CurTime()
 
-		local holdLeft, holdRight = holdWound(ply, org, ragdoll, wep)
+		local holdLeft, holdRight = holdWound(ply, org, ragdoll, wep, ragdollcombat)
 		
 		if not holdLeft and not holdRight and ply.organism and ply.organism.wounds and not table.IsEmpty(ply.organism.wounds) and org.canmove and (ply.fakecd and (ply.fakecd + 1) > CurTime()) then
 			local tr = {}
