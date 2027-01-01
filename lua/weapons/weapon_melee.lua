@@ -1061,7 +1061,7 @@ function SWEP:BlockingLogic(ent, mul, attacktype, trace)
     local heavy = attacktype == 3
     local advantage = (self.BlockTier or 1) + (heavy and 1 or 0) - (wep.BlockTier or 1) - (wep.TraitorOwner == ent and 1 or 0)
     local parry = blocking and now - wep:GetStartedBlocking() < (wep.ParryWindow or 0.35)
-    local passed = parry and 0 or math.Clamp(advantage * 0.2, 0, 0.6)
+    local passed = parry and 0 or heavy and math.Clamp(0.6 + advantage * 0.1, 0.25, 0.9) or math.Clamp(advantage * 0.2, 0, 0.6)
     if self.DamageType == DMG_SLASH and not wep.ismelee2 then passed = math.max(passed, 0.6) end
 
     local stamina = ent.organism and ent.organism.stamina
@@ -1531,6 +1531,7 @@ function SWEP:PrimaryAttack()
 
     local mul = 1
     if ply.organism and ply.organism.stamina and ply.organism.stamina[1] then
+        if ply.organism.stamina[1] < 20 then return end
         mul = 1 / math.Clamp((180 - ply.organism.stamina[1]) / 90, 1, 2)
     end
 	mul = mul * (ply.MeleeSpeedMul or 1)
@@ -1646,6 +1647,7 @@ function SWEP:SecondaryAttack(override)
 
     local mul = 1
     if ply.organism and ply.organism.stamina and ply.organism.stamina[1] then
+        if ply.organism.stamina[1] < 20 then return end
         mul = 1 / math.Clamp((180 - ply.organism.stamina[1]) / 90, 1, 2)
     end
 	mul = mul * (ply.MeleeSpeedMul or 1)

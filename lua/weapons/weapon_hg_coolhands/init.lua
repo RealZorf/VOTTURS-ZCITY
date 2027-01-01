@@ -670,7 +670,7 @@ function SWEP:PrimaryAttack(forcespecial)
 		return
 	end
 
-	if self:GetBlocking() then return end
+	if self:GetBlocking() or owner.organism.stamina[1] < 20 then return end
 	--if owner:KeyDown(IN_SPEED) then return end
 
 	if not IsFirstTimePredicted() then
