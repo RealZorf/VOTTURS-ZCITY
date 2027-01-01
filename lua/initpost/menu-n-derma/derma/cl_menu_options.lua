@@ -35,7 +35,7 @@ hg.settings:AddOpt("View", "hg_gopro", "Head camera", nil, nil, nil, "Put the ca
 hg.settings:AddOpt("View", "hg_realismcam", "Weapon camera lag", nil, nil, nil, "Camera lags with the gun. Can feel nauseating")
 hg.settings:AddOpt("View", "hg_gun_cam", "Gun camera (admin)", nil, nil, nil, "Put the camera on the gun. Admins only")
 
-hg.settings:AddOpt("Weapons", "hg_dynamic_mags", "Auto ammo HUD", nil, nil, nil, "Show remaining ammo after you shoot when the mag is low")
+hg.settings:AddOpt("Weapons", "hg_lowammo_hud", "Low ammo HUD", nil, nil, nil, "Show remaining ammo after you shoot when the mag is low")
 hg.settings:AddOpt("Weapons", "hg_zoomsensitivity", "Aiming mouse speed", nil, nil, nil, "Mouse speed while aiming. Lower is slower")
 hg.settings:AddOpt("Weapons", "hg_weaponshotblur_enable", "Shot blur", nil, nil, nil, "Blur the screen when you fire")
 hg.settings:AddOpt("Weapons", "hg_highpitchgunfire", "Indoor gunshots", nil, nil, nil, "Add extra indoor echo when shooting inside")
