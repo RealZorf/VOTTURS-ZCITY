@@ -20,10 +20,12 @@ SWEP.AutoSwitchFrom = false
 SWEP.Slot = 5
 SWEP.SlotPos = 1
 SWEP.WorkWithFake = true
-SWEP.offsetVec = Vector(3, -2.5, -1)
-SWEP.offsetAng = Angle(-30, 20, -90)
-SWEP.ModelScale = 0.65
-SWEP.Color = Color(255, 170, 80)
+SWEP.offsetVec = Vector(3.21, -2.35, 0.3)
+SWEP.offsetAng = Angle(0, 0, -90)
+SWEP.HoldRH = "syringe_hold"
+SWEP.ModelScale = 0.7
+SWEP.DropPos = Vector(0, 0.4, 0.2)
+SWEP.SubMats = {[0] = "models/zcity/meds/injector_fury13"}
 SWEP.modeNames = {
 	[1] = "fury-13"
 }
@@ -48,7 +50,6 @@ SWEP.showstats = false
 local hg_healanims = ConVarExists("hg_healanims") and GetConVar("hg_healanims") or CreateConVar("hg_healanims", 0, FCVAR_REPLICATED + FCVAR_ARCHIVE, "Toggle heal/food animations", 0, 1)
 
 function SWEP:Think()
-	self:SetBodyGroups("11")
 	if not self:GetOwner():KeyDown(IN_ATTACK) and hg_healanims:GetBool() then
 		self:SetHolding(math.max(self:GetHolding() - 4, 0))
 	end
@@ -161,7 +162,7 @@ end
 if SERVER then
 	function SWEP:Heal(ent, mode)
 		if ent:IsNPC() then
-			self:SpawnGarbage(nil, nil, nil, self.Color, "2211")
+			self:SpawnGarbage(nil, nil, nil, nil, "2211")
 			self:NPCHeal(ent, 100, "snd_jack_hmcd_needleprick.wav")
 		end
 
@@ -202,7 +203,7 @@ if SERVER then
 
 		if self.modeValues[1] == 0 then
 			owner:SelectWeapon("weapon_hands_sh")
-			self:SpawnGarbage(nil, nil, nil, self.Color, "2211")
+			self:SpawnGarbage(nil, nil, nil, nil, "2211")
 			self:Remove()
 		end
 	end

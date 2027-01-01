@@ -6,6 +6,7 @@ function ENT:Initialize()
 	self.spawntime = CurTime()
 	self.particles = {}
 	self:SetModel(self.Model)
+	self:SetMaterial("models/zcity/meds/sleepcanister")
 	self:PhysicsInit(SOLID_VPHYSICS)
 	self:SetMoveType(MOVETYPE_VPHYSICS)
 	self:SetSolid(SOLID_VPHYSICS)

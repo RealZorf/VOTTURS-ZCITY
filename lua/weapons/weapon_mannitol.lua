@@ -9,9 +9,18 @@ SWEP.Primary.Next = 0
 SWEP.HoldType = "normal"
 SWEP.ViewModel = ""
 SWEP.WorldModel = "models/bloocobalt/l4d/items/w_eq_adrenaline.mdl"
-SWEP.DropPos = Vector(0, 2.7, 0.75)
+SWEP.DropPos = Vector(0, 1.39, 0.76)
 SWEP.DropAng = Angle(0, 90, 0)
-SWEP.Model = "models/weapons/w_models/w_jyringe_jroj.mdl"
+SWEP.Model = "models/xqm/cylinderx1.mdl"
+SWEP.Parts = {
+	{-3.45, -3.3, 0.969, Vector(0.886, 0.643, 0.078)},
+	{-3.3, -2.3, 0.306, Vector(0.886, 0.643, 0.078)},
+	{-2.45, -2.3, 1.53, Vector(0.886, 0.643, 0.078)},
+	{-2.3, 1.3, 1.02, Vector(1, 1, 1), "models/zcity/meds/syringe_mannitol"},
+	{1.3, 1.45, 0.816, Vector(0.886, 0.643, 0.078)},
+	{1.45, 1.85, 0.347, Vector(0.886, 0.643, 0.078)},
+	{1.85, 3.45, 0.08, Vector(0.843, 0.855, 0.871)},
+}
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/icons/ico_manitol.png")
 	SWEP.IconOverride = "entities/zcity/weapon_mannitol.png"
@@ -23,8 +32,9 @@ SWEP.AutoSwitchFrom = false
 SWEP.Slot = 5
 SWEP.SlotPos = 1
 SWEP.WorkWithFake = true
-SWEP.offsetVec = Vector(5, -1.5, -2.5)
-SWEP.offsetAng = Angle(90, 00, -90)
+SWEP.offsetVec = Vector(3.25, -1.82, -0.5)
+SWEP.offsetAng = Angle(90, 0, 0)
+SWEP.HoldRH = "syringe_hold"
 SWEP.modeNames = {
 	[1] = "adrenaline"
 }
@@ -63,7 +73,6 @@ end
 function SWEP:OwnerChanged()
 	local owner = self:GetOwner()
 	if IsValid(owner) and owner:IsNPC() then
-		self:SpawnGarbage("models/bloocobalt/l4d/items/w_eq_adrenaline.mdl", nil, nil, nil, "2211")
 		self:NPCHeal(owner, 0.2, "snd_jack_hmcd_needleprick.wav")
 	end
 end
@@ -71,7 +80,6 @@ end
 if SERVER then
 	function SWEP:Heal(ent, mode)
 		if ent:IsNPC() then
-			self:SpawnGarbage("models/bloocobalt/l4d/items/w_eq_adrenaline.mdl", nil, nil, nil, "2211")
 			self:NPCHeal(ent, 0.2, "snd_jack_hmcd_needleprick.wav")
 		end
 

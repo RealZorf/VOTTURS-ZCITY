@@ -9,6 +9,7 @@ SWEP.Primary.Next = 0
 SWEP.HoldType = "normal"
 SWEP.ViewModel = ""
 SWEP.WorldModel = "models/morphine_syrette/morphine.mdl"
+SWEP.SubMats = {[2] = "models/zcity/meds/syrette_cap_blue", [3] = "models/zcity/meds/syrette_fentanyl"}
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/icons/ico_fent.png")
 	SWEP.IconOverride = "entities/zcity/weapon_fentanyl.png"
@@ -19,8 +20,9 @@ SWEP.AutoSwitchFrom = false
 SWEP.Slot = 5
 SWEP.SlotPos = 1
 SWEP.WorkWithFake = true
-SWEP.offsetVec = Vector(4, -1.5, 0)
-SWEP.offsetAng = Angle(-30, 20, 180)
+SWEP.offsetVec = Vector(3.25, -1.82, -0.2)
+SWEP.offsetAng = Angle(0, 0, 180)
+SWEP.HoldRH = "syringe_hold"
 SWEP.modeNames = {
 	[1] = "analgesic"
 }

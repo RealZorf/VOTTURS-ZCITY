@@ -11,6 +11,15 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/morphine_syrette/morphine.mdl"
 SWEP.Model = "models/xqm/cylinderx1.mdl"
 SWEP.DropAng = Angle(-90, 0, 0)
+SWEP.Parts = {
+	{-2.35, -2.1, 0.62, Vector(0.91, 0.918, 0.925)},
+	{-2.1, -1.15, 0.52, Vector(0.69, 0.769, 0.816)},
+	{-1.15, -0.95, 0.68, Vector(0.69, 0.769, 0.816)},
+	{-0.95, -0.35, 0.46, Vector(0.804, 0.094, 0.071)},
+	{-0.35, 0, 0.28, Vector(0.804, 0.094, 0.071)},
+	{0, 4, 0.1, Vector(0.843, 0.855, 0.871)},
+	{4, 4.25, 0.05, Vector(0.843, 0.855, 0.871)},
+}
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/icons/ico_decompression_needle.png")
 	SWEP.IconOverride = "entities/zcity/weapon_needle.png"
@@ -21,8 +30,9 @@ SWEP.AutoSwitchFrom = false
 SWEP.Slot = 3
 SWEP.SlotPos = 1
 SWEP.WorkWithFake = true
-SWEP.offsetVec = Vector(4.5, -1.3, -0.7)
+SWEP.offsetVec = Vector(3.46, -1.82, -1.4)
 SWEP.offsetAng = Angle(90, 0, 0)
+SWEP.HoldRH = "syringe_hold"
 SWEP.modeNames = {
 	[1] = "analgesia"
 }
@@ -62,37 +72,6 @@ function SWEP:OwnerChanged()
 	local owner = self:GetOwner()
 	if IsValid(owner) and owner:IsNPC() then
 		self:NPCHeal(owner, 0.1, "snd_jack_hmcd_bandage.wav")
-	end
-end
-
-if CLIENT then
-	local function part(x, length, width)
-		local m = Matrix()
-		m:Translate(Vector(x, 0, 0))
-		m:Scale(Vector(length, width, width) / 12)
-		return m
-	end
-
-	local handle, hub, needle = part(-1.25, 1.3, 0.6), part(-0.2, 0.8, 0.4), part(1.95, 3.5, 0.1)
-
-	function SWEP:AfterDrawModel(model, nodraw)
-		if nodraw then return end
-
-		model:SetMaterial("models/zcity/capsule")
-
-		render.SetColorModulation(0.75, 0.8, 0.85)
-		model:EnableMatrix("RenderMultiply", handle)
-		model:SetupBones()
-		model:DrawModel()
-
-		render.SetColorModulation(0.8, 0.08, 0.06)
-		model:EnableMatrix("RenderMultiply", hub)
-		model:SetupBones()
-		model:DrawModel()
-
-		render.SetColorModulation(1, 1, 1)
-		model:EnableMatrix("RenderMultiply", needle)
-		model:SetupBones()
 	end
 end
 
