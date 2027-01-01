@@ -345,6 +345,7 @@ net.Receive("LookAway",function(len,ply)
 
 	local LookX = net.ReadFloat()
 	local LookY = net.ReadFloat()
+	if LookX ~= LookX or LookY ~= LookY then return end
 
 	-- THE MOST TERIBLE EXPLOIT EVER!!!!!!
 	if ( LookX > MaxLookX or LookX < MinLookX ) or ( LookY > MaxLookY or LookY < MinLookY ) then

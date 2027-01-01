@@ -277,7 +277,7 @@ if SERVER then
 		local primaryammo = wep:GetPrimaryAmmoType()
 		local primaryammocount = ply:GetAmmoCount(primaryammo)
 
-		if not wep.Drum then return end
+		if not wep.Drum or not wep.Drum[val] then return end
 
 		if wep.Drum[val] != 0 then
 			local value = -(-wep.Drum[val])

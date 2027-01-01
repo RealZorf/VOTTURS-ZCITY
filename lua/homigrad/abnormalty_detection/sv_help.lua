@@ -171,7 +171,8 @@ net.Receive("Abnormalties(SendOpenedPage)", function(len, ply)
 				net.Send(ply)
 			end
 		end
-	else
+	elseif((ply.AbnormaltiesNextLoad or 0) < CurTime())then
+		ply.AbnormaltiesNextLoad = CurTime() + 5
 		PLUGIN.LoadConsequences(ply)
 		
 		return false

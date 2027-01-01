@@ -78,18 +78,19 @@ end)
 
 local frame
 
-local gradient_d = Material("vgui/gradient-d")
-local blurMat = Material("pp/blurscreen")
-local Dynamic = 0
-local red = Color(150,0,0)
-
-BlurBackground = BlurBackground or hg.DrawBlur
+local function paintRed(self, w, h)
+	self.a = Lerp(0.1, self.a or 100, self:IsHovered() and 255 or 150)
+	surface.SetDrawColor(150, 0, 0, self.a)
+	surface.DrawRect(0, 0, w, h)
+	surface.SetDrawColor(color_black)
+	surface.DrawOutlinedRect(0, 0, w, h, 2.5)
+end
 
 net.Receive("RadioURLInput", function()
 	if IsValid(frame) then return end 
 	local ent = net.ReadEntity()
 	frame = vgui.Create("ZFrame")
-	frame:SetSize(400, 350) 
+	frame:SetSize(400, 520) 
 	frame:SetPos(ScrW() / 2 - frame:GetWide() / 2,ScrH() + 500)
 	frame:SetTitle(playingents[ent:EntIndex()] and ("Radio: In playing...") or "Radio")
 	frame:MakePopup()
@@ -121,28 +122,62 @@ net.Receive("RadioURLInput", function()
 	tEntryBG1:SetBackgroundColor(color_white)
 	tEntryBG1:DockMargin(5,5,5,2.5)	
 	tEntryBG1:SetSize(50,45)	
-	function tEntryBG1:Paint( w, h )
-		self.a = Lerp(0.1,self.a or 100,self:IsHovered() and 255 or 150)
-		draw.RoundedBox(0, 0, 0, w, h, Color(red.r,red.g,red.b,self.a))
-		surface.SetDrawColor( color_black )
-		surface.DrawOutlinedRect( 0, 0, w, h, 2.5 )
-	end
+	tEntryBG1.Paint = paintRed
 	
 
-	local urlEntry = vgui.Create("DTextEntry", tEntryBG1)
-	urlEntry:Dock( FILL )
-	--urlEntry:DockMargin(10,5,150,2.5)	
-	--urlEntry:SetSize(50,45)	
-	urlEntry:SetTextColor(Color(255,255,255))
-	urlEntry:SetPlaceholderText( "Enter URL here" )
-	urlEntry:SetPaintBackground(false)
+	local results
 
-	urlEntry.OnEnter = function()
-		net.Start("RadioURLInput")
-		net.WriteString(urlEntry:GetValue())
-		net.WriteEntity(ent)
-		net.SendToServer()
-		frame:Close()
+	local searchEntry = vgui.Create("DTextEntry", tEntryBG1)
+	searchEntry:Dock( FILL )
+	searchEntry:SetTextColor(color_white)
+	searchEntry:SetPlaceholderText( "Search for a song" )
+	searchEntry:SetPaintBackground(false)
+
+	searchEntry.OnEnter = function()
+		local query = string.Trim(searchEntry:GetValue())
+		if query == "" then return end
+		query = string.gsub(query, "%W", function(char) return string.format("%%%02X", string.byte(char)) end)
+
+		http.Fetch("https://api.audius.co/v1/tracks/search?app_name=VottursZCity&limit=25&query=" .. query, function(body)
+			if not IsValid(results) then return end
+			results:Clear()
+
+			local response = util.JSONToTable(body)
+			local found
+			for _, track in ipairs(response and response.data or {}) do
+				if not track.access or not track.access.stream then continue end
+
+				found = true
+				local title = track.title .. " - " .. track.user.name
+				local row = results:Add("DButton")
+				row:Dock(TOP)
+				row:DockMargin(0,0,0,2)
+				row:SetTall(28)
+				row:SetText(title .. "  (" .. string.ToMinutesSeconds(track.duration) .. ")")
+				row:SetTextColor(color_white)
+				row:SetContentAlignment(4)
+				row:SetTextInset(8,0)
+				row.Paint = paintRed
+				row.DoClick = function()
+					net.Start("RadioURLInput")
+					net.WriteString(track.id)
+					net.WriteString(title)
+					net.WriteEntity(ent)
+					net.SendToServer()
+					frame:Close()
+				end
+			end
+
+			if not found then
+				searchEntry:SetText("")
+				searchEntry:SetPlaceholderText("No songs found")
+			end
+		end, function()
+			if IsValid(searchEntry) then
+				searchEntry:SetText("")
+				searchEntry:SetPlaceholderText("Couldn't reach the music service")
+			end
+		end)
 	end
 
 	local controlsPanel = vgui.Create("DPanel", frame)
@@ -154,26 +189,15 @@ net.Receive("RadioURLInput", function()
 	end
 
 	local playButton = vgui.Create("DButton", controlsPanel)
-	playButton:SetText("Play")
+	playButton:SetText("Search")
 	playButton:Dock( LEFT )
 	playButton:DockMargin(1,2,1,2)		
 	playButton:SetSize(370/4,45)	
 	--playButton:SetFont("HomigradFont")
 	playButton:SetTextColor(Color(255,255,255))
-	playButton.DoClick = function()
-		net.Start("RadioURLInput")
-		net.WriteString(urlEntry:GetValue())
-		net.WriteEntity(ent)
-		net.SendToServer()
-		frame:Close()
-	end
+	playButton.DoClick = searchEntry.OnEnter
 
-	function playButton:Paint( w, h )
-		self.a = Lerp(0.1,self.a or 100,self:IsHovered() and 255 or 150)
-		draw.RoundedBox(0, 0, 0, w, h, Color(red.r,red.g,red.b,self.a))
-		surface.SetDrawColor( color_black)
-		surface.DrawOutlinedRect( 0, 0, w, h, 2.5 )
-	end
+	playButton.Paint = paintRed
 
 	local stopButton = vgui.Create("DButton", controlsPanel)
 	stopButton:SetText("Stop")
@@ -189,12 +213,7 @@ net.Receive("RadioURLInput", function()
 		frame:Close()
 	end
 
-	function stopButton:Paint( w, h )
-		self.a = Lerp(0.1,self.a or 100,self:IsHovered() and 255 or 150)
-		draw.RoundedBox(0, 0, 0, w, h, Color(red.r,red.g,red.b,self.a))
-		surface.SetDrawColor( color_black)
-		surface.DrawOutlinedRect( 0, 0, w, h, 2.5 )
-	end
+	stopButton.Paint = paintRed
 
 	local stopButton = vgui.Create("DButton", controlsPanel)
 	stopButton:SetText("Looping")
@@ -205,19 +224,14 @@ net.Receive("RadioURLInput", function()
 	stopButton:SetTextColor(Color(255,255,255))
 	stopButton.DoClick = function()
 		net.Start("RadioLooping")
-			local snd = playingents[ent:EntIndex()][3]
+			local snd = playingents[ent:EntIndex()] and playingents[ent:EntIndex()][3]
 			net.WriteBool(IsValid(snd) and not snd:IsLooping() or false)
 			net.WriteEntity(ent)
 		net.SendToServer()
 		frame:Close()
 	end
 
-	function stopButton:Paint( w, h )
-		self.a = Lerp(0.1,self.a or 100,self:IsHovered() and 255 or 150)
-		draw.RoundedBox(0, 0, 0, w, h, Color(red.r,red.g,red.b,self.a))
-		surface.SetDrawColor( color_black)
-		surface.DrawOutlinedRect( 0, 0, w, h, 2.5 )
-	end
+	stopButton.Paint = paintRed
 
 	local pauseButton = vgui.Create("DButton", controlsPanel)
 	pauseButton:SetText("Pause")
@@ -228,29 +242,23 @@ net.Receive("RadioURLInput", function()
 	pauseButton:SetTextColor(Color(255,255,255))
 	pauseButton.DoClick = function()
 		net.Start("RadioPause")
-			local snd = playingents[ent:EntIndex()][3]
+			local snd = playingents[ent:EntIndex()] and playingents[ent:EntIndex()][3]
 			net.WriteBool(IsValid(snd) and snd:GetState() != GMOD_CHANNEL_PAUSED or false)
 			net.WriteEntity(ent)
 		net.SendToServer()
 		frame:Close()
 	end
 
-	function pauseButton:Paint( w, h )
-		self.a = Lerp(0.1,self.a or 100,self:IsHovered() and 255 or 150)
-		draw.RoundedBox(0, 0, 0, w, h, Color(red.r,red.g,red.b,self.a))
-		surface.SetDrawColor( color_black)
-		surface.DrawOutlinedRect( 0, 0, w, h, 2.5 )
-	end
+	pauseButton.Paint = paintRed
 
 
 	if playingents[ent:EntIndex()] and IsValid(playingents[ent:EntIndex()][3]) then
-		local lbl = vgui.Create( "DLabelURL", frame )
+		local lbl = vgui.Create( "DLabel", frame )
 		lbl:Dock( TOP )
 		lbl:DockMargin(10,5,5,2.5)	
 		lbl:SetSize(50,45)	
 		lbl:SetColor( Color( 255, 255, 255, 255 ) ) 
-		lbl:SetText( ("Currently playing \n"..playingents[ent:EntIndex()][2]) ) 
-		lbl:SetURL( playingents[ent:EntIndex()][2] )
+		lbl:SetText( ("Currently playing \n"..playingents[ent:EntIndex()][6]) ) 
 	end
 
 	if playingents[ent:EntIndex()] and IsValid(playingents[ent:EntIndex()][3]) then
@@ -313,6 +321,10 @@ net.Receive("RadioURLInput", function()
 		DermaNumSlider:SetValue( playingents[ent:EntIndex()][3]:GetVolume()*100 )
 
 	end
+
+	results = vgui.Create("DScrollPanel", frame)
+	results:Dock(FILL)
+	results:DockMargin(5,5,5,5)
 end)
 
 local FFTs
@@ -357,7 +369,7 @@ net.Receive("PlayRadioSound", function()
 	local index = net.ReadInt(32)
 	local ent = Entity(index)
 	
-	playingents[index] = {[1] = CurTime(),[2] = url, [5] = 1}
+	playingents[index] = {[1] = CurTime(),[2] = url, [5] = 1, [6] = net.ReadString()}
 
 	if IsValid(ent) then
 		ent:PlayURL(url)
@@ -365,22 +377,15 @@ net.Receive("PlayRadioSound", function()
 end)
 
 function ENT:Think()
-	local view = render.GetViewSetup()
-
 	self:SetNextClientThink( CurTime() + 0.025 )
 
-	if CLIENT and playingents[self:EntIndex()] and IsValid(playingents[self:EntIndex()][3]) and IsValid(playingents[self:EntIndex()][4]) then
-		playingents[self:EntIndex()][4]:SetValue(playingents[self:EntIndex()][3]:GetTime())
+	local playing = playingents[self:EntIndex()]
+	if not playing or not IsValid(playing[3]) then return true end
+
+	if IsValid(playing[4]) then
+		playing[4]:SetValue(playing[3]:GetTime())
 	end
-	if playingents[self:EntIndex()] and IsValid(playingents[self:EntIndex()][3]) then
-		playingents[self:EntIndex()][3]:SetPos(self:GetPos())
-		if self:GetPos():Distance(view.origin) > 1000 then
-			playingents[self:EntIndex()][3]:SetVolume(0)
-			playingents[self:EntIndex()][3]:SetPos(self:GetPos())
-		   -- print("huy")
-		else
-			playingents[self:EntIndex()][3]:SetVolume( playingents[self:EntIndex()][5] or 1 )
-		end
-	end
+	playing[3]:SetPos(self:GetPos())
+	playing[3]:SetVolume(self:GetPos():DistToSqr(render.GetViewSetup().origin) > 1000000 and 0 or playing[5] or 1)
 	return true
 end

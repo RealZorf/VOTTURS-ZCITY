@@ -33,6 +33,8 @@ function ENT:PlayURL(url,timespend)
 
     sound.PlayURL(url, "3d noblock", function(station)
         if IsValid(station) then
+            if not IsValid(self) or not playingents[self:EntIndex()] then station:Stop() return end
+            if IsValid(self.sound) then self.sound:Stop() end
             self.sound = station
             self.sound:SetPos(self:GetPos())
             self.sound:Play()

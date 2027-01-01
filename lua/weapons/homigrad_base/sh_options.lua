@@ -145,7 +145,7 @@ if SERVER then
 
 	concommand.Add("hg_inspect", function(ply, cmd, args)
 		local gun = ply:GetActiveWeapon()
-		if not IsValid(gun) or not gun or not gun.AllowedInspect then return end
+		if not IsValid(gun) or not gun.AllowedInspect or (gun.inspect or 0) > CurTime() + 4.5 then return end
 		gun.inspect = CurTime() + 5
 		net.Start("hg_viewgun")
 		net.WriteEntity(gun)

@@ -198,6 +198,8 @@ net.Receive("ZB_AttachRemove", function(len, ply)
 end)
 
 net.Receive("ZB_AttachDrop", function(len, ply)
+	if not ply:Alive() or ply.organism.otrub then return end
+
 	local att = net.ReadString()
 	local placement = nil
 	for plc, tbl in pairs(hg.attachments) do

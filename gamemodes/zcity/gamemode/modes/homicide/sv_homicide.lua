@@ -550,7 +550,7 @@ net.Receive("HMCD(SyncTraitorGear)", function(_, ply)
 	if (ply.HMCDNextTraitorGearSync or 0) > CurTime() then return end
 	ply.HMCDNextTraitorGearSync = CurTime() + 0.1
 
-	local count = net.ReadUInt(16)
+	local count = math.min(net.ReadUInt(16), 256)
 	local gear = {}
 	for _ = 1, count do
 		local role, slot, class = net.ReadString(), net.ReadString(), net.ReadString()

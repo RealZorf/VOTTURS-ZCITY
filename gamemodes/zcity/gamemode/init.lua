@@ -586,6 +586,9 @@ net.Receive("ZB_SB_StaffOpt", function(_, ply)
 end)
 
 net.Receive("ZB_SpecMode",function(len,ply)
+	if (ply.nextSpecMode or 0) > CurTime() then return end
+	ply.nextSpecMode = CurTime() + 1
+
 	local bool = net.ReadBool()
 
 	local enable = !hook.Run("ZB_JoinSpectators", ply)

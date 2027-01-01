@@ -693,7 +693,7 @@ net.Receive("ply_take_item", function(len, ply)
     local tbl = net.ReadTable()
 	local ent = net.ReadEntity()
 
-	if !IsValid(ent) or !IsValid(ply) then return end
+	if !IsValid(ent) or !ply:Alive() or ply.organism.otrub then return end
 	if ent.IsSeveredPart or ent:GetNWBool("IsSeveredPart", false) then return end
 	local ragdollOwner = hg.RagdollOwner(ent)
 	if IsValid(ragdollOwner) then ent = ragdollOwner end

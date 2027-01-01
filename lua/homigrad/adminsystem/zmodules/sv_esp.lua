@@ -8,9 +8,6 @@ local adminESPRoleModes = {
 	["fear"] = true,
 }
 local ESP_PDATA_KEY = "zcity_live_esp_enabled"
-local ROLE_SYNC_TRAITOR_KEY = "AS_ESP_IsTraitor"
-local ROLE_SYNC_GUNNER_KEY = "AS_ESP_IsGunner"
-local ROLE_SYNC_KNOWN_KEY = "AS_ESP_RoleKnown"
 
 local adminMode = {}
 local espPlayers = {}
@@ -42,6 +39,7 @@ end
 
 function ESP:Init()
 	util.AddNetworkString("AS_Sync")
+	util.AddNetworkString("AS_Roles")
 
 	self:SetupHooks()
 	self:SetupCommands()
@@ -70,33 +68,24 @@ function ESP:Init()
 	end)
 end
 
-local function IsRoleSyncTarget(target)
-	if not IsValid(target) then return false end
-	if not target:Alive() then return false end
-	if target:Team() == TEAM_SPECTATOR then return false end
-
-	return true
-end
-
 function ESP:SyncRoles()
-	local useRoleSync = IsAdminESPRoleMode()
-	local roundActive = zb and zb.ROUND_STATE == 1
+	local staff, known = {}, {}
+	local active = zb.ROUND_STATE == 1 and IsAdminESPRoleMode()
 
-	for _, target in player.Iterator() do
-		if not IsValid(target) then continue end
-
-		local known = useRoleSync and roundActive and IsRoleSyncTarget(target)
-
-		target:SetNWBool(ROLE_SYNC_KNOWN_KEY, known)
-
-		if known then
-			target:SetNWBool(ROLE_SYNC_TRAITOR_KEY, target.isTraitor == true)
-			target:SetNWBool(ROLE_SYNC_GUNNER_KEY, target.isGunner == true)
-		else
-			target:SetNWBool(ROLE_SYNC_TRAITOR_KEY, false)
-			target:SetNWBool(ROLE_SYNC_GUNNER_KEY, false)
-		end
+	for _, ply in player.Iterator() do
+		if self:IsEnabled(ply) then staff[#staff + 1] = ply end
+		if active and ply:Alive() and ply:Team() ~= TEAM_SPECTATOR then known[#known + 1] = ply end
 	end
+	if #staff == 0 then return end
+
+	net.Start("AS_Roles")
+	net.WriteUInt(#known, 8)
+	for _, ply in ipairs(known) do
+		net.WritePlayer(ply)
+		net.WriteBool(ply.isTraitor == true)
+		net.WriteBool(ply.isGunner == true)
+	end
+	net.Send(staff)
 end
 
 function ESP:LoadPreference(ply)

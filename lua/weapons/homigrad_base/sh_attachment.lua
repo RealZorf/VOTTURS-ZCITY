@@ -410,7 +410,8 @@ if SERVER then
 	concommand.Add("hmcd_togglelaser", function(ply, cmd, args)
 		local wep = ply:GetActiveWeapon()
 		if not IsValid(wep) or not wep.attachments then return end
-		if not wep:HasAttachment("underbarrel") then return end
+		if not wep:HasAttachment("underbarrel") or (ply.nextLaserToggle or 0) > CurTime() then return end
+		ply.nextLaserToggle = CurTime() + 0.2
 		wep.lasertoggle = laserThingies[wep.lasertoggle or 0]
 		ply:EmitSound("weapons/ump45/ump45_fireselect.wav", 65)
 		net.Start("hmcd_togglelaser")
