@@ -379,6 +379,7 @@ local function DrawWorldModel(self, force)
 	end
 
 	if not IsValid(self.worldModel) then
+		if not force and owner ~= lply and not hg.CanSpawnModel() then return end
 		self.worldModel = self:CreateWorldModel()
 	end
 
@@ -640,10 +641,15 @@ local math_max = math.max
 hook.Add("NotifyShouldTransmit", "PvsThingy", function(ent, shouldTransmit)
 	ent.shouldTransmit = shouldTransmit
 	
-	if !shouldTransmit and ishgweapon(ent) then
-		if IsValid(ent.worldModel) then
-			ent.worldModel:Remove()
-		end
+	if shouldTransmit then return end
+
+	if IsValid(ent.flashlight) then
+		ent.flashlight:Remove()
+		ent.flashlight = nil
+	end
+
+	if ishgweapon(ent) and IsValid(ent.worldModel) then
+		ent.worldModel:Remove()
 	end
 end)
 

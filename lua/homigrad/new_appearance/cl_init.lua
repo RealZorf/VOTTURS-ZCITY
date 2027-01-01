@@ -273,7 +273,7 @@ function DrawAccesories(ply, ent, accessories,accessData, islply, force, setup)
 
 	local fem = ThatPlyIsFemale(ent)
 	if not IsValid(ply.modelAccess[accessories]) then
-		if not accessData["model"] then return end
+		if not accessData["model"] or not force and not hg.CanSpawnModel() then return end
 		local model = ClientsideModel(fem and accessData["femmodel"] or accessData["model"], RENDERGROUP_BOTH)
 		if not IsValid(model) then return end
 

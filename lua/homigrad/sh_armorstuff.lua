@@ -842,6 +842,10 @@ local function initArmor()
 			if armorData.inbuilt then continue end
 			
 			local armor = {}
+			if SERVER and armorData[2] ~= "" then
+				util.PrecacheModel(armorData[2])
+				util.PrecacheModel(armorData.model or armorData[2])
+			end
 			armor.Base = "armor_base"
 			armor.PrintName = CLIENT and language.GetPhrase(armorkey) or armorkey
 			armor.name = armorkey

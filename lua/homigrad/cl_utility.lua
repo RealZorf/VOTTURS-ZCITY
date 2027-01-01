@@ -169,11 +169,21 @@ hg.ConVars = hg.ConVars or {}
 		hg.ZCClientsideModelGuardsInstalled = nil
 	end
 
+	local spawnFrame, spawnTime = 0, 0
 	function ClientsideModel(...)
+		if spawnFrame ~= FrameNumber() then
+			spawnFrame, spawnTime = FrameNumber(), 0
+		end
+
+		local start = SysTime()
 		local model = hg.oldClientsideModel(...)
+		spawnTime = spawnTime + SysTime() - start
 		table.insert(hg.ClientsideModels,model)
-		--print(model)
 		return model
+	end
+
+	function hg.CanSpawnModel()
+		return spawnFrame ~= FrameNumber() or spawnTime < 0.001
 	end
 
 	function hg.PrintModels()

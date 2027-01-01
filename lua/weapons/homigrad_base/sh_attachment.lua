@@ -228,7 +228,7 @@ function SWEP:DrawAttachments()
 		
 		if owner ~= LocalPlayer() and hg_attachment_draw_distance:GetInt() ~= 0 and (hg_attachment_draw_distance:GetInt() ^ 2) < ((LocalPlayer():GetPos() - gun:GetPos()):LengthSqr()) and not attdata.shouldalwaysdraw then if IsValid(model) then model:Remove() end continue end
 		
-		if not IsValid(model) and attdata[2] and attdata[2] ~= "" then
+		if not IsValid(model) and attdata[2] and attdata[2] ~= "" and (owner == LocalPlayer() or hg.CanSpawnModel()) then
 			self.modelAtt[plc] = ClientsideModel(attdata[2])
 			model = self.modelAtt[plc]
 			model:SetNoDraw(true)

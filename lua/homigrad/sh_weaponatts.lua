@@ -1597,7 +1597,11 @@ hg.attachmentsIcons = attachmentsIcons
 local function initAttachments()
 	for possibleAtt, attachments in pairs(hg.attachments) do
 		for attachment, attData in pairs(attachments) do
-			if CLIENT then language.Add(attachment, attNames[attachment] or attachment) end
+			if CLIENT then
+				language.Add(attachment, attNames[attachment] or attachment)
+			elseif attData[2] and attData[2] ~= "" then
+				util.PrecacheModel(attData[2])
+			end
 			local att = {}
 			att.Base = "attachment_base"
 			att.PrintName = CLIENT and language.GetPhrase(attachment) or attachment

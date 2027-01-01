@@ -227,6 +227,7 @@ if CLIENT then
 			local fem = ThatPlyIsFemale(ent)
 
 			if not IsValid(ply.modelArmor[armor]) then
+				if not hg.CanSpawnModel() then continue end
 				ply.modelArmor[armor] = ClientsideModel(armorData["model"])
 				local model = ply.modelArmor[armor]
 				model:SetNoDraw(true)
