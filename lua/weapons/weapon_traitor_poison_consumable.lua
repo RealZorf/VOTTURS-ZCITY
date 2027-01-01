@@ -98,16 +98,17 @@ function SWEP:DrawWorldModel()
 		local newPos, newAng = LocalToWorld(offsetVec, offsetAng, matrix:GetTranslation(), matrix:GetAngles())
 		WorldModel:SetPos(newPos)
 		WorldModel:SetAngles(newAng)
-		WorldModel:SetupBones()
 	else
 		WorldModel:SetPos(self:LocalToWorld(dropPos))
 		WorldModel:SetAngles(self:GetAngles())
 	end
 
 	WorldModel:EnableMatrix("RenderMultiply", white)
+	WorldModel:SetupBones()
 	WorldModel:DrawModel()
 	render.SetColorModulation(0.75, 0.08, 0.06)
 	WorldModel:EnableMatrix("RenderMultiply", red)
+	WorldModel:SetupBones()
 	WorldModel:DrawModel()
 	render.SetColorModulation(1, 1, 1)
 end

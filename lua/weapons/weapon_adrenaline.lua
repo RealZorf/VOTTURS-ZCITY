@@ -9,9 +9,8 @@ SWEP.Primary.Next = 0
 SWEP.HoldType = "normal"
 SWEP.ViewModel = ""
 SWEP.WorldModel = "models/bloocobalt/l4d/items/w_eq_adrenaline.mdl"
-SWEP.DropPos = Vector(0, 2.7, 0.75)
-SWEP.DropAng = Angle(0, 90, 0)
-SWEP.Model = "models/weapons/w_models/w_jyringe_jroj.mdl"
+SWEP.DropPos = Vector(0, 0.4, 0.2)
+SWEP.ModelScale = 0.7
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_adrenaline")
 	SWEP.IconOverride = "entities/zcity/weapon_adrenaline.png"
@@ -23,8 +22,8 @@ SWEP.AutoSwitchFrom = false
 SWEP.Slot = 5
 SWEP.SlotPos = 1
 SWEP.WorkWithFake = true
-SWEP.offsetVec = Vector(5, -1.5, -2.5)
-SWEP.offsetAng = Angle(90, 00, -90)
+SWEP.offsetVec = Vector(3, -2.5, -1)
+SWEP.offsetAng = Angle(-30, 20, -90)
 SWEP.modeNames = {
 	[1] = "adrenaline"
 }
