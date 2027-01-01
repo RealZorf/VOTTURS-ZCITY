@@ -257,22 +257,26 @@ function MODE:HUDPaint()
 end
 
 local CreateEndMenu = nil
-local wonply = nil
+local winners = {}
 
 net.Receive("dm_end",function()
 	StopDeathmatchTheme()
 
 	local ent = net.ReadEntity()
 	local most_violent_player = net.ReadEntity()
+	local partner = net.BytesLeft() >= 2 and net.ReadEntity() or NULL
 
 	if IsValid(most_violent_player) then
 		most_violent_player.most_violent_player = true
 	end
 
-	wonply = nil
-	if IsValid(ent) then
-		ent.won = true
-		wonply = ent
+	winners = {}
+	for _, ply in ipairs({ent, partner}) do
+		if IsValid(ply) then
+			ply.won = true
+			local name = ply:GetPlayerName()
+			winners[#winners + 1] = name and name ~= "" and name or ply:Nick()
+		end
 	end
 
 	zb.SoundStation = nil
@@ -355,7 +359,7 @@ CreateEndMenu = function()
 
     hmcdEndMenu.PaintOver = function(self,w,h)
 
-		local txt = (IsValid(wonply) and wonply:GetPlayerName() or "Nobody").." won!"
+		local txt = (#winners > 0 and table.concat(winners, " & ") or "Nobody").." won!"
 		surface.SetFont( "ZB_InterfaceMediumLarge" )
 		surface.SetTextColor(col.r,col.g,col.b,col.a)
 		local lengthX, lengthY = surface.GetTextSize(txt)
