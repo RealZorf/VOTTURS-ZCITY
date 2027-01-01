@@ -38,7 +38,7 @@ SWEP.FakeEmptyReloadSounds = {
 	[0.92] = "weapons/m4a1/m4a1_boltarelease.wav",
 	[0.87] = "weapons/tfa_ins2/krissv/krisschargeback.wav",
 }
-SWEP.MagModel = "models/weapons/arc9/darsu_eft/mods/mag_stanag_beta_c_mag_556x45_100.mdl"
+SWEP.MagModel = "models/weapons/arc9/darsu_eft/mods/mag_stanag_fn_mk16_std_556x45_30.mdl"
 
 SWEP.lmagpos = Vector(0,0,0)
 SWEP.lmagang = Angle(0,0,0)

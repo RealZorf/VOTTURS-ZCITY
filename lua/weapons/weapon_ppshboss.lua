@@ -101,7 +101,7 @@ if CLIENT then
 	}
 end
 SWEP.FakeMagDropBone = 2
-SWEP.MagModel = "models/weapons/smc/ppsh/w_ppshdrum.mdl"
+SWEP.MagModel = "models/weapons/upgrades/w_magazine_m1a1_30.mdl"
 SWEP.lmagpos = Vector(0,0,0)
 SWEP.lmagang = Angle(0,0,0)
 SWEP.lmagpos2 = Vector(0,0,0)

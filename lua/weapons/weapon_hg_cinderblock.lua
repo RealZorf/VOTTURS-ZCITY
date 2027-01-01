@@ -69,8 +69,8 @@ end
 SWEP.setlh = true
 SWEP.setrh = true
 
-SWEP.AttackHit = "cinderblock/hit1.ogg"
-SWEP.Attack2Hit = "cinderblock/hit1.ogg"
+SWEP.AttackHit = "cinderblock/cinderhit1.ogg"
+SWEP.Attack2Hit = "cinderblock/cinderhit1.ogg"
 SWEP.AttackHitFlesh = "Flesh.ImpactHard"
 SWEP.Attack2HitFlesh = "Flesh.ImpactHard"
 SWEP.DeploySnd = "physics/metal/metal_grenade_impact_soft1.wav"
