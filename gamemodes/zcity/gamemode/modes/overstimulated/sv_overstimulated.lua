@@ -120,7 +120,11 @@ function MODE:GetCopArrivalDelay(playerCount)
 end
 
 function MODE:AssignTeams()
-	local players = player.GetAll()
+	local players = {}
+	for _, ply in player.Iterator() do
+		if ply:Team() ~= TEAM_SPECTATOR then players[#players + 1] = ply end
+	end
+
 	local playerCount = #players
 
 	if playerCount == 0 then return end
@@ -218,7 +222,7 @@ function MODE:CheckAlivePlayers()
 		end
 	end
 
-	return {cops, victims, shooters}
+	return {[0] = cops, [1] = victims, [2] = shooters}
 end
 
 function MODE:BuildRoundReport(winner)
@@ -264,11 +268,11 @@ function MODE:ShouldRoundEnd()
 	local aliveTeams = self:CheckAlivePlayers()
 	local endRound, winner = false, nil
 
-	if table.Count(aliveTeams[3]) == 0 then
+	if #aliveTeams[2] == 0 then
 		endRound = true
 		winner = self.CopsArrived and 0 or 1
 	else
-		endRound, winner = table.Count(aliveTeams[1]) + table.Count(aliveTeams[2]) == 0, 2
+		endRound, winner = #aliveTeams[0] + #aliveTeams[1] == 0, 2
 	end
 
 	if endRound then
@@ -573,7 +577,11 @@ function MODE:EndRound()
 		end
 	end
 
+	if zb.RoundStats.cur then zb.RoundStats.cur.winner = winner end
+
 	for _, ply in player.Iterator() do
+		if ply:Team() == TEAM_SPECTATOR then continue end
+
 		if ply:Team() == winner then
 			ply:GiveExp(math.random(15, 30))
 			ply:GiveSkill(math.Rand(0.1, 0.15))

@@ -24,7 +24,11 @@ function shuffle(tbl)
 end
 
 function MODE:AssignTeams()
-	local players = player.GetAll()
+	local players = {}
+	for _, ply in player.Iterator() do
+		if ply:Team() ~= TEAM_SPECTATOR then players[#players + 1] = ply end
+	end
+
 	local numPlayers = #players
 	local numSWAT = math.floor(numPlayers * 0.35 + 0.5)
 
@@ -84,7 +88,7 @@ function MODE:CheckAlivePlayers()
 		end
 	end
 
-	return {swatPlayers, banditPlayers}
+	return {[0] = swatPlayers, [1] = banditPlayers}
 end
 
 
@@ -286,11 +290,13 @@ function MODE:EndRound()
 
 	timer.Simple(2,function()
 		net.Start("cri_roundend")
-			net.WriteBool(winner)
+			net.WriteBool(winner == 1)
 		net.Broadcast()
 	end)
 
 	for k,ply in player.Iterator() do
+		if ply:Team() == TEAM_SPECTATOR then continue end
+
 		if ply:Team() == winner then
 			ply:GiveExp(math.random(15,30))
 			ply:GiveSkill(math.Rand(0.1,0.15))
