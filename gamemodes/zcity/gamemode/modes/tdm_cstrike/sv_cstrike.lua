@@ -255,6 +255,8 @@ function MODE:EndRound()
     PrintMessage(HUD_PRINTTALK, winnerprt.." have won the round.")
 
 	for k,ply in player.Iterator() do
+		if ply:Team() == TEAM_SPECTATOR then continue end
+
 		if ply:Team() == winner then
 			ply:GiveExp(math.random(15,30))
 			ply:GiveSkill(math.Rand(0.1,0.15))

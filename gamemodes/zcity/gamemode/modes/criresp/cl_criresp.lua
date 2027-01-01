@@ -105,7 +105,7 @@ if IsValid(hmcdEndMenu) then
 	hmcdEndMenu = nil
 end
 
-CreateEndMenu = function(whowin)
+CreateEndMenu = function(suspectsWon)
 	if IsValid(hmcdEndMenu) then
 		hmcdEndMenu:Remove()
 		hmcdEndMenu = nil
@@ -113,7 +113,7 @@ CreateEndMenu = function(whowin)
 
 	Dynamic = 0
 	hmcdEndMenu = vgui.Create("ZFrame")
-	surface.PlaySound( (whowin == 1) and "zbattle/criresp/failedSWAT.mp3" or "ambient/alarms/warningbell1.wav")
+	surface.PlaySound( suspectsWon and "zbattle/criresp/failedSWAT.mp3" or "ambient/alarms/warningbell1.wav")
 	local sizeX, sizeY = ScrW() / 2.5, ScrH() / 1.2
 	local posX, posY = ScrW() / 1.3 - sizeX / 2, ScrH() / 2 - sizeY / 2
 	hmcdEndMenu:SetPos(posX, posY)

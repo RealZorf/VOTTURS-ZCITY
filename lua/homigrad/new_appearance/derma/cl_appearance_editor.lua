@@ -560,7 +560,7 @@ function PANEL:AddTile(layout, opts, change)
 		local text = isfunction(opts.text) and opts.text() or opts.text or ""
 		if opts.link then text = text .. " Right click to open the source." end
 		main.DetailTitle = opts.name
-		main.DetailText = string.Trim(string.gsub(text, "%s+", " "))
+		main.DetailText = string.Trim((string.gsub(text, "%s+", " ")))
 		local look = table.Copy(main.AppearanceTable)
 		change(look)
 		APmodule.NormalizeAppearance(look)

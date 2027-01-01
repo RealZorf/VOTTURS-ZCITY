@@ -84,7 +84,7 @@ AddItemToBUY("PTRS-41", "Weapon", "weapon_ptrs", 5500, "Marksman", {"optic12"})
 --Assault rifles
 AddItemToBUY("VG 1-5", "Weapon", "weapon_vg15", 3000, "Assault", {})
 AddItemToBUY("STG-45", "Weapon", "weapon_stg4567", 3200, "Assault", {})
-AddItemToBUY("STG-44", "Weapon", "weapon_stg443", 3600, "Assault", {opticstg44})
+AddItemToBUY("STG-44", "Weapon", "weapon_stg443", 3600, "Assault", {"opticstg44"})
 AddItemToBUY("FG 42", "Weapon", "weapon_fg42", 5250, "Assault", {}, nil, TEAM_GERMAN)
 AddItemToBUY("AVT-40", "Weapon", "weapon_avtsvo", 4250, "Assault", {}, nil, TEAM_AMERICAN)
 
