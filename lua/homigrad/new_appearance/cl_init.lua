@@ -420,10 +420,6 @@ function DrawAppearance(ent, ply, setup)
 		if attachmentData then flashlightwep = attachmentData.supportFlashlight end
 	end
 
-	if IsValid(ply.flmodel) then
-		ply.flmodel:SetNoDraw(!(ply:GetNetVar("flashlight") and (!wep.IsPistolHoldType or wep:IsPistolHoldType())) or wep.reload or flashlightwep)
-	end
-
 	if ply:GetNetVar("flashlight") and not flashlightwep and (!wep.IsPistolHoldType or wep:IsPistolHoldType() or ply.PlayerClassName == "Gordon") and not wep.reload then
 		local hand = ent:LookupBone("ValveBiped.Bip01_L_Hand")
 		if not hand then return end
@@ -435,6 +431,7 @@ function DrawAppearance(ent, ply, setup)
 		local pos,ang = LocalToWorld(offsetVec,offsetAng,pos,ang)
 
 		ply.flmodel = IsValid(ply.flmodel) and ply.flmodel or ClientsideModel("models/runaway911/props/item/flashlight.mdl")
+		ply.flmodel:SetNoDraw(true)
 		ply.flmodel:SetModelScale(0.75)
 
 		if ent ~= ply then pos = handmat:GetTranslation() end
