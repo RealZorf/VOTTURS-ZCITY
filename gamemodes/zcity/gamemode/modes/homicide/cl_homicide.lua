@@ -1681,6 +1681,7 @@ if IsValid(hmcdEndMenu) then
 end
 
 CreateEndMenu = function(traitor)
+	if SolidMapVote.isOpen then return end
 	if IsValid(hmcdEndMenu) then
 		hmcdEndMenu:Remove()
 		hmcdEndMenu = nil

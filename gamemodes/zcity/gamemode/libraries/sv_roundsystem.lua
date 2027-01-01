@@ -179,6 +179,7 @@ function zb:EndRound()
 	--PrintMessage(HUD_PRINTTALK, "Round over.")
 	ProtectedCall(mode.EndRound, mode)
 	hook.Run("ZB_EndRound")
+	zb:PreRound()
 	zb.AddFade()
 end
 
