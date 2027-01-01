@@ -122,7 +122,7 @@ SWEP.PainMultiplier = 1.65
 SWEP.PenetrationSizePrimary = 1
 SWEP.StaminaPrimary = 25
 local facePos, faceAng = Vector(-1.23, 3.84, -4.86), Angle(-33.1, -78.8, 10.5)
-local clawPos, clawAng = Vector(1.56, -3.59, -5.06), Angle(-31.8, 102.8, 20.7)
+local clawPos, clawAng = Vector(0.8, -3.86, -4.63), Angle(-29.4, 111, -8.2)
 function SWEP:ThinkAdd()
 	local ply = self:GetOwner()
 	if SERVER and ply.suiciding and self:GetNetVar("AttackMode", 1) ~= 1 then
