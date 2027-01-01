@@ -318,6 +318,7 @@ end)
 local FFTs
 function ENT:Draw()
 	self:DrawModel()
+	if self:GetPos():DistToSqr(EyePos()) > 250000 then return end
 
 	local ang = self:GetAngles()
 	-- Change these numbers to rotate the screen correctly for your model
@@ -340,8 +341,10 @@ function ENT:Draw()
 		surface.DrawRect( 0, -70, 65*3.3, 80 )
 		if playingents[self:EntIndex()] and IsValid(playingents[self:EntIndex()][3]) and playingents[self:EntIndex()][3]:GetState() == GMOD_CHANNEL_PLAYING then
 			playingents[self:EntIndex()][3]:FFT(FFTs,FFT_2048)
+			surface.SetDrawColor(255, 0, 0)
 			for i = 1, 65 do
-				draw.RoundedBox(0,0+(i-1)*3.3,10-math.min(FFTs[i+1]*255,80),3,math.min(FFTs[i+1]*255,80),Color( 255, 0, 0))
+				local height = math.min(FFTs[i + 1] * 255, 80)
+				surface.DrawRect((i - 1) * 3.3, 10 - height, 3, height)
 			end
 		end
 	cam.End3D2D()

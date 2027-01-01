@@ -174,7 +174,7 @@ local mat = Material("hmcd_dmzone")
 local mapsize = 7500
 
 function MODE:PostDrawTranslucentRenderables(bDepth, bSkybox, isDraw3DSkybox)
-	if(!bSkybox and !isDraw3DSkybox) and !deathmatch_nozone:GetBool() then
+	if(!bDepth and !bSkybox and !isDraw3DSkybox) and !deathmatch_nozone:GetBool() then
 		local radius = MODE.GetZoneRadius()
 		render.SetMaterial(mat)
 		render.DrawSphere( ZonePos, -radius, 60, 60, color_white )

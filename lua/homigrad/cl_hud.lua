@@ -632,16 +632,12 @@ hook.Add("HUDPaint","Identifier",function()
 	
 	if not trace then return end
 
-	local Size = cache.size
-	local x, y = getCachedHudTraceScreen(trace)
-	if not x then return end
-
 	if trace.Hit and (trace.Entity:IsRagdoll() or trace.Entity:IsPlayer()) then
 		if trace.Entity.PlayerClassName == "sc_infiltrator" then return end
 		if trace.Entity:GetNetVar("disappearance", nil) then return end
 
-		draw.NoTexture()
-
+		local Size = cache.size
+		local x, y = getCachedHudTraceScreen(trace)
 		local col = trace.Entity:GetNameColor():ToColor()
 		col.a = 255 * Size * 1.5
 

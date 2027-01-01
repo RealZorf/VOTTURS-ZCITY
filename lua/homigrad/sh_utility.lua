@@ -791,16 +791,8 @@ local IsValid = IsValid
 		lean_lerp = lean_lerp or 0
 		curlean = curlean or 0
 		unmodified_angle = unmodified_angle or 0
-		local time = SysTime() - 0.01
 		hook.Add("HUDPaint", "leanin", function()
-			local ply = LocalPlayer()
-			local angles = ply:EyeAngles()
-
-			local dtime = SysTime() - time
-			time = SysTime()
-
-			local lean = (ply.lean or 0)
-			lean_lerp = LerpFT(hg.lerpFrameTime2(1,dtime), lean_lerp, lean)
+			lean_lerp = LocalPlayer().lean or 0
 		end)
 	end
 --

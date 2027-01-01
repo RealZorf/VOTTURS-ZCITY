@@ -366,8 +366,6 @@ if CLIENT then
 
 	local hg_gopro = ConVarExists("hg_gopro") and GetConVar("hg_gopro") or CreateClientConVar("hg_gopro", "0", true, false, "Toggle GoPro-like first-person camera view", 0, 1)
 	hook.Add("Post Pre Post Processing", "renderHelmetThingy", function()
-		cam.IgnoreZ(true)
-		--cam.Start2D()
 		local armors = lply.armors
 
 		if lply.soundhuy and not (armors["face"] and hg.armor.face[armors["face"]].loopsound) then
@@ -378,6 +376,8 @@ if CLIENT then
 		if GetViewEntity() != lply then
 			return
 		end
+
+		cam.IgnoreZ(true)
 	
 		lply.NVGEnabled = NVGEnabled
 
@@ -388,9 +388,8 @@ if CLIENT then
 
 				if BlurAfterNVG > 0.01 then
 					BlurScreen(BlurAfterNVG,BlurAfterNVG*125)
-					local color = color_black
-					color.a = BlurAfterNVG*75
-					draw.RoundedBox(0,-1,-1,ScrW()+2, ScrH()+2,color)
+					surface.SetDrawColor(0, 0, 0, BlurAfterNVG * 75)
+					surface.DrawRect(-1, -1, ScrW() + 2, ScrH() + 2)
 					BlurAfterNVG = Lerp(0.5*FrameTime(),BlurAfterNVG,0)
 				end
 			end
@@ -459,9 +458,8 @@ if CLIENT then
 			ViewPunch2(Angle(-2,-1,2))
 			hook.Add("RenderScreenspaceEffects","renderblur",function()
 				BlurScreen(BlurAfterNVG,BlurAfterNVG*55)
-				local color = color_black
-				color.a = BlurAfterNVG*55
-				draw.RoundedBox(0,-1,-1,ScrW()+2, ScrH()+2,color)
+				surface.SetDrawColor(0, 0, 0, BlurAfterNVG * 55)
+				surface.DrawRect(-1, -1, ScrW() + 2, ScrH() + 2)
 				BlurAfterNVG = Lerp(0.5*FrameTime(),BlurAfterNVG,0)
 				if BlurAfterNVG <= 0.01 or IsValid(lply.EZNVGlamp) then
 					hook.Remove("RenderScreenspaceEffects","renderblur")
