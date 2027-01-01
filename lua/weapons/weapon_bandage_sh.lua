@@ -239,7 +239,6 @@ if CLIENT then
 		if !owner:IsPlayer() then return end
 		if GetViewEntity() ~= owner then return end
 		if owner:InVehicle() then return end
-		if not IsValid(modelshuy[self.Model or self.WorldModel]) then return end
 		local Tr = hg.eyeTrace(owner)
 		if !Tr then return end
 		local Size = math.max(math.min(1 - Tr.Fraction, 0.5), 0.1)
@@ -259,10 +258,6 @@ if CLIENT then
 			draw.DrawText(Tr.Entity:IsPlayer() and Tr.Entity:GetPlayerName() or Tr.Entity:IsRagdoll() and Tr.Entity:GetPlayerName() or "", "HomigradFontLarge", x + 1, y + 31, coloutline, TEXT_ALIGN_CENTER)
 			draw.DrawText(Tr.Entity:IsPlayer() and Tr.Entity:GetPlayerName() or Tr.Entity:IsRagdoll() and Tr.Entity:GetPlayerName() or "", "HomigradFontLarge", x, y + 30, col, TEXT_ALIGN_CENTER)
 		end
-		local mdl = modelshuy[self.Model or self.WorldModel]
-		self:DrawWorldModel2(true)
-		local p,a = mdl:GetPos(), mdl:GetAngles()
-		local pos,ang = LocalToWorld(self.ofsV,self.ofsA,p,a)
 		if self.showstats and self.modeValues and istable(self.modeValues) then
 			--cam.Start3D()
 				--cam.Start3D2D(pos,ang,0.01)
