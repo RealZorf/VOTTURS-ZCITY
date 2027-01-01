@@ -28,7 +28,8 @@ local ACTIONS = {
 		description = "Perform a standing or jumping kick.",
 		command = "hg_kick",
 		mode = "press",
-		default = KEY_H,
+		context = "standing",
+		default = KEY_F,
 	},
 	{
 		id = "laser",
@@ -37,7 +38,7 @@ local ACTIONS = {
 		description = "Toggle the active weapon's laser attachment.",
 		command = "hmcd_togglelaser",
 		mode = "press",
-		default = KEY_NONE,
+		default = KEY_V,
 	},
 	{
 		id = "breath",
@@ -47,7 +48,7 @@ local ACTIONS = {
 		command = "+hmcd_holdbreath",
 		release = "-hmcd_holdbreath",
 		mode = "hold",
-		default = KEY_NONE,
+		default = MOUSE_5,
 	},
 	{
 		id = "fake",
@@ -61,12 +62,12 @@ local ACTIONS = {
 	{
 		id = "control_head",
 		group = "RAGDOLL",
-		title = "Control Head",
-		description = "Control your head while ragdolled.",
+		title = "Crawl",
+		description = "Lift and turn your body while ragdolled. Pick toggle or hold in Options, Gameplay.",
 		mode = "hold",
 		context = "fake",
 		inputBits = IN_USE,
-		default = KEY_E,
+		default = KEY_F,
 	},
 	{
 		id = "left_arm_reach",
@@ -113,7 +114,7 @@ local ACTIONS = {
 		bindKey = "search_loot",
 		group = "INTERACTION",
 		title = "Search / Loot",
-		description = "Search containers, or a body you are holding.",
+		description = "Search the body or container you are holding.",
 		command = "zc_search_loot",
 		mode = "press",
 		context = "standing",
@@ -131,24 +132,23 @@ local ACTIONS = {
 	{
 		id = "weapon_butt",
 		group = "INTERACTION",
-		title = "Weapon Butt",
-		description = "Strike with the held weapon's close-range butt attack.",
+		title = "Gun Butt / Heavy Attack",
+		description = "Hit with your gun, or hold to charge a heavy melee attack.",
 		mode = "hold",
 		context = "standing",
 		inputBits = bit.bor(IN_USE, IN_ATTACK),
 		default = {KEY_E, MOUSE_LEFT},
 	},
 	{
-		id = "search_loot_fake",
-		bindKey = "search_loot_fake",
+		id = "ragdoll_use",
 		group = "RAGDOLL",
-		title = "Search / Loot",
-		description = "Search containers, or a body you are gripping while ragdolled.",
-		command = "zc_search_loot",
+		title = "Pick Up / Search",
+		description = "Pick up or use what you look at, or search the body or container you are gripping.",
+		command = "zc_ragdoll_use",
 		mode = "press",
 		context = "fake",
 		shared = true,
-		default = {KEY_LALT, KEY_LSHIFT},
+		default = KEY_E,
 	},
 	{
 		id = "suicide",
@@ -167,6 +167,16 @@ local ACTIONS = {
 		command = "hg_randomgesture",
 		mode = "press",
 		default = KEY_NONE,
+	},
+	{
+		id = "flashlight",
+		bindKey = "flashlight",
+		group = "EQUIPMENT",
+		title = "Flashlight",
+		description = "Turn your flashlight on or off.",
+		command = "impulse 100",
+		mode = "press",
+		default = KEY_T,
 	},
 	{
 		id = "drop_weapon",
@@ -205,7 +215,8 @@ local ACTIONS = {
 		command = "+altlook",
 		release = "-altlook",
 		mode = "hold",
-		default = KEY_NONE,
+		context = "standing",
+		default = KEY_LALT,
 	},
 	{
 		id = "zoom",
@@ -216,7 +227,7 @@ local ACTIONS = {
 		release = "-hg_zoom",
 		mode = "hold",
 		context = "standing",
-		default = {KEY_LALT, MOUSE_RIGHT},
+		default = MOUSE_4,
 	},
 }
 
@@ -230,8 +241,7 @@ local GROUPS = {
 }
 
 local GAME_KEYS = {
-	{"Use", "Open crates and doors, pick up items.", "+use"},
-	{"Flashlight", "Turn your flashlight on or off.", "impulse 100"},
+	{"Use", "Pick up items, open doors and the container you are holding.", "+use"},
 	{"Radial Menu", "Gestures, phrases, dropping items and more.", "+menu"},
 	{"Crouch", "Crouch down.", "+duck"},
 	{"Voice Chat", "Talk to players near you.", "+voicerecord"},
@@ -320,9 +330,35 @@ local function SanitiseBinds(source)
 	return binds
 end
 
+local OLD_DEFAULTS = {
+	hg_kick = {{KEY_H}},
+	fake = {{KEY_V}},
+	control_head = {{KEY_E}},
+	zc_ragdoll_use = {{KEY_F}},
+	search_loot = {{KEY_F}},
+	weapon_butt = {{KEY_V}},
+	hmcd_togglelaser = {{}, {KEY_N}, {KEY_G}},
+	["+hmcd_holdbreath"] = {{}},
+	["+altlook"] = {{}, {KEY_Z}},
+	["+hg_zoom"] = {{KEY_LALT, MOUSE_RIGHT}},
+}
+
 local function MigrateOldDefaults(binds)
-	local first = binds.search_loot[1]
-	if #first == 1 and first[1] == KEY_F then binds.search_loot = DefaultSlots(actionByID.search_loot) end
+	local changed = false
+	for bindKey, defaults in pairs(OLD_DEFAULTS) do
+		local slots = binds[bindKey]
+		if #slots[2] > 0 then continue end
+
+		local saved = table.concat(slots[1], ",")
+		for _, old in ipairs(defaults) do
+			if saved == table.concat(old, ",") then
+				binds[bindKey] = DefaultSlots(actionByKey[bindKey])
+				changed = true
+				break
+			end
+		end
+	end
+	return changed
 end
 
 local function SanitiseProfileName(value)
@@ -331,6 +367,13 @@ local function SanitiseProfileName(value)
 	name = string.gsub(name, "%s+", " ")
 
 	return string.sub(name, 1, MAX_PROFILE_NAME_LENGTH)
+end
+
+local function SortProfiles(profiles)
+	table.sort(profiles, function(a, b)
+		if a.savedAt == b.savedAt then return string.lower(a.name) < string.lower(b.name) end
+		return a.savedAt > b.savedAt
+	end)
 end
 
 local function ReadSavedProfiles()
@@ -352,7 +395,7 @@ local function ReadSavedProfiles()
 
 		usedNames[nameKey] = true
 		local binds = SanitiseBinds(saved.binds)
-		if decoded.version ~= 4 then MigrateOldDefaults(binds) end
+		if decoded.version ~= 8 then MigrateOldDefaults(binds) end
 		profiles[#profiles + 1] = {
 			name = name,
 			binds = binds,
@@ -362,12 +405,9 @@ local function ReadSavedProfiles()
 		if #profiles >= MAX_SAVED_PROFILES then break end
 	end
 
-	table.sort(profiles, function(a, b)
-		if a.savedAt == b.savedAt then return string.lower(a.name) < string.lower(b.name) end
-		return a.savedAt > b.savedAt
-	end)
+	SortProfiles(profiles)
 
-	return profiles, decoded.version ~= 4
+	return profiles, decoded.version ~= 8
 end
 
 local function ReadSavedBinds()
@@ -383,25 +423,29 @@ local function ReadSavedBinds()
 
 	local decoded = util.JSONToTable(raw)
 	if not istable(decoded) then return FreshDefaults(), false end
-	local binds = SanitiseBinds(decoded.binds or decoded)
-	if decoded.version ~= 5 then MigrateOldDefaults(binds) end
-	migrated = migrated or decoded.version ~= 5
+	local source = decoded.binds or decoded
+	local binds = SanitiseBinds(source)
+	local previous = decoded.previous and SanitiseBinds(decoded.previous)
+	if decoded.version ~= 9 then
+		migrated = true
+		if MigrateOldDefaults(binds) then previous = SanitiseBinds(source) end
+	end
 
-	return binds, migrated
+	return binds, migrated, previous
 end
 
 Keybinds.RefreshView = Keybinds.RefreshView or function() end
-Keybinds.Binds, Keybinds.MigratedLegacy = ReadSavedBinds()
+Keybinds.Binds, Keybinds.MigratedLegacy, Keybinds.Previous = ReadSavedBinds()
 Keybinds.Profiles, Keybinds.MigratedProfiles = ReadSavedProfiles()
 
 function Keybinds.Save()
 	file.CreateDir(STORAGE_DIRECTORY)
-	file.Write(STORAGE_PATH, util.TableToJSON({version = 5, binds = Keybinds.Binds}, true))
+	file.Write(STORAGE_PATH, util.TableToJSON({version = 9, binds = Keybinds.Binds, previous = Keybinds.Previous}, true))
 end
 
 local function SaveProfiles()
 	file.CreateDir(STORAGE_DIRECTORY)
-	file.Write(PROFILE_STORAGE_PATH, util.TableToJSON({version = 4, profiles = Keybinds.Profiles}, true))
+	file.Write(PROFILE_STORAGE_PATH, util.TableToJSON({version = 8, profiles = Keybinds.Profiles}, true))
 end
 
 local actionStates = {}
@@ -427,22 +471,42 @@ function Keybinds.Assign(bindKey, slot, chord)
 	return true
 end
 
-function Keybinds.Reset()
+function Keybinds.Replace(binds)
 	Keybinds.ReleaseHeld()
-	Keybinds.Binds = FreshDefaults()
+
+	local used, custom = false, false
+	for _, action in ipairs(ACTIONS) do
+		local default = DefaultSlots(action)
+		for slot = 1, MAX_BIND_SLOTS do
+			local chord = Keybinds.Binds[action.bindKey][slot]
+			used = used or #chord > 0
+			custom = custom or table.concat(chord, ",") ~= table.concat(default[slot], ",")
+		end
+	end
+	if used and custom then Keybinds.Previous = Keybinds.Binds end
+
+	Keybinds.Binds = binds
 	Keybinds.Save()
 	Keybinds.RefreshView()
 end
 
+function Keybinds.Reset()
+	Keybinds.Replace(FreshDefaults())
+end
+
 function Keybinds.Clear()
-	Keybinds.ReleaseHeld()
-
+	local binds = {}
 	for _, action in ipairs(ACTIONS) do
-		Keybinds.Binds[action.bindKey] = {{}, {}}
+		binds[action.bindKey] = {{}, {}}
 	end
+	Keybinds.Replace(binds)
+end
 
-	Keybinds.Save()
-	Keybinds.RefreshView()
+function Keybinds.Revert()
+	local previous = Keybinds.Previous
+	if not previous then return end
+	Keybinds.Previous = nil
+	Keybinds.Replace(previous)
 end
 
 function Keybinds.SaveProfile(name)
@@ -470,10 +534,7 @@ function Keybinds.SaveProfile(name)
 	profile.name = name
 	profile.binds = SanitiseBinds(Keybinds.Binds)
 	profile.savedAt = os.time()
-	table.sort(Keybinds.Profiles, function(a, b)
-		if a.savedAt == b.savedAt then return string.lower(a.name) < string.lower(b.name) end
-		return a.savedAt > b.savedAt
-	end)
+	SortProfiles(Keybinds.Profiles)
 	SaveProfiles()
 
 	return true, "Saved " .. name .. "."
@@ -484,10 +545,7 @@ function Keybinds.LoadProfile(name)
 	for _, profile in ipairs(Keybinds.Profiles) do
 		if string.lower(profile.name) ~= nameKey then continue end
 
-		Keybinds.ReleaseHeld()
-		Keybinds.Binds = SanitiseBinds(profile.binds)
-		Keybinds.Save()
-		Keybinds.RefreshView()
+		Keybinds.Replace(SanitiseBinds(profile.binds))
 
 		return true, "Loaded " .. profile.name .. "."
 	end
@@ -547,6 +605,9 @@ hook.Add("Think", "ZC_Lean", function()
 	net.SendToServer()
 end)
 
+local crawlToggle = CreateClientConVar("hg_crawl_toggle", "1", true, false, "Press the crawl key once to keep crawling while ragdolled instead of holding it", 0, 1)
+local crawling, crawlHeld = false, false
+
 hook.Add("CreateMove", "ZC_Keybinds_Runtime", function(cmd)
 	local ply = LocalPlayer()
 	if not IsValid(ply) or InputIsBlocked() then
@@ -569,21 +630,38 @@ hook.Add("CreateMove", "ZC_Keybinds_Runtime", function(cmd)
 		end
 
 		if not best then continue end
-		if action.command == "zc_search_loot" and (input.IsButtonDown(MOUSE_LEFT) or fake and input.IsButtonDown(MOUSE_RIGHT)) then continue end
+		if action.command == "zc_search_loot" and input.IsButtonDown(MOUSE_LEFT) then continue end
+		if action.command == "+altlook" and input.IsButtonDown(MOUSE_RIGHT) then continue end
 		if hg.leaning and (table.HasValue(best, KEY_Q) or table.HasValue(best, KEY_E)) then continue end
 		matches = matches or {}
 		matches[action] = best
 	end
 
+	if not fake then crawling, crawlHeld = false, false end
 	if not matches and not fake and not hg.leaning and not next(actionStates) then return end
 
 	local buttons = cmd:GetButtons()
 	if hg.leaning then buttons = bit.band(buttons, bit.bnot(IN_USE)) end
-	if fake then buttons = bit.band(buttons, bit.bnot(FAKE_HAND_INPUT_BITS)) end
+	if fake then
+		buttons = bit.band(buttons, bit.bnot(FAKE_HAND_INPUT_BITS))
+
+		local pressed = matches and matches[actionByID.control_head] ~= nil or false
+		if pressed then matches[actionByID.control_head] = nil end
+
+		if not ply:InVehicle() then
+			if not crawlToggle:GetBool() then
+				crawling = pressed
+			elseif pressed and not crawlHeld then
+				crawling = not crawling
+			end
+			buttons = crawling and bit.bor(buttons, IN_USE) or bit.band(buttons, bit.bnot(IN_USE))
+		end
+		crawlHeld = pressed
+	end
 
 	for _, action in ipairs(ACTIONS) do
 		local active = matches and matches[action]
-		if active then
+		if active and not action.shared then
 			for other, chord in pairs(matches) do
 				if other.shared or #chord <= #active then continue end
 				local inside = true
@@ -596,7 +674,7 @@ hook.Add("CreateMove", "ZC_Keybinds_Runtime", function(cmd)
 
 		if active then
 			if action.inputBits then buttons = bit.bor(buttons, action.inputBits) end
-			if action.command and not actionStates[action] then RunConsoleCommand(action.command) end
+			if action.command and not actionStates[action] then RunConsoleCommand(unpack(string.Explode(" ", action.command))) end
 			actionStates[action] = true
 		elseif actionStates[action] then
 			if action.release then RunConsoleCommand(action.release) end
@@ -604,6 +682,20 @@ hook.Add("CreateMove", "ZC_Keybinds_Runtime", function(cmd)
 		end
 	end
 	cmd:SetButtons(buttons)
+end)
+
+hook.Add("PlayerBindPress", "ZC_Keybinds_Override", function(ply, bind, _, code)
+	local noclip = bind == "noclip"
+	if not noclip and bind ~= "impulse 100" and bind ~= "impulse 201" then return end
+	noclip = noclip and zb.HasAccess(ply, "staff noclip")
+
+	for _, action in ipairs(ACTIONS) do
+		for _, chord in ipairs(Keybinds.Binds[action.bindKey]) do
+			if #chord ~= 1 or chord[1] ~= code then continue end
+			if not noclip then return true end
+			actionStates[action] = true
+		end
+	end
 end)
 
 local function FormatChord(chord)
@@ -625,8 +717,10 @@ if Keybinds.MigratedProfiles then SaveProfiles() end
 
 concommand.Add("zc_keybinds_reset", function()
 	Keybinds.Reset()
-	chat.AddText(COLOR.accent, "[Keybinds] ", COLOR.text, "Default controls restored.")
+	chat.AddText(COLOR.accent, "[Keybinds] ", COLOR.text, "Default controls restored. Use zc_keybinds_revert to get your old keys back.")
 end)
+
+concommand.Add("zc_keybinds_revert", Keybinds.Revert)
 
 concommand.Add("zc_keybinds_clear", function()
 	Keybinds.Clear()
@@ -877,7 +971,9 @@ function hg.DrawKeybinds(parent)
 	bar:SetPaintBackground(false)
 
 	CreateButton(bar, "CLEAR ALL", S(108), true, Keybinds.Clear):DockMargin(S(6), 0, 0, 0)
-	CreateButton(bar, "DEFAULT KEYS", S(128), false, Keybinds.Reset):DockMargin(S(6), 0, 0, 0)
+	CreateButton(bar, "USE DEFAULT KEYS", S(150), false, Keybinds.Reset):DockMargin(S(6), 0, 0, 0)
+	local revert = CreateButton(bar, "USE OLD KEYS", S(128), false, Keybinds.Revert)
+	revert:DockMargin(S(6), 0, 0, 0)
 	local search = CreateEntry(bar, "Search keybinds")
 	search:Dock(FILL)
 	search:SetUpdateOnType(true)
@@ -954,8 +1050,10 @@ function hg.DrawKeybinds(parent)
 		end
 	end
 
-	local profileRows = AddBlock("SAVED LAYOUTS")
-	local saveRow = CreateRow(scroll, "Save current keys", "Saved layouts stay on this computer")
+	local profileRows = AddBlock("PROFILES")
+	blocks[#blocks].heading:SetZPos(-32)
+	local saveRow = CreateRow(scroll, "Save current keys", "Save your keys as a profile and switch between them. Stored on this computer")
+	saveRow:SetZPos(-31)
 	profileRows[1] = saveRow
 
 	local function RebuildProfiles()
@@ -971,6 +1069,7 @@ function hg.DrawKeybinds(parent)
 			end
 
 			local row = CreateRow(scroll, profile.name, assigned .. " keys set")
+			row:SetZPos(#profileRows - 31)
 			profileRows[#profileRows + 1] = row
 			CreateButton(row, "DELETE", S(84), true, function()
 				Keybinds.DeleteProfile(profile.name)
@@ -983,7 +1082,7 @@ function hg.DrawKeybinds(parent)
 		end
 	end
 
-	local name = CreateEntry(saveRow, "Layout name")
+	local name = CreateEntry(saveRow, "Profile name")
 	local function SaveProfile()
 		local ok, message = Keybinds.SaveProfile(name:GetText())
 		saveRow.Help = message
@@ -1018,6 +1117,8 @@ function hg.DrawKeybinds(parent)
 	Keybinds.RefreshView = function()
 		if not IsValid(scroll) then return end
 		for _, update in ipairs(refresh) do update() end
+		revert:SetVisible(Keybinds.Previous ~= nil)
+		bar:InvalidateLayout()
 	end
 	Keybinds.RefreshView()
 end

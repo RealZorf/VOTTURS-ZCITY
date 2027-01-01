@@ -751,7 +751,11 @@ function playerMeta:GetLookTrace()
     return util.TraceLine(tr)
 end
 
-local function getHeldBody(ply)
+local function isCrate(ent)
+	return lootableSearchClasses[ent:GetClass()] and hg.GetLootBoxData and hg.GetLootBoxData(ent)
+end
+
+local function getHeld(ply)
 	local left, right = ply:GetNetVar("carryent"), ply:GetNetVar("carryent2")
 	local rag = ply.FakeRagdoll
 	if IsValid(rag) then
@@ -759,32 +763,34 @@ local function getHeldBody(ply)
 		right = IsValid(rag.ConsRH) and rag.ConsRH.Ent2
 	end
 
-	if IsValid(left) and left:IsRagdoll() and not left.IsSeveredPart then return left end
-	if IsValid(right) and right:IsRagdoll() and not right.IsSeveredPart then return right end
+	if IsValid(left) and not left.IsSeveredPart and (left:IsRagdoll() or isCrate(left)) then return left end
+	if IsValid(right) and not right.IsSeveredPart and (right:IsRagdoll() or isCrate(right)) then return right end
 end
 
 local function trySearchLoot(ply, cratesOnly)
 	if not IsValid(ply) or not ply:Alive() then return false end
-	if ply:KeyDown(IN_USE) and ply:KeyDown(IN_ATTACK2)
-		and (IsValid(ply.FakeRagdoll) or ply:KeyDown(IN_ATTACK)) then return false end
-	local ent = not cratesOnly and getHeldBody(ply)
-	if ent then
+	if ply:KeyDown(IN_USE) and ply:KeyDown(IN_ATTACK2) and ply:KeyDown(IN_ATTACK) and not IsValid(ply.FakeRagdoll) then return false end
+	local ent = getHeld(ply)
+	if ent and not (cratesOnly and ent:IsRagdoll()) then
 		local owner = hg.RagdollOwner(ent)
 		ent = IsValid(owner) and owner or ent
 	else
 		local trace = hg.eyeTrace(ply, 60)
 		if not trace then return false end
 		ent = trace.Entity
-		if not cratesOnly then
-			ent = resolveLootEntityFromTrace(ply, trace)
-			if not IsValid(ent) then return false end
+		if not cratesOnly then ent = resolveLootEntityFromTrace(ply, trace) end
+		if not IsValid(ent) then return false end
 
-			local body = ent:IsPlayer() and ent.FakeRagdoll or ent
-			if IsValid(body) and body:IsRagdoll() and not body.ZCWheelchairOccupant then
-				ply:Notify("I need to grab the body first.", 3, "grabtosearch", 0)
+		local body = ent:IsPlayer() and ent.FakeRagdoll or ent
+		if isCrate(ent) then
+			if IsValid(ent:GetPhysicsObject()) then
+				ply:Notify("I need to grab it first.", 3, "grabtosearch", 0)
 				return false
 			end
-		elseif not IsValid(ent) or not lootableSearchClasses[ent:GetClass()] or not hg.GetLootBoxData or not hg.GetLootBoxData(ent) then
+		elseif cratesOnly then
+			return false
+		elseif IsValid(body) and body:IsRagdoll() and not body.ZCWheelchairOccupant then
+			ply:Notify("I need to grab the body first.", 3, "grabtosearch", 0)
 			return false
 		end
 	end
@@ -804,6 +810,50 @@ end
 
 concommand.Add("zc_search_loot", function(ply)
 	timer.Simple(0.1, function() trySearchLoot(ply) end)
+end)
+
+concommand.Add("zc_ragdoll_use", function(ply)
+	if not IsValid(ply) or not ply:Alive() or ply:InVehicle() or not IsValid(ply.FakeRagdoll) or (ply.ZCNextRagdollUse or 0) > CurTime() then return end
+	local org = ply.organism
+	if not org.canmove or org.otrub or org.larmamputated and org.rarmamputated then return end
+	ply.ZCNextRagdollUse = CurTime() + 0.3
+
+	local ent
+	if not getHeld(ply) then
+		local start, aim, filter = hg.eye(ply, 80, nil, nil, nil, true)
+		if not start then return end
+
+		local trace = util.TraceLine({start = start, endpos = start + aim, filter = filter})
+		ent = trace.Entity
+
+		if not IsValid(ent) then
+			local best = math.huge
+			for _, item in ipairs(ents.FindInSphere(trace.HitPos, 16)) do
+				if not item.IsZPickup and (not item:IsWeapon() or IsValid(item:GetOwner())) or item:GetNoDraw() then continue end
+
+				local offset = item:WorldSpaceCenter() - trace.HitPos
+				if offset:Dot(trace.HitNormal) < -4 or offset:LengthSqr() >= best then continue end
+
+				best = offset:LengthSqr()
+				ent = item
+			end
+		end
+	end
+
+	if not IsValid(ent) or ent:IsPlayer() or ent:IsRagdoll() or ent:GetNetVar("Inventory") or isCrate(ent) then
+		trySearchLoot(ply)
+		return
+	end
+
+	if ent:IsVehicle() or ent.IsGlideVehicle or not hook.Run("PlayerUse", ply, ent) then return end
+
+	if ent:IsWeapon() then
+		ply.force_pickup = true
+		if hook.Run("PlayerCanPickupWeapon", ply, ent) then ply:PickupWeapon(ent) end
+		ply.force_pickup = nil
+	else
+		ent:Use(ply)
+	end
 end)
 
 hook.Add("KeyPress", "ZC_UseOpensCrates", function(ply, key)

@@ -430,6 +430,22 @@ end
 
 if SERVER then return end
 
+local reloadPressed
+
+hook.Add("CreateMove", "ZC_HoldReload", function(cmd)
+	if not cmd:KeyDown(IN_RELOAD) then reloadPressed = nil return end
+
+	local ply = LocalPlayer()
+	local wep = ply:GetActiveWeapon()
+	if not ply:Alive() or not ishgweapon(wep) or wep.reload or wep.drawBullet == false and wep:Clip1() > 0 or cmd:KeyDown(IN_WALK) or wep:GetNetVar("shootgunReload", 0) > CurTime() then return end
+
+	reloadPressed = reloadPressed or RealTime()
+	if RealTime() - reloadPressed > 0.25 then return end
+
+	cmd:RemoveKey(IN_RELOAD)
+	wep.hudinspect = CurTime() + 2
+end)
+
 local vector_full = Vector(1, 1, 1)
 SWEP.StaminaReloadMul = 1
 net.Receive("hgwep reload", function()

@@ -22,6 +22,7 @@ hg.settings:AddOpt("Gameplay", "hg_hints", "Object hints", nil, nil, nil, "Show 
 hg.settings:AddOpt("Gameplay", "hg_deathfadeout", "Death fade", nil, nil, nil, "Fade the screen and mute sound when you die")
 hg.settings:AddOpt("Gameplay", "hg_gary", "Center gun when downed", nil, nil, nil, "When ragdolled, keep the gun pointed with your head")
 hg.settings:AddOpt("Gameplay", "hg_lean_toggle", "Toggle lean", nil, nil, "bool", "On: press the lean key to start and stop leaning. Off: lean only while you hold it")
+hg.settings:AddOpt("Gameplay", "hg_crawl_toggle", "Toggle crawl", nil, nil, "bool", "On: press the crawl key once while ragdolled to keep crawling. Off: crawl only while you hold it")
 hg.settings:AddOpt("Gameplay", "hg_cheats", "Invert mouse and strafe", nil, nil, nil, "Flips look-left/right and A/D movement")
 hg.settings:AddOpt("Gameplay", "hg_wos_animmenus", "Emote menu", nil, nil, nil, "Adds emotes to the radial menu. Press F3 to pick which ones")
 hg.settings:AddOpt("Gameplay", "hg_cannibal_full_fury", "Cannibal: full Fury-13 effects", nil, nil, "bool", "At 6/6 stacks, replace the subtle vignette with flashing visuals, camera shake and music")
