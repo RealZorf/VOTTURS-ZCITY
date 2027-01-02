@@ -22,7 +22,8 @@ function ENT:Initialize()
 end
 
 function ENT:Use(activator)
-	if activator:IsPlayer() then
+	if activator:IsPlayer() and not self.removed then
+		self.removed = true
 		activator:GiveAmmo(self.AmmoCount, self.AmmoType, true)
 		self:EmitSound("snd_jack_hmcd_ammobox.wav", 75, math.random(90, 110), 1, CHAN_ITEM)
 		self:Remove()

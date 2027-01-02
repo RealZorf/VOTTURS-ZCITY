@@ -45,6 +45,7 @@ function ENT:Use(activator)
 end
 
 function ENT:TakeByPlayer(activator)
+	if self.removed or self:IsMarkedForDeletion() then return end
 	if not activator:IsPlayer() then return end
 
 	local can = hg.AddArmor(activator,self.name, self)
@@ -54,6 +55,7 @@ function ENT:TakeByPlayer(activator)
 		end
 
 		self:EmitSound("snd_jack_hmcd_disguise.wav", 75, math.random(90,110), 1, CHAN_ITEM)
+		self.removed = true
         self:Remove()
 	end
 end

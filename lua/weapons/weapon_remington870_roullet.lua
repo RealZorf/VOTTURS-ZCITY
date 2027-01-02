@@ -310,7 +310,8 @@ local vector_full = Vector(1,1,1)
 
 function SWEP:InsertAmmo(need)
 	local owner = self:GetOwner()
-	local primaryAmmo = self:GetPrimaryAmmoType()
+	-- take the reserve from the same type that gets loaded, not from the chambered one
+	local primaryAmmo = game.GetAmmoID(self.RealAmmoType or self.Primary.Ammo)
 	if !owner.GetAmmoCount then self:SetClip1(self:GetMaxClip1()) return end
 	local primaryAmmoCount = owner:GetAmmoCount(primaryAmmo)
 	need = need or self:GetMaxClip1() - self:Clip1()
@@ -328,6 +329,33 @@ function SWEP:InsertAmmo(need)
 			net.WriteEntity(self)
 			net.WriteInt(self:Clip1(),10)
 		net.Broadcast()
+	end
+end
+
+if SERVER then
+	-- gives each loaded shell back as its own type, then empties the gun
+	function SWEP:RefundAmmo(ply)
+		local left = self:Clip1()
+
+		local function refund(shell)
+			if left <= 0 or not ammoTypes[shell] then return end
+			ply:GiveAmmo(1, shell, true)
+			left = left - 1
+		end
+
+		for i = 1, self.TubeMax do
+			refund(self.Tube[i])
+		end
+		refund(self:GetChamber())
+
+		if left > 0 then
+			ply:GiveAmmo(left, self:GetPrimaryAmmoType(), true)
+		end
+
+		for i = 1, self.TubeMax do
+			self.Tube[i] = "Nothing"
+		end
+		self:SetChamber("Nothing")
 	end
 end
 
@@ -356,9 +384,9 @@ local function reloadFunc(self)
 
 		if self:GetChamber() == "Nothing" then
 			cock(self,1)
-			self:PlayAnim(self.AnimList["finish_empty"] or "sgreload_finish_empty", 1,false,function(self) self:SetNetVar("shootgunReload",0) self:GetWM():ManipulateBoneScale(self.MagIndex, vector_origin) end,false,true) 
+			self:PlayAnim(self.AnimList["finish_empty"] or "sgreload_finish_empty", 1,false,function(self) self:SetNetVar("shootgunReload",0) if self.MagIndex then self:GetWM():ManipulateBoneScale(self.MagIndex, vector_origin) end end,false,true) 
 		else
-			self:PlayAnim(self.AnimList["finish"] or "sgreload_finish", 1,false,function(self) self:SetNetVar("shootgunReload",0) self:GetWM():ManipulateBoneScale(self.MagIndex, vector_origin) end,false,true) 
+			self:PlayAnim(self.AnimList["finish"] or "sgreload_finish", 1,false,function(self) self:SetNetVar("shootgunReload",0) if self.MagIndex then self:GetWM():ManipulateBoneScale(self.MagIndex, vector_origin) end end,false,true) 
 		end
 	end, false, true)
 end

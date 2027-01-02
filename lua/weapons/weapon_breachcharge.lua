@@ -77,6 +77,7 @@ local allowed = {
 }
 
 function SWEP:PrimaryAttack()
+	if self.Thrown then return end
 	local owner = self:GetOwner()
 	local Tr = util.QuickTrace(owner:GetShootPos(), owner:GetAimVector() * 65, {owner})
 	if not IsValid(Tr.Entity) or not InPlacementRadius(owner, Tr) then return end
@@ -99,8 +100,10 @@ end
 
 function SWEP:SetCharge(Tr)
 	if CLIENT then return end
+	if self.Thrown then return end
 	local owner = self:GetOwner()
 	if IsValid(Tr.Entity) then
+		self.Thrown = true
 		local charge = ents.Create("ent_hg_breachcharge")
 		local ang = Tr.HitNormal:Angle()
 		ang:RotateAroundAxis(ang:Forward(), 90)

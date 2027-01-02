@@ -338,13 +338,16 @@ function SWEP:PrimaryAttack()
     if not self:GetPlaced() then
         local tr = ply:GetEyeTrace()
         if not CanPlace(ply, tr) then return end
-        if CLIENT then return end
+        if CLIENT or self.Placing then return end
+        self.Placing = true
         local pos, ang = tr.HitPos, tr.HitNormal:Angle()
         pos = pos + ang:Forward() * 2
 
 		self:PlayAnim("attach")
 		timer.Simple(0.4, function()
-			if IsValid(self) and IsValid(ply) and ply:GetActiveWeapon() == self then
+			if not IsValid(self) then return end
+			self.Placing = nil
+			if IsValid(ply) and ply:GetActiveWeapon() == self then
 				self:PlaceSLAM(pos, ang, tr)
 			end
 		end)

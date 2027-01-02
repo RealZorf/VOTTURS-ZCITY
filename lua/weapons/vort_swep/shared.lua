@@ -906,6 +906,14 @@ function SWEP:ApplyBeamSiphon(owner, target, isAlt)
 	if not IsValid(target) or self:IsFriendlyHL3Target(owner, target) then return end
 	if not self:IsHL3CombatTarget(owner, target) then return end
 
+	-- Only living targets feed the siphon, not corpses
+	local ply = self:ResolvePlayerEntity(target)
+	if IsValid(ply) then
+		if not ply:Alive() then return end
+	elseif not (target:IsNPC() and target:Health() > 0) then
+		return
+	end
+
 	local healthCap = self:GetHealthLimitFor(owner)
 	local armorCap = self:GetArmorLimitFor(owner)
 	local healthGain = isAlt and self.HL3AltLeechHealth or self.HL3PrimaryLeechHealth
@@ -1122,8 +1130,26 @@ function SWEP:TryVortBlink()
 	})
 
 	local wanted = tr.HitPos - aim * 28
+
+	-- Pull the point back in front of anything thin between the eyes and the target
+	local back = util.TraceLine({
+		start = eyePos,
+		endpos = wanted,
+		filter = owner,
+		mask = MASK_PLAYERSOLID
+	})
+	if back.Hit then wanted = back.HitPos + back.HitNormal * 2 end
+
+	-- Keep the ground trace below the ceiling
+	local up = util.TraceLine({
+		start = wanted,
+		endpos = wanted + Vector(0, 0, 72),
+		filter = owner,
+		mask = MASK_PLAYERSOLID
+	})
+
 	local ground = util.TraceLine({
-		start = wanted + Vector(0, 0, 72),
+		start = up.Hit and (up.HitPos - Vector(0, 0, 1)) or (wanted + Vector(0, 0, 72)),
 		endpos = wanted - Vector(0, 0, 96),
 		filter = owner,
 		mask = MASK_PLAYERSOLID

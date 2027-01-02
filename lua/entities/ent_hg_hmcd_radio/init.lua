@@ -60,6 +60,7 @@ end)
 net.Receive("RadioChangeValue", function(len, ply)
 	local val = math.Clamp(net.ReadFloat(), 0, 86400)
 	local index = net.ReadInt(32)
+	if val ~= val then return end
 	local ent = Entity(index)
 
 	if not canUseRadio(ply, ent) then return end
@@ -73,6 +74,7 @@ end)
 net.Receive("RadioChangeVolume", function(len, ply)
 	local val = math.Clamp(net.ReadFloat(), 0, 2)
 	local index = net.ReadInt(32)
+	if val ~= val then return end
 	local ent = Entity(index)
 	
 	if not canUseRadio(ply, ent) then return end

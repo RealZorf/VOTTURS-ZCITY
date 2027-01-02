@@ -64,6 +64,10 @@ function SWEP:SetupDataTables()
 	self:NetworkVar( "Float", 0, "Holding" )
 end
 
+function SWEP:OnRemove()
+	if CLIENT then SafeRemoveEntity(self.model) end
+end
+
 function SWEP:DrawWorldModel2()
 	self.model = IsValid(self.model) and self.model or ClientsideModel( self:GetCurModel() )
 	self.model:SetNoDraw(true)

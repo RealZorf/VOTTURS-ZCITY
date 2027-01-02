@@ -73,7 +73,31 @@ end
 function SWEP:SecondaryAttack()
 end
 
+-- undoes the hiding done by Think on the server
+function SWEP:RestoreOwner()
+	local owner = self.hiddenOwner
+	self.hiddenOwner = nil
+	if not IsValid(owner) then return end
+
+	owner:SetNoDraw(false)
+	-- a ragdolled player is invisible, so leave the shadow off; getting up turns it back on
+	if not IsValid(owner.FakeRagdoll) then owner:DrawShadow(true) end
+end
+
+function SWEP:OnDrop()
+	self:RestoreOwner()
+end
+
+function SWEP:OnRemove()
+	self:RestoreOwner()
+end
+
+function SWEP:OwnerChanged()
+	self:RestoreOwner()
+end
+
 function SWEP:Holster()
+	self:RestoreOwner()
 	self:DrawShadow(true)
 	if IsValid(self:GetOwner()) then
 		self:GetOwner():SetNoDraw(false)
@@ -82,12 +106,29 @@ function SWEP:Holster()
 end
 
 SWEP.Hidden = false
+
+-- SetActiveWeapon can swap away without calling Holster, so watch for that too
+local hiddenBoxes = {}
+if SERVER then
+	hook.Add("Think", "hg_hidebox_restore", function()
+		for box in pairs(hiddenBoxes) do
+			local owner = IsValid(box) and box.hiddenOwner
+			if not IsValid(owner) then
+				hiddenBoxes[box] = nil
+			elseif owner:GetActiveWeapon() ~= box then
+				box:RestoreOwner()
+			end
+		end
+	end)
+end
+
 local dmgmdl1, dmgmdl2 = "models/props_junk/wood_crate001a_damaged.mdl", "models/props_junk/wood_crate001a_damagedmax.mdl"
 function SWEP:Think() --In general, instead of manipulating with the world model, I could create a prop here and parent it to the player, but uh
 	self:SetHold(self.HoldType)
 
 	local owner = self:GetOwner()
 	if not owner:Crouching() then
+		self:RestoreOwner()
 		self:DrawShadow(true)
 		owner:SetNoDraw(false)
 		self.Hidden = false
@@ -96,6 +137,11 @@ function SWEP:Think() --In general, instead of manipulating with the world model
 		owner:DrawShadow(false)
 		owner:SetNoDraw(true)
 		self.Hidden = true
+
+		if SERVER then
+			self.hiddenOwner = owner
+			hiddenBoxes[self] = true
+		end
 	end
 
 	local maxhp, hp = owner:GetMaxHealth(), owner:Health()

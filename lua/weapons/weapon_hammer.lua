@@ -181,29 +181,6 @@ local function UpdateNailNetworkState(ent)
 	ent:SetNWBool("HasHammerNails", hasNails)
 end
 
-local function RemoveOneNailVisual(entry)
-	local visuals = entry and entry.NailVisuals
-	if not visuals then return end
-
-	while #visuals > 0 do
-		local visual = table.remove(visuals)
-		if IsValid(visual) then
-			visual:Remove()
-			return
-		end
-	end
-end
-
-local function RemoveAllNailVisuals(entry)
-	local visuals = entry and entry.NailVisuals
-	if not visuals then return end
-
-	for _, visual in ipairs(visuals) do
-		if IsValid(visual) then visual:Remove() end
-	end
-	table.Empty(visuals)
-end
-
 local function CreateNailVisual(ent, pos, direction, physicsBone)
 	if not SERVER or not IsValid(ent) then return end
 
@@ -241,89 +218,189 @@ local function CreateNailVisual(ent, pos, direction, physicsBone)
 	return visual
 end
 
-local function TrackNailVisual(ent1, bone1, ent2, bone2, visual)
-	if not IsValid(visual) then return end
-
-	local entry1 = ent1.Nails and ent1.Nails[bone1]
-	local entry2 = not ent2:IsWorld() and ent2.Nails and ent2.Nails[bone2] or nil
-	local visuals = entry1 and entry1.NailVisuals or entry2 and entry2.NailVisuals or {}
-
-	if entry1 then entry1.NailVisuals = visuals end
-	if entry2 then entry2.NailVisuals = visuals end
-	table.insert(visuals, visual)
+-- Every physical nail is one record, listed in the entry of both nailed sides.
+-- entry = {constraint, count, paired constraint, records = {record, ...}}
+local function RefreshNailEntry(entry)
+	local latest = entry.records[#entry.records]
+	entry[1] = latest.constraints[1]
+	entry[3] = latest.constraints[2] or latest.constraints[1]
 end
 
-local function BindObjects(ent1, pos1, ent2, pos2, power, bone1, bone2)
+local function RemoveNailRecord(record)
+	if record.removed then return end
+	record.removed = true
+	if IsValid(record.visual) then record.visual:Remove() end
+
+	for _, side in ipairs(record.sides) do
+		local ent = side.ent
+		local nails = (IsValid(ent) or ent == game.GetWorld()) and ent.Nails
+		local entry = nails and nails[side.bone]
+		if entry and table.RemoveByValue(entry.records, record) then
+			entry[2] = entry[2] - 1
+			if #entry.records == 0 then
+				nails[side.bone] = nil
+			else
+				RefreshNailEntry(entry)
+			end
+			UpdateNailNetworkState(ent)
+		end
+	end
+
+	-- a constraint stays as long as another nail still uses it
+	for _, const in ipairs(record.constraints) do
+		if IsValid(const) and const.NailRecords then
+			const.NailRecords[record] = nil
+			if not next(const.NailRecords) then const:Remove() end
+		end
+	end
+end
+
+local function OnNailConstraintRemoved(const)
+	for _, record in ipairs(table.GetKeys(const.NailRecords or {})) do
+		table.RemoveByValue(record.constraints, const)
+		if #record.constraints == 0 then
+			RemoveNailRecord(record)
+		else
+			for _, side in ipairs(record.sides) do
+				local ent = side.ent
+				local entry = (IsValid(ent) or ent == game.GetWorld()) and ent.Nails and ent.Nails[side.bone]
+				if entry then RefreshNailEntry(entry) end
+			end
+		end
+	end
+end
+
+local function MakeNailSide(ent, bone, pos)
+	local phys = ent:IsRagdoll() and ent:GetPhysicsObjectNum(bone)
+	local localPos = pos
+	if IsValid(phys) then
+		localPos = phys:WorldToLocal(pos)
+	elseif not ent:IsWorld() then
+		localPos = ent:WorldToLocal(pos)
+	end
+
+	return {ent = ent, bone = bone, localPos = localPos}
+end
+
+local function NailSidePos(side)
+	local ent = side.ent
+	if ent == game.GetWorld() then return side.localPos end
+	if not IsValid(ent) then return end
+
+	local phys = ent:IsRagdoll() and ent:GetPhysicsObjectNum(side.bone)
+	if IsValid(phys) then return phys:LocalToWorld(side.localPos) end
+
+	return ent:LocalToWorld(side.localPos)
+end
+
+-- position and record of the nail in this entry which is closest to hitPos
+local function ClosestNail(ent, entry, hitPos)
+	local bestPos, bestRecord, bestDist
+	for _, record in ipairs(entry.records or {}) do
+		local pos
+		if IsValid(record.visual) then
+			pos = record.visual:GetPos()
+		else
+			for _, side in ipairs(record.sides) do
+				if side.ent == ent then pos = NailSidePos(side) break end
+			end
+		end
+
+		local dist = pos and pos:DistToSqr(hitPos)
+		if dist and (not bestDist or dist < bestDist) then
+			bestPos, bestRecord, bestDist = pos, record, dist
+		end
+	end
+
+	return bestPos, bestRecord
+end
+
+local function FindPairRecord(entry, ent1, bone1, ent2, bone2)
+	for _, record in ipairs(entry and entry.records or {}) do
+		local a, b = record.sides[1], record.sides[2]
+		if (a.ent == ent1 and a.bone == bone1 and b.ent == ent2 and b.bone == bone2)
+			or (a.ent == ent2 and a.bone == bone2 and b.ent == ent1 and b.bone == bone1) then
+			return record
+		end
+	end
+end
+
+local function MakeNailConstraint(ent1, ent2, bone1, bone2, localPos)
+	return (
+		not ent1:IsRagdoll() and not ent2:IsRagdoll()
+		and constraint.Ballsocket(ent1, ent2, bone1, bone2, localPos, (500 + 1 * 100) * 5)
+	)
+	or constraint.Weld(ent1, ent2, bone1, bone2, (500 + 1 * 100) * 15, false, false)
+end
+
+local function BindObjects(ent1, pos1, ent2, pos2, bone1, bone2)
 	ent1.Nails = ent1.Nails or {}
 	ent2.Nails = ent2.Nails or {}
 
-	if not ent1.Nails[bone1] then
-			local weld =
-			(
-				not ent1:IsRagdoll() and not ent2:IsRagdoll()
-				and constraint.Ballsocket(ent1, ent2, bone1 or 0, bone2 or 0, ent1:WorldToLocal(pos1), (500 + 1 * 100) * 5)
-			)
-			or constraint.Weld(ent1, ent2, bone1 or 0, bone2 or 0, (500 + 1 * 100) * 15, false, false)
-		if weld then
-			local entry = {weld, 1}
-			ent1.Nails[bone1] = entry
-			weld:CallOnRemove("removefromtbl", function()
-				if ent1.Nails and ent1.Nails[bone1] == entry then
-					ent1.Nails[bone1] = nil
-				end
-				RemoveAllNailVisuals(entry)
-				UpdateNailNetworkState(ent1)
-			end)
+	local entry1, entry2 = ent1.Nails[bone1], ent2.Nails[bone2]
+	local constraints = {}
+	local function addConstraint(const)
+		if IsValid(const) and not table.HasValue(constraints, const) then
+			constraints[#constraints + 1] = const
 		end
-	else
-		local weld = ent1.Nails[bone1][1]
-		if IsValid(weld) then
-			local forceLimit = tonumber(weld:GetInternalVariable("forcelimit")) or 3000
-			weld:SetKeyValue("forcelimit", tostring(forceLimit + 3000))
-		end
-		ent1.Nails[bone1][2] = ent1.Nails[bone1][2] + 1
 	end
 
-	if not ent2.Nails[bone2] then
-			local weld =
-			(
-				not ent1:IsRagdoll() and not ent2:IsRagdoll()
-				and constraint.Ballsocket(ent1, ent2, bone1 or 0, bone2 or 0, ent2:WorldToLocal(pos2), (500 + 1 * 100) * 5)
-			)
-			or constraint.Weld(ent1, ent2, bone1 or 0, bone2 or 0, (500 + 1 * 100) * 15, false, false)
-		if weld then
-			local entry = {weld, 1}
-			ent2.Nails[bone2] = entry
-			weld:CallOnRemove("removefromtbl", function()
-				if ent2.Nails and ent2.Nails[bone2] == entry then
-					ent2.Nails[bone2] = nil
-				end
-				RemoveAllNailVisuals(entry)
-				UpdateNailNetworkState(ent2)
-			end)
+	local existing = FindPairRecord(entry1, ent1, bone1, ent2, bone2)
+	if existing then
+		for _, const in ipairs(existing.constraints) do
+			if IsValid(const) then
+				local forceLimit = tonumber(const:GetInternalVariable("forcelimit")) or 3000
+				const:SetKeyValue("forcelimit", tostring(forceLimit + 3000))
+				addConstraint(const)
+			end
 		end
-	else
-		local weld = ent2.Nails[bone2][1]
-		if IsValid(weld) then
-			local forceLimit = tonumber(weld:GetInternalVariable("forcelimit")) or 3000
-			weld:SetKeyValue("forcelimit", tostring(forceLimit + 3000))
-		end
-		ent2.Nails[bone2][2] = ent2.Nails[bone2][2] + 1
-
 	end
 
-	if ent2.Nails[bone2] then ent2.Nails[bone2][3] = ent1.Nails[bone1] and ent1.Nails[bone1][1] end
-	if ent1.Nails[bone1] then ent1.Nails[bone1][3] = ent2.Nails[bone2] and ent2.Nails[bone2][1] end
-	if ent1.Nails[bone1] then ent1.Nails[bone1].NailPos = pos1 end
-	if ent2.Nails[bone2] then ent2.Nails[bone2].NailPos = pos2 end
-	local nailEntry1 = ent1.Nails[bone1]
-	local nailEntry2 = ent2.Nails[bone2]
-	local impactState = nailEntry1 and nailEntry1.ImpactState or nailEntry2 and nailEntry2.ImpactState or {}
-	if nailEntry1 then nailEntry1.ImpactState = impactState end
-	if nailEntry2 then nailEntry2.ImpactState = impactState end
-	UpdateNailNetworkState(ent1)
-	UpdateNailNetworkState(ent2)
-	return ent1:IsWorld() and ((ent2.Nails[bone2] and ent2.Nails[bone2][2]) or 1) or ((ent1.Nails[bone1] and ent1.Nails[bone1][2]) or 1)
+	if #constraints == 0 then
+		if not entry1 then
+			addConstraint(MakeNailConstraint(ent1, ent2, bone1, bone2, ent1:WorldToLocal(pos1)))
+		end
+		if not entry2 or #constraints == 0 then
+			addConstraint(MakeNailConstraint(ent1, ent2, bone1, bone2, ent2:WorldToLocal(pos2)))
+		end
+	end
+
+	if #constraints == 0 then return end
+
+	local record = {
+		constraints = constraints,
+		sides = {MakeNailSide(ent1, bone1, pos1), MakeNailSide(ent2, bone2, pos2)}
+	}
+
+	for _, const in ipairs(constraints) do
+		if not const.NailRecords then
+			const.NailRecords = {}
+			const:CallOnRemove("removefromtbl", OnNailConstraintRemoved)
+		end
+		const.NailRecords[record] = true
+	end
+
+	local impactState = entry1 and entry1.ImpactState or entry2 and entry2.ImpactState or {}
+	local function addToEntry(ent, bone, pos)
+		local entry = ent.Nails[bone]
+		if not entry then
+			entry = {constraints[1], 0, records = {}}
+			ent.Nails[bone] = entry
+		end
+
+		entry.records[#entry.records + 1] = record
+		entry[2] = entry[2] + 1
+		entry.NailPos = pos
+		entry.ImpactState = impactState
+		RefreshNailEntry(entry)
+		UpdateNailNetworkState(ent)
+	end
+
+	addToEntry(ent1, bone1, pos1)
+	addToEntry(ent2, bone2, pos2)
+
+	local countEntry = ent1:IsWorld() and ent2.Nails[bone2] or ent1.Nails[bone1]
+	return countEntry and math.ceil(countEntry[2]) or 1, record
 end
 
 local function GetNailImpactDamage(dmgInfo)
@@ -344,16 +421,12 @@ end
 local function BreakNailEntry(ent, bone, entry)
 	if not istable(entry) then return end
 
-	entry[2] = 0
-	RemoveAllNailVisuals(entry)
-
-	local primaryConstraint = entry[1]
-	local pairedConstraint = entry[3]
-	if IsValid(primaryConstraint) then primaryConstraint:Remove() end
-	if IsValid(pairedConstraint) and pairedConstraint ~= primaryConstraint then pairedConstraint:Remove() end
-
-	if IsValid(ent) and ent.Nails and ent.Nails[bone] == entry then
-		ent.Nails[bone] = nil
+	local records = {}
+	for i, record in ipairs(entry.records or {}) do
+		records[i] = record
+	end
+	for _, record in ipairs(records) do
+		RemoveNailRecord(record)
 	end
 
 	UpdateNailNetworkState(ent)
@@ -421,11 +494,12 @@ if SERVER then
 					if tbl[2] > 0 then
 						tbl[2] = tbl[2] - 0.05
 						if math.random(3) == 1 then
+							local phys = ply.FakeRagdoll:GetPhysicsObjectNum(i)
 							local dmginfo = DamageInfo()
 							dmginfo:SetDamage(15)
 							dmginfo:SetAttacker(ply)
 							dmginfo:SetInflictor(ply)
-							dmginfo:SetDamagePosition(ply.FakeRagdoll:GetPhysicsObjectNum(tbl[1]:GetTable()["Bone1"]):GetPos())
+							dmginfo:SetDamagePosition(IsValid(phys) and phys:GetPos() or ply.FakeRagdoll:GetPos())
 							dmginfo:SetDamageType(DMG_SLASH)
 							dmginfo:SetDamageForce(vector_up)
 							ply.Penetration = 5
@@ -433,18 +507,10 @@ if SERVER then
 							ply.Penetration = nil
 						end
 
-						if tbl[2] <= 0 then
-							if IsValid(Nails[i][1]) then
-								Nails[i][1]:Remove()
-								Nails[i][1] = nil
-							end
-
-							if IsValid(Nails[i][3]) then
-								Nails[i][3]:Remove()
-								Nails[i][3] = nil
-							end
-
-							Nails[i] = nil
+						-- each full point of struggling pulls one nail out of both sides
+						while Nails[i] == tbl and tbl[2] <= #tbl.records - 1 + 0.001 do
+							RemoveNailRecord(tbl.records[#tbl.records])
+							tbl[2] = tbl[2] + 1
 						end
 					end
 				end
@@ -471,8 +537,16 @@ function SWEP:SprayDecals()
 	util.Decal("hmcd_jackanail", Tr.HitPos + Tr.HitNormal, Tr.HitPos - Tr.HitNormal)
 end
 
+-- nails carried over by a thrown hammer while it is being picked up again
+local thrownAmmoGive
+
 function SWEP:InitAdd()
 	if CLIENT then return end
+	if thrownAmmoGive ~= nil then
+		self.AmmoGive = thrownAmmoGive
+		thrownAmmoGive = nil
+		return
+	end
 	self.AmmoGive = self:GetOwner().Profession and self:GetOwner().Profession == "builder" and 4 or 3
 end
 
@@ -560,13 +634,7 @@ function SWEP:SecondaryAttack(override)
 		local target = Tr.Entity
 		local nailEntry, nailBone = FindNailEntry(Tr)
 		local isDoorNailed = target.LockedDoorNail
-		local function nailWorldPos(entry)
-			local visuals = entry and entry.NailVisuals
-			local visual = visuals and visuals[#visuals]
-			if IsValid(visual) then return visual:GetPos() end
-			return entry and entry.NailPos
-		end
-		local aimedPos = nailWorldPos(nailEntry)
+		local aimedPos = nailEntry and ClosestNail(target, nailEntry, Tr.HitPos)
 		if nailEntry and not isDoorNailed and (not isvector(aimedPos) or aimedPos:DistToSqr(Tr.HitPos) > 32 * 32) then
 			nailEntry, nailBone = nil, nil
 		end
@@ -575,7 +643,7 @@ function SWEP:SecondaryAttack(override)
 			if IsValid(rag) and rag.Nails then
 				local bestDist
 				for bone, entry in pairs(rag.Nails) do
-					local nailPos = istable(entry) and (entry[2] or 0) > 0 and nailWorldPos(entry)
+					local nailPos = istable(entry) and (entry[2] or 0) > 0 and ClosestNail(rag, entry, Tr.HitPos)
 					local dist = isvector(nailPos) and nailPos:DistToSqr(Tr.HitPos)
 					if dist and dist <= 32 * 32 and (not bestDist or dist < bestDist) then
 						bestDist = dist
@@ -588,10 +656,15 @@ function SWEP:SecondaryAttack(override)
 			Owner:EmitSound("nail_pull.mp3", 65, 100, 1, CHAN_AUTO)
 			self.pulling = true
 			timer.Simple(2, function()
-				if not IsValid(Owner) or not IsValid(self) then return end
+				if not IsValid(self) then return end
 				self.pulling = false
+				if not IsValid(Owner) or not Owner:Alive() or (Owner.organism and Owner.organism.otrub) then return end
+				if Owner:GetActiveWeapon() ~= self then return end
+				local trace = hg.eyeTrace(Owner)
+				if not trace then return end
 
 				if isDoorNailed and IsValid(target) and target.LockedDoorNail then
+					if trace.Entity ~= target then return end
 					if not target.LockedDoor and not target.LockedDoorMap then target:Fire("unlock", "", 0) end
 					target.LockedDoorNail = nil
 					target.HammerNailImpactDamage = nil
@@ -605,26 +678,11 @@ function SWEP:SecondaryAttack(override)
 				end
 
 				if IsValid(target) and target.Nails and target.Nails[nailBone] == nailEntry then
-					if (nailEntry[2] or 0) <= 0 then return end
-					nailEntry[2] = nailEntry[2] - 1
+					local nailPos, record = ClosestNail(target, nailEntry, trace.HitPos)
+					-- some slack for moving ragdolls and for unnailing your own ragdoll
+					if not record or nailPos:DistToSqr(trace.HitPos) > 48 * 48 then return end
 					Owner:SetAmmo(Owner:GetAmmoCount(self.Ammo) + 1, self.Ammo)
-					RemoveOneNailVisual(nailEntry)
-					if nailEntry[2] > 0 then return end
-
-					local primaryConstraint = nailEntry[1]
-					local pairedConstraint = nailEntry[3]
-					if IsValid(primaryConstraint) then
-						primaryConstraint:Remove()
-					end
-
-					if IsValid(pairedConstraint) and pairedConstraint ~= primaryConstraint then
-						pairedConstraint:Remove()
-					end
-
-					if target.Nails and target.Nails[nailBone] == nailEntry then
-						target.Nails[nailBone] = nil
-					end
-					UpdateNailNetworkState(target)
+					RemoveNailRecord(record)
 				end
 			end)
 			return
@@ -692,12 +750,12 @@ function SWEP:SecondaryAttack(override)
 								self.Penetration = nil
 							end
 
-							local Strength, Weld = BindObjects(Tr.Entity, Tr.HitPos, NewEnt, NewTr.HitPos, 3.5, Tr.PhysicsBone or 0, NewTr.PhysicsBone or 0)
+							local Strength, record = BindObjects(Tr.Entity, Tr.HitPos, NewEnt, NewTr.HitPos, Tr.PhysicsBone or 0, NewTr.PhysicsBone or 0)
+							if not record then return end
 
-							if Weld or Weld == nil then Owner:SetAmmo(Owner:GetAmmoCount(self.Ammo) - 1, self.Ammo) end
+							Owner:SetAmmo(Owner:GetAmmoCount(self.Ammo) - 1, self.Ammo)
 							sound.Play("snd_jack_hmcd_hammerhit.wav", Tr.HitPos, 65, math.random(90, 110))
-							local nailVisual = CreateNailVisual(Tr.Entity, Tr.HitPos, Tr.HitPos - Owner:EyePos(), Tr.PhysicsBone or 0)
-							TrackNailVisual(Tr.Entity, Tr.PhysicsBone or 0, NewEnt, NewTr.PhysicsBone or 0, nailVisual)
+							record.visual = CreateNailVisual(Tr.Entity, Tr.HitPos, Tr.HitPos - Owner:EyePos(), Tr.PhysicsBone or 0)
 							Owner:ChatPrint("Bond strength: " .. tostring(Strength))
 							Owner:ViewPunch(vpang)
 							self:PlayAnim("attack", 0.6, false, nil, false, true)
@@ -738,6 +796,14 @@ function SWEP:CustomAttack2()
     ent.HitFleshExtra = self.HitFleshExtra
     ent.HitFleshExtraPitch = self.HitFleshExtraPitch
     ent.noStuck = true
+
+    ent.AmmoGive = self.AmmoGive
+    local baseUse = ent.Use
+    ent.Use = function(thrown, ...)
+        thrownAmmoGive = thrown.AmmoGive
+        baseUse(thrown, ...)
+        thrownAmmoGive = nil
+    end
 
     local phys = ent:GetPhysicsObject()
 

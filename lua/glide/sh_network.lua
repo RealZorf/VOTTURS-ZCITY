@@ -6,6 +6,9 @@ end
 -- Size limit for JSON data
 Glide.MAX_JSON_SIZE = 4096 -- 4 kibibytes
 
+-- Size limit for JSON data after decompression
+Glide.MAX_DECOMPRESSED_JSON_SIZE = 65536 -- 64 kibibytes
+
 -- Used on net.WriteUInt for the command ID
 Glide.CMD_SIZE = 4
 
@@ -52,5 +55,5 @@ function Glide.ReadTable()
     end
 
     local data = net.ReadData( bytes )
-    return Glide.FromJSON( util.Decompress( data ) )
+    return Glide.FromJSON( util.Decompress( data, Glide.MAX_DECOMPRESSED_JSON_SIZE ) )
 end

@@ -58,6 +58,9 @@ net.Receive("bomb_enter",function(len, ply)
 	local ent = ply.bomb
 	
 	if IsValid(ent) and ent.isbomb then
+		-- ply.bomb stays set while the bomb is armed, so check the player is still next to it
+		if ply:GetPos():DistToSqr(ent:GetPos()) > 150 * 150 then return end
+
 		if not ent.active then
 			-- the keypad only has digits, anything else would be impossible to defuse
 			if not string.match(txt, "^%d%d%d%d%d%d$") then return end
@@ -183,10 +186,12 @@ function ENT:Think()
 	self:NextThink(CurTime())
 	if self.active then
 		if self:GetNetVar("timer") < CurTime() then
+			self.active = nil
 			zb.bombexploded = true
 			util.ScreenShake( self:GetPos(), 95, 500, 4, 1000 )
 			hg.PropExplosion(self, "Fire", 300, 100)
-			zb.bomb:SetNWBool("active",false)
+			if IsValid(zb.bomb) then zb.bomb:SetNWBool("active",false) end
+			return true
 		end
 
 		--;; WHAT THE FAK YUUUUUUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH
@@ -217,10 +222,12 @@ function ENT:Think()
 	end
 
 	if self.user and not self:IsPlayerHolding() then
-		net.Start("bomb_look")
-		net.WriteEntity(NULL)
-		net.Send(self.user)
-		self.user.bomb = nil
+		if IsValid(self.user) then
+			net.Start("bomb_look")
+			net.WriteEntity(NULL)
+			net.Send(self.user)
+			self.user.bomb = nil
+		end
 		self.user = nil
 	end
 

@@ -55,9 +55,12 @@ end
 
 local function SafeCheck(ply, ent, dist)
 	if not IsValid(ply) or not ply:Alive() or not IsValid(ent) then return false end
+	-- the gun must still be unowned and within reach when each step runs
+	if IsValid(ent:GetOwner()) or ent:GetPos():DistToSqr(ply:GetPos()) > 6000 then FailSafe(ply) return false end
 	if (ply:GetNetVar("carryent2") ~= ent and not IsValid(ply.FakeRagdoll)) or dist then FailSafe(ply) return false end
 
 	local org = ply.organism
+	if not org or org.otrub or not org.canmove then FailSafe(ply) return false end
 	if org.rarmamputated and org.larmamputated then FailSafe(ply) return false end
 	if not ply:GetNW2Bool("FloorReloading", false) then FailSafe(ply) return false end
 
@@ -67,8 +70,9 @@ end
 local mRandom, mRand, mClamp = math.random, math.Rand, math.Clamp
 
 concommand.Add("hg_reloadfloorweapon", function(ply, cmd, args)
-	if not IsValid(ply) or not ply:Alive() then return end
+	if not IsValid(ply) or not ply:Alive() or ply:GetNW2Bool("FloorReloading", false) then return end
 	local org = ply.organism
+	if not org or org.otrub or not org.canmove then return end
 	if org.rarmamputated and org.larmamputated then return end
 
 	local ent = (IsValid(hg.eyeTrace(ply).Entity) and hg.eyeTrace(ply).Entity) or (IsValid(ply:GetNetVar("carryent")) and ply:GetNetVar("carryent"))
@@ -132,6 +136,8 @@ concommand.Add("hg_reloadfloorweapon", function(ply, cmd, args)
 			ply:EmitSound("physics/body/body_medium_impact_soft"..mRandom(7)..".wav", 55)
 			ply:ViewPunch(AngleRand(-2, 2))
 			ply:PickupWeapon(ent)
+			-- the pickup can be refused, which leaves the gun on the floor
+			if ent:GetOwner() ~= ply then FailSafe(ply) return end
 			ply:SetActiveWeapon(ent)
 			ent:ReloadEnd()
 

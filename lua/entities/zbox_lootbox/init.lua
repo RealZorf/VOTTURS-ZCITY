@@ -102,6 +102,9 @@ net.Receive( "ZBox_LootSystem_net", function( len, ply )
     if not ply:Alive() or ( ply.NextLootTake or 0 ) > CurTime() then return end
     ply.NextLootTake = CurTime() + 0.1
 
+    local org = ply.organism
+    if org and ( org.otrub or org.handcuffed ) then return end
+
     local Container = net.ReadEntity()
     if not IsValid( Container ) or Container:GetClass() ~= "zbox_lootbox" then return end
     if ply:GetPos():Distance( Container:GetPos() ) > 150 or not ply:Visible( Container ) then return end

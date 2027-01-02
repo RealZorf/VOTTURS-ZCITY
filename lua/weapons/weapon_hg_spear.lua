@@ -143,6 +143,7 @@ end
 
 if SERVER then
     concommand.Add("hg_tape_knife_spear",function(ply)
+        if not IsValid(ply) or not ply:Alive() or not ply.organism then return end
         local organism = ply.organism
         if not organism.otrub and ply:HasWeapon("weapon_hg_spear") and ply:HasWeapon("weapon_ducttape") and ply:HasWeapon("weapon_pocketknife") then
             ply:GetWeapon("weapon_hg_spear"):Remove()

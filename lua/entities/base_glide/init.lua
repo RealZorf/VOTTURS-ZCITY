@@ -240,6 +240,7 @@ function ENT:UpdateTransmitState()
 end
 
 function ENT:OnRemove()
+    table.RemoveByValue(hg.vehicles, self)
     self:ClearWeapons()
 end
 local hg_glide_only_closest_seat = CreateConVar("hg_glide_only_closest_seat","1",{FCVAR_ARCHIVE,FCVAR_NOTIFY},"Allows enter only on closest seat",0,1)

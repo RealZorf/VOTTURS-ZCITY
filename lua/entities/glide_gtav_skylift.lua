@@ -151,8 +151,7 @@ if SERVER then
 
     function ENT:OnSeatInput( seatIndex, action, pressed )
         if action ~= "attack" or seatIndex > 1 or not self.HasMagnet then
-            BaseClass.OnSeatInput( seatIndex, action, pressed )
-            return
+            return BaseClass.OnSeatInput( self, seatIndex, action, pressed )
         end
 
         if not pressed then return end

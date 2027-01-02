@@ -103,7 +103,7 @@ function ENT:PhysicsCollide(data, phys)
 	
 	self.Penetration = self.penetration or 1
 	local dmginfo = DamageInfo()
-	dmginfo:SetAttacker(self.owner)
+	dmginfo:SetAttacker(IsValid(self.owner) and self.owner or self)
 	dmginfo:SetInflictor(self)
 	dmginfo:SetDamage((self.damage or 20) * math.Clamp((data.Speed / self.MaxSpeed), 0, 1))
 	dmginfo:SetDamageForce(data.OurOldVelocity)
@@ -128,6 +128,7 @@ function ENT:PhysicsCollide(data, phys)
 		local tr = util.TraceLine(tr)
 		local bone = tr.PhysicsBone
 		local mat = hitent:GetBoneMatrix(hitent:TranslatePhysBoneToBone(bone))
+		if not mat then return end
 
 		local lpos, lang = WorldToLocal(tr.HitPos, ang, mat:GetTranslation(), mat:GetAngles())
 
@@ -191,13 +192,14 @@ function ENT:Use(ply)
 		wep:SetAngles(self:GetAngles())
 		wep.poisoned2 = self.poisoned2
 		hg.MoveIED(self, wep)
+		self.removed = true
 		self:Remove()
 
 		if constraint.FindConstraint( self, "Weld" ) then
 			local tbl = constraint.FindConstraint( self, "Weld" )
 			if tbl.Ent2:IsPlayer() or tbl.Ent2:IsRagdoll() then
 				local dmginfo = DamageInfo()
-				dmginfo:SetAttacker(self.owner)
+				dmginfo:SetAttacker(IsValid(self.owner) and self.owner or self)
 				dmginfo:SetInflictor(self)
 				dmginfo:SetDamage(self.returndamage or 10)
 				dmginfo:SetDamagePosition(self:GetPos())

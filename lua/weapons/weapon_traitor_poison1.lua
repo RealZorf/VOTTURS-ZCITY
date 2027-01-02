@@ -46,8 +46,8 @@ SWEP.WorkWithFake = false
 SWEP.offsetVec = Vector(3.41, -1.82, -0.8)
 SWEP.offsetAng = Angle(90, 0, 0)
 
-if SERVER then
-    function SWEP:OnRemove() end
+function SWEP:OnRemove()
+    if CLIENT then SafeRemoveEntity(self.model) end
 end
 
 local dropPos = Vector(0, 0, 1.3)
@@ -142,6 +142,8 @@ if CLIENT then
 end
 
 function SWEP:DoPoison(ply)
+    if not ply.organism then return end
+
     local org = ply.organism
     local Owner = self:GetOwner()
 

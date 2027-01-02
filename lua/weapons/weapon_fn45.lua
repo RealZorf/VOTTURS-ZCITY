@@ -168,12 +168,7 @@ function SWEP:DrawPost()
 	if IsValid(owner) and owner.GetActiveWeapon and IsValid(owner:GetActiveWeapon()) then
 		if owner:GetActiveWeapon() ~= nil and owner:GetActiveWeapon() ~= NULL and owner:GetActiveWeapon() ~= self then return end
 	end
-	if not IsValid(self.BMerge) then
-		self:SetupBoneMerge("models/weapons/upgrades/a_magazine_fnp45_15.mdl")
-	else
-		self.BMerge:SetupBones()
-		self.BMerge:DrawModel()
-	end
+	self:DrawBoneMerge("models/weapons/upgrades/a_magazine_fnp45_15.mdl")
 
 	local wep = self:GetWM()
 	if CLIENT and IsValid(wep) then

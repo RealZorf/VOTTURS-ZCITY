@@ -308,14 +308,14 @@ function Glide.ValidateStreamData( data )
         end
 
         for k, v in pairs( keyValues ) do
-            if not DEFAULT_STREAM_PARAMS[k] or type( v ) ~= "number" then
-                data[k] = nil -- If invalid, just remove KV pair
-            end
+            if not DEFAULT_STREAM_PARAMS[k] or type( v ) ~= "number" or v ~= v then
+                keyValues[k] = nil -- If invalid, just remove KV pair
+            else
+                local limits = STREAM_KV_LIMITS[k]
 
-            local limits = STREAM_KV_LIMITS[k]
-
-            if limits and data[k] then
-                data[k] = math.Clamp( math.Round( data[k], limits.decimals ), limits.min, limits.max )
+                if limits then
+                    keyValues[k] = math.Clamp( math.Round( v, limits.decimals ), limits.min, limits.max )
+                end
             end
         end
     end
@@ -343,6 +343,12 @@ function Glide.ValidateStreamData( data )
             type( c ) ~= "table"
         then
             return false, "Preset does not look like sound preset data!"
+        end
+
+        for _, controller in pairs( c ) do
+            if type( controller ) ~= "table" then
+                return false, "Preset does not have valid controller data!"
+            end
         end
 
         count = count + 1

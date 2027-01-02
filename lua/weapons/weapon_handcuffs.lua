@@ -138,8 +138,8 @@ function SWEP:Tie(tr)
 	--self:EmitSound()
 	--timer.Simple(1,function()
 		if IsValid(ent) and IsValid(self) and IsValid(self:GetOwner()) and self:GetOwner():Alive() and self:GetOwner():GetPos():Distance(ent:GetPos()) < 500 then 
-			if IsValid(ent) and (ent:IsRagdoll() or (ent:IsPlayer() and ent:GetVelocity():Length() < 1)) and hg.RagdollOwner(ent) ~= self:GetOwner() and not (ent.organism and ent.organism.godmode) then
-				--if ent.handcuffed then return end
+			if IsValid(ent) and (ent:IsRagdoll() or (ent:IsPlayer() and ent:GetVelocity():Length() < 1)) and hg.RagdollOwner(ent) ~= self:GetOwner() and ent.organism and not ent.organism.godmode then
+				if ent:IsRagdoll() and ent.handcuffed then return end
 				self:GetOwner():ChatPrint("Threat handcuffed.")
 				
 				if ent:IsRagdoll() then handcuff(ent) end
@@ -210,7 +210,7 @@ function SWEP:PrimaryAttack()
 		--self:SetHolding(math.min(self:GetHolding() + 7, 100))
 		self:PlayAnim("attack")
 		timer.Simple(0.5,function()
-			if IsValid(self) then return end
+			if not IsValid(self) then return end
 			self:EmitSound("weapons/357/357_reload3.wav")
 		end)
 		--if self:GetHolding() < 100 then return end

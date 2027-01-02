@@ -31,6 +31,8 @@ end
 function ENT:TakeByPlayer(activator)
 	if activator:IsPlayer() then-- and not table.HasValue(activator.inventory.Attachments, self.name) then
 		activator.inventory = activator:GetNetVar("Inventory") or activator.inventory
+		activator.inventory["Weapons"] = activator.inventory["Weapons"] or {}
+		if activator.inventory["Weapons"]["hg_flashlight"] then return end
 		activator.inventory["Weapons"]["hg_flashlight"] = true
 		if hg.MarkThiefPickup then
 			hg.MarkThiefPickup(activator, "Weapons", "hg_flashlight")
