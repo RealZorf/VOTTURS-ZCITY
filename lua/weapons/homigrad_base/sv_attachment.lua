@@ -21,9 +21,8 @@ net.Receive("ZB_AttachAdd", function(len, ply)
 end)
 
 function hg.AddAttachment(ply,wep,att)
-	if wep:GetNWFloat("addAttachment", 0) + 1 > CurTime() then return end
-
 	if not IsValid(wep) or not wep.attachments or att == "" then return end
+	if wep:GetNWFloat("addAttachment", 0) + 1 > CurTime() then return end
 	if not IsValid(ply) then return end
 	if not table.HasValue(ply.inventory.Attachments, att) then return end --oops :(
 	if ply.organism.larmamputated or ply.organism.rarmamputated then return end --teeth
@@ -176,6 +175,7 @@ net.Receive("ZB_AttachRemove", function(len, ply)
 	end
 
 	if not placement then return end
+	if not wep.attachments[placement] or not wep.availableAttachments[placement] then return end
 	if wep.attachments[placement][1] != att then return end
 	if table.IsEmpty(wep.attachments[placement]) or wep.attachments[placement][1] == "empty" then return end
 	if wep.availableAttachments[placement].cannotremove then return end

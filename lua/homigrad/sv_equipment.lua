@@ -177,13 +177,13 @@ function hg.DropArmor(ply, equipment)
     for plc, tbl in pairs(hg.armor) do
         placement = tbl[equipment] and tbl[equipment][1] or placement
     end
-    
-    if hg.armor[placement][equipment].nodrop then return false end
 
     if not placement then
         print("sh_equipment.lua: no such equipment as: " .. equipment)
         return false
     end
+
+    if hg.armor[placement][equipment].nodrop then return false end
 
     if IsValid(ply) and ply.DropCD and ply.DropCD > CurTime() then return false end
 

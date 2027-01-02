@@ -251,7 +251,7 @@ end
 
 
 net.Receive("ZB_RequestAirStrike", function(len, ply)
-	if not ply.leader then return end
+	if not ply.leader or not ply:Alive() then return end
 
     if ACD_StrikesLeft[ply] == nil then
         ACD_StrikesLeft[ply] = ACD_MaxStrikes

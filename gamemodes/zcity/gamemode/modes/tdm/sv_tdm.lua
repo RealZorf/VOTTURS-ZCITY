@@ -303,8 +303,10 @@ net.Receive("tdm_buyitem",function(len,ply)
 
 	if ((ply:GetNWInt("TDM_Money",0) - item.Price) < 0) then ply:ChatPrint("Not enough money.") return end
 	local ent = ply:Give(item.ItemClass)
+	-- Give returns NULL when it fails, e.g. the player already has this weapon
+	if not IsValid(ent) then ply:ChatPrint("You can't get this item right now.") return end
 	
-	if ent.Use and IsValid(ent) then
+	if ent.Use then
 		ent:Use( ply )
 	end
 

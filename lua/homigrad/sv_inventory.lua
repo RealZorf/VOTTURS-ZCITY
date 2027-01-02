@@ -658,7 +658,9 @@ local functions = {
         end
     end,
     ["Armor"] = function(ply, ent, placement, armor)
-        if hg.armor[placement][armor].nodrop then return end
+        -- placement and armor come from the client
+        local data = hg.armor[placement] and hg.armor[placement][armor]
+        if not data or data.nodrop or not ent.armors or not ply.armors then return end
         if (not ent.armors[placement]) or (ent.armors[placement] ~= armor) or ply.armors[placement] then return end
         if !hg.AddArmor(ply, armor) then return end
         ent.armors[placement] = nil
@@ -694,6 +696,7 @@ net.Receive("ply_take_item", function(len, ply)
 	local ent = net.ReadEntity()
 
 	if !IsValid(ent) or !ply:Alive() or ply.organism.otrub then return end
+	if tblIndex ~= "Armor" and not ent.inventory then return end
 	if ent.IsSeveredPart or ent:GetNWBool("IsSeveredPart", false) then return end
 	local ragdollOwner = hg.RagdollOwner(ent)
 	if IsValid(ragdollOwner) then ent = ragdollOwner end

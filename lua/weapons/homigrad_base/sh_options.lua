@@ -115,6 +115,7 @@ else
 	util.AddNetworkString("change_posture")
 	net.Receive("change_posture", function(len, ply)
 		local pos = net.ReadInt(8)
+		if pos < -1 or pos > #hg.postures then return end
 
 		if (ply.change_posture_cooldown or 0) > CurTime() then return end
 		ply.change_posture_cooldown = CurTime() + 0.1

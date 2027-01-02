@@ -58,6 +58,9 @@ net.Receive("bomb_enter",function(len, ply)
 	local ent = ply.bomb
 	
 	if IsValid(ent) and ent.isbomb then
+		-- ply.bomb stays set while the bomb is armed, so check the player is still next to it
+		if ply:GetPos():DistToSqr(ent:GetPos()) > 150 * 150 then return end
+
 		if not ent.active then
 			-- the keypad only has digits, anything else would be impossible to defuse
 			if not string.match(txt, "^%d%d%d%d%d%d$") then return end
