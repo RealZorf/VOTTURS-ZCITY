@@ -408,20 +408,38 @@ end
 
 if SERVER then return end
 
-local reloadPressed
+local reloadPressed, reloadUntil
 
 hook.Add("CreateMove", "ZC_HoldReload", function(cmd)
-	if not cmd:KeyDown(IN_RELOAD) then reloadPressed = nil return end
+	local pressed = cmd:KeyDown(IN_RELOAD)
+	if not pressed and not reloadPressed and not reloadUntil then return end
 
 	local ply = LocalPlayer()
 	local wep = ply:GetActiveWeapon()
-	if not ply:Alive() or not ishgweapon(wep) or wep.reload or wep.drawBullet == false and wep:Clip1() > 0 or cmd:KeyDown(IN_WALK) or wep:GetNetVar("shootgunReload", 0) > CurTime() then return end
+	if not ply:Alive() or not ishgweapon(wep) or wep.reload then reloadPressed, reloadUntil = nil, nil return end
 
-	reloadPressed = reloadPressed or RealTime()
-	if RealTime() - reloadPressed > 0.25 then return end
+	local now = RealTime()
+	local loading = wep:GetNetVar("shootgunReload", 0) > CurTime()
 
+	if not pressed then
+		if reloadPressed then
+			local held = now - reloadPressed
+			reloadPressed = nil
+			if held >= 0 and held <= 0.25 then reloadUntil = now + 0.5 end
+		end
+
+		if reloadUntil and (not loading and reloadUntil < now or cmd:KeyDown(IN_ATTACK)) then reloadUntil = nil end
+		if reloadUntil then cmd:AddKey(IN_RELOAD) end
+		return
+	end
+
+	reloadUntil = nil
+	if cmd:KeyDown(IN_WALK) then reloadPressed = nil return end
+	if not loading and not reloadPressed and wep.drawBullet == false and wep:Clip1() > 0 then return end
+
+	reloadPressed = (loading or vgui.CursorVisible()) and math.huge or reloadPressed or now
 	cmd:RemoveKey(IN_RELOAD)
-	wep.hudinspect = CurTime() + 2
+	if now - reloadPressed > 0.25 then wep.hudinspect = CurTime() + 1 end
 end)
 
 local vector_full = Vector(1, 1, 1)
