@@ -230,6 +230,28 @@ local ACTIONS = {
 		default = KEY_E,
 	},
 	{
+		id = "quick_lean_left",
+		bindKey = "+alt1",
+		group = "MOVEMENT AND VIEW",
+		title = "Quick Lean Left",
+		description = "Lean left while held, without turning leaning on first.",
+		mode = "hold",
+		context = "standing",
+		inputBits = IN_ALT1,
+		default = KEY_NONE,
+	},
+	{
+		id = "quick_lean_right",
+		bindKey = "+alt2",
+		group = "MOVEMENT AND VIEW",
+		title = "Quick Lean Right",
+		description = "Lean right while held, without turning leaning on first.",
+		mode = "hold",
+		context = "standing",
+		inputBits = IN_ALT2,
+		default = KEY_NONE,
+	},
+	{
 		id = "free_look",
 		group = "MOVEMENT AND VIEW",
 		title = "Look Around",
@@ -620,17 +642,22 @@ concommand.Add("-hg_lean", function()
 end)
 
 hook.Add("Think", "ZC_Lean", function()
-	if hg.leaning then
-		local ply = LocalPlayer()
-		if not ply:Alive() or ply:InVehicle() or IsPlayerFake(ply) then
-			hg.leaning = false
-		else
-			leanTarget = math.Clamp(leanTarget + ((Keybinds.IsActive("lean_right") and 1 or 0) - (Keybinds.IsActive("lean_left") and 1 or 0)) * FrameTime() * 5, -1.3, 1.3)
-			ply.leanTarget = leanTarget
-		end
-	elseif leanTarget ~= 0 then
-		leanTarget = 0
-		LocalPlayer().leanTarget = 0
+	local ply = LocalPlayer()
+	if not IsValid(ply) then return end
+
+	local target = (ply:KeyDown(IN_ALT2) and 1.3 or 0) - (ply:KeyDown(IN_ALT1) and 1.3 or 0)
+	if (hg.leaning or target ~= 0) and (not ply:Alive() or ply:InVehicle() or IsPlayerFake(ply)) then
+		hg.leaning = false
+		target = 0
+	end
+
+	if hg.leaning and target == 0 then
+		target = math.Clamp(leanTarget + ((Keybinds.IsActive("lean_right") and 1 or 0) - (Keybinds.IsActive("lean_left") and 1 or 0)) * FrameTime() * 5, -1.3, 1.3)
+	end
+
+	if target ~= leanTarget then
+		leanTarget = target
+		ply.leanTarget = target
 	end
 
 	if leanTarget == sentLean or nextLeanSend > RealTime() then return end
