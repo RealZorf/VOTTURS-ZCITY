@@ -94,6 +94,11 @@ local function beginRequest(ply, action, length, cooldown, max_bits)
 	return true
 end
 
+local function isAboveStaff(ply, target)
+	local canTarget = ULib and target ~= ply and ULib.ucl.getGroupCanTarget(ply:GetUserGroup())
+	return canTarget and not table.HasValue(ULib.getUsers(canTarget, true, ply) or {}, target) or false
+end
+
 local function authorizePlayerTarget(ply, ent, action, require_alive)
 	local target = resolvePlayerTarget(ent)
 	if not IsValid(target) then
@@ -112,8 +117,7 @@ local function authorizePlayerTarget(ply, ent, action, require_alive)
 		return nil
 	end
 
-	local canTarget = ULib and target ~= ply and string.sub(action, 1, 4) == "ulx " and ULib.ucl.getGroupCanTarget(ply:GetUserGroup())
-	if canTarget and not table.HasValue(ULib.getUsers(canTarget, true, ply) or {}, target) then
+	if string.sub(action, 1, 4) == "ulx " and isAboveStaff(ply, target) then
 		securityLog(ply, "blocked " .. action .. " on someone they can't target")
 		return nil
 	end
@@ -265,6 +269,10 @@ if SERVER then
 			return
 		end
 		if not target:Alive() then return end
+		if isAboveStaff(ply, target) then
+			securityLog(ply, "blocked strip on someone they can't target")
+			return
+		end
 
 		if op == 3 or op == 4 then
 			clearWeapons(target, op == 3)
@@ -915,7 +923,10 @@ local function Respawn(ply,body)
 			hg.LightStunPlayer(ply)
 
             timer.Simple(0.1,function()
-				if not IsValid(ply) or not IsValid(body) or body.HGRespawnClaimedBy ~= ply then return end
+				if not IsValid(ply) or not IsValid(body) or body.HGRespawnClaimedBy ~= ply then
+					releaseClaim()
+					return
+				end
 
                 if body.CurAppearance then
                     local color = body:GetNWVector("PlayerColor", vector_origin)
@@ -982,7 +993,7 @@ properties.Add( "respawn_ply_in_rag", {
 		local body = readBodyRequest(ply, "ulx respawn", length, 1, 1024)
 		if not IsValid(body) then return end
 		local target = net.ReadEntity()
-		if not IsValid(target) or not target:IsPlayer() then
+		if not IsValid(target) or not target:IsPlayer() or isAboveStaff(ply, target) then
 			securityLog(ply, "blocked respawn with an invalid player")
 			return
 		end
@@ -1045,7 +1056,7 @@ properties.Add( "respawn_ragply_in_rag", {
 		local body = readBodyRequest(ply, "ulx respawn", length, 1, 768)
 		if not IsValid(body) then return end
 		local target = resolvePlayerTarget(body)
-		if not IsValid(target) then return end
+		if not IsValid(target) or isAboveStaff(ply, target) then return end
 
 		if Respawn(target, body) then auditLog(ply, "respawn body owner", target, "body #" .. body:EntIndex()) end
 	end 

@@ -686,6 +686,19 @@ local functions = {
 }
 
 util.AddNetworkString("ply_take_item")
+
+-- Only world and brush geometry blocks looting, so props and other bodies never do
+local function hasLootLineOfSight(ply, ent)
+	local eye = ply:EyePos()
+	local center = ent:WorldSpaceCenter()
+
+	for _, point in ipairs({center, center + Vector(0, 0, 16), ent:NearestPoint(eye)}) do
+		if not util.TraceLine({start = eye, endpos = point, mask = MASK_SOLID_BRUSHONLY}).Hit then return true end
+	end
+
+	return false
+end
+
 net.Receive("ply_take_item", function(len, ply)
     if (ply.cooldown_takeitem or 0) > CurTime() then return end
     ply.cooldown_takeitem = CurTime() + 0.5
@@ -698,6 +711,7 @@ net.Receive("ply_take_item", function(len, ply)
 	if !IsValid(ent) or !ply:Alive() or ply.organism.otrub then return end
 	if tblIndex ~= "Armor" and not ent.inventory then return end
 	if ent.IsSeveredPart or ent:GetNWBool("IsSeveredPart", false) then return end
+	if not hasLootLineOfSight(ply, ent) then return end
 	local ragdollOwner = hg.RagdollOwner(ent)
 	if IsValid(ragdollOwner) then ent = ragdollOwner end
 	if isOwnInventoryTarget(ply, ent) then return end
