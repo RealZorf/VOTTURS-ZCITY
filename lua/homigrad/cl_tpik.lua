@@ -1614,7 +1614,7 @@ function hg.DragHands(ply,self)
 
 		local pos, ang = LocalToWorld(ply.grabPos, ply.grabAng, ply_spine_pos, ply_spine_matrix:GetAngles())
 		lhmat:SetTranslation(LerpVector(ease, lhmat:GetTranslation(), pos))
-		lhmat:SetAngles(LerpAngle(ease, lhmat:GetAngles(), ang))
+		lhmat:SetAngles(Quaternion():SetAngle(lhmat:GetAngles()):SLerp(Quaternion():SetAngle(ang), ease):Angle())
 		hg.bone_apply_matrix(ply, lh, lhmat)
 		return
 	end
@@ -1678,8 +1678,8 @@ function hg.DragHands(ply,self)
 
 		local amputee = ply.organism and ply.organism.larmamputated
 
-		local posDot = (pos - ply_spine_pos):GetNormalized():Dot(ply_spine_matrix:GetAngles():Forward()) * -50
-		local posMul = math_Clamp(-(-posDot / 20), 0.1, 1.5)
+		local posDot = (pos - ply_spine_pos):GetNormalized().z * -50
+		local posMul = math_Clamp(posDot / 20, 0.1, 1.5)
 		local posMul2 = math_Clamp(-posDot / 20, -1, 1)
 		local posMul3 = math_Clamp((-posDot + 30) / 20, 1, 2)
 
@@ -1721,8 +1721,10 @@ function hg.DragHands(ply,self)
             local pos,newang = LocalToWorld(twohands and vec1 or vector_origin,ang1,pos,norm:Angle())
             if ease then
                 ply.grabPos, ply.grabAng = WorldToLocal(pos, newang, ply_spine_pos, ply_spine_matrix:GetAngles())
-                pos = LerpVector(ease, oldpos, pos)
-                newang = LerpAngle(ease, lhmat:GetAngles(), newang)
+                if ease < 1 then
+                    pos = LerpVector(ease, oldpos, pos)
+                    newang = Quaternion():SetAngle(lhmat:GetAngles()):SLerp(Quaternion():SetAngle(newang), ease):Angle()
+                end
             end
             lhmat:SetTranslation(pos)
             lhmat:SetAngles(newang)
