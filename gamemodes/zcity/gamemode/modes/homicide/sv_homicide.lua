@@ -1187,6 +1187,7 @@ MODE.Types.wildwest = {
 		ply:Give("weapon_adrenaline")
 		local revolver = ply:Give(math.random(2) == 2 and "weapon_winchester" or "weapon_yellowboy")
 		ply:GiveAmmo(revolver:GetMaxClip1() * 1,revolver:GetPrimaryAmmoType(),true)
+		revolver:SetNWBool("ZCityPocketHolster", true)
 		ply:Give("weapon_revolversw686")
 		ply:Give("weapon_traitor_ied")
 		ply:Give("weapon_hg_molotov_tpik")
