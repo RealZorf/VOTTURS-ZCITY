@@ -157,8 +157,8 @@ local function hitWall(ply, kick, normal, forward, velocity)
 end
 
 local function impact(ply, kick, tr, wall, forward, velocity)
-	local ent = tr.Entity
-	local hitEnt = tr.Hit and IsValid(ent)
+	local ent = IsValid(tr.Entity) and hg.GetCurrentCharacter(tr.Entity)
+	local hitEnt = tr.Hit and ent
 
 	if not wall or hitEnt and not isWall(ent) or tr.Hit and wall.HitPos:DistToSqr(wall.StartPos) > tr.HitPos:DistToSqr(wall.StartPos) + 48 then
 		wall = tr.HitWorld and tr
@@ -213,23 +213,39 @@ local function impact(ply, kick, tr, wall, forward, velocity)
 	dmginfo:SetDamagePosition(tr.HitPos)
 	dmginfo:SetDamageCustom(9202)
 
-	local bone = tr.PhysicsBone or 0
-	local phys = ent:GetPhysicsObjectNum(bone)
-	if not IsValid(phys) then phys = ent:GetPhysicsObject() end
+	hg.AddForceRag(ent, tr.PhysicsBone or 0, force * damage * 7, 0.2)
 
-	hg.AddForceRag(ent, bone, force * damage * 7, 0.2)
+	local ragdoll = ent:GetClass() == "prop_ragdoll"
+	if ragdoll then
+		if IsValid(ent.ConsLH) then ent.ConsLH:Remove() end
+		if IsValid(ent.ConsRH) then ent.ConsRH:Remove() end
+		ent.ConsLH, ent.ConsRH = nil, nil
+
+		local owner = hg.RagdollOwner(ent)
+		if owner then owner.HandsStun = CurTime() + 1 end
+	end
 
 	local oldPenetration, oldPenLen = PenetrationGlobal, MaxPenLenGlobal
 	PenetrationGlobal, MaxPenLenGlobal = 1, 1
 	ent:TakeDamageInfo(dmginfo)
 	PenetrationGlobal, MaxPenLenGlobal = oldPenetration, oldPenLen
 
-	if IsValid(phys) then phys:ApplyForceOffset(force * math.max(phys:GetMass(), 1) * (obstacle and 2 or 8), tr.HitPos) end
-
 	if IsValid(ent) then
-		if ent:IsPlayer() or ent:IsNPC() then ent:SetVelocity(force) end
+		if ragdoll then
+			for i = 0, ent:GetPhysicsObjectCount() - 1 do
+				local phys = ent:GetPhysicsObjectNum(i)
+				if IsValid(phys) then phys:AddVelocity(force) end
+			end
+		elseif obstacle then
+			local phys = ent:GetPhysicsObjectNum(tr.PhysicsBone or 0)
+			if not IsValid(phys) then phys = ent:GetPhysicsObject() end
+			if IsValid(phys) then phys:ApplyForceOffset(force * math.max(phys:GetMass(), 1) * 2, tr.HitPos) end
+		elseif ent:IsPlayer() or ent:IsNPC() then
+			ent:SetVelocity(force)
+		end
+
 		if ent:IsPlayer() then ent:ViewPunch(Angle(-8, 0, 0)) end
-		if ent:IsPlayer() or ent:GetClass() == "prop_ragdoll" then
+		if ent:IsPlayer() or ragdoll then
 			ent:EmitSound("physics/body/body_medium_impact_hard" .. math.random(1, 6) .. ".wav", 60, math.random(90, 105), 0.7)
 		end
 	end
