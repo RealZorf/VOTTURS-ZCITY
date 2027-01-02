@@ -28,7 +28,7 @@ SWEP.WorldModel = "models/sirgibs/ragdoll/css/terror_arctic_radio.mdl"
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_walkietalkie")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_walkietalkie.png"
+	SWEP.IconOverride = "entities/zcity/weapon_walkie_talkie.png"
 	SWEP.BounceWeaponIcon = false
 end
 

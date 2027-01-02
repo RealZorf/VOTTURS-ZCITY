@@ -473,18 +473,14 @@ if CLIENT then
         antialias = true
     })
 
-    local function drawGlowingText(txt, font, x, y, col, col_glow, col_glow2, align)
-        draw.DrawText(txt, font, x+1, y+1, col_glow, align)
-        if col_glow2 then
-            draw.DrawText(txt, font, x+2, y+2, col_glow2, align)
-        end
-        draw.DrawText(txt, font, x, y, col, align)
+    local function drawGlowingText(txt, x, y, col, col_glow)
+        if col_glow.a > 1 then draw.DrawText(txt, "CMBFontDefault", x + 1, y + 1, col_glow, TEXT_ALIGN_RIGHT) end
+        draw.DrawText(txt, "CMBFontDefault", x, y, col, TEXT_ALIGN_RIGHT)
     end
 
-    local function drawBGPanel(pos_x,pos_y,alpha)
-        local size_w, size_h = ScrW()*0.12, ScrH()*0.075
-        local pos_w, pos_h = ScrW()*pos_x, ScrH()*pos_y - size_h
-        return {pos_w, pos_h}, {size_w, size_h}
+    local function getPanel(x, y)
+        local w, h = ScrW() * 0.12, ScrH() * 0.075
+        return ScrW() * x, ScrH() * y - h, w, h
     end
 
     local silentlerp = 0
@@ -492,14 +488,13 @@ if CLIENT then
     
     function CLASS.HUDPaint(self)
         if not self:Alive() then return end
-        local lply = LocalPlayer()
         local frt = FrameTime() * 5
         local role = self:GetNWString("PlayerRole")
         local is_red = (role == "Leader" or role == "Shotgunner" or role == "Elite")
 
         --;; HP
         do
-            local pos, size = drawBGPanel(0.065,0.98)
+            local x, y, w, h = getPanel(0.065,0.98)
             surface.SetFont("CMBFontDefault")
             local bloodcount = math.Round(100 * self.organism.blood/5000 , 0)
             local _,txt_size_y = surface.GetTextSize(bloodcount)
@@ -507,30 +502,30 @@ if CLIENT then
             local col_bg = bg_color
             col_bg.a = 225
             draw.DrawText("000","CMBFontDefaultBG",
-                pos[1]+size[1]*0.08 + 1,
-                pos[2]+(size[2]/2) - txt_size_y/2 + 1,
+                x+w*0.08 + 1,
+                y+(h/2) - txt_size_y/2 + 1,
                 col_bg,
                 TEXT_ALIGN_RIGHT
             )
 
             if is_red then
-                color_glow2.a = math.Round(Lerp(frt, color_glow2.a, old_hp_txt ~= hp_txt and 255 or 0))
-                drawGlowingText(hp_txt, "CMBFontDefault", pos[1]+size[1]*0.08, pos[2]+(size[2]/2) - txt_size_y/2, color_hp2, color_glow2, nil, TEXT_ALIGN_RIGHT)
+                color_glow2.a = Lerp(frt, color_glow2.a, old_hp_txt ~= hp_txt and 255 or 0)
+                drawGlowingText(hp_txt, x+w*0.08, y+(h/2) - txt_size_y/2, color_hp2, color_glow2)
             else
-                color_glow.a = math.Round(Lerp(frt, color_glow.a, old_hp_txt ~= hp_txt and 255 or 0))
-                drawGlowingText(hp_txt, "CMBFontDefault", pos[1]+size[1]*0.08, pos[2]+(size[2]/2) - txt_size_y/2, color_hp, color_glow, nil, TEXT_ALIGN_RIGHT)
+                color_glow.a = Lerp(frt, color_glow.a, old_hp_txt ~= hp_txt and 255 or 0)
+                drawGlowingText(hp_txt, x+w*0.08, y+(h/2) - txt_size_y/2, color_hp, color_glow)
             end
             old_hp_txt = hp_txt
 
             draw.DrawText("% | BLOOD","CMBFontSmall",
-                pos[1]+size[1]*0.085+1,
-                pos[2]+(size[2]/1.8)+1,
+                x+w*0.085+1,
+                y+(h/1.8)+1,
                 col_bg,
                 TEXT_ALIGN_LEFT
             )
             draw.DrawText("% | BLOOD","CMBFontSmall",
-                pos[1]+size[1]*0.085,
-                pos[2]+(size[2]/1.8),
+                x+w*0.085,
+                y+(h/1.8),
                 is_red and color_hp2 or color_hp,
                 TEXT_ALIGN_LEFT
             )
@@ -538,8 +533,7 @@ if CLIENT then
 
         --;; Pulse
         do
-            local pos, size = drawBGPanel(0.035,0.925)
-            surface.SetFont("CMBFontSmall")
+            local x, y, w, h = getPanel(0.035,0.925)
             local org = self.organism
             if not org or not org.pulse then return end
             local pulse = org.heartbeat
@@ -548,26 +542,26 @@ if CLIENT then
             col_bg.a = 225
 
             draw.DrawText(pulse_txt,"CMBFontSmall",
-                pos[1]+size[1]*-0.09,
-                pos[2]+(size[2]/2),
+                x+w*-0.09,
+                y+(h/2),
                 col_bg,
                 TEXT_ALIGN_LEFT
             )
             draw.DrawText(pulse_txt,"CMBFontSmall",
-                pos[1]+size[1]*-0.095,
-                pos[2]+(size[2]/2),
+                x+w*-0.095,
+                y+(h/2),
                 is_red and color_hp2 or color_hp,
                 TEXT_ALIGN_LEFT
             )
             draw.DrawText("| HEART.B/MIN","CMBFontSmall",
-                pos[1]+size[1]*0.06 + 1 + 10,
-                pos[2]+(size[2]/2)+1,
+                x+w*0.06 + 1 + 10,
+                y+(h/2)+1,
                 col_bg,
                 TEXT_ALIGN_LEFT
             )
             draw.DrawText("| HEART.B/MIN","CMBFontSmall",
-                pos[1]+size[1]*0.06 + 12,
-                pos[2]+(size[2]/2),
+                x+w*0.06 + 12,
+                y+(h/2),
                 is_red and color_hp2 or color_hp,
                 TEXT_ALIGN_LEFT
             )
@@ -575,8 +569,7 @@ if CLIENT then
 
         --;; Stamina
         do
-            local pos, size = drawBGPanel(0.035,0.895)
-            surface.SetFont("CMBFontSmall")
+            local x, y, w, h = getPanel(0.035,0.895)
             local org = self.organism
             if not org or not org.stamina then return end
             local stamina = org.stamina[1] or 180
@@ -585,49 +578,48 @@ if CLIENT then
             col_bg.a = 225
 
             draw.DrawText(stamina_txt,"CMBFontSmall",
-                pos[1]+size[1]*-0.09,
-                pos[2]+(size[2]/2),
+                x+w*-0.09,
+                y+(h/2),
                 col_bg,
                 TEXT_ALIGN_LEFT
             )
             draw.DrawText(stamina_txt,"CMBFontSmall",
-                pos[1]+size[1]*-0.095,
-                pos[2]+(size[2]/2),
+                x+w*-0.095,
+                y+(h/2),
                 is_red and color_hp2 or color_hp,
                 TEXT_ALIGN_LEFT
             )
             draw.DrawText("| STAMINA","CMBFontSmall",
-                pos[1]+size[1]*0.065 + 1 + 10,
-                pos[2]+(size[2]/2)+1,
+                x+w*0.065 + 1 + 10,
+                y+(h/2)+1,
                 col_bg,
                 TEXT_ALIGN_LEFT
             )
             draw.DrawText("| STAMINA","CMBFontSmall",
-                pos[1]+size[1]*0.065 + 12,
-                pos[2]+(size[2]/2),
+                x+w*0.065 + 12,
+                y+(h/2),
                 is_red and color_hp2 or color_hp,
                 TEXT_ALIGN_LEFT
             )
         end
 
         --;; Silent mode
-        do
-            local pos, size = drawBGPanel(0.5,0.99)
-            surface.SetFont("CMBFontSmall")
-            silentlerp = LerpFT(0.1,silentlerp,(self:KeyDown(IN_DUCK) or self:KeyDown(IN_WALK)) and 1 or 0)
+        silentlerp = LerpFT(0.1,silentlerp,(self:KeyDown(IN_DUCK) or self:KeyDown(IN_WALK)) and 1 or 0)
+        if silentlerp > 0.01 then
+            local x, y, w, h = getPanel(0.5,0.99)
             local col_bg = bg_color
             col_bg.a = 225*silentlerp
             silentclr.a = 225*silentlerp
             local txt = "SNEAK MODE"
             draw.DrawText(txt,"CMBFontSmall",
-                pos[1],
-                pos[2]+(size[2]/2),
+                x,
+                y+(h/2),
                 col_bg,
                 TEXT_ALIGN_CENTER
             )
             draw.DrawText(txt,"CMBFontSmall",
-                pos[1],
-                pos[2]+(size[2]/2),
+                x,
+                y+(h/2),
                 silentclr,
                 TEXT_ALIGN_CENTER
             )
@@ -637,7 +629,8 @@ if CLIENT then
         local wep = self:GetActiveWeapon()
         if IsValid(wep) and wep.Clip1 then
             ammolerp = Lerp(frt,ammolerp,(wep:Clip1() < 0) and 0 or 1)
-            local pos, size = drawBGPanel(0.93,0.98)
+            if ammolerp < 0.01 then return end
+            local x, y, w, h = getPanel(0.93,0.98)
             surface.SetFont("CMBFontDefault")
             local _,txt_size_y = surface.GetTextSize(self:Armor())
             local col_bg = bg_color
@@ -645,38 +638,38 @@ if CLIENT then
             ammo_txt = math.min(ammo_txt + 1, wep:Clip1())
 
             draw.DrawText("000","CMBFontDefaultBG",
-                pos[1]+size[1]*0.08 + 1,
-                pos[2]+(size[2]/2) - txt_size_y/2 + 1,
+                x+w*0.08 + 1,
+                y+(h/2) - txt_size_y/2 + 1,
                 col_bg,
                 TEXT_ALIGN_RIGHT
             )
 
             if is_red then
-                color_glow_ammo2.a = math.Round(Lerp(frt, color_glow_ammo2.a, old_ammo_txt ~= ammo_txt and 255 or 0))
-                drawGlowingText(ammo_txt,"CMBFontDefault",
-                    pos[1]+size[1]*0.08,
-                    pos[2]+(size[2]/2) - txt_size_y/2,
-                    color_ar2, color_glow_ammo2, nil, TEXT_ALIGN_RIGHT
+                color_glow_ammo2.a = Lerp(frt, color_glow_ammo2.a, old_ammo_txt ~= ammo_txt and 255 or 0)
+                drawGlowingText(ammo_txt,
+                    x+w*0.08,
+                    y+(h/2) - txt_size_y/2,
+                    color_ar2, color_glow_ammo2
                 )
             else
-                color_glow_ammo.a = math.Round(Lerp(frt, color_glow_ammo.a, old_ammo_txt ~= ammo_txt and 255 or 0))
-                drawGlowingText(ammo_txt,"CMBFontDefault",
-                    pos[1]+size[1]*0.08,
-                    pos[2]+(size[2]/2) - txt_size_y/2,
-                    color_ar, color_glow_ammo, nil, TEXT_ALIGN_RIGHT
+                color_glow_ammo.a = Lerp(frt, color_glow_ammo.a, old_ammo_txt ~= ammo_txt and 255 or 0)
+                drawGlowingText(ammo_txt,
+                    x+w*0.08,
+                    y+(h/2) - txt_size_y/2,
+                    color_ar, color_glow_ammo
                 )
             end
             old_ammo_txt = ammo_txt
 
             draw.DrawText("AMMO","CMBFontSmall",
-                pos[1]+size[1]*0.085+1,
-                pos[2]+(size[2]/1.8)+1,
+                x+w*0.085+1,
+                y+(h/1.8)+1,
                 col_bg,
                 TEXT_ALIGN_LEFT
             )
             draw.DrawText("AMMO","CMBFontSmall",
-                pos[1]+size[1]*0.085,
-                pos[2]+(size[2]/1.8),
+                x+w*0.085,
+                y+(h/1.8),
                 is_red and color_ar2 or color_ar,
                 TEXT_ALIGN_LEFT
             )
@@ -719,35 +712,14 @@ end)
 --;; Server hooks and footstep/death sounds
 if SERVER then
     hook.Add("HG_PlayerFootstep","Combine_footsteps",function(ply)
-        local chr = hg.GetCurrentCharacter(ply)
         if ply:Alive() and ply.PlayerClassName == "Combine" then
             --;; If there is a ragdoll, etc.
             ply.CombineLerpedFootStep = LerpFT(0.5,ply.CombineLerpedFootStep or 60, (not ply:IsSprinting() and (ply:KeyDown(IN_DUCK) or ply:KeyDown(IN_WALK))) and 20 or 60)
             if IsValid(ply.FakeRagdoll) and ply:GetNetVar("lastFake") == 0 then return end
-            chr:EmitSound("npc/combine_soldier/gear" .. math.random(1,6) .. ".wav",
+            hg.GetCurrentCharacter(ply):EmitSound("npc/combine_soldier/gear" .. math.random(1,6) .. ".wav",
                 ply.CombineLerpedFootStep
             )
         end
-    end)
-
-    local hitgroups_sounds = {
-        [HITGROUP_STOMACH] = true,
-        [HITGROUP_CHEST]   = true,
-        [HITGROUP_LEFTARM] = true,
-        [HITGROUP_RIGHTARM] = true,
-        [HITGROUP_RIGHTLEG] = true,
-        [HITGROUP_LEFTLEG]  = true
-    }
-    hook.Add("HomigradDamage","Combine_painsounds",function(ply, dmgInfo, hitgroup, ent)
-        --[[if ply.PlayerClassName == "Combine" then
-            ply.painCD = ply.painCD or 0
-            if hitgroups_sounds[hitgroup] and ply.painCD < CurTime() and ply.organism and not ply.organism.otrub and ply:Alive() then
-                local snd = "npc/combine_soldier/pain" .. math.random(1,3) .. ".wav"
-                ent:EmitSound(snd,80,ply.VoicePitch)
-                ply.painCD = CurTime() + SoundDuration(snd)
-                ply.lastPhr = snd
-            end
-        end--]]
     end)
 
     hook.Add("HGReloading","Combine_reloadalert",function(wep)
@@ -806,13 +778,8 @@ if CLIENT then
 end
 
 if CLIENT then
-    local pnv_enabled = false
-    local next_toggle_time = 0
-    local toggle_cooldown = 1
-    local transition_time = 1
-    local transition_start = 0
-    local transitioning = false
-    local pnv_light = nil
+    local pnv_light
+    local pnv_enabled, next_toggle_time = false, 0
 
     local pnv_color_1 = {
         ["$pp_colour_addr"] = 0,
@@ -837,60 +804,6 @@ if CLIENT then
         ["$pp_colour_mulb"] = 0
     }
 
-    local function togglePNV()
-        local ply = LocalPlayer()
-        if ply.PlayerClassName ~= "Combine" or not ply:Alive() then
-            if pnv_enabled then
-                pnv_enabled = false
-                surface.PlaySound("items/nvg_off.wav")
-                hook.Remove("RenderScreenspaceEffects","PNV_ColorCorrection")
-                if IsValid(pnv_light) then
-                    pnv_light:Remove()
-                    pnv_light = nil
-                end
-            end
-            return
-        end
-
-        pnv_enabled = not pnv_enabled
-        transition_start = CurTime()
-
-        if pnv_enabled then
-            transitioning = true
-            surface.PlaySound("items/nvg_on.wav")
-            hook.Add("RenderScreenspaceEffects","PNV_ColorCorrection",function()
-                if ply.PlayerClassName ~= "Combine" then return end
-                local progress = math.min((CurTime() - transition_start)/transition_time,1)
-                local class = ply:GetNWString("PlayerRole")
-                local cc = (class == "Elite" or class == "Shotgunner") and pnv_color_2 or pnv_color_1
-                if progress < 1 then
-                    cc = table.Copy(cc)
-                    for k,v in pairs(cc) do
-                        cc[k] = v * progress
-                    end
-                end
-                DrawColorModify(cc)
-                DrawBloom(0.1*progress,1*progress,2*progress,2*progress,1*progress,0.4*progress,1,1,1)
-                if progress >= 1 then transitioning = false end
-            end)
-        else
-            transitioning = false
-            surface.PlaySound("items/nvg_off.wav")
-            hook.Remove("RenderScreenspaceEffects","PNV_ColorCorrection")
-        end
-    end
-
-    hook.Add("RenderScreenspaceEffects","PNV_ColorCorrection",function()
-        local ply = LocalPlayer()
-        if ply.PlayerClassName ~= "Combine" then return end
-        if pnv_enabled then
-            local class = ply:GetNWString("PlayerRole")
-            local cc = (class == "Elite" or class == "Shotgunner") and pnv_color_2 or pnv_color_1
-            DrawColorModify(cc)
-            DrawBloom(0.1,0.5,2,2,1,0.4,1,1,1)
-        end
-    end)
-
     hook.Add("ZC_DisableShootTinnitus","NoCombineTinnitus",function(lply)
         if lply.PlayerClassName ~= "Combine" then return end
         return true
@@ -901,35 +814,49 @@ if CLIENT then
         return changeRate, MaxWarmMul + 0.5, warmLoseMul - 0.4
     end)
 
-    hook.Add("PreDrawHalos","PNV_Light",function()
-        local ply = LocalPlayer()
-        if ply.PlayerClassName ~= "Combine" then return end
-        if pnv_enabled then
-            if not IsValid(pnv_light) then
-                pnv_light = ProjectedTexture()
-                pnv_light:SetTexture("effects/flashlight001")
-                pnv_light:SetBrightness(2)
-                pnv_light:SetEnableShadows(false)
-                pnv_light:SetConstantAttenuation(0.02)
-                pnv_light:SetNearZ(12)
-                pnv_light:SetFOV(70)
-            end
-        elseif IsValid(pnv_light) then
-            pnv_light:Remove()
-            pnv_light = nil
-        end
-    end)
-
     hook.Add("Think","PNV_Think",function()
         local ply = LocalPlayer()
-        if ply:Alive() and ply.PlayerClassName == "Combine" then
-            if input.IsKeyDown(KEY_F) and not gui.IsGameUIVisible() and not IsValid(vgui.GetKeyboardFocus()) and (CurTime() > next_toggle_time) then
-                togglePNV()
-                next_toggle_time = CurTime() + toggle_cooldown
+        local combine = ply.PlayerClassName == "Combine" and ply:Alive()
+        if not combine and not pnv_enabled then return end
+
+        local toggle = combine and CurTime() > next_toggle_time and hg.Keybinds.IsActive("flashlight")
+        if toggle then next_toggle_time = CurTime() + 1 end
+
+        if pnv_enabled then
+            if toggle or not combine then
+                pnv_enabled = false
+                surface.PlaySound("items/nvg_off.wav")
+                hook.Remove("RenderScreenspaceEffects","PNV_ColorCorrection")
+                if IsValid(pnv_light) then pnv_light:Remove() end
+                return
             end
+        elseif toggle then
+            pnv_enabled = true
+            surface.PlaySound("items/nvg_on.wav")
+
+            pnv_light = ProjectedTexture()
+            pnv_light:SetTexture("effects/flashlight001")
+            pnv_light:SetBrightness(2)
+            pnv_light:SetEnableShadows(false)
+            pnv_light:SetConstantAttenuation(0.02)
+            pnv_light:SetNearZ(12)
+            pnv_light:SetFOV(70)
+
+            local start = CurTime()
+            hook.Add("RenderScreenspaceEffects","PNV_ColorCorrection",function()
+                local progress = math.min(CurTime() - start, 1)
+                local role = ply:GetNWString("PlayerRole")
+                local cc = (role == "Elite" or role == "Shotgunner") and pnv_color_2 or pnv_color_1
+                if progress < 1 then
+                    cc = table.Copy(cc)
+                    for k,v in pairs(cc) do
+                        cc[k] = v * progress
+                    end
+                end
+                DrawColorModify(cc)
+                DrawBloom(0.1*progress,progress,2*progress,2*progress,progress,0.4*progress,1,1,1)
+            end)
         end
-        if not ply:Alive() and pnv_enabled then togglePNV() end
-        if ply.PlayerClassName ~= "Combine" and pnv_enabled then togglePNV() end
 
         if pnv_enabled and IsValid(pnv_light) then
             pnv_light:SetPos(ply:EyePos())

@@ -13,7 +13,9 @@ function SolidMapVote.open( maps, endTime, length )
 
     SolidMapVote.Menu = vgui.Create( 'SolidMapVote' )
     hg.MakeBackPopup( SolidMapVote.Menu )
-    if IsValid( hmcdEndMenu ) then hmcdEndMenu:MoveToBack() end
+    if IsValid( hmcdEndMenu ) then hmcdEndMenu:Remove() end
+    if IsValid( zb.PathowogenEnd ) then zb.PathowogenEnd:Remove() end
+    if ZC_ROUNDSTARS and IsValid( ZC_ROUNDSTARS.ActivePanel ) then ZC_ROUNDSTARS.ActivePanel:Remove() end
     SolidMapVote.Menu:SetMaps( maps )
     if endTime and length then
         SolidMapVote.Menu:SetTime( endTime, length )

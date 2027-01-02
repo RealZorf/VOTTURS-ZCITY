@@ -157,11 +157,11 @@ function MODE:HUDPaint()
 	
 	for i, ply in player.Iterator() do
 		if ply == LocalPlayer() or not ply:Alive() then continue end
-		local tr = hg.eyeTrace(ply)
-		if not tr or not tr.StartPos then continue end
+		local eye = hg.eye(ply)
+		if not eye then continue end
+		local posscr = (eye + vector_up * 15):ToScreen()
+		if not posscr.visible then continue end
 		local dist = ply:GetPos():Distance(LocalPlayer():GetPos())
-		local pos = tr.StartPos + vector_up * 15
-		local posscr = pos:ToScreen()
 		dist = math.Clamp(dist / 128, 1, 16)
 		local width = ScrW() / 8 / dist
 		local height = ScrH() / 64 / dist
@@ -245,6 +245,7 @@ if IsValid(hmcdEndMenu) then
 end
 
 CreateEndMenu = function()
+	if SolidMapVote.isOpen then return end
 	if IsValid(hmcdEndMenu) then
 		hmcdEndMenu:Remove()
 		hmcdEndMenu = nil

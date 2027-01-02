@@ -39,7 +39,7 @@ SWEP.FakeVPShouldUseHand = false
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/newernewer/ptrs-41.png")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/inventory/newernewer/ptrs-41.png"
+SWEP.IconOverride = "entities/zcity/weapon_ptrs.png"
 
 SWEP.LocalMuzzlePos = Vector(59, 1, 4.7)
 SWEP.LocalMuzzleAng = Angle(.0,-0.05,0)

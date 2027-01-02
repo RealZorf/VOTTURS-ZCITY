@@ -116,6 +116,8 @@ if CLIENT then
 		if LocalPlayer():InVehicle() then return end
 
         lerp = Lerp(FrameTime() * 5, lerp, self.Hidden and 8 or 0)
+		if lerp < 0.01 then return end
+
 		render.UpdateScreenEffectTexture()
 
 		vignetteMat:SetFloat("$c2_x", CurTime() + 10000)

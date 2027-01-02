@@ -61,9 +61,9 @@ SWEP.AnimList = {
 }
 
 SWEP.ScrappersSlot = "Primary"
-SWEP.WepSelectIcon2 = Material("vgui/inventory/newernewer/isoki40.png")
+SWEP.WepSelectIcon2 = Material("vgui/hud/weapon_svtsvo.png")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/inventory/newernewer/isoki40.png"
+SWEP.IconOverride = "entities/zcity/weapon_svtsvo.png"
 SWEP.weight = 4
 SWEP.weaponInvCategory = 1
 SWEP.CustomShell = "762x54"

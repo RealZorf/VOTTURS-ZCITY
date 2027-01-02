@@ -21,7 +21,7 @@ SWEP.FakeVPShouldUseHand = true
 SWEP.FakeScale = 1.1
 
 SWEP.WepSelectIcon2 = Material("vgui/tfa_ins2_wpns_icons/tfa_ins2_wpn_at4_kill")
-SWEP.IconOverride = "vgui/tfa_ins2_wpns_icons/tfa_ins2_wpn_at4_kill"
+SWEP.IconOverride = "entities/zcity/weapon_at4t.png"
 
 SWEP.weight = 5
 SWEP.ScrappersSlot = "Primary"

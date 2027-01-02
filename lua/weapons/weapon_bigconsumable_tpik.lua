@@ -19,8 +19,8 @@ SWEP.modelscale2 = 1
 
 SWEP.basebone = 56
 if CLIENT then
-	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_fooddrink")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_fooddrink.png"
+	SWEP.WepSelectIcon = Material("vgui/hud/weapon_bigconsumable_tpik.png")
+	SWEP.IconOverride = "entities/weapon_bigconsumable_tpik.png"
 	SWEP.BounceWeaponIcon = false
 end
 SWEP.AutoSwitchTo = false

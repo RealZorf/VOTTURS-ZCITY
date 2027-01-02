@@ -37,7 +37,7 @@ SWEP.FakeEmptyReloadSounds = {
 }
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ins2_m9_commando")
-SWEP.IconOverride = "vgui/hud/tfa_ins2_m9_commando"
+SWEP.IconOverride = "entities/zcity/weapon_m9berettacommando.png"
 
 SWEP.CustomShell = "9x19"
 SWEP.punchmul = 1.5

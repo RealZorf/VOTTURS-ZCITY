@@ -231,7 +231,10 @@ else
 	util.AddNetworkString("zChatTyping")
 
 	net.Receive("zChatMessage", function(len, ply)
-		local text = net.ReadString()
+		if (ply.nextChatMessage or 0) > CurTime() then return end
+		ply.nextChatMessage = CurTime() + 0.5
+
+		local text = string.gsub(net.ReadString(), "%c", "")
 
 		local maxLen = maxLength:GetInt()
 
@@ -284,12 +287,12 @@ else
 
 		MsgC(unpack(textConsole))
 
-		hook.Run("PostPlayerSay", client, chatType, text)
 		return ""
 	end)
 
 	net.Receive("zChatTyping", function(len, ply)
-		ply:SetNetVar("bIsTyping", net.ReadBool() and not (ply:Alive() and ply.organism and ply.organism.otrub))
+		local typing = net.ReadBool() and not (ply:Alive() and ply.organism and ply.organism.otrub)
+		if typing ~= (ply:GetNetVar("bIsTyping") or false) then ply:SetNetVar("bIsTyping", typing) end
 	end)
 
 	hook.Add("HG_OnOtrub", "TypingBool", function(ply)

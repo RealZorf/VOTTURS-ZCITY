@@ -19,7 +19,7 @@ SWEP.UseHands = false
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/zippo.png")
-	SWEP.IconOverride = "vgui/zippo.png"
+	SWEP.IconOverride = "entities/zcity/weapon_zippo_tpik.png"
 end
 
 SWEP.MaxFuel = 100

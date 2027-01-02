@@ -142,7 +142,7 @@ if CLIENT then
 end
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/newericons/Maslo.png")
-SWEP.IconOverride = "vgui/inventory/newericons/Maslo.png"
+SWEP.IconOverride = "entities/zcity/weapon_grizzlymkv.png"
 SWEP.CustomShell = "50ae"
 
 SWEP.EjectAddAng = Angle(0,0,0)

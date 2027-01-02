@@ -37,8 +37,8 @@ SWEP.WorldModelReal = "models/weapons/zcity/c_m84.mdl"
 SWEP.WorldModelExchange = false
 
 if CLIENT then
-	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_flashbang")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_flashbang"
+	SWEP.WepSelectIcon = Material("vgui/hud/weapon_hg_decoynade_tpik.png")
+	SWEP.IconOverride = "entities/zcity/weapon_hg_decoynade_tpik.png"
 	SWEP.BounceWeaponIcon = false
 end
 

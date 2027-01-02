@@ -45,606 +45,684 @@ function MODE.NormalizeTraitorSubRole(subrole)
 	return subrole
 end
 
+local training = {slot = "Training",
+	{item = "stamina", name = "Stamina +30", training = function(ply)
+		ply.organism.stamina.range = ply.organism.stamina.range + 30
+	end},
+	{item = "recoil", name = "Recoil -15%", training = function(ply)
+		ply.organism.recoilmul = (ply.organism.recoilmul or 1) * 0.85
+	end},
+	{item = "melee", name = "Melee +10%", training = function(ply)
+		ply.MeleeDamageMul = (ply.MeleeDamageMul or 1) * 1.1
+	end},
+}
+
 MODE.TraitorGear = {
 	traitor_default = {
-		{slot = "firearm",
-			{item = "weapon_rugermk4", attachments = {"supressor4", "holo7"}, ammoMags = 2},
-			{item = "weapon_p22", attachments = {"supressor4"}, ammoMags = 2},
-		},
-		{slot = "melee",
-			{item = "weapon_buck200knife"},
-		},
-		{slot = "grenade",
-			{item = "weapon_hg_rgd_tpik"},
-		},
-		{slot = "epinephrine",
-			{item = "weapon_adrenaline"},
-		},
-		{slot = "shuriken",
-			{item = "weapon_hg_shuriken"},
-		},
-		{slot = "smoke",
-			{item = "weapon_hg_smokenade_tpik"},
-		},
-		{slot = "ied",
-			{item = "weapon_traitor_ied"},
-		},
-		{slot = "poison",
-			{item = "weapon_traitor_poison1"},
-		},
-		{slot = "suit",
-			{item = "weapon_traitor_suit"},
-		},
-		{slot = "wedge",
-			{item = "weapon_hg_jam"},
-		},
-		{slot = "wire",
+		{slot = "Signature", all = true,
 			{item = "weapon_hg_fiberwire"},
-		},
-		{slot = "flashlight",
+			{item = "weapon_traitor_suit"},
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Sidearm",
+			{item = "weapon_rugermk4", attachments = {"supressor4", "holo7"}, ammoMags = 2},
+			{item = "weapon_p22", attachments = {"supressor4"}, ammoMags = 2},
+			{item = "weapon_ppk", attachments = {"supressor4"}, ammoMags = 2},
+		},
+		{slot = "Melee",
+			{item = "weapon_buck200knife"},
+			{item = "weapon_hg_razor"},
+			{item = "weapon_switchblade"},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_smokenade_tpik"},
+			{item = "weapon_hg_shuriken"},
+			{item = "weapon_hg_flashbang_tpik"},
+		},
+		{slot = "Explosive",
+			{item = "weapon_hg_rgd_tpik"},
+			{item = "weapon_traitor_ied"},
+			{item = "weapon_hg_pipebomb_tpik"},
+		},
+		{slot = "Poison",
+			{item = "weapon_traitor_poison1"},
+			{item = "weapon_traitor_poison4"},
+			{item = "weapon_traitor_poison_consumable"},
+		},
+		{slot = "Trap",
+			{item = "weapon_hg_jam"},
+			{item = "weapon_beartrap_homigrad"},
+		},
+		{slot = "Medicine",
+			{item = "weapon_adrenaline"},
+			{item = "weapon_painkillers"},
+			{item = "weapon_medkit_sh"},
+		},
+		training,
 	},
 	traitor_default_soe = {
-		{slot = "firearm",
-			{item = "weapon_rugermk4", attachments = {"supressor4", "holo7"}, ammoMags = 2},
-			{item = "weapon_p22", attachments = {"supressor4"}, ammoMags = 2},
-		},
-		{slot = "melee",
-			{item = "weapon_sogknife"},
-		},
-		{slot = "grenade",
-			{item = "weapon_hg_rgd_tpik"},
-		},
-		{slot = "radio",
-			{item = "weapon_walkie_talkie"},
-		},
-		{slot = "epinephrine",
-			{item = "weapon_adrenaline"},
-		},
-		{slot = "smoke",
-			{item = "weapon_hg_smokenade_tpik"},
-		},
-		{slot = "ied",
-			{item = "weapon_traitor_ied"},
-		},
-		{slot = "vx",
-			{item = "weapon_traitor_poison2"},
-		},
-		{slot = "cyanide",
-			{item = "weapon_traitor_poison3"},
-		},
-		{slot = "wire",
+		{slot = "Signature", all = true,
 			{item = "weapon_hg_fiberwire"},
-		},
-		{slot = "flashlight",
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Sidearm",
+			{item = "weapon_rugermk4", attachments = {"supressor4", "holo7"}, ammoMags = 3},
+			{item = "weapon_p22", attachments = {"supressor4"}, ammoMags = 2},
+			{item = "weapon_makarovpistolpb", ammoMags = 2},
+		},
+		{slot = "Melee",
+			{item = "weapon_sogknife"},
+			{item = "weapon_bayonet"},
+			{item = "weapon_hg_kukri", holster = true},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_smokenade_tpik"},
+			{item = "weapon_hg_flashbang_tpik"},
+			{item = "weapon_hg_molotov_tpik"},
+		},
+		{slot = "Explosive",
+			{item = "weapon_hg_rgd_tpik"},
+			{item = "weapon_traitor_ied"},
+			{item = "weapon_hg_slam"},
+		},
+		{slot = "Poison",
+			{item = "weapon_traitor_poison2"},
+			{item = "weapon_traitor_poison3"},
+			{item = "weapon_traitor_poison4"},
+		},
+		{slot = "Medicine",
+			{item = "weapon_adrenaline"},
+			{item = "weapon_morphine"},
+			{item = "weapon_medkit_sh"},
+		},
+		training,
 	},
 	traitor_infiltrator = {
-		{slot = "melee",
-			{item = "weapon_sogknife"},
-		},
-		{slot = "epinephrine",
-			{item = "weapon_adrenaline"},
-		},
-		{slot = "smoke",
-			{item = "weapon_hg_smokenade_tpik"},
-		},
-		{slot = "wire",
+		{slot = "Signature", all = true,
 			{item = "weapon_hg_fiberwire"},
-		},
-		{slot = "flashlight",
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Melee",
+			{item = "weapon_sogknife"},
+			{item = "weapon_switchblade"},
+			{item = "weapon_hg_razor"},
+		},
+		{slot = "Restraint",
+			{item = "weapon_handcuffs"},
+			{item = "weapon_ducttape"},
+			{item = "weapon_pepperspray_tpik"},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_smokenade_tpik"},
+			{item = "weapon_hg_decoynade_tpik"},
+			{item = "weapon_hg_flashbang_tpik"},
+		},
+		{slot = "Infiltration",
+			{item = "weapon_grapplinghook"},
+			{item = "weapon_hg_jam"},
+		},
+		{slot = "Medicine",
+			{item = "weapon_adrenaline"},
+			{item = "weapon_betablock"},
+			{item = "weapon_painkillers"},
+		},
+		training,
 	},
 	traitor_infiltrator_soe = {
-		{slot = "taser",
-			{item = "weapon_taser", ammoMags = 2},
-		},
-		{slot = "melee",
-			{item = "weapon_sogknife"},
-		},
-		{slot = "radio",
-			{item = "weapon_walkie_talkie"},
-		},
-		{slot = "epinephrine",
-			{item = "weapon_adrenaline"},
-		},
-		{slot = "smoke",
-			{item = "weapon_hg_smokenade_tpik"},
-		},
-		{slot = "wire",
-			{item = "weapon_hg_fiberwire"},		
-		},
-		{slot = "flashlight",
+		{slot = "Signature", all = true,
+			{item = "weapon_hg_fiberwire"},
+			{item = "weapon_handcuffs"},
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Less lethal",
+			{item = "weapon_taser", ammoMags = 2},
+			{item = "weapon_hg_stunstick"},
+			{item = "weapon_pepperspray_tpik"},
+		},
+		{slot = "Melee",
+			{item = "weapon_sogknife"},
+			{item = "weapon_bayonet"},
+			{item = "weapon_hg_razor"},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_smokenade_tpik"},
+			{item = "weapon_hg_m18_tpik"},
+			{item = "weapon_hg_flaszarya_tpik"},
+		},
+		{slot = "Infiltration",
+			{item = "weapon_grapplinghook"},
+			{item = "weapon_breachcharge"},
+			{item = "weapon_hg_jam"},
+		},
+		{slot = "Medicine",
+			{item = "weapon_adrenaline"},
+			{item = "weapon_betablock"},
+			{item = "weapon_morphine"},
+		},
+		training,
 	},
 	traitor_thief = {
-		{slot = "melee",
-			{item = "weapon_sogknife"},
-		},
-		{slot = "wire",
+		{slot = "Signature", all = true,
 			{item = "weapon_hg_fiberwire"},
-		},
-		{slot = "epinephrine",
-			{item = "weapon_adrenaline"},
-		},
-		{slot = "smoke",
-			{item = "weapon_hg_smokenade_tpik"},
-		},
-		{slot = "flashlight",
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Melee",
+			{item = "weapon_sogknife"},
+			{item = "weapon_switchblade"},
+			{item = "weapon_hg_crowbar", holster = true},
+		},
+		{slot = "Mugging",
+			{item = "weapon_pepperspray_tpik"},
+			{item = "weapon_ducttape"},
+			{item = "hg_brassknuckles", inventory = true},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_smokenade_tpik"},
+			{item = "weapon_hg_decoynade_tpik"},
+			{item = "weapon_hg_flashbang_tpik"},
+		},
+		{slot = "Burglary",
+			{item = "weapon_grapplinghook"},
+			{item = "weapon_hg_jam"},
+		},
+		{slot = "Medicine",
+			{item = "weapon_adrenaline"},
+			{item = "weapon_painkillers"},
+		},
+		training,
 	},
 	traitor_thief_soe = {
-		{slot = "melee",
-			{item = "weapon_sogknife"},
-		},
-		{slot = "wire",
+		{slot = "Signature", all = true,
 			{item = "weapon_hg_fiberwire"},
-		},
-		{slot = "radio",
-			{item = "weapon_walkie_talkie"},
-		},
-		{slot = "epinephrine",
-			{item = "weapon_adrenaline"},
-		},
-		{slot = "smoke",
-			{item = "weapon_hg_smokenade_tpik"},
-		},
-		{slot = "flashlight",
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Melee",
+			{item = "weapon_sogknife"},
+			{item = "weapon_switchblade"},
+			{item = "weapon_hg_crowbar", holster = true},
+		},
+		{slot = "Mugging",
+			{item = "weapon_taser", ammoMags = 2},
+			{item = "weapon_handcuffs"},
+			{item = "hg_brassknuckles", inventory = true},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_smokenade_tpik"},
+			{item = "weapon_hg_flaszarya_tpik"},
+			{item = "weapon_hg_flashbang_tpik"},
+		},
+		{slot = "Burglary",
+			{item = "weapon_breachcharge"},
+			{item = "weapon_grapplinghook"},
+			{item = "weapon_hg_jam"},
+		},
+		{slot = "Medicine",
+			{item = "weapon_adrenaline"},
+			{item = "weapon_morphine"},
+		},
+		training,
 	},
 	traitor_assassin = {
-		{slot = "katana",
-			{item = "weapon_katana"},
-		},
-		{slot = "sling",
+		{slot = "Signature", all = true,
 			{item = "hg_sling", inventory = true},
 		},
+		{slot = "Blade",
+			{item = "weapon_katana"},
+			{item = "weapon_hg_kukri", holster = true},
+			{item = "weapon_sogknife"},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_shuriken"},
+			{item = "weapon_hg_smokenade_tpik"},
+		},
+		{slot = "Medicine",
+			{item = "weapon_betablock"},
+			{item = "weapon_painkillers"},
+		},
+		training,
 	},
 	traitor_assassin_soe = {
-		{slot = "katana",
-			{item = "weapon_katana"},
-		},
-		{slot = "epinephrine",
-			{item = "weapon_adrenaline"},
-		},
-		{slot = "radio",
-			{item = "weapon_walkie_talkie"},
-		},
-		{slot = "wire",
+		{slot = "Signature", all = true,
 			{item = "weapon_hg_fiberwire"},
-		},
-		{slot = "sling",
 			{item = "hg_sling", inventory = true},
 		},
+		{slot = "Blade",
+			{item = "weapon_katana"},
+			{item = "weapon_hg_kukri", holster = true},
+			{item = "weapon_sogknife"},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_shuriken"},
+			{item = "weapon_hg_smokenade_tpik"},
+			{item = "weapon_hg_flashbang_tpik"},
+		},
+		{slot = "Medicine",
+			{item = "weapon_adrenaline"},
+			{item = "weapon_betablock"},
+			{item = "weapon_morphine"},
+		},
+		training,
 	},
 	traitor_chemist = {
-		{slot = "melee",
-			{item = "weapon_sogknife"},
-		},
-		{slot = "epinephrine",
-			{item = "weapon_adrenaline"},
-		},
-		{slot = "tetrodotoxin",
+		{slot = "Poisons", all = true,
 			{item = "weapon_traitor_poison1"},
-		},
-		{slot = "vx",
 			{item = "weapon_traitor_poison2"},
-		},
-		{slot = "cyanide",
 			{item = "weapon_traitor_poison3"},
-		},
-		{slot = "curare",
 			{item = "weapon_traitor_poison4"},
-		},
-		{slot = "capsule",
 			{item = "weapon_traitor_poison_consumable"},
-		},
-		{slot = "sleep",
 			{item = "weapon_traitor_sleepcanister"},
 		},
-		{slot = "wire",
-			{item = "weapon_hg_fiberwire"},
-		},
-		{slot = "flashlight",
+		{slot = "Signature", all = true,
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Melee",
+			{item = "weapon_scalpel"},
+			{item = "weapon_sogknife"},
+		},
+		{slot = "Homemade",
+			{item = "weapon_hg_smokenade_tpik"},
+			{item = "weapon_hg_molotov_tpik"},
+		},
+		{slot = "Drugs",
+			{item = "weapon_adrenaline"},
+			{item = "weapon_morphine"},
+			{item = "weapon_fentanyl"},
+		},
+		training,
 	},
 	traitor_chemist_soe = {
-		{slot = "melee",
-			{item = "weapon_sogknife"},
-		},
-		{slot = "radio",
-			{item = "weapon_walkie_talkie"},
-		},
-		{slot = "epinephrine",
-			{item = "weapon_adrenaline"},
-		},
-		{slot = "tetrodotoxin",
+		{slot = "Poisons", all = true,
 			{item = "weapon_traitor_poison1"},
-		},
-		{slot = "vx",
 			{item = "weapon_traitor_poison2"},
-		},
-		{slot = "cyanide",
 			{item = "weapon_traitor_poison3"},
-		},
-		{slot = "curare",
 			{item = "weapon_traitor_poison4"},
-		},
-		{slot = "capsule",
 			{item = "weapon_traitor_poison_consumable"},
-		},
-		{slot = "sleep",
 			{item = "weapon_traitor_sleepcanister"},
 		},
-		{slot = "wire",
-			{item = "weapon_hg_fiberwire"},
-		},
-		{slot = "flashlight",
+		{slot = "Signature", all = true,
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Melee",
+			{item = "weapon_scalpel"},
+			{item = "weapon_sogknife"},
+			{item = "weapon_bayonet"},
+		},
+		{slot = "Homemade",
+			{item = "weapon_hg_molotov_tpik"},
+			{item = "weapon_hg_pipebomb_tpik"},
+			{item = "weapon_hg_smokenade_tpik"},
+		},
+		{slot = "Drugs",
+			{item = "weapon_adrenaline"},
+			{item = "weapon_fentanyl"},
+			{item = "weapon_naloxone"},
+		},
+		training,
 	},
 	traitor_maniac = {
-		{slot = "firearm",
-			{item = "weapon_m45"},
-		},
-		{slot = "axe",
-			{item = "weapon_hg_fireaxe", setup = function(_, wep)
-				wep.poisoned2 = true
-				wep.NoHolster = false
-			end},
-		},
-		{slot = "molotov",
-			{item = "weapon_hg_molotov_tpik"},
-		},
-		{slot = "grenade",
-			{item = "weapon_hg_rgd_tpik"},
-		},
-		{slot = "radio",
-			{item = "weapon_walkie_talkie"},
-		},
-		{slot = "curare",
-			{item = "weapon_traitor_poison4"},
-		},
-		{slot = "suit",
+		{slot = "Signature", all = true,
 			{item = "weapon_traitor_suit"},
-		},
-		{slot = "epinephrine",
-			{item = "weapon_adrenaline"},
-		},
-		{slot = "wire",
-			{item = "weapon_hg_fiberwire"},
-		},
-		{slot = "flashlight",
+			{item = "hg_sling", inventory = true},
 			{item = "hg_flashlight", inventory = true},
 		},
-		{slot = "sling",
-			{item = "hg_sling", inventory = true},
+		{slot = "Butchery",
+			{item = "weapon_hg_fireaxe", holster = true, poisoned = true},
+			{item = "weapon_hg_machete", holster = true},
+			{item = "weapon_barbedbat", holster = true},
 		},
+		{slot = "Sidearm",
+			{item = "weapon_m45", ammoMags = 1},
+			{item = "weapon_revolver2", ammoMags = 1},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_molotov_tpik"},
+			{item = "weapon_hg_rgd_tpik"},
+		},
+		{slot = "Drugs",
+			{item = "weapon_adrenaline"},
+			{item = "weapon_fentanyl"},
+			{item = "weapon_painkillers"},
+		},
+		training,
 	},
 	traitor_maniac_soe = {
-		{slot = "firearm",
-			{item = "weapon_m45"},
-		},
-		{slot = "axe",
-			{item = "weapon_hg_fireaxe", setup = function(_, wep)
-				wep.poisoned2 = true
-				wep.NoHolster = false
-			end},
-		},
-		{slot = "molotov",
-			{item = "weapon_hg_molotov_tpik"},
-		},
-		{slot = "grenade",
-			{item = "weapon_hg_rgd_tpik"},
-		},
-		{slot = "radio",
-			{item = "weapon_walkie_talkie"},
-		},
-		{slot = "curare",
-			{item = "weapon_traitor_poison4"},
-		},
-		{slot = "suit",
+		{slot = "Signature", all = true,
 			{item = "weapon_traitor_suit"},
-		},
-		{slot = "epinephrine",
-			{item = "weapon_adrenaline"},
-		},
-		{slot = "wire",
-			{item = "weapon_hg_fiberwire"},
-		},
-		{slot = "flashlight",
+			{item = "hg_sling", inventory = true},
 			{item = "hg_flashlight", inventory = true},
 		},
-		{slot = "sling",
-			{item = "hg_sling", inventory = true},
+		{slot = "Butchery",
+			{item = "weapon_hg_fireaxe", holster = true, poisoned = true},
+			{item = "weapon_hg_chainsaw", holster = true},
+			{item = "weapon_hg_sledgehammer", holster = true},
 		},
+		{slot = "Firearm",
+			{item = "weapon_m45", ammoMags = 2},
+			{item = "weapon_doublebarrel_short", ammoMags = 2},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_molotov_tpik"},
+			{item = "weapon_hg_rgd_tpik"},
+			{item = "weapon_hg_pipebomb_tpik"},
+		},
+		{slot = "Drugs",
+			{item = "weapon_adrenaline"},
+			{item = "weapon_fentanyl"},
+			{item = "weapon_morphine"},
+		},
+		training,
 	},
 	traitor_juggernaut = {
-		{slot = "crowbar",
-			{item = "weapon_hg_crowbar", give = function(ply)
-				return MODE.GiveJuggernautCrowbar(ply)
-			end},
-		},
-		{slot = "epinephrine",
-			{item = "weapon_adrenaline"},
-		},
-		{slot = "suit",
+		{slot = "Signature", all = true,
 			{item = "weapon_traitor_suit"},
-		},
-		{slot = "smoke",
-			{item = "weapon_hg_smokenade_tpik"},
-		},
-		{slot = "flashlight",
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Heavy melee",
+			{item = "weapon_hg_crowbar", holster = true},
+			{item = "weapon_batmetal", holster = true},
+			{item = "weapon_heavy_wrench"},
+		},
+		{slot = "Restraint",
+			{item = "weapon_ducttape"},
+			{item = "weapon_handcuffs"},
+			{item = "hg_brassknuckles", inventory = true},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_smokenade_tpik"},
+			{item = "weapon_hg_flashbang_tpik"},
+		},
+		{slot = "Medicine",
+			{item = "weapon_adrenaline"},
+			{item = "weapon_painkillers"},
+		},
+		training,
 	},
 	traitor_juggernaut_soe = {
-		{slot = "crowbar",
-			{item = "weapon_hg_crowbar", give = function(ply)
-				return MODE.GiveJuggernautCrowbar(ply)
-			end},
-		},
-		{slot = "radio",
-			{item = "weapon_walkie_talkie"},
-		},
-		{slot = "epinephrine",
-			{item = "weapon_adrenaline"},
-		},
-		{slot = "suit",
+		{slot = "Signature", all = true,
 			{item = "weapon_traitor_suit"},
-		},
-		{slot = "smoke",
-			{item = "weapon_hg_smokenade_tpik"},
-		},
-		{slot = "flashlight",
+			{item = "hg_brassknuckles", inventory = true},
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Heavy melee",
+			{item = "weapon_hg_fubar", holster = true},
+			{item = "weapon_hg_crowbar", holster = true},
+			{item = "weapon_batmetal", holster = true},
+		},
+		{slot = "Breaching",
+			{item = "weapon_breachcharge"},
+			{item = "weapon_hg_jam"},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_smokenade_tpik"},
+			{item = "weapon_hg_flashbang_tpik"},
+		},
+		{slot = "Medicine",
+			{item = "weapon_adrenaline"},
+			{item = "weapon_morphine"},
+		},
+		training,
 	},
 	traitor_cannibal = {
-		{slot = "cleaver",
-			{item = "weapon_hg_cleaver", setup = function(_, wep)
-				wep.NoHolster = false
-			end},
-		},
-		{slot = "epinephrine",
-			{item = "weapon_adrenaline"},
-		},
-		{slot = "smoke",
-			{item = "weapon_hg_smokenade_tpik"},
-		},
-		{slot = "wire",
-			{item = "weapon_hg_fiberwire"},
-		},
-		{slot = "suit",
+		{slot = "Signature", all = true,
 			{item = "weapon_traitor_suit"},
-		},
-		{slot = "flashlight",
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Butchery",
+			{item = "weapon_hg_cleaver", holster = true},
+			{item = "weapon_hatchet", holster = true},
+			{item = "weapon_hg_machete", holster = true},
+		},
+		{slot = "Trapping",
+			{item = "weapon_beartrap_homigrad"},
+			{item = "weapon_ducttape"},
+			{item = "weapon_pepperspray_tpik"},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_smokenade_tpik"},
+			{item = "weapon_hg_decoynade_tpik"},
+		},
+		{slot = "Medicine",
+			{item = "weapon_adrenaline"},
+			{item = "weapon_painkillers"},
+			{item = "weapon_morphine"},
+		},
+		training,
 	},
 	traitor_cannibal_soe = {
-		{slot = "cleaver",
-			{item = "weapon_hg_cleaver", setup = function(_, wep)
-				wep.NoHolster = false
-			end},
-		},
-		{slot = "radio",
-			{item = "weapon_walkie_talkie"},
-		},
-		{slot = "epinephrine",
-			{item = "weapon_adrenaline"},
-		},
-		{slot = "smoke",
-			{item = "weapon_hg_smokenade_tpik"},
-		},
-		{slot = "wire",
-			{item = "weapon_hg_fiberwire"},
-		},
-		{slot = "suit",
+		{slot = "Signature", all = true,
 			{item = "weapon_traitor_suit"},
-		},
-		{slot = "flashlight",
+			{item = "hg_sling", inventory = true},
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Butchery",
+			{item = "weapon_hg_cleaver", holster = true},
+			{item = "weapon_hatchet", holster = true},
+			{item = "weapon_hg_machete", holster = true},
+		},
+		{slot = "Hunting",
+			{item = "weapon_hg_crossbow", ammo = 4},
+			{item = "weapon_beartrap_homigrad"},
+			{item = "weapon_ducttape"},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_smokenade_tpik"},
+			{item = "weapon_hg_molotov_tpik"},
+		},
+		{slot = "Medicine",
+			{item = "weapon_adrenaline"},
+			{item = "weapon_morphine"},
+			{item = "weapon_medkit_sh"},
+		},
+		training,
 	},
 	traitor_revenant = {
-		{slot = "firearm",
-			{item = "weapon_osapb"},
-		},
-		{slot = "melee",
-			{item = "weapon_sogknife"},
-		},
-		{slot = "wire",
+		{slot = "Signature", all = true,
 			{item = "weapon_hg_fiberwire"},
-		},
-		{slot = "smoke",
-			{item = "weapon_hg_smokenade_tpik"},
-		},
-		{slot = "suit",
 			{item = "weapon_traitor_suit"},
+			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Knockout",
+			{item = "weapon_osapb", ammoMags = 1},
+			{item = "weapon_taser", ammoMags = 1},
+			{item = "weapon_traitor_sleepcanister"},
+		},
+		{slot = "Melee",
+			{item = "weapon_sogknife"},
+			{item = "weapon_scalpel"},
+		},
+		{slot = "Hideout",
+			{item = "weapon_hg_jam"},
+			{item = "weapon_hg_motiontracker"},
+			{item = "weapon_beartrap_homigrad"},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_smokenade_tpik"},
+			{item = "weapon_hg_flashbang_tpik"},
+		},
+		training,
 	},
 	traitor_revenant_soe = {
-		{slot = "firearm",
-			{item = "weapon_osapb"},
-		},
-		{slot = "melee",
-			{item = "weapon_sogknife"},
-		},
-		{slot = "wire",
+		{slot = "Signature", all = true,
 			{item = "weapon_hg_fiberwire"},
-		},
-		{slot = "vest",
-			{item = "weapon_bombvest"},
-		},
-		{slot = "radio",
-			{item = "weapon_walkie_talkie"},
-		},
-		{slot = "smoke",
-			{item = "weapon_hg_smokenade_tpik"},
-		},
-		{slot = "suit",
 			{item = "weapon_traitor_suit"},
+			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Knockout",
+			{item = "weapon_osapb", ammoMags = 2},
+			{item = "weapon_taser", ammoMags = 2},
+			{item = "weapon_traitor_sleepcanister"},
+		},
+		{slot = "Melee",
+			{item = "weapon_sogknife"},
+			{item = "weapon_scalpel"},
+			{item = "weapon_bayonet"},
+		},
+		{slot = "Last resort",
+			{item = "weapon_bombvest"},
+			{item = "weapon_claymore"},
+			{item = "weapon_hg_slam"},
+		},
+		{slot = "Hideout",
+			{item = "weapon_hg_jam"},
+			{item = "weapon_hg_motiontracker"},
+			{item = "weapon_beartrap_homigrad"},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_smokenade_tpik"},
+			{item = "weapon_hg_flashbang_tpik"},
+		},
+		training,
 	},
 	traitor_terrorist = {
-		{slot = "vest",
+		{slot = "Signature", all = true,
 			{item = "weapon_bombvest"},
-		},
-		{slot = "claymore",
-			{item = "weapon_claymore"},
-		},
-		{slot = "grenade",
-			{item = "weapon_hg_rgd_tpik"},
-		},
-		{slot = "frag",
-			{item = "weapon_hg_type59_tpik"},
-		},
-		{slot = "ied",
 			{item = "weapon_traitor_ied"},
-		},
-		{slot = "melee",
-			{item = "weapon_buck200knife"},
-		},
-		{slot = "flashlight",
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Throwable",
+			{item = "weapon_hg_rgd_tpik"},
+			{item = "weapon_hg_molotov_tpik"},
+			{item = "weapon_hg_pipebomb_tpik"},
+		},
+		{slot = "Mine",
+			{item = "weapon_claymore"},
+			{item = "weapon_hg_slam"},
+		},
+		{slot = "Melee",
+			{item = "weapon_buck200knife"},
+			{item = "weapon_hg_machete", holster = true},
+		},
+		training,
 	},
 	traitor_terrorist_soe = {
-		{slot = "claymore",
-			{item = "weapon_claymore"},
-		},
-		{slot = "grenade",
-			{item = "weapon_hg_rgd_tpik"},
-		},
-		{slot = "frag",
-			{item = "weapon_hg_type59_tpik"},
-		},
-		{slot = "ied",
-			{item = "weapon_traitor_ied"},
-		},
-		{slot = "vest",
+		{slot = "Signature", all = true,
 			{item = "weapon_bombvest"},
-		},
-		{slot = "melee",
-			{item = "weapon_sogknife"},
-		},
-		{slot = "flashlight",
+			{item = "weapon_traitor_ied"},
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Sidearm",
+			{item = "weapon_makarov", ammoMags = 2},
+			{item = "weapon_tokarev", ammoMags = 2},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_rgd_tpik"},
+			{item = "weapon_hg_molotov_tpik"},
+			{item = "weapon_hg_pipebomb_tpik"},
+		},
+		{slot = "Mine",
+			{item = "weapon_claymore"},
+			{item = "weapon_hg_slam"},
+		},
+		{slot = "Melee",
+			{item = "weapon_sogknife"},
+			{item = "weapon_hg_machete", holster = true},
+			{item = "weapon_bayonet"},
+		},
+		training,
 	},
 	traitor_lastmanstanding = {
-		{slot = "rifle", fallbackAmmo = {20, "7.62x51mm"},
-			{item = "weapon_delisle", setup = function(ply, wep)
-				if hg.AddAttachmentForce then hg.AddAttachmentForce(ply, wep, "optic12") end
-				wep.shouldntDrawHolstered = true
-				wep:SetNWBool("ZCityPocketHolster", true)
-				ply:GiveAmmo(20, wep:GetPrimaryAmmoType(), true)
-			end},
-		},
-		{slot = "flashbang",
-			{item = "weapon_hg_flashbang_tpik"},
-		},
-		{slot = "motion detector",
-			{item = "weapon_hg_motiontracker"},
-		},
-		{slot = "knuckles",
-			{item = "hg_brassknuckles", inventory = true},
-		},
-		{slot = "sling",
+		{slot = "Signature", all = true,
+			{item = "weapon_delisle", attachments = {"optic12"}, ammo = 14},
 			{item = "hg_sling", inventory = true},
-		},
-		{slot = "flashlight",
+			{item = "hg_brassknuckles", inventory = true},
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Perimeter",
+			{item = "weapon_hg_motiontracker"},
+			{item = "weapon_beartrap_homigrad"},
+			{item = "weapon_hg_jam"},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_flashbang_tpik"},
+			{item = "weapon_hg_smokenade_tpik"},
+		},
+		{slot = "Medicine",
+			{item = "weapon_bigbandage_sh"},
+			{item = "weapon_painkillers"},
+			{item = "weapon_medkit_sh"},
+		},
+		training,
 	},
 	traitor_lastmanstanding_soe = {
-		{slot = "rifle", fallbackAmmo = {20, "7.62x51mm"},
-			{item = "weapon_delisle", setup = function(ply, wep)
-				if hg.AddAttachmentForce then hg.AddAttachmentForce(ply, wep, "optic12") end
-				wep.shouldntDrawHolstered = true
-				wep:SetNWBool("ZCityPocketHolster", true)
-				ply:GiveAmmo(20, wep:GetPrimaryAmmoType(), true)
-			end},
-			{item = "weapon_kar98", setup = function(ply, wep)
-				if hg.AddAttachmentForce then hg.AddAttachmentForce(ply, wep, "optic12") end
-				wep.shouldntDrawHolstered = true
-				wep:SetNWBool("ZCityPocketHolster", true)
-				ply:GiveAmmo(6, wep:GetPrimaryAmmoType(), true)
-			end},
-		},
-		{slot = "nailgun",
-			{item = "weapon_nailgun"},
-		},
-		{slot = "flashbang",
-			{item = "weapon_hg_flashbang_tpik"},
-		},
-		{slot = "claymore",
-			{item = "weapon_claymore"},
-		},
-		{slot = "knuckles",
-			{item = "hg_brassknuckles", inventory = true},
-		},
-		{slot = "sling",
+		{slot = "Signature", all = true,
 			{item = "hg_sling", inventory = true},
-		},
-		{slot = "flashlight",
+			{item = "hg_brassknuckles", inventory = true},
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Rifle",
+			{item = "weapon_delisle", attachments = {"optic12"}, ammo = 21},
+			{item = "weapon_kar98", attachments = {"optic12"}, ammo = 10},
+		},
+		{slot = "Backup",
+			{item = "weapon_nailgun", ammoMags = 1},
+			{item = "weapon_m1911", ammoMags = 2},
+			{item = "weapon_hg_kukri", holster = true},
+		},
+		{slot = "Perimeter",
+			{item = "weapon_claymore"},
+			{item = "weapon_hg_slam"},
+			{item = "weapon_hg_motiontracker"},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_flashbang_tpik"},
+			{item = "weapon_hg_m18_tpik"},
+			{item = "weapon_hg_rgd_tpik"},
+		},
+		{slot = "Medicine",
+			{item = "weapon_bigbandage_sh"},
+			{item = "weapon_morphine"},
+			{item = "weapon_medkit_sh"},
+		},
+		training,
 	},
 	traitor_stalker = {
-		{slot = "tranquilizer",
+		{slot = "Signature", all = true,
 			{item = "weapon_tranquilizer"},
-		},
-		{slot = "melee",
-			{item = "weapon_sogknife"},
-		},
-		{slot = "decoy",
-			{item = "weapon_hg_decoynade_tpik"},
-		},
-		{slot = "deathdecoy",
 			{item = "weapon_hg_stalker_decoy"},
-		},
-		{slot = "hammer",
-			{item = "weapon_hammer", setup = function(ply)
-				ply:GiveAmmo(4, "Nails", true)
-			end},
-		},
-		{slot = "flashlight",
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Melee",
+			{item = "weapon_sogknife"},
+			{item = "weapon_hg_razor"},
+			{item = "weapon_hg_kukri", holster = true},
+		},
+		{slot = "Isolation",
+			{item = "weapon_hammer", ammo = 4, ammoType = "Nails"},
+			{item = "weapon_hg_jam"},
+			{item = "weapon_beartrap_homigrad"},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_decoynade_tpik"},
+			{item = "weapon_hg_smokenade_tpik"},
+		},
+		training,
 	},
 	traitor_stalker_soe = {
-		{slot = "tranquilizer",
-			{item = "weapon_tranquilizer"},
-		},
-		{slot = "melee",
-			{item = "weapon_sogknife"},
-		},
-		{slot = "radio",
-			{item = "weapon_walkie_talkie"},
-		},
-		{slot = "decoy",
-			{item = "weapon_hg_decoynade_tpik"},
-		},
-		{slot = "deathdecoy",
+		{slot = "Signature", all = true,
+			{item = "weapon_tranquilizer", ammoMags = 1},
 			{item = "weapon_hg_stalker_decoy"},
-		},
-		{slot = "hammer",
-			{item = "weapon_hammer", setup = function(ply)
-				ply:GiveAmmo(4, "Nails", true)
-			end},
-		},
-		{slot = "flashlight",
 			{item = "hg_flashlight", inventory = true},
 		},
+		{slot = "Melee",
+			{item = "weapon_sogknife"},
+			{item = "weapon_bayonet"},
+			{item = "weapon_hg_kukri", holster = true},
+		},
+		{slot = "Isolation",
+			{item = "weapon_hammer", ammo = 4, ammoType = "Nails"},
+			{item = "weapon_beartrap_homigrad"},
+			{item = "weapon_hg_motiontracker"},
+		},
+		{slot = "Throwable",
+			{item = "weapon_hg_decoynade_tpik"},
+			{item = "weapon_hg_smokenade_tpik"},
+			{item = "weapon_hg_flashbang_tpik"},
+		},
+		{slot = "Approach",
+			{item = "weapon_grapplinghook"},
+			{item = "weapon_hg_jam"},
+		},
+		training,
 	},
 }
 
@@ -668,49 +746,42 @@ function MODE.ResolveTraitorGearOption(ply, role, slot)
 		item = MODE.GetLocalTraitorGear(role, slot)
 	end
 
-	local fallback
 	for i = 1, #options do
 		local opt = options[i]
-		if opt.item and not opt.placeholder then
-			if item == opt.item then return opt end
-			fallback = fallback or opt
-		end
+		if item == opt.item then return opt end
 	end
 
-	return fallback
+	return options[1]
 end
 
 function MODE.GiveTraitorGear(ply, role)
-	local gear = MODE.TraitorGear and MODE.TraitorGear[role]
+	local gear = MODE.TraitorGear[role]
 	if not gear or not SERVER or not IsValid(ply) then return end
 
 	local inv
 	for i = 1, #gear do
 		local spec = gear[i]
-		local opt = MODE.ResolveTraitorGearOption(ply, role, spec.slot)
-		local given
-		if opt and opt.item then
+		local options = spec.all and spec or {MODE.ResolveTraitorGearOption(ply, role, spec.slot)}
+		for j = 1, #options do
+			local opt = options[j]
+			if opt.training then continue end
+
 			if opt.inventory then
 				inv = inv or ply:GetNetVar("Inventory", {})
 				inv["Weapons"] = inv["Weapons"] or {}
 				inv["Weapons"][opt.item] = true
-				given = true
-			else
-				local wep = opt.give and opt.give(ply) or ply:Give(opt.item)
-				if IsValid(wep) then
-					if opt.attachments and hg.AddAttachmentForce then
-						hg.AddAttachmentForce(ply, wep, opt.attachments)
-					end
-					if opt.ammoMags then
-						ply:GiveAmmo(wep:GetMaxClip1() * opt.ammoMags, wep:GetPrimaryAmmoType(), true)
-					end
-					if opt.setup then opt.setup(ply, wep) end
-					given = true
-				end
+				continue
 			end
-		end
-		if not given and spec.fallbackAmmo then
-			ply:GiveAmmo(spec.fallbackAmmo[1], spec.fallbackAmmo[2], true)
+
+			local wep = ply:Give(opt.item)
+			if not IsValid(wep) then continue end
+
+			if opt.attachments then hg.AddAttachmentForce(ply, wep, opt.attachments) end
+			if opt.ammoMags then ply:GiveAmmo(wep:GetMaxClip1() * opt.ammoMags, wep:GetPrimaryAmmoType(), true) end
+			if opt.ammo then ply:GiveAmmo(opt.ammo, opt.ammoType or wep:GetPrimaryAmmoType(), true) end
+			if opt.holster then wep.NoHolster = false end
+			if opt.poisoned then wep.poisoned2 = true end
+			if wep.ishgweapon then wep:SetNWBool("ZCityPocketHolster", true) end
 		end
 	end
 	if inv then ply:SetNetVar("Inventory", inv) end
@@ -757,26 +828,6 @@ function MODE.ApplyJuggernautStats(ply)
 	ply.organism.legstrength = MODE.JuggernautLegStrengthMultiplier or 1.5
 end
 
-function MODE.GiveJuggernautCrowbar(ply)
-	if not IsValid(ply) then return end
-
-	local crowbar = ply:Give("weapon_hg_crowbar")
-	if IsValid(crowbar) then
-		crowbar.NoHolster = false
-		crowbar.DontEquipInstantly = true
-		crowbar.HMCDJuggernautCrowbar = true
-	end
-
-	timer.Simple(0, function()
-		if not IsValid(ply) or not ply:Alive() then return end
-		if ply:HasWeapon("weapon_hands_sh") then
-			ply:SelectWeapon("weapon_hands_sh")
-		end
-	end)
-
-	return crowbar
-end
-
 MODE.SubRoles = {
 	--=\\Traitor
 	--==\\
@@ -785,25 +836,25 @@ MODE.SubRoles = {
 		Name = "Defoko",
 		Description = [[Default.
 You've prepared for a long time.
-You are equipped with a suppressed sidearm, a blade, a garrote, a grenade, a thrown tool, medicine and a concealed suit.]],
+The most complete loadout of any traitor: suppressed sidearm, blade, explosive, poison, trap, garrote and a concealed suit.]],
 		Objective = "You're geared up with items, poisons, explosives and weapons hidden in your pockets. Murder everyone here.",
 		SpawnFunction = function(ply)
 			if not IsValid(ply) then return end
 			MODE.GiveTraitorGear(ply, "traitor_default")
-			ply.organism.stamina.max = 220
+			ply.organism.stamina.range = 220
 		end,
 	},
 	["traitor_default_soe"] = {
 		Name = "Defoko",
 		Description = [[Default.
 You've prepared a long time for this moment.
-You are equipped with a suppressed sidearm and extra magazines, a heavier blade, nastier explosives, better medicine, a radio and a concealed suit.]],
+The most complete loadout of any traitor: suppressed sidearm, combat blade, military explosives, lethal chemicals and a garrote.]],
 		Objective = "You're geared up with items, poisons, explosives and weapons hidden in your pockets. Murder everyone here.",
 		SpawnFunction = function(ply)
 			if not IsValid(ply) then return end
 			MODE.GiveTraitorGear(ply, "traitor_default_soe")
 			ply.organism.recoilmul = 1
-			ply.organism.stamina.max = 220
+			ply.organism.stamina.range = 220
 		end,
 	},
 	--==//
@@ -813,25 +864,25 @@ You are equipped with a suppressed sidearm and extra magazines, a heavier blade,
 		Name = "Infiltrator",
 		Description = [[Can break people's necks from behind.
 Can completely disguise as other players if they're in ragdoll.
-Has no guns. You bring a blade, a stimulant, smoke and a garrote.
+Has no guns. Carries a blade, a garrote, restraints and tools to get in and out unseen.
 For people who like to play chess.]],
 		Objective = "You're an expert in diversion. Be discreet and kill one by one",
 		SpawnFunction = function(ply)
 			MODE.GiveTraitorGear(ply, "traitor_infiltrator")
-			ply.organism.stamina.max = 220
+			ply.organism.stamina.range = 220
 		end,
 	},
 	["traitor_infiltrator_soe"] = {
 		Name = "Infiltrator",
 		Description = [[Can break people's necks from behind.
 Can completely disguise as other players if they're in ragdoll.
-Has a less-lethal option with spare ammo, a blade, smoke, a garrote, cuffs, a radio and a stimulant.
+Has no lethal guns. Carries a less lethal weapon, handcuffs, a blade, a garrote and entry tools.
 For people who like to play chess.]],
 		Objective = "You're an expert in diversion. Be discreet and kill one by one",
 		SpawnFunction = function(ply)
 			MODE.GiveTraitorGear(ply, "traitor_infiltrator_soe")
 			ply.organism.recoilmul = 1
-			ply.organism.stamina.max = 220
+			ply.organism.stamina.range = 220
 		end,
 	},
 	--==//
@@ -839,15 +890,16 @@ For people who like to play chess.]],
 	--==\\
 	["traitor_thief"] = {
 		Name = "Thief",
-		Description = [[Can search standing players.
+		Description = [[Can search standing players, and downed players or bodies without grabbing them.
 Every item found while searching a player is instantly revealed.
-Searches hide your starting gear, including your knife and fiberwire. Only items you pick up during the round are visible.]],
+Searches hide your starting gear, including your knife and fiberwire. Only items you pick up during the round are visible.
+Carries burglary tools and everything a mugger needs.]],
 		Objective = "You are the Thief. Pickpocket from the living, traitor items stay hidden when searched, and murder everyone.",
 		SpawnFunction = function(ply)
 			ply.HMCD_ThiefInitializing = true
 
 			MODE.GiveTraitorGear(ply, "traitor_thief")
-			ply.organism.stamina.max = 280
+			ply.organism.stamina.range = 280
 			MODE.MarkThiefStartInventory(ply)
 		end,
 	},
@@ -856,17 +908,17 @@ Searches hide your starting gear, including your knife and fiberwire. Only items
 	--==\\
 	["traitor_thief_soe"] = {
 		Name = "Thief",
-		Description = [[Can search standing players.
+		Description = [[Can search standing players, and downed players or bodies without grabbing them.
 Every item found while searching a player is instantly revealed.
 Searches hide your starting gear, including your knife and fiberwire. Only items you pick up during the round are visible.
-Equipped with a walkie-talkie for State of Emergency coordination.]],
+Carries a taser or cuffs for quick robberies, and can bring a charge to blow doors open.]],
 		Objective = "You are the Thief. Pickpocket from the living, traitor items stay hidden when searched, and murder everyone.",
 		SpawnFunction = function(ply)
 			ply.HMCD_ThiefInitializing = true
 
 			MODE.GiveTraitorGear(ply, "traitor_thief_soe")
 			ply.organism.recoilmul = 1
-			ply.organism.stamina.max = 280
+			ply.organism.stamina.range = 280
 			MODE.MarkThiefStartInventory(ply)
 		end,
 	},
@@ -880,13 +932,13 @@ Disarms faster from behind.
 Disarms faster from front if the victim is in ragdoll.
 Proficient in shooting from guns.
 Has additional stamina (+ 80 units compared to other traitors).
-Equipped with a blade and a sling.
+Equipped with a blade, a throwable and a sling for stolen guns.
 For people who like to play checkers.]],
 		Objective = "You're an expert in guns and in disarmament. Disarm gunman and use his weapon against others",
 		SpawnFunction = function(ply)
 			MODE.GiveTraitorGear(ply, "traitor_assassin")
 			ply.organism.recoilmul = 0.6
-			ply.organism.stamina.max = 300
+			ply.organism.stamina.range = 300
 		end,
 	},
 	["traitor_assassin_soe"] = {
@@ -894,7 +946,7 @@ For people who like to play checkers.]],
 		Description = [[Can quickly disarm people from any angle.
 Disarms faster from behind.
 Disarms faster from front if the victim is in ragdoll.
-Equipped with a blade, a garrote, smoke, a stimulant, a radio and a sling.
+Equipped with a blade, a garrote, a throwable, medicine and a sling for stolen guns.
 Proficient in shooting from guns.
 Has additional stamina (+ 80 units compared to other traitors).
 For people who like to play checkers.]],
@@ -902,7 +954,7 @@ For people who like to play checkers.]],
 		SpawnFunction = function(ply)
 			MODE.GiveTraitorGear(ply, "traitor_assassin_soe")
 			ply.organism.recoilmul = 0.4
-			ply.organism.stamina.max = 300
+			ply.organism.stamina.range = 300
 		end,
 	},
 	--==//
@@ -910,14 +962,14 @@ For people who like to play checkers.]],
 	--==\\
 	["traitor_chemist"] = {
 		Name = "Chemist",
-		Description = [[Has multiple chemical agents and epipen and knife.
+		Description = [[Has every chemical agent, a homemade bomb or smoke, drugs and a scalpel.
 Resistant to a certain degree to all chemical agents mentioned.
 Can detect presence and potency of chemical agents in the air.
 Carries two Neutralizer doses that purge a traitor teammate's chemicals and grant 45 seconds of chemical resistance.]],
 		Objective = "You're a chemist who decided to use his knowledge to hurt others. Poison everything.",
 		SpawnFunction = function(ply)
 			MODE.GiveTraitorGear(ply, "traitor_chemist")
-			ply.organism.stamina.max = 220
+			ply.organism.stamina.range = 220
 			if CleanChemicalsOfPlayer then
 				CleanChemicalsOfPlayer(ply)
 			end
@@ -929,14 +981,14 @@ Carries two Neutralizer doses that purge a traitor teammate's chemicals and gran
 
 	["traitor_chemist_soe"] = {
 			Name = "Chemist",
-			Description = [[Has multiple chemical agents and epipen and knife.
+			Description = [[Has every chemical agent, a homemade bomb or smoke, drugs and a scalpel.
 Resistant to a certain degree to all chemical agents mentioned.
 Can detect presence and potency of chemical agents in the air.
 Carries two Neutralizer doses that purge a traitor teammate's chemicals and grant 45 seconds of chemical resistance.]],
 			Objective = "You're a chemist who decided to use his knowledge to hurt others. Poison everything.",
 			SpawnFunction = function(ply)
 				MODE.GiveTraitorGear(ply, "traitor_chemist_soe")
-				ply.organism.stamina.max = 220
+				ply.organism.stamina.range = 220
 				if CleanChemicalsOfPlayer then
 					CleanChemicalsOfPlayer(ply)
 				end
@@ -949,14 +1001,14 @@ Carries two Neutralizer doses that purge a traitor teammate's chemicals and gran
 	["traitor_maniac"] = {
 		Name = "Maniac",
 		Description = [[A blood-crazed butcher who lives for close-range slaughter.
-Armed with a vicious fire axe and brutal backup weapons, you thrive in chaos and panic.
+Armed with a brutal two-handed weapon, a loud backup gun and something that burns or explodes, you thrive in chaos and panic.
 You have massively increased stamina and extra health, allowing you to keep pushing long after others would fall.
 The first serious wound you take triggers permanent adrenaline and fentanyl-like pain suppression without overdose risk.
 Melee attacks build Rampage, increasing your speed, damage and attack rate. Fury lets attached injured limbs keep functioning.]],
 		Objective = "You are a Maniac. Charge into the chaos, survive your first serious wound, and butcher your victims up close.",
 		SpawnFunction = function(ply)
 			MODE.GiveTraitorGear(ply, "traitor_maniac")
-			ply.organism.stamina.max = 440
+			ply.organism.stamina.range = 440
 			local maniacHealth = math.max(120, math.Round((ply:GetMaxHealth() > 0 and ply:GetMaxHealth() or 100) * 1.2))
 			ply:SetMaxHealth(maniacHealth)
 			ply:SetHealth(maniacHealth)
@@ -965,7 +1017,7 @@ Melee attacks build Rampage, increasing your speed, damage and attack rate. Fury
 	["traitor_maniac_soe"] = {
 		Name = "Maniac",
 		Description = [[A blood-crazed butcher who lives for close-range slaughter.
-Armed with a vicious fire axe and brutal backup weapons, you thrive in chaos and panic.
+Armed with a brutal two-handed weapon, a loud backup gun and something that burns or explodes, you thrive in chaos and panic.
 You have massively increased stamina and extra health, allowing you to keep pushing long after others would fall.
 The first serious wound you take triggers permanent adrenaline and fentanyl-like pain suppression without overdose risk.
 Melee attacks build Rampage, increasing your speed, damage and attack rate. Fury lets attached injured limbs keep functioning.]],
@@ -973,7 +1025,7 @@ Melee attacks build Rampage, increasing your speed, damage and attack rate. Fury
 		SpawnFunction = function(ply)
 			MODE.GiveTraitorGear(ply, "traitor_maniac_soe")
 			ply.organism.recoilmul = 1
-			ply.organism.stamina.max = 440
+			ply.organism.stamina.range = 440
 			local maniacHealth = math.max(120, math.Round((ply:GetMaxHealth() > 0 and ply:GetMaxHealth() or 100) * 1.2))
 			ply:SetMaxHealth(maniacHealth)
 			ply:SetHealth(maniacHealth)
@@ -987,7 +1039,8 @@ You have the same stamina, melee strength, leg strength and jump boost as an Ath
 Grab smaller non-Athlete victims and hold ALT while lifting them to strangle them.
 You can disable player grabbing by pressing ALT + E. Stomp prioritizes the keybind.
 Slam carried victims into walls or props to deal bonus impact damage and briefly stun them.
-Press ALT + E over an unconscious victim's head to stomp their skull.]],
+Press ALT + E over an unconscious victim's head to stomp their skull.
+Carries the heaviest melee weapons.]],
 		Objective = "You are the Juggernaut. Overpower smaller victims, strangle them while lifted.",
 		SpawnFunction = function(ply)
 			MODE.GiveTraitorGear(ply, "traitor_juggernaut")
@@ -1001,7 +1054,8 @@ You share the Athlete's larger build, but use it for brutal close-quarters contr
 You have the same stamina, melee strength, leg strength and jump boost as an Athlete.
 Grab smaller non-Athlete victims and hold ALT while lifting them to strangle them.
 Slam carried victims into walls or props to deal bonus impact damage and briefly stun them.
-Press ALT + E over an unconscious victim's head to stomp their skull.]],
+Press ALT + E over an unconscious victim's head to stomp their skull.
+Carries the heaviest melee weapons.]],
 		Objective = "You are the Juggernaut. Overpower smaller victims, strangle them while lifted.",
 		SpawnFunction = function(ply)
 			MODE.GiveTraitorGear(ply, "traitor_juggernaut_soe")
@@ -1014,7 +1068,7 @@ Press ALT + E over an unconscious victim's head to stomp their skull.]],
 		Description = [[You're an expert in survival and close-quarters combat.
 Can consume dead bodies to regain health and blood.
 Each consumed body increases your stamina and melee strength for the rest of the round.
-Proficient in melee combat and equipped with adrenaline.
+Proficient in melee combat. Carries butcher's blades and hunting gear to catch the next meal.
 For people who enjoy aggressive and high-risk gameplay.]],
 		Objective = "You are the Cannibal. Consume fallen victims to restore yourself and grow stronger for each one",
 		SpawnFunction = function(ply)
@@ -1025,7 +1079,6 @@ For people who enjoy aggressive and high-risk gameplay.]],
 			MODE.GiveTraitorGear(ply, "traitor_cannibal")
 
 			ply.organism.stamina.range = 240
-			ply.organism.stamina.max = 240
 		end,
 	},
 	["traitor_cannibal_soe"] = {
@@ -1033,7 +1086,7 @@ For people who enjoy aggressive and high-risk gameplay.]],
 		Description = [[You're an expert in survival and close-quarters combat.
 Can consume dead bodies to regain health and blood.
 Each consumed body increases your stamina and melee strength for the rest of the round.
-Proficient in melee combat and equipped with adrenaline.
+Proficient in melee combat. Carries butcher's blades and hunting gear to catch the next meal.
 For people who enjoy aggressive and high-risk gameplay.]],
 		Objective = "You are the Cannibal. Consume fallen victims to restore yourself and grow stronger for each one",
 		SpawnFunction = function(ply)
@@ -1045,7 +1098,6 @@ For people who enjoy aggressive and high-risk gameplay.]],
 
 			ply.organism.recoilmul = 1
 			ply.organism.stamina.range = 240
-			ply.organism.stamina.max = 240
 		end,
 	},
 	["traitor_revenant"] = {
@@ -1053,7 +1105,8 @@ For people who enjoy aggressive and high-risk gameplay.]],
 		Description = [[Carry three neural chips which can possess suitable dead, disconnected or unconscious innocent bodies.
 Hold the special interaction bind over a body to possess it for up to 30 seconds.
 Your real body remains behind and completely vulnerable while you control the body.
-The body keeps its appearance, wounds, limbs and equipment.]],
+The body keeps its appearance, wounds, limbs and equipment.
+Carries weapons that knock people out, and tools to protect the body you leave behind.]],
 		Objective = "You are the Revenant. Use stolen bodies to deceive and support your teammate without losing your own.",
 		SpawnFunction = function(ply)
 			MODE.GiveTraitorGear(ply, "traitor_revenant")
@@ -1066,7 +1119,8 @@ The body keeps its appearance, wounds, limbs and equipment.]],
 		Description = [[Carry three neural chips which can possess suitable dead, disconnected or unconscious innocent bodies.
 Hold the special interaction bind over a body to possess it for up to 30 seconds.
 Your real body remains behind and completely vulnerable while you control the body.
-The body keeps its appearance, wounds, limbs and equipment.]],
+The body keeps its appearance, wounds, limbs and equipment.
+Carries weapons that knock people out, and tools to protect the body you leave behind.]],
 		Objective = "You are the Revenant. Use stolen bodies to deceive and support your teammate without losing your own.",
 		SpawnFunction = function(ply)
 			MODE.GiveTraitorGear(ply, "traitor_revenant_soe")
@@ -1082,7 +1136,7 @@ Perfect for aggressive players who want to spread chaos and kill as many people 
 		Objective = "You are a terrorist. Burn, blast and butcher everyone before they can stop you.",
 		SpawnFunction = function(ply)
 			MODE.GiveTraitorGear(ply, "traitor_terrorist")
-			ply.organism.stamina.max = 300
+			ply.organism.stamina.range = 300
 		end,
 	},
 	["traitor_terrorist_soe"] = {
@@ -1094,13 +1148,13 @@ Perfect for aggressive players who want to spread chaos and kill as many people 
 		SpawnFunction = function(ply)
 			MODE.GiveTraitorGear(ply, "traitor_terrorist_soe")
 			ply.organism.recoilmul = 1
-			ply.organism.stamina.max = 300
+			ply.organism.stamina.range = 300
 		end,
 	},
 	["traitor_lastmanstanding"] = {
 		Name = "Last Man Standing",
-		Description = [[Watch a long sightline with your suppressed De Lisle. Set the motion detector behind you and save your flashbang for a quick escape.
-You also carry brass knuckles, a sling, a flashlight and a radio.
+		Description = [[A marksman with a suppressed De Lisle, something to guard your back and a throwable for a quick escape.
+You also carry brass knuckles and a sling.
 When your last traitor teammate falls, Final Stand gives you less recoil, faster follow-up shots and quicker reloads with the De Lisle or Karabiner 98k.]],
 		Objective = "You are the last man standing. Hunt everyone down and be the only survivor.",
 		SpawnFunction = function(ply)
@@ -1119,8 +1173,8 @@ When your last traitor teammate falls, Final Stand gives you less recoil, faster
 	},
 	["traitor_lastmanstanding_soe"] = {
 		Name = "Last Man Standing",
-		Description = [[Choose the suppressed De Lisle or the Karabiner 98k. Cover your flank with a claymore and use your flashbang to change positions.
-You also carry a nail gun, brass knuckles, a sling, a flashlight and a radio.
+		Description = [[A marksman with a suppressed De Lisle or a Karabiner 98k, a backup weapon and explosives to guard your flank.
+You also carry brass knuckles and a sling.
 When your last traitor teammate falls, Final Stand gives you less recoil, faster follow-up shots and quicker reloads with either rifle.]],
 		Objective = "You are the last man standing. Hunt everyone down and be the only survivor.",
 		SpawnFunction = function(ply)
@@ -1146,12 +1200,12 @@ Marked victims emit a subtle color pulse through walls in rhythm with their hear
 Stand still beside a wall, then press reload to camouflage until you leave cover or cancel it.
 Isolated marked victims become clearer prey and make your pursuit much quieter.
 Your first hit against each marked victim staggers, drains stamina and deals extra damage; isolated prey are punished harder.
-A limited tranquilizer, hammer and misdirection tools help you isolate prey without giving you a full combat loadout.]],
+A limited tranquilizer, trapping tools and decoys help you isolate prey without giving you a full combat loadout.]],
 		Objective = "You are the Stalker. Mark your prey, disappear into cover and strike when they are isolated.",
 		SpawnFunction = function(ply)
 			ply.HMCDStalkerDeathDecoyUsed = nil
 			MODE.GiveTraitorGear(ply, "traitor_stalker")
-			ply.organism.stamina.max = 240
+			ply.organism.stamina.range = 240
 		end,
 	},
 	["traitor_stalker_soe"] = {
@@ -1162,13 +1216,13 @@ Marked victims emit a subtle color pulse through walls in rhythm with their hear
 Stand still beside a wall, then press reload to camouflage until you leave cover or cancel it.
 Isolated marked victims become clearer prey and make your pursuit much quieter.
 Your first hit against each marked victim staggers, drains stamina and deals extra damage; isolated prey are punished harder.
-A limited tranquilizer, hammer and misdirection tools help you isolate prey without giving you a full combat loadout.]],
+A limited tranquilizer, trapping tools and decoys help you isolate prey without giving you a full combat loadout.]],
 		Objective = "You are the Stalker. Mark your prey, disappear into cover and strike when they are isolated.",
 		SpawnFunction = function(ply)
 			ply.HMCDStalkerDeathDecoyUsed = nil
 			MODE.GiveTraitorGear(ply, "traitor_stalker_soe")
 			ply.organism.recoilmul = 1
-			ply.organism.stamina.max = 240
+			ply.organism.stamina.range = 240
 		end,
 	},
 	--[[

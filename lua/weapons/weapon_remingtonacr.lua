@@ -87,7 +87,7 @@ SWEP.AnimList = {
 }
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ins2_acr")
-SWEP.IconOverride = "vgui/hud/tfa_ins2_acr"
+SWEP.IconOverride = "entities/zcity/weapon_remingtonacr.png"
 
 SWEP.CustomShell = "556x45"
 

@@ -359,11 +359,7 @@ function SolidMapVote.hackRoundBasedGamemodes()
         
         hook.Add( 'ZB_EndRound', 'SolidMapVote.ZCityEndTrigger', function()
             if SolidMapVote.startVoteAfterRound then
-                timer.Simple(5, function()
-                    if SolidMapVote.startVoteAfterRound and not SolidMapVote.isOpen then
-                        SolidMapVote.start()
-                    end
-                end)
+                SolidMapVote.start()
             end
         end)
     end

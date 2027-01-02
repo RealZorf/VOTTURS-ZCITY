@@ -424,7 +424,7 @@ hook.Add("HG_OnOtrub", "resetshit", function(ply)
 	end
 end)
 
-hook.Add("PlayerBindPress", "PlayerBindPressExample2huy", function(ply, bind, pressed)
+hook.Add("PlayerBindPress", "PlayerBindPressExample2huy", function(ply, bind, pressed, code)
 	if bind == "gm_showhelp" then
 		if not (game.SinglePlayer() or zb.CROUND == "sandbox" or zb.HasAccess(lply, "spawnmenu open")) then return end
 
@@ -440,6 +440,7 @@ hook.Add("PlayerBindPress", "PlayerBindPressExample2huy", function(ply, bind, pr
 	end
 
 	if string.find(bind, "+menu", 1, true) then
+		if hg.Keybinds.UsesKey(code) then return true end
 
 		if lply.organism and lply.organism.otrub then
 			return (bind == "+menu") or nil
@@ -632,16 +633,12 @@ hook.Add("HUDPaint","Identifier",function()
 	
 	if not trace then return end
 
-	local Size = cache.size
-	local x, y = getCachedHudTraceScreen(trace)
-	if not x then return end
-
 	if trace.Hit and (trace.Entity:IsRagdoll() or trace.Entity:IsPlayer()) then
 		if trace.Entity.PlayerClassName == "sc_infiltrator" then return end
 		if trace.Entity:GetNetVar("disappearance", nil) then return end
 
-		draw.NoTexture()
-
+		local Size = cache.size
+		local x, y = getCachedHudTraceScreen(trace)
 		local col = trace.Entity:GetNameColor():ToColor()
 		col.a = 255 * Size * 1.5
 

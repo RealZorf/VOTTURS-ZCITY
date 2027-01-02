@@ -101,7 +101,7 @@ SWEP.AnimList = {
 }
 
 SWEP.WepSelectIcon2 = Material("pwb2/vgui/weapons/mac11.png")
-SWEP.IconOverride = "pwb2/vgui/weapons/mac11.png"
+SWEP.IconOverride = "entities/zcity/weapon_mac11.png"
 
 SWEP.CustomShell = "9x19"
 --SWEP.EjectPos = Vector(0,-20,5)

@@ -50,9 +50,7 @@ local function canSearchPlayerInventory(ply, ent)
 	return true
 end
 
-function hg.HMCDCanThiefSearchLive(ply, ent)
-	return canThiefSearchLive(ply, ent)
-end
+hg.HMCDCanThiefSearchLive = canThiefSearchLive
 
 local function getThiefPickupKeys(tab, key, ...)
 	if tab == "Armor" then
@@ -120,11 +118,6 @@ local function thiefNowOwnsItem(ply, tab, key, ...)
 	end
 
 	return false
-end
-
-local function buildSearchVisibilityMask(ent)
-	if not isHMCDThief(ent) then return nil end
-	return table.Copy(ent.HMCD_ThiefPickupInventory or {})
 end
 
 local function weaponUsesSling(wepClass, weaponEnt)
@@ -586,7 +579,6 @@ local functions = {
         --print(weaponIsEnt)
         if not weaponIsEnt then
             weapon = ents.Create(wep)
-            weapon.DontEquipInstantly = (not weapon.NoHolster) and (weapon.weaponInvCategory != 1)
             weapon.IsSpawned = true
             weapon.init = true
             --weapon.init = true--<^aren't these the same thing?
@@ -598,7 +590,6 @@ local functions = {
             if weapon.SetInfo then weapon:SetInfo(tbl) end
         else
             weapon = ent.inventory.Weapons[wep]
-            weapon.DontEquipInstantly = (not weapon.NoHolster) and (weapon.weaponInvCategory != 1)
 
             weapon:SetParent( NULL )
             weapon:SetPos(hg.eyeTrace(ply, 60).HitPos)
@@ -612,8 +603,7 @@ local functions = {
             --if weapon.SetInfo then weapon:SetInfo(tbl) end
         end
 
-        --print(weapon:GetPos())
-
+        weapon.DontEquipInstantly = not weapon.NoHolster and (weapon.weaponInvCategory != 1 or ply.inventory.Weapons["hg_sling"] != nil)
         ent.inventory.Weapons[wep] = nil
 
         if ent:IsPlayer() then
@@ -693,7 +683,7 @@ net.Receive("ply_take_item", function(len, ply)
     local tbl = net.ReadTable()
 	local ent = net.ReadEntity()
 
-	if !IsValid(ent) or !IsValid(ply) then return end
+	if !IsValid(ent) or !ply.ZCSearch or ply.ZCSearch.ent != ent or !ply:Alive() or ply.organism.otrub then return end
 	if ent.IsSeveredPart or ent:GetNWBool("IsSeveredPart", false) then return end
 	local ragdollOwner = hg.RagdollOwner(ent)
 	if IsValid(ragdollOwner) then ent = ragdollOwner end
@@ -725,17 +715,14 @@ function playerMeta:OpenInventory(ent)
     if ent:IsPlayer() then hg.RenewInv(ent) end
     if self:IsPlayer() then hg.RenewInv(self) end
     self.cooldown_takeitem = CurTime() + 0.5
-    local visibilityMask = buildSearchVisibilityMask(ent)
-    local liveThiefSearch = ent:IsPlayer() and not IsValid(ent.FakeRagdoll) and canThiefSearchLive(self, ent)
+    local isThief = isHMCDThief(ent)
     ent:SendNetVar("Inventory")
     ent:SendNetVar("Armor")
     net.Start("should_open_inv")
     net.WriteEntity(ent)
-    net.WriteBool(visibilityMask ~= nil)
-    if visibilityMask then
-        net.WriteTable(visibilityMask)
-    end
-    net.WriteBool(liveThiefSearch)
+    net.WriteBool(isThief)
+    if isThief then net.WriteTable(ent.HMCD_ThiefPickupInventory or {}) end
+    net.WriteBool(ent:IsPlayer() and not IsValid(ent.FakeRagdoll))
     net.Send(self)
 end
 
@@ -751,13 +738,70 @@ function playerMeta:GetLookTrace()
     return util.TraceLine(tr)
 end
 
-local function trySearchLoot(ply)
-	if not IsValid(ply) or not ply:Alive() then return false end
-	if ply:KeyDown(IN_USE) and ply:KeyDown(IN_ATTACK2)
-		and (IsValid(ply.FakeRagdoll) or ply:KeyDown(IN_ATTACK)) then return false end
-	local trace = hg.eyeTrace(ply, 60)
-	if not trace then return false end
-	local ent = resolveLootEntityFromTrace(ply, trace)
+local function isCrate(ent)
+	return lootableSearchClasses[ent:GetClass()] and hg.GetLootBoxData and hg.GetLootBoxData(ent)
+end
+
+local function getHeld(ply)
+	local wep, rag = ply:GetActiveWeapon(), ply.FakeRagdoll
+	local left, right = wep.GetCarrying and wep:GetCarrying(), ply:GetNetVar("carryent2")
+	if IsValid(rag) then
+		left = IsValid(rag.ConsLH) and rag.ConsLH.Ent2
+		right = IsValid(rag.ConsRH) and rag.ConsRH.Ent2
+	end
+
+	if IsValid(left) and not left.IsSeveredPart and (left:IsRagdoll() or isCrate(left)) then return left end
+	if IsValid(right) and not right.IsSeveredPart and (right:IsRagdoll() or isCrate(right)) then return right end
+end
+
+util.AddNetworkString("zc_search_end")
+
+local function endSearch(ply)
+	local search = ply.ZCSearch
+	if not search then return end
+
+	ply.ZCSearch = nil
+	timer.Remove("ZCSearch" .. ply:EntIndex())
+
+	local wep = ply:GetActiveWeapon()
+	if search.offhand then
+		if ply:GetNetVar("carryent2") == search.held then hg.SetCarryEnt2(ply) end
+	elseif wep.GetCarrying and wep:GetCarrying() == search.held and not ply:KeyDown(IN_ATTACK2) then
+		wep:SetCarrying()
+	end
+end
+
+net.Receive("zc_search_end", function(_, ply) endSearch(ply) end)
+
+local function trySearchLoot(ply, cratesOnly)
+	if not IsValid(ply) or not ply:Alive() or ply.ZCSearch then return false end
+	if ply:KeyDown(IN_USE) and ply:KeyDown(IN_ATTACK2) and ply:KeyDown(IN_ATTACK) and not IsValid(ply.FakeRagdoll) then return false end
+	local held, wep = getHeld(ply), ply:GetActiveWeapon()
+	local ent, trace, offhand = held
+	if ent and not (cratesOnly and ent:IsRagdoll()) then
+		local owner = hg.RagdollOwner(ent)
+		ent = IsValid(owner) and owner or ent
+		if held:IsRagdoll() and isHMCDThief(ply) then held = nil end
+	else
+		held = nil
+		trace = hg.eyeTrace(ply, 60)
+		if not trace then return false end
+		ent = trace.Entity
+		if not cratesOnly then ent = resolveLootEntityFromTrace(ply, trace) end
+		if not IsValid(ent) then return false end
+
+		local body = ent:IsPlayer() and ent.FakeRagdoll or ent
+		local crate = isCrate(ent)
+		if cratesOnly and not crate then return false end
+
+		if crate and IsValid(ent:GetPhysicsObject()) or not crate and IsValid(body) and body:IsRagdoll() and not body.ZCWheelchairOccupant and not isHMCDThief(ply) then
+			if cratesOnly or not wep.NoHolster or IsValid(ply.FakeRagdoll) or ply.organism.larmamputated or heldents[body:EntIndex()] then
+				ply:Notify(crate and "I need to grab it first." or "I need to grab the body first.", 3, "grabtosearch", 0)
+				return false
+			end
+			held, offhand = body, true
+		end
+	end
 	local _ply, _ent, canloot = hook.Run("ZB_CanLootInventory", ply, ent)
 	if canloot == false or not IsValid(ent) or isOwnInventoryTarget(ply, ent)
 		or not canSearchPlayerInventory(ply, ent) then return false end
@@ -768,17 +812,88 @@ local function trySearchLoot(ply)
 	hook.Run("ZB_InventoryChecked", ply, ent)
 	if not IsValid(ent) or not ent:GetNetVar("Inventory") then return false end
 	ply.ZCNextLootSearch = CurTime() + 0.3
+
+	if offhand then
+		local direct = trace.Entity == held
+		local bone = direct and trace.PhysicsBone or 0
+		local phys = held:GetPhysicsObjectNum(bone)
+		if not IsValid(phys) then return false end
+
+		local pos = direct and trace.HitPos or phys:GetPos()
+		if IsValid(ply:GetNetVar("carryent2")) then hg.SetCarryEnt2(ply) end
+		hg.SetCarryEnt2(ply, held, held:TranslatePhysBoneToBone(bone), phys:GetMass(), held:IsRagdoll() and WorldToLocal(pos, angle_zero, phys:GetPos(), phys:GetAngles()) or held:WorldToLocal(pos), pos)
+	end
+
+	ply.ZCSearch = {ent = ent, held = held, offhand = offhand}
 	ply:OpenInventory(ent)
+
+	local name, fake = "ZCSearch" .. ply:EntIndex(), IsValid(ply.FakeRagdoll)
+	timer.Create(name, 0.1, 0, function()
+		if not IsValid(ply) then timer.Remove(name) return end
+		if IsValid(ent) and ply:Alive() and not ply.organism.otrub and IsValid(ply.FakeRagdoll) == fake and ent:GetPos():DistToSqr(ply:GetPos()) <= 15625
+			and (not held or getHeld(ply) == held and ply:GetActiveWeapon() == wep) then return end
+
+		endSearch(ply)
+		net.Start("zc_search_end")
+		net.Send(ply)
+	end)
 	return true
 end
 
 concommand.Add("zc_search_loot", function(ply)
-	trySearchLoot(ply)
+	timer.Simple(0.1, function() trySearchLoot(ply) end)
 end)
 
-hook.Add("StartCommand", "ZCitySearchBeforeFlashlight", function(ply, cmd)
-	if cmd:GetImpulse() ~= 100 then return end
-	if trySearchLoot(ply) then cmd:SetImpulse(0) end
+concommand.Add("zc_ragdoll_use", function(ply)
+	if not IsValid(ply) or not ply:Alive() or ply:InVehicle() or not IsValid(ply.FakeRagdoll) or (ply.ZCNextRagdollUse or 0) > CurTime() then return end
+	local org = ply.organism
+	if not org.canmove or org.otrub or org.larmamputated and org.rarmamputated then return end
+	ply.ZCNextRagdollUse = CurTime() + 0.3
+
+	local ent
+	if not getHeld(ply) then
+		local start, aim, filter = hg.eye(ply, 80, nil, nil, nil, true)
+		if not start then return end
+
+		local trace = util.TraceLine({start = start, endpos = start + aim, filter = filter})
+		ent = trace.Entity
+
+		if not IsValid(ent) then
+			local best = math.huge
+			for _, item in ipairs(ents.FindInSphere(trace.HitPos, 16)) do
+				if not item.IsZPickup and (not item:IsWeapon() or IsValid(item:GetOwner())) or item:GetNoDraw() then continue end
+
+				local offset = item:WorldSpaceCenter() - trace.HitPos
+				if offset:Dot(trace.HitNormal) < -4 or offset:LengthSqr() >= best then continue end
+
+				best = offset:LengthSqr()
+				ent = item
+			end
+		end
+	end
+
+	if not IsValid(ent) or ent:IsPlayer() or ent:IsRagdoll() or ent:GetNetVar("Inventory") or isCrate(ent) then
+		trySearchLoot(ply)
+		return
+	end
+
+	if ent:IsVehicle() or ent.IsGlideVehicle or not hook.Run("PlayerUse", ply, ent) then return end
+
+	if ent:IsWeapon() then
+		ply.force_pickup = true
+		if hook.Run("PlayerCanPickupWeapon", ply, ent) then ply:PickupWeapon(ent) end
+		ply.force_pickup = nil
+	else
+		ent:Use(ply)
+	end
+end)
+
+hook.Add("KeyPress", "ZC_UseOpensCrates", function(ply, key)
+	if key == IN_USE and not ply:KeyDown(IN_WALK) and not ply:InVehicle() and not IsValid(ply.FakeRagdoll) then trySearchLoot(ply, true) end
+end)
+
+hook.Add("AllowPlayerPickup", "ZC_UseOpensCrates", function(ply, ent)
+	if hg.GetLootBoxData and hg.GetLootBoxData(ent) then return false end
 end)
 
 -- Prop inventory example

@@ -378,45 +378,34 @@ local function DrawWorldModel(self, force)
 		return
 	end
 
+	local holstered = IsValid(owner) and (owner.GetActiveWeapon and owner:GetActiveWeapon() ~= self or owner:IsRagdoll())
+	if holstered and shouldHideHolstered(self) then
+		self:ClearAttModels()
+		return
+	end
+
 	if not IsValid(self.worldModel) then
+		if not force and owner ~= lply and not hg.CanSpawnModel() then return end
 		self.worldModel = self:CreateWorldModel()
 	end
 
-	local willdraw = false
-	
-	local localdraw = (self:IsLocal2() and owner:GetActiveWeapon() == self and not owner:InVehicle()) and not force
-	
-	if not owner:IsNPC() then self:DrawPost() end
-	--self.worldModel:SetRenderOrigin(self:GetPos())
-	--self.worldModel:SetPos(self:GetPos())
-	
-	if not localdraw then
-		if IsValid(owner) and (owner.GetActiveWeapon and (owner:GetActiveWeapon() ~= self) or owner:IsRagdoll()) then
-			if not shouldHideHolstered(self) then
-				self:WorldModel_Transform_Holstered()
-				willdraw = true
-			else
-				if IsValid(self.worldModel) then
-					--self.worldModel:Remove()
-					self.worldModel:SetNoDraw(true)
-				end
-				self:ClearAttModels()
-				return
-			end
-		elseif owner:IsNPC() or owner.GetActiveWeapon and owner:GetActiveWeapon() == self then
+	local npc = owner:IsNPC()
+	local localdraw = not force and not holstered and self:IsLocal2() and not owner:InVehicle()
+	local willdraw = not IsValid(owner) or holstered or npc or owner.GetActiveWeapon ~= nil
+	local frame = FrameNumber()
+
+	if willdraw and not localdraw and (force or self.worldModel.ZCTransformFrame ~= frame) then
+		self.worldModel.ZCTransformFrame = frame
+
+		if holstered then
+			self:WorldModel_Transform_Holstered()
+		else
 			self:WorldModel_Transform()
-			
-			if self.deploy then
-				self:WorldModel_Transform_Holstered()
-			end
-			willdraw = true
-		elseif not IsValid(owner) then
-			self:WorldModel_Transform()
-			willdraw = true
+			if self.deploy and IsValid(owner) then self:WorldModel_Transform_Holstered() end
 		end
-	else
-		willdraw = true
 	end
+
+	if not npc then self:DrawPost() end
 
 	if self:IsLocal() then
 		--hg.StartCaptureRender()
@@ -640,10 +629,15 @@ local math_max = math.max
 hook.Add("NotifyShouldTransmit", "PvsThingy", function(ent, shouldTransmit)
 	ent.shouldTransmit = shouldTransmit
 	
-	if !shouldTransmit and ishgweapon(ent) then
-		if IsValid(ent.worldModel) then
-			ent.worldModel:Remove()
-		end
+	if shouldTransmit then return end
+
+	if IsValid(ent.flashlight) then
+		ent.flashlight:Remove()
+		ent.flashlight = nil
+	end
+
+	if ishgweapon(ent) and IsValid(ent.worldModel) then
+		ent.worldModel:Remove()
 	end
 end)
 
@@ -734,7 +728,7 @@ function SWEP:WorldModel_Transform(bNoApply, bNoAdditional, model)
 		local pos, ang = self:GetPos(), self:GetAngles()
 
 		if self:ShouldUseFakeModel() then
-			pos, ang = LocalToWorld(self.FakePos, self.FakeAng, pos, ang)
+			pos, ang = LocalToWorld(self.DropPos or self.FakePos, self.DropAng or self.FakeAng, pos, ang)
 		end
 		
 		model:SetRenderOrigin(pos)

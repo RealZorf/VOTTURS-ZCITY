@@ -10,7 +10,7 @@ SWEP.Spawnable = true
 SWEP.AdminOnly = false
 SWEP.Slot = 1
 SWEP.SlotPos = 1
-SWEP.IconOverride = "entities/weapon_pepperspray_tpik.png"
+SWEP.IconOverride = "entities/zcity/weapon_pepperspray_tpik.png"
 if CLIENT then
     SWEP.WepSelectIcon = Material("entities/weapon_pepperspray_tpik.png")
     SWEP.WepSelectIcon2 = Material("entities/weapon_pepperspray_tpik.png")
@@ -72,8 +72,8 @@ function SWEP:PrimaryAttack()
     local armors = (hg.RagdollOwner(ent) or ent).armors or {}
     local head, face = hg.armor.head[armors.head], hg.armor.face[armors.face]
     if head and head.coversface or face and face.coversface then return end
-    org.painadd = (org.painadd or 0) + 1.2
-    org.disorientation = math.max(org.disorientation or 0, 5)
+    org.painadd = (org.painadd or 0) + 0.3
+    org.disorientation = math.min(math.max(org.disorientation or 0, 2) + 0.08, 10)
 end
 local sprays
 if CLIENT then

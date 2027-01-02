@@ -29,7 +29,7 @@ end
 function MODE:Intermission()
 	game.CleanUpMap()
 
-	local poses = {}
+	local fighters = {}
 	for k, ply in player.Iterator() do
 		if ply:Team() == TEAM_SPECTATOR then
 			continue
@@ -37,18 +37,20 @@ function MODE:Intermission()
 		
 		ApplyAppearance(ply)
 		ply:SetupTeam(0)
-		table.insert(poses, ply:GetPos())
+		fighters[#fighters + 1] = ply
 	end
+
+	if self.ArrangeDeathmatchSpawns then self:ArrangeDeathmatchSpawns(fighters) end
 
 	local centerpoint = Vector(0, 0, 0)
-	for i, pos in ipairs(poses) do
-		centerpoint:Add(pos)
+	for _, ply in ipairs(fighters) do
+		centerpoint:Add(ply:GetPos())
 	end
-	centerpoint:Div(#poses)
+	centerpoint:Div(math.max(#fighters, 1))
 
 	local dist = 0
-	for i, pos in ipairs(poses) do
-		local dist2 = pos:Distance(centerpoint)
+	for _, ply in ipairs(fighters) do
+		local dist2 = ply:GetPos():Distance(centerpoint)
 		if dist < dist2 then
 			dist = dist2
 		end
@@ -314,6 +316,7 @@ function MODE:CanSpawn()
 end
 
 function MODE:EndRound()
+	local winners = self.GetDeathmatchWinners and self:GetDeathmatchWinners()
 	local playersharm = {}
 	for ply, tbl in pairs(zb.HarmDone) do
 		for attacker, harm in pairs(tbl) do
@@ -330,22 +333,28 @@ function MODE:EndRound()
 		end
 	end
 
-	timer.Simple(2,function()
-		net.Start("dm_end")
-		local ent = zb:CheckAlive(true)[1]
-		
+	local function reward(ent)
 		if IsValid(ent) then
 			ent:GiveExp(math.random(150,200))
 			ent:GiveSkill(math.Rand(0.2,0.3))
 		end
+	end
 
-		if IsValid(most_violent_player) then
-			most_violent_player:GiveExp(math.random(150,200))
-			most_violent_player:GiveSkill(math.Rand(0.2,0.3))
+	timer.Simple(2,function()
+		local first, second
+		if winners then
+			first, second = winners[1], winners[2]
+		else
+			first = zb:CheckAlive(true)[1]
 		end
+		reward(first)
+		reward(second)
+		reward(most_violent_player)
 
-		net.WriteEntity(IsValid(ent) and ent:Alive() and ent or NULL)
+		net.Start("dm_end")
+		net.WriteEntity(IsValid(first) and (winners or first:Alive()) and first or NULL)
 		net.WriteEntity(IsValid(most_violent_player) and most_violent_player or NULL)
+		if winners then net.WriteEntity(IsValid(second) and second or NULL) end
 		net.Broadcast()
 	end)
 end

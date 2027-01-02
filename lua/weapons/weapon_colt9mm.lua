@@ -57,7 +57,7 @@ SWEP.CustomShell = "9x19"
 SWEP.ScrappersSlot = "Primary"
 
 SWEP.WepSelectIcon2 = Material("entities/zcity/colt9mm.png")
-SWEP.IconOverride = "entities/zcity/colt9mm.png"
+SWEP.IconOverride = "entities/zcity/weapon_colt9mm.png"
 SWEP.weaponInvCategory = 1
 SWEP.ShellEject = "EjectBrass_9mm"
 SWEP.FakeEjectBrassATT = "2"

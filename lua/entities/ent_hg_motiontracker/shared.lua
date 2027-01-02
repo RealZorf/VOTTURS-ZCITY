@@ -10,6 +10,8 @@ ENT.AlarmCD = 0
 local developer = GetConVar("developer")
 local offsetPos, offsetAng = Vector(0, 0, 6), Angle(-90, 180, 0)
 function ENT:Think()
+	if CLIENT and not developer:GetBool() then return end
+
 	local tr = {}
 	local pos, ang = self:GetPos(), self:GetAngles()
 	local pos, ang = LocalToWorld(offsetPos, offsetAng, pos, ang)
@@ -19,7 +21,7 @@ function ENT:Think()
 	tr.collisiongroup = COLLISION_GROUP_PLAYER
 	local tr = util.TraceLine(tr)
 
-	if developer:GetBool() and zb.HasAccess(LocalPlayer(), "staff debug") then
+	if CLIENT and zb.HasAccess(LocalPlayer(), "staff debug") then
 		debugoverlay.Line(pos, tr.HitPos, 1, color_white, true)
 	end
 

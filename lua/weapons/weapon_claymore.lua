@@ -33,7 +33,7 @@ SWEP.ViewModel = ""
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_claymore")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_claymore"
+	SWEP.IconOverride = "entities/zcity/weapon_claymore.png"
 	SWEP.BounceWeaponIcon = false
 end
 SWEP.offsetVec = Vector(3, -7, 6)

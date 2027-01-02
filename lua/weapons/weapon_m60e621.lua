@@ -157,7 +157,7 @@ SWEP.CustomSecShell = "m60len"
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/newernewer/pisunM60.png")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/inventory/newernewer/pisunM60.png"
+SWEP.IconOverride = "entities/zcity/weapon_m60e621.png"
 
 SWEP.weaponInvCategory = 1
 SWEP.HoldType = "rpg"

@@ -3572,7 +3572,7 @@ local ammoents = {
 		Count = 12,
 	},
 	["23x75waver"] = {
-		Icon = "vgui/hud/sh.png",
+		Icon = "vgui/hud/ammo_23x75waver.png",
 		Material = "models/hmcd_ammobox_12",
 		Scale = 1.2,
 		Count = 12,
@@ -3604,12 +3604,12 @@ local ammoents = {
 		Scale = 1
 	},
 	["9x18mmpbm"] = {
-		Icon = "vgui/hud/bullet.png",
+		Icon = "vgui/hud/ammo_9x18mmpbm.png",
 		Model = "models/zcity/ammo/ammo_9x18_pmm.mdl",
 		Scale = 1
 	},
 	["9x17mm"] = {
-		Icon = "vgui/hud/bullet.png",
+		Icon = "vgui/hud/ammo_9x17mm.png",
 		Model = "models/zcity/ammo/ammo_9x18_pmm.mdl",
 		Scale = 1
 	},
@@ -3640,12 +3640,12 @@ local ammoents = {
 		Scale = 1
 	},
 	["9mmpakblank"] = {
-		Icon = "vgui/hud/45rub.png",
+		Icon = "vgui/hud/ammo_9mmpakblank.png",
 		Model = "models/ammo/beanbag9_ammo.mdl",
 		Scale = 1
 	},
 	["9mmpakflashdefense"] = {
-		Icon = "vgui/hud/45rub.png",
+		Icon = "vgui/hud/ammo_9mmpakflashdefense.png",
 		Model = "models/ammo/beanbag9_ammo.mdl",
 		Scale = 1
 	},
@@ -3657,7 +3657,7 @@ local ammoents = {
 		Count = 4,
 	},
 	["18x45mmflashdefense"] = {
-		Icon = "vgui/hud/1845t.png",
+		Icon = "vgui/hud/ammo_18x45mmflashdefense.png",
 		Model = "models/zcity/ammo/ammo_12x76_dart.mdl",
 		Scale = 0.8,
 		Color = Color(119, 47, 47),
@@ -3833,7 +3833,7 @@ local ammoents = {
 		Model = "models/zcity/ammo/ammo_1143x23_hydro.mdl"
 	},
 	["7.65x17mm"] = {
-		Icon = "vgui/hud/45fmj.png",
+		Icon = "vgui/hud/ammo_7_65x17mm.png",
 		Model = "models/zcity/ammo/ammo_1143x23_fmj.mdl"
 	},
 	[".40sw"] = {
@@ -3847,7 +3847,7 @@ local ammoents = {
 		Count = 4,
 	},
 	["tranquilizerdarts"] = {
-		Icon = "vgui/hud/bullets/low_caliber.png",
+		Icon = "vgui/hud/ammo_tranquilizerdarts.png",
 		Material = "models/hmcd_ammobox_9",
 		Scale = 0.8,
 	},
@@ -3859,30 +3859,34 @@ local ammoents = {
 		Count = 60,
 	},
 	["pulsebuckshot"] = {
-		Icon = "vgui/hud/hmcd_round_impulse",
+		Icon = "vgui/hud/ammo_pulsebuckshot.png",
 		Model = "models/Items/combine_rifle_cartridge01.mdl",
 		Scale = 1.25,
 		Color = Color(218, 165, 32),
 		Count = 12,
 	},
 	[".277fury"] = {
+		Icon = "vgui/hud/ammo_277fury.png",
 		Material = "models/hmcd_ammobox_792",
 		Color = Color(218, 165, 32),
 		Count = 40,
 	},
 	[".50bmg"] = {
+		Icon = "vgui/hud/ammo_50bmg.png",
 		Material = "models/hmcd_ammobox_792",
 		Scale = 1.2,
 		Color = Color(218, 165, 32),
 		Count = 15,
 	},
 	["84x245mm"] = {
+		Icon = "vgui/hud/ammo_84x245mm.png",
 		Model = "models/items/ar2_grenade.mdl",
 		Scale = 2.5,
 		Color = Color(218, 165, 32),
 		Count = 1,
 	},
 	["heatedoil"] = {
+		Icon = "vgui/hud/ammo_heatedoil.png",
 		Model = "models/props_c17/canister_propane01a.mdl",
 		Material = "models/props_c17/canister02a",
 		Scale = 0.25,
@@ -3890,47 +3894,51 @@ local ammoents = {
 		Count = 100,
 	},
 	["gauss"] = {
+		Icon = "vgui/hud/ammo_gauss.png",
 		Model = "models/weapons/arc9/stalker2/sr_gauss/w_sr_gauss_mag.mdl",
 		Scale = 0.95,
 		Color = Color(218, 165, 32),
 		Count = 10,
 	},
 	["grenade40mm"] = {
-		Icon = "vgui/hud/ahuetzcity",
+		Icon = "vgui/hud/ammo_grenade40mm.png",
 		Model = "models/Items/BoxMRounds.mdl",
 		Color = Color(218, 165, 32),
 		Count = 3,
 	},
 	["grenadevgm-93he"] = {
-		Icon = "vgui/hud/ahuetzcity",
+		Icon = "vgui/hud/ammo_grenadevgm-93he.png",
 		Model = "models/Items/BoxMRounds.mdl",
 		Color = Color(218, 165, 32),
 		Count = 3,
 	},
 	["grenadevgm-93rubberslug"] = {
-		Icon = "vgui/hud/ahuetzcity",
+		Icon = "vgui/hud/ammo_grenadevgm-93rubberslug.png",
 		Model = "models/Items/BoxMRounds.mdl",
 		Color = Color(218, 165, 32),
 		Count = 3,
 	},
 	["grenadevog25"] = {
-		Icon = "vgui/hud/ahuetzcity",
+		Icon = "vgui/hud/ammo_grenadevog25.png",
 		Model = "models/Items/BoxMRounds.mdl",
 		Color = Color(218, 165, 32),
 		Count = 3,
 	},
 	["7.92x57mmmauser"] = {
+		Icon = "vgui/hud/ammo_7_92x57mmmauser.png",
 		Material = "models/hmcd_ammobox_792",
 		Color = Color(218, 165, 32),
 		Count = 25,
 	},
 	["7.92x33mmkurz"] = {
+		Icon = "vgui/hud/ammo_7_92x33mmkurz.png",
 		Material = "models/hmcd_ammobox_792",
 		Scale = 0.8,
 		Color = Color(218, 165, 32),
 		Count = 60,
 	},
 	[".300aacblackout"] = {
+		Icon = "vgui/hud/ammo_300aacblackout.png",
 		Material = "models/hmcd_ammobox_792",
 		Color = Color(218, 165, 32),
 		Count = 60,
@@ -3943,11 +3951,13 @@ local ammoents = {
 		Count = 60,
 	},
 	["5.66x120steeldarts"] = {
+		Icon = "vgui/hud/ammo_5_66x120steeldarts.png",
 		Scale = 1.5,
 		Color = Color(218, 165, 32),
 		Count = 26,
 	},
 	["9.3x64mmbrenneke"] = {
+		Icon = "vgui/hud/ammo_9_3x64mmbrenneke.png",
 		Material = "models/hmcd_ammobox_792",
 		Scale = 1.1,
 		Color = Color(218, 165, 32),
@@ -4206,7 +4216,7 @@ if SERVER then
 
         local pos = ply:EyePos()+ply:EyeAngles():Forward()*15
         if ply:GetAmmoCount(ammotype)-count < 0 then ply:ChatPrint(((math.random(1,100) == 100 or 1) and "I need mor booolets!!!" ) or "You don't have enogh ammo") return end
-        if count < 1 then ply:ChatPrint("You can't drop zero ammo") return end
+        if not (count >= 1) then ply:ChatPrint("You can't drop zero ammo") return end
 			--if not ammolistent[ammotype] then ply:ChatPrint("Invalid entitytype...") return end
 			--print(game.GetAmmoName(ammotype))
 		

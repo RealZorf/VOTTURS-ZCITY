@@ -19,6 +19,7 @@ module[1] = function(org)
 	}
 
 	org.energy = 0
+	org.staminaRest = 0
 
 	org.hemotransfusionshock = 0
 
@@ -44,6 +45,10 @@ module[2] = function(owner, org, timeValue)
 
 	if org.superfighter then
 		org.stamina.subadd = org.stamina.subadd / 4
+	end
+
+	if stamina.subadd >= 2 and not string.find(owner.PlayerClassName or "", "zombie", 1, true) then
+		org.staminaRest = CurTime() + 1.5
 	end
 
 	if org.chest > 0.3 then
@@ -87,7 +92,7 @@ module[2] = function(owner, org, timeValue)
 	--org.o2[1] = org.o2[1] - min(stamina.sub * timeValue, org.o2.regen * timeValue)
 	
 	--local old = stamina[1]
-	stamina[1] = min(stamina[1] + stamina.regen * timeValue * 8 * 1.5 * math.max(org.stamina[1] / org.stamina.max, 0.2) ^ 0.5 * (org.noradrenaline / 2 + 1) * (org.o2[1] / org.o2.range) * (org.adrenaline / 16 + 1) * (org.satiety/700 + 1) * ((owner:IsPlayer() and owner:Crouching() and velLen < 0.1) and 1.1 or 1) * (org.holdingbreath and 0 or 1) * (org.lungsfunction and 1 or 0) * perfusionRegenMul * cigaretteRegenMul, stamina.max)
+	stamina[1] = min(stamina[1] + stamina.regen * timeValue * 8 * 1.5 * math.max(org.stamina[1] / org.stamina.max, 0.2) ^ 0.5 * (org.noradrenaline / 2 + 1) * (org.o2[1] / org.o2.range) * (org.adrenaline / 16 + 1) * (org.satiety/700 + 1) * ((owner:IsPlayer() and owner:Crouching() and velLen < 0.1) and 1.1 or 1) * ((org.holdingbreath or org.staminaRest > CurTime()) and 0 or 1) * (org.lungsfunction and 1 or 0) * perfusionRegenMul * cigaretteRegenMul, stamina.max)
 
 	if hangLimit then stamina[1] = min(stamina[1], hangLimit) end
 
@@ -132,8 +137,9 @@ hook.Add("FinishMove", "!homigrad-organism", function(ply, move)
 
 	if !ply.organism then return end
 
-	if vel ~= vecZero then
+	if vel ~= vecZero and not ply.organism.godmode then
 		ply.organism.stamina[1] = max(ply.organism.stamina[1] - ply:GetJumpPower() / 10,0)
+		ply.organism.staminaRest = CurTime() + 1.5
 	end
 
 	ply.organism.moveMaxSpeed = move:GetMaxSpeed()

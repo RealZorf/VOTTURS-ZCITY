@@ -166,7 +166,7 @@ SWEP.CustomSecShell = "m60len"
 
 SWEP.WepSelectIcon2 = Material("vgui/spawnicons/icon_cac_weapon_lm_slima")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/spawnicons/icon_cac_weapon_lm_slima"
+SWEP.IconOverride = "entities/zcity/weapon_mg338.png"
 
 SWEP.weaponInvCategory = 1
 SWEP.HoldType = "rpg"

@@ -8,11 +8,22 @@ SWEP.Primary.Wait = 1
 SWEP.Primary.Next = 0
 SWEP.HoldType = "normal"
 SWEP.ViewModel = ""
-SWEP.WorldModel = "models/weapons/tfa_ins2/upgrades/phy_optic_eotech.mdl"
-SWEP.Model = "models/weapons/w_models/w_jyringe_proj.mdl"
+SWEP.WorldModel = "models/bloocobalt/l4d/items/w_eq_adrenaline.mdl"
+SWEP.DropPos = Vector(0, 1.54, 0.76)
+SWEP.DropAng = Angle(0, 90, 0)
+SWEP.Model = "models/xqm/cylinderx1.mdl"
+SWEP.Parts = {
+	{-3.45, -3.3, 0.855, Vector(0.439, 0.188, 0.588)},
+	{-3.3, -2.3, 0.27, Vector(0.439, 0.188, 0.588)},
+	{-2.45, -2.3, 1.35, Vector(0.439, 0.188, 0.588)},
+	{-2.3, 1, 0.9, Vector(1, 1, 1), "models/zcity/meds/syringe_naloxone"},
+	{1, 1.15, 0.72, Vector(0.439, 0.188, 0.588)},
+	{1.15, 1.55, 0.306, Vector(0.439, 0.188, 0.588)},
+	{1.55, 3.15, 0.08, Vector(0.843, 0.855, 0.871)},
+}
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/icons/ico_nalaxone.png")
-	SWEP.IconOverride = "vgui/icons/ico_nalaxone.png"
+	SWEP.IconOverride = "entities/zcity/weapon_naloxone.png"
 	SWEP.BounceWeaponIcon = false
 end
 SWEP.AutoSwitchTo = false
@@ -20,8 +31,9 @@ SWEP.AutoSwitchFrom = false
 SWEP.Slot = 3
 SWEP.SlotPos = 1
 SWEP.WorkWithFake = true
-SWEP.offsetVec = Vector(5, -1.5, -2.5)
-SWEP.offsetAng = Angle(90, 00, -90)
+SWEP.offsetVec = Vector(3.31, -1.82, -0.6)
+SWEP.offsetAng = Angle(90, 0, 0)
+SWEP.HoldRH = "syringe_hold"
 SWEP.modeNames = {
 	[1] = "naloxone"
 }
@@ -57,35 +69,9 @@ function SWEP:Animation()
     self:BoneSet("r_forearm", vector_origin, Angle(-hold / 6, -hold * 2, -15))
 end
 
-function SWEP:DrawWorldModel()
-	self.model = IsValid(self.model) and self.model or ClientsideModel(self.Model)
-	local WorldModel = self.model
-	local owner = self:GetOwner()
-	WorldModel:SetNoDraw(true)
-	WorldModel:SetModelScale(self.ModelScale or 1)
-	if IsValid(owner) then
-		local offsetVec = self.offsetVec
-		local offsetAng = self.offsetAng
-		local boneid = owner:LookupBone(((owner.organism and owner.organism.rarmamputated) or (owner.zmanipstart ~= nil and owner.zmanipseq == "interact" and not owner.organism.larmamputated)) and "ValveBiped.Bip01_L_Hand" or "ValveBiped.Bip01_R_Hand")
-		if not boneid then return end
-		local matrix = owner:GetBoneMatrix(boneid)
-		if not matrix then return end
-		local newPos, newAng = LocalToWorld(offsetVec, offsetAng, matrix:GetTranslation(), matrix:GetAngles())
-		WorldModel:SetPos(newPos)
-		WorldModel:SetAngles(newAng)
-		WorldModel:SetupBones()
-	else
-		WorldModel:SetPos(self:GetPos())
-		WorldModel:SetAngles(self:GetAngles())
-	end
-
-	WorldModel:DrawModel()
-end
-
 function SWEP:OwnerChanged()
 	local owner = self:GetOwner()
 	if IsValid(owner) and owner:IsNPC() then
-		self:SpawnGarbage("models/bloocobalt/l4d/items/w_eq_adrenaline.mdl", nil, nil, nil, "2211")
 		self:NPCHeal(owner, 0.1, "snd_jack_hmcd_needleprick.wav")
 	end
 end
@@ -93,7 +79,6 @@ end
 if SERVER then
 	function SWEP:Heal(ent, mode)
 		if ent:IsNPC() then
-			self:SpawnGarbage("models/bloocobalt/l4d/items/w_eq_adrenaline.mdl", nil, nil, nil, "2211")
 			self:NPCHeal(ent, 0.1, "snd_jack_hmcd_needleprick.wav")
 		end
 

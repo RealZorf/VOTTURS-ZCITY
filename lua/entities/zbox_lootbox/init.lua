@@ -83,11 +83,6 @@ end
 
 function ENT:Use( activator ) --| Transfer of data about the crate only at the moment of opening. So as not to SHIT
     if !IsValid( activator ) or !activator:IsPlayer() then return false end --| We are checking the player's validity...
-    if ( activator:GetPos() - self:GetPos() ):Length() > 400 then 
-        print( "[ ZBox | LootSystem ]: ".. activator .. "[SteamID:".. activator:SteamID() .. "]" .." trying USE CONTAINER but, he not in radius CHEATS?" ) 
-        return false 
-    end
-
     self:OpenContainer( activator )
 end
 
@@ -103,29 +98,15 @@ function ZBox.LootSystem.SendLootTable( ent, ply, tbl ) --| Sending cool nets.
     return true
 end
 
-net.Receive( "ZBox_LootSystem_net", function( len, ply ) 
+net.Receive( "ZBox_LootSystem_net", function( len, ply )
+    if not ply:Alive() or ( ply.NextLootTake or 0 ) > CurTime() then return end
+    ply.NextLootTake = CurTime() + 0.1
+
     local Container = net.ReadEntity()
-    Container.TakeCD = Container.TakeCD or 0
-    if Container.TakeCD > CurTime() then 
-        print( "[ ZBox | LootSystem ]: ".. ply .. "[SteamID:".. ply:SteamID() .. "]" .." trying TAKE ITEM but, cooldown is on." ) 
-        return false 
-    end
+    if not IsValid( Container ) or Container:GetClass() ~= "zbox_lootbox" then return end
+    if ply:GetPos():Distance( Container:GetPos() ) > 150 or not ply:Visible( Container ) then return end
 
-    Container.TakeCD = CurTime() + 0.1
-
-    if ( ply:GetPos() - Container:GetPos() ):Length() > 400 then 
-        print( "[ ZBox | LootSystem ]: ".. ply .. "[SteamID:".. ply:SteamID() .. "]" .." trying TAKE ITEM but, he not in radius CHEATS?!" ) 
-        return false 
-    end
-
-    local ItemID = net.ReadUInt(10)
-
-    if not Container.Loot[ItemID] then 
-        print( "[ ZBox | LootSystem ]: ".. ply .. "[SteamID:".. ply:SteamID() .. "]" .." trying TAKE ITEM but, item is invalid." ) 
-        return false 
-    end
-
-    Container:TakeItem( ply, ItemID ) 
+    Container:TakeItem( ply, net.ReadUInt(10) )
 end)
 
 local SendLootTable = ZBox.LootSystem.SendLootTable

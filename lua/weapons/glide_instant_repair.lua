@@ -10,8 +10,8 @@ SWEP.Spawnable = true
 SWEP.AdminOnly = true
 
 if CLIENT then
-    SWEP.WepSelectIcon = surface.GetTextureID( "glide/vgui/glide_repair_wrench_icon" )
-    SWEP.IconOverride = "glide/vgui/glide_repair_wrench_admin.png"
+    SWEP.WepSelectIcon = Material("vgui/hud/glide_instant_repair.png")
+    SWEP.IconOverride = "entities/glide_instant_repair.png"
 end
 
 local CurTime = CurTime

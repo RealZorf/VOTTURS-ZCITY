@@ -22,7 +22,7 @@ SWEP.Model = "models/props_c17/SuitCase_Passenger_Physics.mdl"
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_mask")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_mask"
+	SWEP.IconOverride = "entities/zcity/weapon_traitor_suit.png"
 	SWEP.BounceWeaponIcon = false
 end
 

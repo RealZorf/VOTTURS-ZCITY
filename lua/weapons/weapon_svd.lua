@@ -78,8 +78,7 @@ SWEP.AnimList = {
 
 SWEP.ScrappersSlot = "Primary"
 SWEP.WepSelectIcon2 = Material("entities/tfa_ins2_svd.png")
-SWEP.WepSelectIcon2box = true
-SWEP.IconOverride = "entities/tfa_ins2_svd.png"
+SWEP.IconOverride = "entities/zcity/weapon_svd.png"
 SWEP.weight = 4
 SWEP.weaponInvCategory = 1
 SWEP.CustomShell = "762x54"

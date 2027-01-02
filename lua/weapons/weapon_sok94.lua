@@ -36,8 +36,8 @@ SWEP.AnimList = {
 	["reload_empty"] = "reload_308_empty",
 }
 
-SWEP.WepSelectIcon2 = Material("pwb/sprites/akm.png")
-SWEP.IconOverride = "entities/rpk.png" --"entities/tfa_ins2_akm_r.png"
+SWEP.WepSelectIcon2 = Material("vgui/hud/weapon_sok94.png")
+SWEP.IconOverride = "entities/weapon_sok94.png" --"entities/tfa_ins2_akm_r.png"
 
 SWEP.Primary.ClipSize = 10
 SWEP.Primary.DefaultClip = 10

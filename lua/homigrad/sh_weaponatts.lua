@@ -1524,6 +1524,10 @@ local attNames = {
 }
 
 local attachmentsIcons = {
+	["ironsight2"] = "vgui/icons/att_ironsight2.png",
+	["ironsight3"] = "vgui/icons/att_ironsight3.png",
+	["ironsight4"] = "vgui/icons/att_ironsight4.png",
+	["grip3"] = "vgui/icons/att_grip3.png",
 	["supressor1"] = "vgui/icons/silencer_akm",
 	["supressor2"] = "vgui/icons/silencer_assaultrifle",
 	["supressor3"] = "vgui/icons/silencer_usp",
@@ -1550,9 +1554,9 @@ local attachmentsIcons = {
 	["grip2"] = "entities/eft_attachments/foregrips/ash12.png",
 	["grip_akdong"] = "entities/ak74hg.png",
 	["holo5"] = "entities/eft_attachments/scopes/okp7.png",
-	["holo5fur"] = "entities/eft_attachments/scopes/okp7.png",
+	["holo5fur"] = "vgui/icons/att_holo5fur.png",
 	["holo6"] = "entities/eft_attachments/scopes/s_okp.png",
-	["holo6fur"] = "entities/eft_attachments/scopes/s_okp.png",
+	["holo6fur"] = "vgui/icons/att_holo6fur.png",
 	["holo7"] = "entities/eft_attachments/scopes/pk06.png",
 	["holo8"] = "entities/eft_attachments/scopes/hs401g5.png",
 	["holo9"] = "entities/eft_attachments/scopes/utg.png",
@@ -1563,7 +1567,7 @@ local attachmentsIcons = {
 	["mag1"] = "entities/eft_attachments/mags/eft_mag_drum545.png",
 	["holo14"] = "entities/eft_attachments/scopes/xps3.png",
 	["optic9"] = "entities/eft_attachments/scopes/ta01nsn.png",
-	["optic11"] = "entities/eft_attachments/scopes/s_pso1m2.png",
+	["optic11"] = "vgui/icons/att_optic11.png",
 	["optic12"] = "entities/eft_attachments/scopes/30mmvudu.png",
 	["optic13"] = "entities/ent_jack_gmod_ezarmor_pvs14nvm.png",
 	["holo15"] = "entities/eft_attachments/scopes/romeo4.png",
@@ -1572,12 +1576,12 @@ local attachmentsIcons = {
 	["laser4"] = "vgui/icons/laser_long",
 	["laser5"] = "entities/laser.png",
 	["sightmgl"] = "entities/m2a1/m2a.png",
-	["optictranq"] = "entities/eft_attachments/scopes/30mmtac30.png",
-	["opticstg44"] = "entities/eft_attachments/scopes/30mmtac30.png",
+	["optictranq"] = "vgui/icons/att_optictranq.png",
+	["opticstg44"] = "vgui/icons/att_opticstg44.png",
 	["supressorsako"] = "entities/sako_trg_pgm_precision_338_lm_sound_suppressor.png",
-	["supressorbadger"] = "entities/sako_trg_pgm_precision_338_lm_sound_suppressor.png",
+	["supressorbadger"] = "vgui/icons/att_supressorbadger.png",
 	["gripbipod"] = "entities/eft_attachments/tactical/bipod.png",
-	["magpapsh"] = "entities/eft_attachments/mags/eft_mag_drum545.png",
+	["magpapsh"] = "vgui/icons/att_magpapsh.png",
 }
 
 local attCategoryNames = {
@@ -1593,7 +1597,11 @@ hg.attachmentsIcons = attachmentsIcons
 local function initAttachments()
 	for possibleAtt, attachments in pairs(hg.attachments) do
 		for attachment, attData in pairs(attachments) do
-			if CLIENT then language.Add(attachment, attNames[attachment] or attachment) end
+			if CLIENT then
+				language.Add(attachment, attNames[attachment] or attachment)
+			elseif attData[2] and attData[2] ~= "" then
+				util.PrecacheModel(attData[2])
+			end
 			local att = {}
 			att.Base = "attachment_base"
 			att.PrintName = CLIENT and language.GetPhrase(attachment) or attachment

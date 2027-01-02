@@ -22,8 +22,8 @@ SWEP.WorldModelReal = "models/weapons/nmrih/items/bandage/v_item_bandages.mdl" -
 SWEP.WorldModelExchange = false
 
 if CLIENT then
-	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_bandage")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_bandage.png"
+	SWEP.WepSelectIcon = Material("vgui/hud/weapon_hg_medicine_base.png")
+	SWEP.IconOverride = "entities/weapon_hg_medicine_base.png"
 	SWEP.BounceWeaponIcon = false
 end
 

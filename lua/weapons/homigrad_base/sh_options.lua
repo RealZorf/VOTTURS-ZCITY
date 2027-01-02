@@ -24,6 +24,8 @@ if CLIENT then
 
 	net.Receive("unload_ammo",function()
 		local wep = net.ReadEntity()
+		if not IsValid(wep) or not wep.AnimList then return end
+
 		if wep.AnimList["unload"] then
 			wep:PlayAnim("unload", wep.UnloadAnimTime)
 		else
@@ -50,7 +52,7 @@ else
 			end
 			net.Start("unload_ammo")
 			net.WriteEntity(wep)
-			net.Broadcast()
+			net.SendPVS(ply:GetPos())
 			hg.GetCurrentCharacter(ply):EmitSound("snd_jack_hmcd_ammotake.wav")
 		end
 	end)
@@ -145,16 +147,18 @@ if SERVER then
 
 	concommand.Add("hg_inspect", function(ply, cmd, args)
 		local gun = ply:GetActiveWeapon()
-		if not IsValid(gun) or not gun or not gun.AllowedInspect then return end
+		if not IsValid(gun) or not gun.AllowedInspect or (gun.inspect or 0) > CurTime() + 4.5 then return end
 		gun.inspect = CurTime() + 5
 		net.Start("hg_viewgun")
 		net.WriteEntity(gun)
 		net.WriteFloat(gun.inspect)
-		net.Broadcast()
+		net.SendPVS(ply:GetPos())
 	end)
 else
 	net.Receive("hg_viewgun", function() 
 		local ent = net.ReadEntity()
+		if not IsValid(ent) then return end
+
 		local time = net.ReadFloat()
 		ent.inspect = time
 		ent.hudinspect = time

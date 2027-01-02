@@ -33,9 +33,7 @@ local adminESPRoleModes = {
 	["hmcd"] = true,
 	["fear"] = true,
 }
-local ROLE_SYNC_TRAITOR_KEY = "AS_ESP_IsTraitor"
-local ROLE_SYNC_GUNNER_KEY = "AS_ESP_IsGunner"
-local ROLE_SYNC_KNOWN_KEY = "AS_ESP_RoleKnown"
+local syncedRoles = {}
 
 local function IsAdminESPActive()
 	return IsValid(LocalPlayer()) and ESP.Enabled
@@ -75,12 +73,7 @@ local function GetAdminESPRoleKey(ply)
 	if not IsValid(ply) or not IsAdminESPRoleMode() then return nil end
 
 	-- Server-synced roles (mid-round joins never get HMCD_RoundStart for other players)
-	if ply:GetNWBool(ROLE_SYNC_KNOWN_KEY, false) then
-		if ply:GetNWBool(ROLE_SYNC_TRAITOR_KEY, false) then return "traitor" end
-		if ply:GetNWBool(ROLE_SYNC_GUNNER_KEY, false) then return "gunner" end
-
-		return "innocent"
-	end
+	if syncedRoles[ply] then return syncedRoles[ply] end
 
 	if ply.isTraitor == true then return "traitor" end
 	if ply.isGunner == true then return "gunner" end
@@ -244,6 +237,14 @@ function ESP:SetupNetworking()
 		ESP.Enabled = net.ReadBool()
 		ESP.InAdminMode = net.ReadBool()
 		ESP.AllESP = net.ReadBool()
+	end)
+
+	net.Receive("AS_Roles", function()
+		syncedRoles = {}
+		for _ = 1, net.ReadUInt(8) do
+			local ply, traitor, gunner = net.ReadPlayer(), net.ReadBool(), net.ReadBool()
+			if IsValid(ply) then syncedRoles[ply] = traitor and "traitor" or gunner and "gunner" or "innocent" end
+		end
 	end)
 end
 

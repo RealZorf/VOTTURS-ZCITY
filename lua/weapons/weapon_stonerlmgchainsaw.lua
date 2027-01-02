@@ -88,7 +88,7 @@ end
 SWEP.FakeMagDropBone = "magazine"
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/unclen8_chainsaw")
-SWEP.IconOverride = "vgui/hud/unclen8_chainsaw"
+SWEP.IconOverride = "entities/zcity/weapon_stonerlmgchainsaw.png"
 
 SWEP.CustomShell = "556x45"
 SWEP.CustomSecShell = "m249len"

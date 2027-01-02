@@ -77,7 +77,7 @@ end
 SWEP.FakeMagDropBone = 59
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/newericons/Pistolet_Zastava_M70.png")
-SWEP.IconOverride = "vgui/inventory/newericons/Pistolet_Zastava_M70.png"
+SWEP.IconOverride = "entities/zcity/weapon_m70zastavapist.png"
 
 SWEP.CustomShell = "9x19"
 

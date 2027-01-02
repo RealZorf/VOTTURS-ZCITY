@@ -126,7 +126,7 @@ SWEP.CustomShell = "762x54"
 SWEP.CustomSecShell = "m60len"
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/pechenka.png")
-SWEP.IconOverride = "vgui/inventory/pechenka.png"
+SWEP.IconOverride = "entities/zcity/weapon_pechenka.png"
 
 SWEP.weaponInvCategory = 1
 SWEP.HoldType = "rpg"

@@ -544,7 +544,7 @@ function SWEP:Think()
 		return
 	end
 
-	if IsValid(owner) and owner:KeyDown(IN_ATTACK2) and not self:GetFists() then
+	if IsValid(owner) and (owner:KeyDown(IN_ATTACK2) or owner.ZCSearch and owner.ZCSearch.held == self.CarryEnt) and not self:GetFists() then
 		if IsValid(self.CarryEnt) or game.GetWorld() == self.CarryEnt then self:ApplyForce() end
 	elseif self.CarryEnt then
 		self:SetCarrying()
@@ -670,7 +670,7 @@ function SWEP:PrimaryAttack(forcespecial)
 		return
 	end
 
-	if self:GetBlocking() then return end
+	if self:GetBlocking() or owner.organism.stamina[1] < 20 then return end
 	--if owner:KeyDown(IN_SPEED) then return end
 
 	if not IsFirstTimePredicted() then
@@ -885,6 +885,8 @@ function SWEP:Reload()
 
 		if IsValid(ent) then
 			local owner = self:GetOwner()
+			if owner.ZCSearch then return end
+
 			local bon = self.CarryEnt:TranslatePhysBoneToBone(self.CarryBone)
 			local bone = self.CarryEnt:GetBoneName(bon)
 			local phys = self.CarryEnt:GetPhysicsObjectNum(self.CarryBone)

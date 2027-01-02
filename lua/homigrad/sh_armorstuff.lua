@@ -796,14 +796,15 @@ local armorNames = {
 }
 hg.armorNames = armorNames
 local armorIcons = {
+	["gordon_helmet"] = "vgui/icons/armor_gordon_helmet.png",
 	["vest1"] = "scrappers/armor1.png",
-	["helmet1"] = "vgui/icons/helmet.png",
+	["helmet1"] = "vgui/icons/armor_helmet1.png",
 	["helmet2"] = "vgui/icons/mothelmet.png",
 	["helmet3"] = "vgui/icons/riothelm.png",
 	["helmet4"] = "entities/ent_jack_gmod_ezarmor_bomber.png",
 	["helmet7"] = "entities/ent_jack_gmod_ezarmor_ssh68.png",
 	["vest2"] = "vgui/icons/policevest.png",
-	["vest3"] = "vgui/icons/armor01.png",
+	["vest3"] = "vgui/icons/armor_vest3.png",
 	["vest4"] = "vgui/icons/armor02.png",
 	["mask1"] = "vgui/icons/ballisticmask",
 	["mask2"] = "vgui/icons/gasmask",
@@ -841,6 +842,10 @@ local function initArmor()
 			if armorData.inbuilt then continue end
 			
 			local armor = {}
+			if SERVER and armorData[2] ~= "" then
+				util.PrecacheModel(armorData[2])
+				util.PrecacheModel(armorData.model or armorData[2])
+			end
 			armor.Base = "armor_base"
 			armor.PrintName = CLIENT and language.GetPhrase(armorkey) or armorkey
 			armor.name = armorkey

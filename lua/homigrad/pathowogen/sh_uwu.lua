@@ -31,8 +31,6 @@ properties.Add( "furrify", {
 } )
 
 if CLIENT then
-	local sw = ScrW()
-
 	local bluewhite = Color(187, 187, 255)
 
 	surface.CreateFont("ZB_ProotOSHUD", {
@@ -46,6 +44,13 @@ if CLIENT then
 		draw.SimpleText(txt, font, x + 2, y + 2, color_black, alignX, alingY)
 		draw.SimpleText(txt, font, x, y, color, alignX, alingY)
 	end
+
+	local scanMat = CreateMaterial("hg_scanlines", "UnlitGeneric", {
+		["$basetexture"] = "color/white", ["$model"] = 1,
+		["$vertexcolor"] = 1, ["$vertexalpha"] = 1,
+		["$translucent"] = 1, ["$ignorez"] = 1, ["$nocull"] = 1
+	})
+	local scanlines, scanW, scanH
 
 	local LastBlink = 0
 	local BlinkDelay = 0
@@ -65,10 +70,27 @@ if CLIENT then
 			hg.matrix:Close()
 		end
 
-		surface.SetDrawColor(0, 0, 0, 50)
-		for i = 1, sh / 4 do
-			surface.DrawRect(0, i * 4, sw, 2)
+		if scanW != sw or scanH != sh then
+			if scanlines then scanlines:Destroy() end
+			scanlines, scanW, scanH = Mesh(), sw, sh
+
+			local lines = math.floor(sh / 4)
+			mesh.Begin(scanlines, MATERIAL_QUADS, lines)
+			for i = 1, lines do
+				for corner = 0, 3 do
+					mesh.Position(Vector((corner == 1 or corner == 2) and sw or 0, i * 4 + (corner > 1 and 2 or 0), 0))
+					mesh.TexCoord(0, 0, 0)
+					mesh.Color(0, 0, 0, 50)
+					mesh.AdvanceVertex()
+				end
+			end
+			mesh.End()
 		end
+
+		cam.Start2D()
+			render.SetMaterial(scanMat)
+			scanlines:Draw()
+		cam.End2D()
 
 		if IsValid(hg.furload) and hg.furload.alpha >= 255 then return end
 

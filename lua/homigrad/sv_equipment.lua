@@ -40,7 +40,7 @@ net.Receive("hg_drop_equipment", function(len, ply)
         ply:ConCommand("hg_dropkastet")
     end
 
-    if not ply.organism.canmove then return end
+    if not ply.organism or not ply.organism.canmove then return end
 
     hg.DropArmor(ply, equipment)
 end)

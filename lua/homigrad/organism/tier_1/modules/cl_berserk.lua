@@ -285,34 +285,8 @@ function META2:IsBerserk()
 	return false
 end
 
-local HM_sky_material = CreateMaterial("g_sky_HMFrf", "g_Sky", {
-	["$topcolor"]      = "[1 0 0.5]",
-	["$bottomcolor"]   = "[0 0 1]",
-	["$fadebias"]      = "1.0",
-	["$hdrscale"]      = "0.25",
-	
-	["$duskcolor"]     = "[1 0.3 0.25]",
-	["$duskscale"]     = "0.5",
-	["$duskintensity"] = "5.0",
-	
-	["$sunnormal"]     = "[0 1 1]",
-	["$suncolor"]      = "[0 1 1]",
-	["$sunsize"]       = "5",
-	
-	["$startexture"]   = "skybox/starfield",
-	["$starfade"]      = "0",
-	["$starscale"]     = "1",
-	["$starpos"]       = "1",
-	["$starlayers"]    = "4",
-})
-
-local maxs = Vector(64, 64, 64)
-local mins = -maxs
---local alphacolor = Color(255,255,255,255)
-
 local matGlow = Material("Sprites/light_glow02_add_noz")
 local red = Color(255, 58, 84)
-local blue = Color(47, 0, 255)
 
 hook.Add("PostDrawTranslucentRenderables", "berserkSky", function(depth, drawsky, sky3d)
 	if !hg.underberserk2 then return end
@@ -331,22 +305,6 @@ hook.Add("PostDrawTranslucentRenderables", "berserkSky", function(depth, drawsky
 					render.DrawSprite(pos, size, size * 3, red)
 				end
 			end
-		cam.End3D()
-	end
-
-	if (drawsky or sky3d) then
-		local sun_info = util.GetSunInfo()
-		if sun_info != nil then HM_sky_material:SetVector("$sunnormal", sun_info.direction) end
-		--alphacolor.a = hg.berserkIntensity
-		HM_sky_material:SetFloat("$duskscale",math.abs(math.sin(CurTime()*1.5))*1)
-		HM_sky_material:SetFloat("$duskintensity",0.2*hg.berserkIntensity/(hg.berserkIntensity/3))
-
-		--print(hg.berserkIntensity)
-		cam.Start3D(vector_origin, EyeAngles())
-			render.SetMaterial(HM_sky_material)
-			cam.IgnoreZ(true)
-				--render.DrawBox(vector_origin, angle_zero, maxs, mins, color_white)
-			cam.IgnoreZ(false)
 		cam.End3D()
 	end
 end)

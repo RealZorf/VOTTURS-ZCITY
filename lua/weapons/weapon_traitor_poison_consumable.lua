@@ -26,12 +26,12 @@ SWEP.Secondary.Automatic = false
 SWEP.Secondary.Ammo = "none"
 SWEP.HoldType = "normal"
 SWEP.ViewModel = ""
-SWEP.WorldModel = "models/weapons/tfa_ins2/upgrades/phy_optic_eotech.mdl"
-SWEP.Model = "models/Items/Flare.mdl"
+SWEP.WorldModel = "models/morphine_syrette/morphine.mdl"
+SWEP.Model = "models/hunter/misc/sphere025x025.mdl"
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_poisonpowder")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_poisonpowder"
+	SWEP.IconOverride = "entities/zcity/weapon_traitor_poison_consumable.png"
 	SWEP.BounceWeaponIcon = false
 end
 
@@ -43,9 +43,8 @@ SWEP.DrawCrosshair = false
 SWEP.Slot = 3
 SWEP.SlotPos = 4
 SWEP.WorkWithFake = false
-SWEP.offsetVec = Vector(5, -1.5, -0.6)
-SWEP.offsetAng = Angle(0, 60, 90)
-SWEP.ModelScale = 0.3
+SWEP.offsetVec = Vector(3.21, -1.82, -1.5)
+SWEP.offsetAng = Angle(0, 0, 0)
 
 if SERVER then
 	function SWEP:OnRemove() end
@@ -75,32 +74,50 @@ function SWEP:MarkupUpdate()
 	end
 end
 
-local mat, clr = "debug/env_cubemap_model", Color(185, 180, 180)
+local dropPos = Vector(0, 0, 0.9)
+local white, red = Matrix(), Matrix()
+white:Translate(Vector(0, 0, -0.35))
+white:Scale(Vector(0.085, 0.085, 0.16))
+red:Translate(Vector(0, 0, 0.35))
+red:Scale(Vector(0.088, 0.088, 0.16))
 function SWEP:DrawWorldModel()
-	self.model = IsValid(self.model) and self.model or ClientsideModel(self.Model)
-	local WorldModel = self.model
 	local owner = self:GetOwner()
-	WorldModel:SetNoDraw(true)
-	WorldModel:SetModelScale(self.ModelScale or 1)
+	if not IsValid(owner) or not owner:IsPlayer() then self:DrawWorldModel2() end
+end
+
+function SWEP:DrawWorldModel2()
+	if not IsValid(self.model) then
+		self.model = ClientsideModel(self.Model)
+		self.model:SetNoDraw(true)
+		self.model:SetMaterial("models/zcity/capsule")
+	end
+	local WorldModel = self.model
+	local owner = hg.GetCurrentCharacter(self:GetOwner())
 	if IsValid(owner) then
 		local offsetVec = self.offsetVec
 		local offsetAng = self.offsetAng
-		local boneid = owner:LookupBone(((owner.organism and owner.organism.rarmamputated) or (owner.zmanipstart ~= nil and owner.zmanipseq == "interact" and not owner.organism.larmamputated)) and "ValveBiped.Bip01_L_Hand" or "ValveBiped.Bip01_R_Hand")
+		local lefthand = (owner.organism and owner.organism.rarmamputated) or (owner.zmanipstart ~= nil and owner.zmanipseq == "interact" and not owner.organism.larmamputated)
+		local boneid = owner:LookupBone(lefthand and "ValveBiped.Bip01_L_Hand" or "ValveBiped.Bip01_R_Hand")
 		if not boneid then return end
 		local matrix = owner:GetBoneMatrix(boneid)
 		if not matrix then return end
 		local newPos, newAng = LocalToWorld(offsetVec, offsetAng, matrix:GetTranslation(), matrix:GetAngles())
 		WorldModel:SetPos(newPos)
 		WorldModel:SetAngles(newAng)
-		WorldModel:SetupBones()
+		if not lefthand then hg.set_holdrh(owner, "syringe_hold") end
 	else
-		WorldModel:SetPos(self:GetPos())
+		WorldModel:SetPos(self:LocalToWorld(dropPos))
 		WorldModel:SetAngles(self:GetAngles())
 	end
-	WorldModel:SetMaterial(mat)
-	WorldModel:SetColor(clr)
 
+	WorldModel:EnableMatrix("RenderMultiply", white)
+	WorldModel:SetupBones()
 	WorldModel:DrawModel()
+	render.SetColorModulation(0.75, 0.08, 0.06)
+	WorldModel:EnableMatrix("RenderMultiply", red)
+	WorldModel:SetupBones()
+	WorldModel:DrawModel()
+	render.SetColorModulation(1, 1, 1)
 end
 
 function SWEP:SetHold(value)

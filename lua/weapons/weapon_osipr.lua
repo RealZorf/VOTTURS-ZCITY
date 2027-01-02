@@ -108,7 +108,7 @@ SWEP.punchspeed = 1
 SWEP.PPSMuzzleEffect = "new_ar2_muzzle" -- shared in sh_effects.lu
 
 SWEP.WepSelectIcon2 = Material("vgui/wep_jack_hmcd_ar2")
-SWEP.IconOverride = "vgui/wep_jack_hmcd_ar2"
+SWEP.IconOverride = "entities/zcity/weapon_osipr.png"
 
 SWEP.availableAttachments = {
 }

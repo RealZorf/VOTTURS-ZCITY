@@ -112,7 +112,7 @@ SWEP.NoIdleLoop = true
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/newernewer/412_rex_son.png")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/inventory/newernewer/412_rex_son.png"
+SWEP.IconOverride = "entities/zcity/weapon_revolver412rex.png"
 
 SWEP.PPSMuzzleEffect = "muzzleflash_pistol_rbull"
 

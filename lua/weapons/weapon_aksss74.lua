@@ -13,7 +13,6 @@ for i = 1, 30 do
 	SWEP.Spray[i] = Angle(-0.01 - math.cos(i) * 0.02, math.cos(i * i) * 0.02, 0) * 2
 end
 
-SWEP.WepSelectIcon2 = Material("entities/tfa_ins2_ak74_r.png")
-SWEP.WepSelectIcon2box = true
-SWEP.IconOverride = "entities/tfa_ins2_ak74_r.png"
+SWEP.WepSelectIcon2 = Material("vgui/hud/weapon_aksss74.png")
+SWEP.IconOverride = "entities/zcity/weapon_aksss74.png"
 SWEP.Ergonomics = 1.05

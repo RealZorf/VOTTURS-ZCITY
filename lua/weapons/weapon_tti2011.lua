@@ -40,7 +40,7 @@ SWEP.FakeEmptyReloadSounds = {
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/newericons/Madness_Combat.png")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "entities/arc9_eft_m1911.png"
+SWEP.IconOverride = "entities/weapon_tti2011.png"
 
 SWEP.CustomShell = "9x19"
 SWEP.punchmul = 1

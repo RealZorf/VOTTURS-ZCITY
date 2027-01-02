@@ -52,7 +52,7 @@ SWEP.DistSound = "arccw_uc/common/40mm/fire-dist-01.ogg"
 SWEP.FakeVPShouldUseHand = false
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_st_gm")
-SWEP.IconOverride = "vgui/hud/tfa_st_gm"
+SWEP.IconOverride = "entities/zcity/weapon_gm94.png"
 
 SWEP.LocalMuzzlePos = Vector(26.5,0.15,4.3)
 SWEP.LocalMuzzleAng = Angle(-0.1,-0.17,0)

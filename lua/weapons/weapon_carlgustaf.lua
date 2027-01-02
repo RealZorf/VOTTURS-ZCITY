@@ -19,7 +19,7 @@ SWEP.FakeAttachment = "1"
 SWEP.FakeVPShouldUseHand = true
 
 SWEP.WepSelectIcon2 = Material("vgui/cgm3")
-SWEP.IconOverride = "vgui/cgm3"
+SWEP.IconOverride = "entities/zcity/weapon_carlgustaf.png"
 SWEP.FakeEmptyReloadSounds = {
 	[0.2] = "weapons/movement/weapon_movement5.wav",
 	[0.3] = "arccw_uc/common/rocket/slide1.ogg",

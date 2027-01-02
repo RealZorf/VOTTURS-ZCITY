@@ -341,19 +341,21 @@ local post2_ang1, post2_ang2, post2_ang3, post2_ang4, post2_ang5, post2_ang6 = A
 Angle(3, 0, 0), Angle(2, -5, 0), Angle(4, -5, 0), Angle(-5, -8, 0), Angle(35, -25, 0)
 
 hook.Add("Bones", "homigrad-lean-bone", function(ply, dtime)
-	ply.weightmul = weightmul or hg.CalculateWeight(ply, 140)
-	
-	local mul = ply.weightmul ^ 2
-	local ragdollcombat = hg.RagdollCombatInUse(ply)
 	local isragdoll = IsValid(ply.FakeRagdoll) and !IsValid(ply:GetNWEntity("FakeRagdollOld"))
-	local left = ((isragdoll and !ragdollcombat and hg.KeyDown(ply, IN_MOVERIGHT)) or hg.KeyDown(ply, IN_ALT2)) and not hg.KeyDown(ply, IN_ALT1)
-	local right = ((isragdoll and !ragdollcombat and hg.KeyDown(ply, IN_MOVELEFT)) or hg.KeyDown(ply, IN_ALT1)) and not hg.KeyDown(ply, IN_ALT2)
+	local target = 0
+	if isragdoll and !hg.RagdollCombatInUse(ply) then
+		target = (hg.KeyDown(ply, IN_MOVERIGHT) and 1.3 or 0) - (hg.KeyDown(ply, IN_MOVELEFT) and 1.3 or 0)
+	end
+	if target == 0 then
+		target = (SERVER or ply == LocalPlayer()) and (ply.leanTarget or 0) or ply:GetNWFloat("PlayerLean", 0)
+	end
+	local leaning = math.abs(target) > 0.05
 
-	ply.lean = Lerp(
-		hg.lerpFrameTime( ( left or right ) and 0.045 * ply:GetNetVar("leanSpeedMul",1) or 0.075, dtime * game.GetTimeScale()), 
-		ply.lean or 0,
-		hg.IsLocal(ply) and ( (left and right and 0) or (left and 1.3) or (right and -1.3) or 0) or ply:GetNWFloat("PlayerLean", 0)
-	)
+	ply.lean = ply.lean or 0
+	if ply.lean ~= target then
+		ply.lean = Lerp(hg.lerpFrameTime(leaning and 0.045 or 0.075, dtime * game.GetTimeScale()), ply.lean, target)
+		if math.abs(ply.lean - target) < 0.001 then ply.lean = target end
+	end
 
 	if SERVER and !IsValid(ply.FakeRagdoll) then
 		ply.takeOldLeanStamina = ply.takeOldLeanStamina or 0
@@ -363,9 +365,6 @@ hook.Add("Bones", "homigrad-lean-bone", function(ply, dtime)
 			ply.organism.stamina.subadd = 0.85 * math.max(ply.organism.stamina[1]/ply.organism.stamina.range,0.85)
 		end
 
-		if ply.takeOldLeanStamina != leanStamina then
-			--ply:SetNetVar("leanSpeedMul", ply.organism.stamina[1]/ply.organism.stamina.range)
-		end
 		if (!ply.SetPlayerLeanCD or ply.SetPlayerLeanCD < CurTime()) and ply.lean != ply:GetNWFloat("PlayerLean",0) then
 			ply:SetNWFloat("PlayerLean",ply.lean)
 			ply.SetPlayerLeanCD = CurTime() + 0.15
@@ -396,22 +395,18 @@ hook.Add("Bones", "homigrad-lean-bone", function(ply, dtime)
 	end
 
 	if CLIENT then
-		if (right or left) and not ply.leanHolding then
-			if not ply.leanHolding then
-				if ply.armors["torso"] ~= nil then
-					ply:EmitSound("weapons/universal/uni_crawl_l_0"..math.random(6)..".wav", 40, math.random(100, 110))
-				else
-					ply:EmitSound("player/clothes_generic_foley_04.wav", 35, math.random(100, 110))
-				end
+		if leaning and not ply.leanHolding then
+			if ply.armors["torso"] ~= nil then
+				ply:EmitSound("weapons/universal/uni_crawl_l_0"..math.random(6)..".wav", 40, math.random(100, 110))
+			else
+				ply:EmitSound("player/clothes_generic_foley_04.wav", 35, math.random(100, 110))
 			end
 			ply.leanHolding = true
-		elseif not (right or left) and ply.leanHolding then
-			if ply.leanHolding then
-				if ply.armors["torso"] ~= nil then
-					ply:EmitSound("weapons/universal/uni_crawl_r_0"..math.random(6)..".wav", 40, math.random(90, 100))
-				else
-					ply:EmitSound("player/clothes_generic_foley_01.wav", 35, math.random(90, 100))
-				end
+		elseif not leaning and ply.leanHolding then
+			if ply.armors["torso"] ~= nil then
+				ply:EmitSound("weapons/universal/uni_crawl_r_0"..math.random(6)..".wav", 40, math.random(90, 100))
+			else
+				ply:EmitSound("player/clothes_generic_foley_01.wav", 35, math.random(90, 100))
 			end
 			ply.leanHolding = false
 		end

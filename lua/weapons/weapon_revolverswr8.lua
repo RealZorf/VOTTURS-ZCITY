@@ -166,7 +166,7 @@ if CLIENT then
 end
 
 SWEP.WepSelectIcon2 = Material("vgui/spawnicons/icon_cac_weapon_pi_r8")
-SWEP.IconOverride = "vgui/spawnicons/icon_cac_weapon_pi_r8"
+SWEP.IconOverride = "entities/zcity/weapon_revolverswr8.png"
 
 SWEP.weight = 2.5
 

@@ -37,7 +37,7 @@ SWEP.FakeEmptyReloadSounds = {
 	[0.87] = "pshotgun/wpn_shotgun_foley_close_chamber_01.wav",
 	[0.88] = "weapons/arc9/stalker2/sr_gauss/sfx_gauss_jamswitchon.ogg"
 }
-SWEP.MagModel = "models/weapons/arc9/darsu_eft/mods/mag_saiga12_std.mdl"
+SWEP.MagModel = "models/weapons/arc9/darsu_eft/mods/mag_aa12_8.mdl"
 SWEP.FakeReloadEvents = {
 }
 

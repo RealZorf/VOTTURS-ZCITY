@@ -5,7 +5,7 @@ ENT.Author = "Deka"
 ENT.Category = "ZCity Other" -- deka/uzelezz/salat - shit
 ENT.Spawnable = true
 ENT.Model = "models/props/cs_office/radio.mdl"
-ENT.IconOverride = "vgui/wep_jack_hmcd_walkietalkie"
+ENT.IconOverride = "entities/ent_hg_hmcd_radio.png"
 
 playingents = playingents or {}
 
@@ -33,6 +33,8 @@ function ENT:PlayURL(url,timespend)
 
     sound.PlayURL(url, "3d noblock", function(station)
         if IsValid(station) then
+            if not IsValid(self) or not playingents[self:EntIndex()] then station:Stop() return end
+            if IsValid(self.sound) then self.sound:Stop() end
             self.sound = station
             self.sound:SetPos(self:GetPos())
             self.sound:Play()

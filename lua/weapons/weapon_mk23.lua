@@ -12,7 +12,7 @@ SWEP.WorldModel = "models/weapons/w_pist_p228.mdl"
 SWEP.WorldModelFake = "models/weapons/v_mk23_hollen.mdl"
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ins2_hollen_mk23")
-SWEP.IconOverride = "vgui/hud/tfa_ins2_hollen_mk23"
+SWEP.IconOverride = "entities/zcity/weapon_mk23.png"
 
 SWEP.FakePos = Vector(-21.5, 3.4, 8.32)
 SWEP.FakeAng = Angle(0, 0, 0)

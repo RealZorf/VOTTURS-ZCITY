@@ -33,8 +33,8 @@ function SWEP:InitializePost()
 	self:SetRandomBodygroups(self.FakeBodyGroupsPresets[math.random(#self.FakeBodyGroupsPresets)] or "00030")
 end
 
-SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ins2_glock_p80.png")
-SWEP.IconOverride = "entities/weapon_pwb_glock17.png"
+SWEP.WepSelectIcon2 = Material("vgui/hud/weapon_glock18c.png")
+SWEP.IconOverride = "entities/weapon_glock18c.png"
 
 SWEP.Primary.Automatic = true
 SWEP.Primary.Wait = 0.05

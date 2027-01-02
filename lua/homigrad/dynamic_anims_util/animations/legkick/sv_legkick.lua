@@ -17,7 +17,7 @@ function hg.TryBlockKick(attacker, defender, hands, hitPos)
     if not IsValid(defender) or not defender:IsPlayer() or defender == attacker or not defender:Alive() then return false end
     if IsValid(defender.FakeRagdoll) then return false end
     local weapon = defender:GetActiveWeapon()
-    if not IsValid(weapon) or not weapon.GetBlocking or not weapon:GetBlocking() or (weapon.BlockTier or 1) < 1 then return false end
+    if not IsValid(weapon) or weapon:GetClass() ~= "weapon_ballistic_shield" or not weapon:GetBlocking() then return false end
 
     local org = defender.organism
     if org and (org.otrub or org.canmove == false) then return false end
@@ -173,14 +173,7 @@ function PLAYER:LegAttack()
                 org.painadd = org.painadd + 20
             end
             
-            local entss = {}--ents.FindInBox( tr.HitPos + rad, tr.HitPos - rad )
-            if !table.HasValue(entss, tr.Entity) then
-                entss[#entss+1] = tr.Entity
-            end
-            local soundplayed = false
-            local blacklist = {[self] = true, [hg.GetCurrentCharacter(self)] = true}
             if tr.Hit then
-                soundplayed = true
                 if org.rleg == 1 or org.rlegdislocation then
                     org.painadd = org.painadd + 20
                 end
@@ -201,72 +194,66 @@ function PLAYER:LegAttack()
                 end
             end
 
-            for k,ent in ipairs(entss) do
-                if IsValid(ent) and not blacklist[ent] then
-                    local normal = ang:Forward()
-                    local phys = ent:GetPhysicsObjectNum(tr.PhysicsBone or 0)
-                    if !ent:IsPlayer() and not IsValid(phys) then continue end
-                    if not soundplayed then
-                        soundplayed = true
+            local ent = tr.Entity
+            if not IsValid(ent) then return end
 
-                        if org.rleg == 1 or org.rlegdislocation then
-                            org.painadd = org.painadd + 20
-                        end
+            local normal = ang:Forward()
+            local phys = ent:GetPhysicsObjectNum(tr.PhysicsBone or 0)
+            if !ent:IsPlayer() and not IsValid(phys) then return end
 
-                        self:EmitSound("weapons/melee/blunt_light" .. math.random(1,8) .. ".wav")
-                    end
+            local dmginfo = DamageInfo()
 
-                    local dmginfo = DamageInfo()
+            dmginfo:SetAttacker(self)
+            local inflictor = self:GetWeapon(handClass)
+            dmginfo:SetInflictor(inflictor)
+            dmginfo:SetDamage(dmg)
+            dmginfo:SetDamageForce(normal * dmg)
+            dmginfo:SetDamageType((ent:GetClass() == "func_breakable_surf") and DMG_SLASH or DMG_CLUB)
+            dmginfo:SetDamagePosition(tr.HitPos)
+            if dmginfo.SetDamageCustom then
+                dmginfo:SetDamageCustom(9201)
+            end
 
-                    dmginfo:SetAttacker(self)
-                    local inflictor = self:GetWeapon(handClass)
-                    dmginfo:SetInflictor(inflictor)
-                    dmginfo:SetDamage(dmg)
-                    dmginfo:SetDamageForce(normal * dmg)
-                    dmginfo:SetDamageType((ent:GetClass() == "func_breakable_surf") and DMG_SLASH or DMG_CLUB)
-                    dmginfo:SetDamagePosition(tr.HitPos)
-                    if dmginfo.SetDamageCustom then
-                        dmginfo:SetDamageCustom(9201)
-                    end
+            PenetrationGlobal = 1
+			MaxPenLenGlobal = 1
+            hg.AddForceRag(ent, tr.PhysicsBone or 0, normal * dmg * 1000, 0.25)
+            ent:TakeDamageInfo(dmginfo)
+            
+            if IsValid(phys) then
+                phys:ApplyForceOffset(normal * dmg * 200, tr.HitPos)
+            end
 
-                    PenetrationGlobal = 1
-					MaxPenLenGlobal = 1
-                    hg.AddForceRag(ent, tr.PhysicsBone or 0, normal * dmg * 1000, 0.25)
-                    ent:TakeDamageInfo(dmginfo)
-                    
-                    if IsValid(phys) then
-                        phys:ApplyForceOffset(normal * dmg * 200, tr.HitPos)
-                    end
+			if ent:IsPlayer() or ent:GetClass() == "prop_ragdoll" then
+				ent:EmitSound("physics/body/body_medium_impact_hard"..math.random(6)..".wav", 60, math.random(85, 105), 0.6)
+			end
 
-					if ent:IsPlayer() or ent:GetClass() == "prop_ragdoll" then
-						ent:EmitSound("physics/body/body_medium_impact_hard"..math.random(6)..".wav", 60, math.random(85, 105), 0.6)
-					end
-
-                    if ent:IsPlayer() then
-                        if math.random(1,5) > 1 then
-                            timer.Simple(0,function()
-                                hg.Fake(ent)
-                            end)
-                        end
-
-                        ent:SetVelocity(normal * 150)
-                    end
-                    if hgIsDoor(ent) and !ent:GetNoDraw() then
-                        if IsManiacFuryKick(self) then
-                            ent:EmitSound("physics/wood/wood_box_impact_hard3.wav", 90, 90)
-                            hgBlastThatDoor(ent, normal * 450 + self:GetVelocity() * 0.25)
-                            continue
-                        end
-
-                        hg.KickDoor(self, ent, dmg, tr.MatType, normal * 125)
-                    end
+            if ent:IsPlayer() then
+                if math.random(1,5) > 1 then
+                    timer.Simple(0,function()
+                        hg.Fake(ent)
+                    end)
                 end
+
+                ent:SetVelocity(normal * 150)
+            end
+            if hgIsDoor(ent) and !ent:GetNoDraw() then
+                if IsManiacFuryKick(self) then
+                    ent:EmitSound("physics/wood/wood_box_impact_hard3.wav", 90, 90)
+                    hgBlastThatDoor(ent, normal * 450 + self:GetVelocity() * 0.25)
+                    return
+                end
+
+                hg.KickDoor(self, ent, dmg, tr.MatType, normal * 125)
             end
         end
     })
     self.InLegKick = CurTime() + speed - animstopAdjust
     self:SetNWFloat("InLegKick",CurTime() + speed - animstopAdjust)
 end
+
+hook.Add("PlayerCanLegAttack", "HG_KickStamina", function(ply)
+    if ply.organism.stamina[1] < 30 then return false end
+end)
 
 hook.Add("HG_MovementCalc_2","HG-LegKickAnim",function(mul, ply, cmd, mv)
     if ply:GetNWFloat("InLegKick",0) > CurTime() then

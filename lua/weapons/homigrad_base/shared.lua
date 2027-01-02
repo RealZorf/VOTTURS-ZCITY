@@ -790,20 +790,7 @@ function SWEP:SetInfo(info)
 	self:SetNetVar("attachments", self.attachments)
 end
 
-local colBlack = Color(0, 0, 0, 125)
-local colWhite = Color(255, 255, 255, 255)
-local yellow = Color(255, 255, 0)
-local vecZero = Vector(0, 0, 0)
-local angZero = Angle(0, 0, 0)
-local lerpAmmoCheck = 0
-local function LerpColor(lerp, source, set)
-	return Lerp(lerp, source.r, set.r), Lerp(lerp, source.g, set.g), Lerp(lerp, source.b, set.b)
-end
-
-local col = Color(0, 0, 0)
-local col2 = Color(0, 0, 0)
-local dynamicmags
-local instructions 
+local lowammohud
 if CLIENT then
 	surface.CreateFont("AmmoFont",{
 		font = "Bahnschrift",
@@ -822,203 +809,73 @@ if CLIENT then
 		antialias = true
 	})
 
-	dynamicmags = CreateClientConVar("hg_dynamic_mags", "0", true, false, "Enables dynamic ammo show when shooting",0,1)
-	instructions = CreateClientConVar("hg_instructions","1", true, false, "Enables gun instructions",0,1)
+	lowammohud = CreateClientConVar("hg_lowammo_hud", "1", true, false, "Shows remaining ammo after you shoot when the mag is low", 0, 1)
 end
 
 function SWEP:DrawHUDAdd()
 end
 
-local blur = Material( "pp/blurscreen" )
-local function DrawBlurRect(x, y, w, h, dens, alpha)
-
-	local lightness = alpha and 80*math.Clamp(alpha,0,255)/255 or 50
-
-	draw.RoundedBox(0,x,y,w,h,Color(0,0,0,lightness))
-   	surface.SetDrawColor(0,0,0)
-end
-
-	--local clipsize = (self:GetMaxClip1() + (self.OpenBolt and 0 or 1))
-	--local owner = self:GetOwner()
-	--local attpos = self:GetMuzzleAtt(nil, true, true).Pos
-	--local posX,posY = dynamicmags:GetBool() and attpos:ToScreen().x + 50 or ScrW() - ScrW() / 4, dynamicmags:GetBool() and attpos:ToScreen().y + 90 or ScrH() - ScrH() / 6
-	--local sizeX,sizeY =  (clipsize == 1 and ScrH() / 15 or ScrW() / 40) * scale, (clipsize == 1 and ScrH() / 80 or ScrH() / 10) * scale
---
---
-	--lerpAmmoCheck = Lerp(owner:KeyDown(IN_RELOAD) and 0.5 or 0.02, lerpAmmoCheck, self:KeyDown(IN_RELOAD) and 1 or (dynamicmags:GetBool() and 0 or 0.0))
-	--colBlack.a = 125 * lerpAmmoCheck
-	--colWhite.a = 255 * lerpAmmoCheck
-	--local ammoLeft = math.ceil(self:Clip1() / clipsize * sizeY)
-	--local ammo = owner:GetAmmoCount(self:GetPrimaryAmmoType())
-	--local magCount = math.ceil(ammo / clipsize)
---
-	--col:SetUnpacked(LerpColor(ammoLeft / sizeY, yellow, color_white))
-	--col.a = 255 * lerpAmmoCheck
-	--if col.a > 1 then
-	--	DrawBlurRect(posX-sizeX*(clipsize ~= 1 and .2 or .3),posY-sizeY*(clipsize ~= 1 and .1 or .7),(sizeX+sizeX*(clipsize ~= 1 and .12 or .2)) * (math.max(math.min(magCount+1,(clipsize ~= 1 and 5 or 4)),1.3)), sizeY + (clipsize ~= 1 and 20 or 60),7,col.a*5)
-	--end
-	--
-	--local color = col
-	--surface.SetDrawColor(color)
-	--surface.DrawRect(posX,posY - ammoLeft + sizeY, sizeX, ammoLeft, 1)
-	--surface.DrawOutlinedRect(posX - 5, posY - 5, sizeX + 10, sizeY + 10, 1)
---
-	--local posX,posY = posX + (clipsize == 1 and ScrW() / 40 or ScrW() / 50), posY + (clipsize == 1 and ScrH()/70 or ScrH() / 20)
-	--local sizeX,sizeY = sizeX / 2,sizeY / 2
---
-	--for i = 1,magCount do
-	--	if i > 3 then continue end
-	--	local ammoasd = math.min(clipsize,ammo)
-	--	ammo = ammo - ammoasd
-	--	
-	--	local ammoLeft = math.ceil(ammoasd / clipsize * sizeY)
-	--	
-	--	col2:SetUnpacked(LerpColor(ammoLeft / sizeY, yellow, color_white))
-	--	col2.a = 255 * lerpAmmoCheck
-	--	surface.SetDrawColor(col2)
-	--	surface.DrawRect(posX + (sizeX + 15) * i,posY - ammoLeft + sizeY, sizeX, ammoLeft, 1)
-	--	surface.DrawOutlinedRect(posX - 5 + (sizeX + 15) * i,posY - 5, sizeX + 10, sizeY + 10, 1)
-	--end
---
-	--if magCount > 3 then
-	--	draw.SimpleText("+"..magCount-3,"AmmoFont",posX + (sizeX + 15) * 4 + 1, posY + sizeX/2 + 1,Color(0,0,0,255*lerpAmmoCheck),TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER)
-	--	draw.SimpleText("+"..magCount-3,"AmmoFont",posX + (sizeX + 15) * 4 , posY + sizeX/2,Color(255,255,255,255*lerpAmmoCheck),TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER)
-	--end
-	
-
-	--self.hudinspect = self.hudinspect or 0
-	--if instructions:GetBool() and self.hudinspect - (CurTime()-6) > 0 then
-	--	self.InfoAlpha = Lerp(FrameTime() * 10,self.InfoAlpha or 0,math.min(self.hudinspect - (CurTime() - 5),1)*255)
-	--	local txt = self.Instructions
-	--	if not self.InfoMarkup1 then
-	--		self.InfoMarkup1 = markup.Parse( "<font=DescFont>"..txt.."</font>", 450 )
-	--	end
-	--	DrawBlurRect(posX - 5 - self.InfoMarkup1:GetWidth() - ScrW()*0.05, posY - self.InfoMarkup1:GetHeight()/2 - 5, self.InfoMarkup1:GetWidth()+10, self.InfoMarkup1:GetHeight()+10, 8, self.InfoAlpha)
-	--	self.InfoMarkup1:Draw(posX- ScrW()*0.05,posY,TEXT_ALIGN_RIGHT,TEXT_ALIGN_CENTER,self.InfoAlpha)
-	--end
-
-local scale = 1
-local developer = GetConVar("developer")
-
-
-local function DrawBullet(matIcon, x, y, size, cColor)
-	render.PushFilterMin(TEXFILTER.ANISOTROPIC)
-		surface.SetDrawColor(cColor)
-		surface.SetMaterial(matIcon or matPistolAmmo)
-		surface.DrawTexturedRect(x-size/2,y-size,size,size)
-	render.PopFilterMin()
-end
-
 if CLIENT then
-	local scrW, scrH = ScrW(), ScrH()
-	local lastShoot = 0
-	local StopShowBullet = false
-	local WhiteColor = Color(200,200,200,255)
+	local color_ammotext = Color(255, 255, 255)
+	local matRocket = Material("pwb/sprites/hmcd_round_rpg")
+	local lastShoot, lerpAmmoCheck, ammoCheck, ammoLongCheck = 0, 0, 0, 0
 
-	local coloruse = Color(255,255,255,255)
+	local function DrawAmmoText(text, x, y, alpha)
+		color_ammotext:SetUnpacked(0, 0, 0, alpha)
+		draw.SimpleText(text, "AmmoFont", x + 2, y + 2, color_ammotext, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		color_ammotext:SetUnpacked(255, 255, 255, alpha)
+		draw.SimpleText(text, "AmmoFont", x, y, color_ammotext, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	end
 
-	local matPistolAmmo = Material("vgui/hud/bullets/low_caliber.png")
-	local matRfileAmmo = Material("vgui/hud/bullets/high_caliber.png")
-	local matShotgunAmmo = Material("vgui/hud/bullets/buck_caliber.png")
-	local lerpAmmoCheck = 0
-	local ammoCheck = 0
-	local color_bg = Color(0,0,0,150)
-	local ammoLongCheck = 0
 	SWEP.DrawAmmoMetods = {
-		["Default"] = function(self,texture)
-			local clipsize = self:GetMaxClip1() + (self.OpenBolt and 0 or 1)
-			local clip = self:Clip1()
+		["Default"] = function(self, texture)
 			local owner = self:GetOwner()
-			if not IsValid(owner) or not owner.GetAmmoCount then return end
-			local shoot = CurTime() - self:LastShootTime()
-			local ammo = owner:GetAmmoCount(self:GetPrimaryAmmoType())
-			local magCount = self.AnimInsert and ammo or math.ceil(ammo / clipsize)
-			local posX = scrW*0.75
-			local posX2 = scrW*0.8
-			local HudHPos = 0.8
-			
-			lastShoot = LerpFT(0.5,lastShoot, shoot > 0 and 1 or 0)
-			lastShootFor = lastShoot
-			self.hudinspect = self.hudinspect or 0
-			if self.hudinspect > CurTime() or (clip < clipsize/3 and lastShoot < 0.9 and dynamicmags:GetBool()) or self:KeyDown(IN_RELOAD) then
-				ammoCheck = CurTime() + 1	
-			end
-			ammoLongCheck = LerpFT(0.025,ammoLongCheck, (self:KeyDown(IN_RELOAD) or self.hudinspect > CurTime()) and 5 or 0)
-			
-			if ammoLongCheck > 4 then
-				local text = (
-					(clip > clipsize - (self.OpenBolt and 0 or 1) - 1) and "Full" or 
-					(clip <= clipsize and clip > clipsize/1.5 ) and "~ Full" or 
-					(clip <= clipsize/1.5 and clip > clipsize/3.5) and "~ Half" or 
-					(clip <= clipsize/3.5 and clip != 0 ) and "~ Almost Empty" or 
-					(clip == 0 and "Empty")
-				)
-				coloruse.r = 0
-				coloruse.g = 0
-				coloruse.b = 0
-				coloruse.a = 210*math.max(ammoLongCheck-4,0)
-				draw.SimpleText(text,"AmmoFont",scrW*0.8 + 2, scrH*HudHPos + scrH*0.05 + 2,coloruse,TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER)
-				coloruse.r = 255
-				coloruse.g = 255
-				coloruse.b = 255
-				coloruse.a = 210*math.max(ammoLongCheck-4,0)
-				draw.SimpleText(text,"AmmoFont",scrW*0.8, scrH*HudHPos + scrH*0.05,coloruse,TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER)
-			end
+			if not owner.GetAmmoCount then return end
 
-			lerpAmmoCheck = LerpFT((ammoCheck > CurTime()) and 0.2 or 0.1, lerpAmmoCheck, ammoCheck > CurTime() and 1 or 0)
+			local time = CurTime()
+			local clip, clipsize = self:Clip1(), self:GetMaxClip1() + (self.OpenBolt and 0 or 1)
+			local checking = (self.hudinspect or 0) > time or self:KeyDown(IN_RELOAD)
+
+			lastShoot = LerpFT(0.5, lastShoot, time > self:LastShootTime() and 1 or 0)
+			if checking or (clip < clipsize / 3 and lastShoot < 0.9 and lowammohud:GetBool()) then
+				ammoCheck = time + 1
+			end
+			ammoLongCheck = LerpFT(0.025, ammoLongCheck, checking and 5 or 0)
+			lerpAmmoCheck = LerpFT(ammoCheck > time and 0.2 or 0.1, lerpAmmoCheck, ammoCheck > time and 1 or 0)
 			if lerpAmmoCheck < 0.002 then return end
 
-			local Yellow = (( clipsize/clip )-1)/(clipsize/5)
-			--print(Yellow)
-			color_bg.r = 55*Yellow
-			--draw.RoundedBox(0,scrW*0.75-(scrH*0.12/2),scrH*0.72,scrH*0.12,scrH*0.18,ColorAlpha(color_black,50))
-			color_bg.a = (250*lastShoot) * lerpAmmoCheck
-			WhiteColor.a = (150*lastShoot) * lerpAmmoCheck
-			local PosLerp = Lerp(math.ease.OutExpo(lerpAmmoCheck),150,0)
-			--print(PosLerp)
-			if clip > 0 then
-				DrawBullet(texture,posX - (scrH*0.16)+(scrH*0.08)*(1+lastShoot) + 2 + PosLerp,scrH*(HudHPos) + 2,scrH*0.08, color_bg)
-				DrawBullet(texture,posX - (scrH*0.16)+(scrH*0.08)*(1+lastShoot) + PosLerp,scrH*(HudHPos),scrH*0.08, WhiteColor)
-				--if lastShoot < 0.2 then StopShowBullet = true end
-			end
-			--if StopShowBullet then
-			--	lastShootFor = 0 
-			--	if lastShoot > 0.6 then
-			--		StopShowBullet = false
-			--	end
-			--else
-			--end
-			--print(clipsize)
-			--print(lastShoot)
-			for i = 2, clip do
-				if i > 6 and lastShootFor > 0.5 or i > 7 then continue end
-				i = i - 1
-				local PosAdjust = math.max(PosLerp - i*15,0)
-				--print(PosAdjust)
-				if i < 2 then
-					DrawBullet(texture,posX + 2 + PosAdjust,scrH*((HudHPos) + i*(0.026*lastShoot))+2,scrH*0.08, color_bg)
-					DrawBullet(texture,posX + PosAdjust,scrH*((HudHPos) + i*(0.026*lastShoot)),scrH*0.08, WhiteColor)
-				else
-					color_bg.a = (210 - (20 * i)) * lerpAmmoCheck
-					WhiteColor.a = (210 - (20 * i) )* lerpAmmoCheck
-					DrawBullet(texture,posX+2 + PosAdjust,scrH*((HudHPos - 0.026) + i*0.026+(0.026*lastShootFor))+2,scrH*0.08, color_bg)
-					DrawBullet(texture,posX + PosAdjust,scrH*((HudHPos - 0.026) + i*0.026+(0.026*lastShootFor)),scrH*0.08, WhiteColor)
-				end
+			local scrW, scrH = ScrW(), ScrH()
+			local size, step = scrH * 0.08, scrH * 0.026
+			local left, top = scrW * 0.75 - size / 2, scrH * 0.718
+			local slide = Lerp(math.ease.OutExpo(lerpAmmoCheck), 150, 0)
+			local red = 55 * (clipsize / clip - 1) / (clipsize / 5)
+
+			surface.SetMaterial(texture)
+			for i = 0, math.min(clip - 1, lastShoot > 0.5 and 5 or 6) do
+				local x = left + (i == 0 and slide - size * (1 - lastShoot) or math.max(slide - i * 15, 0))
+				local y = top + (i == 0 and 0 or (i - 1 + lastShoot) * step)
+				local alpha = (i < 2 and 255 * lastShoot or 210 - 20 * i) * lerpAmmoCheck
+
+				surface.SetDrawColor(red, 0, 0, alpha)
+				surface.DrawTexturedRect(x + 2, y + 2, size, size)
+				surface.SetDrawColor(255, 255, 255, alpha)
+				surface.DrawTexturedRect(x, y, size, size)
 			end
 
-			if magCount > 0 then
-				coloruse.r = 0
-				coloruse.g = 0
-				coloruse.b = 0
-				coloruse.a = 210*lerpAmmoCheck
-				draw.SimpleText("+"..magCount,"AmmoFont",posX2 + 2, scrH*HudHPos + 2,coloruse,TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER)
-				coloruse.r = 255
-				coloruse.g = 255
-				coloruse.b = 255
-				coloruse.a = 210*lerpAmmoCheck
-				draw.SimpleText("+"..magCount,"AmmoFont",posX2, scrH*HudHPos,coloruse,TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER)
+			local ammo = owner:GetAmmoCount(self:GetPrimaryAmmoType())
+			if ammo > 0 then
+				DrawAmmoText("+" .. (self.AnimInsert and ammo or math.ceil(ammo / clipsize)), scrW * 0.8, scrH * 0.8, 210 * lerpAmmoCheck)
 			end
-			--draw.SimpleText("lastShoot: "..lastShoot,"Default",0,0)
+
+			if ammoLongCheck > 4 then
+				DrawAmmoText(
+					clip == 0 and "Empty" or
+					clip <= clipsize / 3.5 and "~ Almost Empty" or
+					clip <= clipsize / 1.5 and "~ Half" or
+					clip <= clipsize - (self.OpenBolt and 0 or 1) - 1 and "~ Full" or
+					"Full",
+				scrW * 0.8, scrH * 0.85, 210 * (ammoLongCheck - 4))
+			end
 		end
 	}
 
@@ -1026,8 +883,12 @@ if CLIENT then
 
 	function SWEP:DrawHUD()
 		if not IsValid(self:GetOwner()) then return end
-		local ammotype = (hg.ammotypeshuy[self.Primary.Ammo] and hg.ammotypeshuy[self.Primary.Ammo].BulletSettings and hg.ammotypeshuy[self.Primary.Ammo].BulletSettings.Icon) or matPistolAmmo
-		self.DrawAmmoMetods[self.AmmoDrawMetod](self,ammotype)
+
+		local ammo = hg.ammotypeshuy[self.Primary.Ammo]
+		if ammo and not ammo.HudIcon then
+			ammo.HudIcon = Material(hg.ammoents[ammo.name].Icon, "smooth mips")
+		end
+		self.DrawAmmoMetods[self.AmmoDrawMetod](self, ammo and ammo.HudIcon or matRocket)
 		
 		self.isscoping = false
 		if self.attachments then
@@ -1041,8 +902,6 @@ if CLIENT then
 		self:ChangeFOV()
 		self:DrawHUDAdd()
 		if self.dort then self:DoRT() end
-
-		self.hudinspect = self.hudinspect or 0
 
 		--[[if developer:GetBool() and LocalPlayer():IsAdmin() then
 			local _,tr = self:CloseAnim()
@@ -1334,7 +1193,7 @@ function SWEP:CoreStep()
 	end
 
 	local stam = (owner.organism ~= nil and owner.organism.stamina and owner.organism.stamina[1]) or 180
-	if owner:GetNWFloat("InLegKick",0) <= CurTime() and (!(IsValid(owner.FakeRagdoll) or IsValid(owner.FakeRagdollOld)) or false--[[self:Clip1() <= 0]]) and self:KeyDown(IN_ATTACK) and self:KeyDown(IN_USE) and ((self:GetButtstockAttack() + 1 * ((math.max(0, (self.weight - 3)) * 0.2) + 1) * (math.Clamp((180 - stam) / 90, 1, 2))) < CurTime()) and owner:GetVelocity():LengthSqr() < 250 * 250 and (SERVER or IsFirstTimePredicted()) then
+	if stam >= 20 and owner:GetNWFloat("InLegKick",0) <= CurTime() and (!(IsValid(owner.FakeRagdoll) or IsValid(owner.FakeRagdollOld)) or false--[[self:Clip1() <= 0]]) and self:KeyDown(IN_ATTACK) and self:KeyDown(IN_USE) and ((self:GetButtstockAttack() + 1 * ((math.max(0, (self.weight - 3)) * 0.2) + 1) * (math.Clamp((180 - stam) / 90, 1, 2))) < CurTime()) and owner:GetVelocity():LengthSqr() < 250 * 250 and (SERVER or IsFirstTimePredicted()) then
 		self:SetButtstockAttack(CurTime())
 		self:GetOwner():EmitSound("weapons/tfa/melee"..math.random(1,6)..".wav")
 		if SERVER then

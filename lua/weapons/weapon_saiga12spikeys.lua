@@ -54,7 +54,7 @@ SWEP.AnimList = {
 SWEP.FakeVPShouldUseHand = false
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ins2_saiga_spike")
-SWEP.IconOverride = "vgui/hud/tfa_ins2_saiga_spike"
+SWEP.IconOverride = "entities/zcity/weapon_saiga12spikeys.png"
 
 SWEP.addSprayMul = 0.8
 SWEP.ScrappersSlot = "Primary"

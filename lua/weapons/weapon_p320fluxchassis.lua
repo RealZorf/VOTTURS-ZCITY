@@ -106,8 +106,8 @@ end
 
 SWEP.FakeMagDropBone = "tag_mag_01"
 
-SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ins2_glock_p80.png")
-SWEP.IconOverride = "entities/weapon_pwb_glock17.png"
+SWEP.WepSelectIcon2 = Material("vgui/hud/weapon_p320fluxchassis.png")
+SWEP.IconOverride = "entities/weapon_p320fluxchassis.png"
 
 SWEP.CustomShell = "9x19"
 

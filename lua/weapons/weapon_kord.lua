@@ -31,8 +31,8 @@ SWEP.CanSuicide = false
 
 SWEP.RestPosition = Vector(-15, -1, 5)
 
-SWEP.WepSelectIcon2 = Material("pwb2/vgui/weapons/pkm.png")
-SWEP.IconOverride = "pwb2/vgui/weapons/pkm.png"
+SWEP.WepSelectIcon2 = Material("vgui/hud/weapon_kord.png")
+SWEP.IconOverride = "entities/zcity/weapon_kord.png"
 
 SWEP.CustomShell = "50cal"
 SWEP.EjectPos = Vector(0,-20,5)

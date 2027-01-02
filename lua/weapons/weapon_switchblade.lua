@@ -66,7 +66,7 @@ SWEP.ModeSwitchToSlashAnim = "p1top2"
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("cof/vgui/weapons/switchblade/640_switchblade_slot")
-	SWEP.IconOverride = "cof/vgui/weapons/switchblade/640_switchblade_slot"
+	SWEP.IconOverride = "entities/zcity/weapon_switchblade.png"
 	SWEP.BounceWeaponIcon = false
 end
 

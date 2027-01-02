@@ -876,7 +876,6 @@ hook.Add( "CreateMove", "flipmove", function( cmd )
 	end
 end)
 
-local scrw,scrh = ScrW(),ScrH()
 local entmeta = FindMetaTable("Entity")
 local eyepos = entmeta.EyePos
 local eyeangles = entmeta.EyeAngles
@@ -907,8 +906,8 @@ local function renderscene(pos, angle, fov)
 
 	--hook.Run("HG_RenderScene", pos, angle, fov)
 
-	renderView.w = scrw
-	renderView.h = scrh
+	renderView.w = ScrW()
+	renderView.h = ScrH()
 	renderView.fov = fov
 	renderView.origin = view.origin
 	renderView.angles = view.angles

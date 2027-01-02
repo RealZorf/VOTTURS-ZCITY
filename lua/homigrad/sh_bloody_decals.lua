@@ -32,30 +32,12 @@ function AddDecalToEnt(ent, id, --[[optional]] entIndex, tex, clear, x, y, rot, 
 	ent.decalshuy = ent.decalshuy or {}
 	local firstime = !ent.decalshuy[id]
 
-	local tabla = mata:GetKeyValues()
-	
-	-- you should set up entIndex for CSModels since their entIndex is -1
-	local mat = CreateMaterial(mata:GetName()..(entIndex or ent:EntIndex()).."228", mata:GetShader(), {})
-	
-	--[[for i, val in pairs(tabla) do
-		if type(val) == "ITexture" then
-			mat:SetTexture(i, val)
-		end
-	end--]]
-	
 	local basetexture = mata:GetTexture("$basetexture")
 	if !basetexture then return end
 
-	local oldbasetex = basetexture:GetName()
-	
-	mat:SetTexture("$basetexture", basetexture)
-
-	local name = mat:GetName()
-	local olddetail = mata:GetTexture("$detail")
-	local sizew = basetexture:Width()
-	local sizeh = basetexture:Height()
+	-- you should set up entIndex for CSModels since their entIndex is -1
+	local name = mata:GetName()..(entIndex or ent:EntIndex()).."228"
 	local size = size or 512
-	local scale = 1
 
 	local tex = tex or matRepl
 	
@@ -63,26 +45,14 @@ function AddDecalToEnt(ent, id, --[[optional]] entIndex, tex, clear, x, y, rot, 
 
 	render.PushRenderTarget(rt)
 
-	--if olddetail and olddetail != rt and olddetail:GetName() != rt:GetName() then
 	if clear or firstime then
 		render.Clear(0, 0, 0, 0, true)
 	end
-	--end
 
 	local x, y = x or math.random(0, size), y or math.random(0, size)
 	local rot = rot or math.Rand(-180, 180)
 	
 	cam.Start2D()
-		--if (clear or firstime) and olddetail:GetName() != "error" then
-			--[[render.SuppressEngineLighting(true)
-			render.ResetModelLighting( 1, 1, 1 )
-			surface.SetDrawColor( 255, 255, 255, 1 )
-			surface.SetMaterial( mata )
-			--surface.SetTexture(surface.GetTextureID(mata:GetTexture("$basetexture"):GetName()))
-			surface.DrawTexturedRect( 0, 0, sizew, sizeh)
-			render.SuppressEngineLighting(false)--]]
-		--end
-
 		surface.SetDrawColor( 255, 255, 255, alpha or math.random(100, 255) )
 		surface.SetMaterial( tex )
 		--surface.SetTexture(surface.GetTextureID("zbattle/blood"))
@@ -92,10 +62,13 @@ function AddDecalToEnt(ent, id, --[[optional]] entIndex, tex, clear, x, y, rot, 
 
 	render.PopRenderTarget()
 
-	mat:SetTexture("$detail", rt)
-	mat:SetFloat("$detailscale", 1)
-	mat:SetFloat("$detailblendfactor", 1)
-	mat:SetInt("$detailblendmode", 2)
+	local mat = CreateMaterial(name, mata:GetShader(), {
+		["$basetexture"] = basetexture:GetName(),
+		["$detail"] = rt:GetName(),
+		["$detailscale"] = 1,
+		["$detailblendfactor"] = 1,
+		["$detailblendmode"] = 2
+	})
 
 	curmat = mat
 	curmat2 = mata

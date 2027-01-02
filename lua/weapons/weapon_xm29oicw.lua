@@ -64,7 +64,7 @@ SWEP.AnimList = {
 }
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_hl2_oicw")
-SWEP.IconOverride = "vgui/hud/tfa_hl2_oicw"
+SWEP.IconOverride = "entities/zcity/weapon_xm29oicw.png"
 
 SWEP.CustomShell = "556x45"
 SWEP.EjectPos = Vector(4.7,-21.5,7.2)

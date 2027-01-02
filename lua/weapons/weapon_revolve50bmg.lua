@@ -90,7 +90,7 @@ end
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/eddd/balls.png")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/inventory/eddd/balls.png"
+SWEP.IconOverride = "entities/zcity/weapon_revolve50bmg.png"
 
 SWEP.weight = 3
 

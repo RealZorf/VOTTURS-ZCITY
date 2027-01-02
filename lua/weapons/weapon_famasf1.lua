@@ -50,7 +50,7 @@ SWEP.AnimList = {
 }
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/Fimoz-FAMAS.png")
-SWEP.IconOverride = "vgui/inventory/Fimoz-FAMAS.png"
+SWEP.IconOverride = "entities/zcity/weapon_famasf1.png"
 
 SWEP.CustomShell = "556x45"
 

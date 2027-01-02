@@ -330,6 +330,11 @@ end )
 local MaxLookX,MinLookX = 55,-55
 local MaxLookY,MinLookY = 45,-45
 
+util.AddNetworkString("hg_lean")
+net.Receive("hg_lean", function(_, ply)
+	ply.leanTarget = math.Clamp(net.ReadInt(8) / 90, -1.3, 1.3)
+end)
+
 util.AddNetworkString("LookAway")
 net.Receive("LookAway",function(len,ply)
 	if len > 64 or !IsValid(ply) then return end
@@ -345,6 +350,7 @@ net.Receive("LookAway",function(len,ply)
 
 	local LookX = net.ReadFloat()
 	local LookY = net.ReadFloat()
+	if LookX ~= LookX or LookY ~= LookY then return end
 
 	-- THE MOST TERIBLE EXPLOIT EVER!!!!!!
 	if ( LookX > MaxLookX or LookX < MinLookX ) or ( LookY > MaxLookY or LookY < MinLookY ) then

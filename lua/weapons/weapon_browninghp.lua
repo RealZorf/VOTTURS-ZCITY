@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/weapons/tfa_ins2/w_browninghp.mdl"
 
 SWEP.WepSelectIcon2 = Material("vgui/icons/ico_browning_hi_power.png")
-SWEP.IconOverride = "vgui/icons/ico_browning_hi_power.png"
+SWEP.IconOverride = "entities/zcity/weapon_browninghp.png"
 
 SWEP.CustomShell = "45acp"
 SWEP.EjectPos = Vector(0,5,4)

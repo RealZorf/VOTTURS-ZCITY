@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/weapons/w_shot_m3super90.mdl"
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/newericons/Dva_Stvola.png")
-SWEP.IconOverride = "entities/arccw_duplet.png"
+SWEP.IconOverride = "entities/weapon_dupletlong.png"
 
 SWEP.addSprayMul = 2
 SWEP.ShellEject = false

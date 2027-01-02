@@ -44,11 +44,12 @@ function BombInSite(pos, site)
 end
 
 net.Receive("bomb_enter",function(len, ply)
-	if !ply:Alive() then return end
-	
+	if !ply:Alive() or (ply.nextBombCode or 0) > CurTime() then return end
+	ply.nextBombCode = CurTime() + 0.5
+
 	local org = ply.organism
 
-	if !org.canmove then return end
+	if !org or !org.canmove then return end
 
 	local txt = net.ReadString()
 	local num = tonumber(txt)

@@ -134,6 +134,9 @@ function APmodule.NormalizeAppearance(tbl)
 	if not istable(nameClr) or not isnumber(nameClr.r) or not isnumber(nameClr.g) or not isnumber(nameClr.b) then
 		tbl.ANameColor = Color(clr.r, clr.g, clr.b)
 	end
+	for _, col in ipairs({clr, tbl.ANameColor}) do
+		col.r, col.g, col.b = math.Clamp(col.r, 0, 255), math.Clamp(col.g, 0, 255), math.Clamp(col.b, 0, 255)
+	end
 
 	local attachments = istable(tbl.AAttachments) and tbl.AAttachments or {}
 	local taken = {}
@@ -141,7 +144,7 @@ function APmodule.NormalizeAppearance(tbl)
 	for i = 1, 3 do
 		local id = attachments[i]
 		local placement = hg.Accessories[id] and hg.Accessories[id].placement
-		if not isstring(id) or id == "" or placement and taken[placement] then id = "none" end
+		if not hg.Accessories[id] or placement and taken[placement] then id = "none" end
 		if placement then taken[placement] = true end
 		tbl.AAttachments[i] = id
 	end

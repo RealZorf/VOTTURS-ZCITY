@@ -19,7 +19,7 @@ SWEP.FakeAttachment = "muzzle"
 SWEP.FakeVPShouldUseHand = true
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ww2_panzerfaust")
-SWEP.IconOverride = "vgui/hud/tfa_ww2_panzerfaust"
+SWEP.IconOverride = "entities/zcity/weapon_panzerfaust.png"
 
 SWEP.weight = 3
 SWEP.ScrappersSlot = "Primary"

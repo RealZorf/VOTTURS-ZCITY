@@ -53,7 +53,7 @@ SWEP.AnimList = {
 SWEP.FakeVPShouldUseHand = false
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_coldwar_spas15")
-SWEP.IconOverride = "vgui/hud/tfa_coldwar_spas15"
+SWEP.IconOverride = "entities/zcity/weapon_spasik15.png"
 
 SWEP.addSprayMul = 1
 SWEP.ScrappersSlot = "Primary"

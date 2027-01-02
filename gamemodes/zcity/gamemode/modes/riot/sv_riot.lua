@@ -79,7 +79,7 @@ function MODE:CheckAlivePlayers()
         end
     end
 
-    return {swatPlayers, banditPlayers}
+    return {[0] = swatPlayers, [1] = banditPlayers}
 end
 
 

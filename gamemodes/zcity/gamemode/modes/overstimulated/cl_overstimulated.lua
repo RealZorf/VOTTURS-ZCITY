@@ -339,7 +339,7 @@ function MODE:HUDPaint()
 		draw.SimpleText(data.objective, "ZCity_Veteran", sw * 0.5, sh * 0.9, objectiveColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 	end
 
-	if reportData and reportUntil > now then
+	if reportData and reportUntil > now and not SolidMapVote.isOpen then
 		local fadeIn = math.Clamp((now - reportStart) / 0.8, 0, 1)
 		local fadeOut = math.Clamp((reportUntil - now) / 1.5, 0, 1)
 		local fade = math.min(fadeIn, fadeOut)

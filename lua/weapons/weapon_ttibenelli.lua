@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/weapons/w_shot_xm1014.mdl"
 SWEP.ReloadSound = "weapons/tfa_ins2/m1014/toz_shell_insert_2.wav"
 SWEP.WepSelectIcon2 = Material("vgui/inventory/newericons/Benelli_M4.png")
-SWEP.IconOverride = "vgui/inventory/newericons/Benelli_M4.png"
+SWEP.IconOverride = "entities/zcity/weapon_ttibenelli.png"
 SWEP.WorldModelFake = "models/weapons/c_tti_m1014_2a.mdl"
 
 SWEP.FakePos = Vector(-11.6, 2.0, 4.1)

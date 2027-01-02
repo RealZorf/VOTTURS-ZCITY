@@ -44,7 +44,7 @@ SWEP.ViewPunchDiv = 30
 SWEP.FakeVPShouldUseHand = false
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ithaca_m37")
-SWEP.IconOverride = "vgui/hud/tfa_ithaca_m37"
+SWEP.IconOverride = "entities/zcity/weapon_ithaca37.png"
 
 SWEP.LocalMuzzlePos = Vector(29,-0.07,4.8)
 SWEP.LocalMuzzleAng = Angle(0.0,-0.0,0)

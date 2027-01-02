@@ -29,7 +29,8 @@ function PANEL:Init()
     self.winner = false
     self.playCount = 0
 
-    self.oldPercentage = 0
+    self.percentage = 0
+    self.shownPercentage = 0
 
     LocalPlayer().nextVoteTime = RealTime()
     self.gradientMat = Material( 'vgui/gradient_up' )
@@ -59,8 +60,6 @@ end
 function PANEL:UpdateVotes( votes )
     local mySteamId64 = LocalPlayer():SteamID64()
 
-    self.oldPercentage = self.oldPercentage == self:GetPercentage() and self:GetPercentage() or self.oldPercentage
-
     self.votes = 0
     self.myVote = votes[ mySteamId64 ] and votes[ mySteamId64 ] == self.mapData.filename
 
@@ -72,6 +71,13 @@ function PANEL:UpdateVotes( votes )
             self.votes = self.votes + power
         end
     end
+
+    local maxVoteCount = 0
+    for _, ply in player.Iterator() do
+        maxVoteCount = maxVoteCount + SolidMapVote[ 'Config' ][ 'Vote Power' ]( ply )
+    end
+
+    self.percentage = math.Round( 100 * self.votes / math.max( maxVoteCount, 1 ) )
 end
 
 function PANEL:UpdateGrid( votes )
@@ -84,19 +90,6 @@ function PANEL:UpdateGrid( votes )
             self.playerGrid:RemovePlayer( steamId64 )
         end
     end
-end
-
-function PANEL:GetPercentage()
-    local maxVoteCount = 0
-
-    for _, ply in pairs( player.GetAll() ) do
-        local power = IsValid( ply ) and SolidMapVote[ 'Config' ][ 'Vote Power' ]( ply ) or 1
-        maxVoteCount = maxVoteCount + power
-    end
-
-    if maxVoteCount <= 0 then return 0 end
-
-    return math.Round( 100 * (self.votes / maxVoteCount) )
 end
 
 function PANEL:SetMap( map )
@@ -180,14 +173,10 @@ function PANEL:PaintOver( w, h )
         draw.SimpleTextOutlined( playCount, 'SolidMapVote.PlayCount', 5, 5 + mapNameHeight*0.9 + nominatorHeight, color_white, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP, 1, Color( 0, 0, 0, 30 ) )
     end
 
-    local old, new, increment = self.oldPercentage, self:GetPercentage(), 200*FrameTime()
-    local current, target = (new > old) and old or new, (new > old) and new or old
-    local approach = old == new and 0 or math.Approach( current, target, increment )
-
-    self.oldPercentage = (new > old) and approach or old - approach
+    self.shownPercentage = math.Approach( self.shownPercentage, self.percentage, 200*FrameTime() )
     local percentageWidth, percentageHeight =
-    draw.SimpleTextOutlined( math.Round( self.oldPercentage ) .. '%', 'SolidMapVote.MapPercent', 5, 5 + mapNameHeight*0.9 + nominatorHeight + playCountHeight*0.8, color_white, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP, 2, Color( 0, 0, 0, 15 ) )
-    draw.SimpleTextOutlined( math.Round( self.oldPercentage ) .. '%', 'SolidMapVote.MapPercent', 5, 5 + mapNameHeight*0.9 + nominatorHeight + playCountHeight*0.8, color_white, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP, 1, Color( 0, 0, 0, 30 ) )
+    draw.SimpleTextOutlined( math.Round( self.shownPercentage ) .. '%', 'SolidMapVote.MapPercent', 5, 5 + mapNameHeight*0.9 + nominatorHeight + playCountHeight*0.8, color_white, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP, 2, Color( 0, 0, 0, 15 ) )
+    draw.SimpleTextOutlined( math.Round( self.shownPercentage ) .. '%', 'SolidMapVote.MapPercent', 5, 5 + mapNameHeight*0.9 + nominatorHeight + playCountHeight*0.8, color_white, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP, 1, Color( 0, 0, 0, 30 ) )
 end
 
 function PANEL:Zoom( out )

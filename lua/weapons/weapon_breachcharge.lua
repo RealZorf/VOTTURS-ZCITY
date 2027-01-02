@@ -6,7 +6,7 @@ elseif CLIENT then
 	SWEP.Slot = 4
 	SWEP.SlotPos = 2
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_breachcharge")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_breachcharge"
+	SWEP.IconOverride = "entities/zcity/weapon_breachcharge.png"
 	SWEP.BounceWeaponIcon = false
 end
 

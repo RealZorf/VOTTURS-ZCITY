@@ -16,10 +16,6 @@ elseif(CLIENT)then
 		return false
 	end
 
-	function SWEP:DrawWorldModel()
-		self:DrawModel()
-	end
-	
 	local function drawTextShadow(t,f,x,y,c,px,py)
 		color_black.a = c.a
 		draw.SimpleText(t,f,x + 1,y + 1,color_black,px,py)
@@ -43,7 +39,7 @@ SWEP.ViewModel = "models/props_junk/cardboard_jox004a.mdl"
 SWEP.WorldModel = "models/props_junk/cardboard_jox004a.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_jihad")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_jihad"
+	SWEP.IconOverride = "entities/zcity/weapon_bombvest.png"
 	SWEP.BounceWeaponIcon = false
 end
 SWEP.PrintName = "Explosive Belt"
@@ -252,7 +248,7 @@ function SWEP:PrimaryAttack()
 	end
 	sound.Play("snd_jack_hmcd_jihad"..math.random(1,3)..".wav",self.Owner:GetShootPos(),75,math.random(95,105))
 	timer.Simple(math.Rand(.9,1.1),function()
-		if((IsValid(self))and(self.Owner)and(self.Owner:Alive()))then
+		if(IsValid(self) and IsValid(self.Owner) and self.Owner:Alive())then
 			ExplodeBombVest(self, self.Owner)
 		end
 	end)
@@ -290,7 +286,7 @@ if(CLIENT)then
 	local Hidden=0
 	function SWEP:GetViewModelPosition(pos,ang)
 		if not(self.DownAmt)then self.DownAmt=16 end
-		if(self.Owner:KeyDown(IN_SPEED))then
+		if(IsValid(self.Owner) and self.Owner:KeyDown(IN_SPEED))then
 			self.DownAmt=math.Clamp(self.DownAmt+.8,0,16)
 		else
 			self.DownAmt=math.Clamp(self.DownAmt-.9,0,16)
@@ -300,7 +296,9 @@ if(CLIENT)then
 		return NewPos,ang
 	end
 	function SWEP:DrawWorldModel()
-	if(self.Owner:IsValid())then
+	if not IsValid(self.Owner) then
+		self:DrawModel()
+	else
 		local Pos,Ang=self.Owner:GetBonePosition(self.Owner:LookupBone("ValveBiped.Bip01_R_Hand"))
 		if(self.DatDetModel)then
 			self.DatDetModel:SetRenderOrigin(Pos+Ang:Forward()*4+Ang:Right()*1)

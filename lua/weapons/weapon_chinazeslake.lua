@@ -44,7 +44,7 @@ SWEP.ViewPunchDiv = 30
 SWEP.FakeVPShouldUseHand = false
 
 SWEP.WepSelectIcon2 = Material("vgui/spawnicons/icon_cac_weapon_la_t9pump")
-SWEP.IconOverride = "vgui/spawnicons/icon_cac_weapon_la_t9pump"
+SWEP.IconOverride = "entities/zcity/weapon_chinazeslake.png"
 
 SWEP.LocalMuzzlePos = Vector(22.2,-0.3,4.0)
 SWEP.LocalMuzzleAng = Angle(2.5,-0.00,0)

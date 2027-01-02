@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/weapons/esw/w_english_dragoon_pistol.mdl"
 
 SWEP.WepSelectIcon2 = Material("entities/zcity/flinthook.png")
-SWEP.IconOverride = "entities/zcity/flinthook.png"
+SWEP.IconOverride = "entities/zcity/weapon_flintlock.png"
 SWEP.WepSelectIcon2box = false
 
 SWEP.CustomShell = "50ae"

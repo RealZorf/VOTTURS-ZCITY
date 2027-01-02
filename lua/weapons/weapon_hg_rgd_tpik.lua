@@ -41,7 +41,7 @@ SWEP.ENT = "ent_hg_grenade_rgd5"
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/hud/tfa_nam_rgd5")
-	SWEP.IconOverride = "vgui/hud/tfa_nam_rgd5"
+	SWEP.IconOverride = "entities/zcity/weapon_hg_rgd_tpik.png"
 	SWEP.BounceWeaponIcon = false
 end
 

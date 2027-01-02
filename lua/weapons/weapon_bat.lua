@@ -20,7 +20,7 @@ SWEP.weight = 3
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_baseballbat")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_baseballbat"
+	SWEP.IconOverride = "entities/zcity/weapon_bat.png"
 	SWEP.BounceWeaponIcon = false
 end
 

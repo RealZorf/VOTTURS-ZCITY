@@ -10,7 +10,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/fc5/weapons/handguns/m9.mdl"
 
 SWEP.WepSelectIcon2 = Material("vgui/inventory/9mmsidearm_5")
-SWEP.IconOverride = "vgui/inventory/9mmsidearm_5"
+SWEP.IconOverride = "entities/zcity/weapon_tranquilizer.png"
 
 SWEP.CustomShell = "9x19"
 SWEP.EjectPos = Vector(0,2,4)

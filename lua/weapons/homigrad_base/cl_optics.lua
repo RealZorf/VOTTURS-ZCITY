@@ -119,6 +119,20 @@ function SWEP:DoRT()
 	--debugoverlay.Cross(pos,5,1)
 	local view = render.GetViewSetup(true)
 	local diff, point = util.DistanceToLine(view.origin, view.origin + ang:Forward() * 50, pos)
+	local dist = pos:Distance(view.origin)
+	local distMul = math.min(15, 1.2 * 2.5 * (15 / self.ZoomFOV))
+
+	local aimed = (self.k or 0) > 0.85
+
+	if aimed then
+		local offset = point - pos
+		local limit = 0.05 * dist / distMul
+		if offset:LengthSqr() > limit * limit then
+			offset:Normalize()
+			point = pos + offset * limit
+		end
+	end
+
 	local scope_pos = WorldToLocal(point, angle_zero, pos, view.angles)
 	local mat = self.mat or mat2
 	
@@ -140,9 +154,6 @@ function SWEP:DoRT()
 
 	local firstPerson = lply == GetViewEntity()
 
-	local localhuy = pos - view.origin
-	local anghuy = localhuy:Angle()
-	local dist = pos:Distance(view.origin)
 	--ang[3] = ang[3] - 90--lply:EyeAngles()[3] + self.AdditionalAng[3]
 	--ang[3] = ang--lply:EyeAngles()[3] --+ self.AdditionalAng[3]
 	--ang[3] = view.angles[3]
@@ -164,6 +175,9 @@ function SWEP:DoRT()
 		angles = ang2 + angle_difference2 * -0,
 		origin = owner:InVehicle() and pos2 or tr.HitPos - (pos2 - owner:EyePos()):GetNormalized() * 5,
 		drawviewmodel = false,
+		drawviewer = false,
+		drawhud = false,
+		dopostprocess = false,
 		fov = math.max(self.ZoomFOV,0.5) / dist * 12,
 		znear = 1,
 		zfar = zfar,
@@ -189,7 +203,7 @@ function SWEP:DoRT()
 	diffa[1] = diffa[1] * ScrW() * 2
 	diffa[2] = diffa[2] * ScrH() * 2
 
-	if diffa:LengthSqr() < 10000.0 * (rtsize / 512) / (self.scope_blackout / 400) then
+	if aimed or diffa:LengthSqr() < 10000.0 * (rtsize / 512) / (self.scope_blackout / 400) then
 		if hg_optimise_scopes:GetInt() >= 2 then
 			--LOW_RENDER = true
 			--render.UpdateScreenEffectTexture()
@@ -223,9 +237,7 @@ function SWEP:DoRT()
 			--y = y - 0
 		end
 
-		local distMul = math.min(15, 1.2 * 2.5 * (15 / self.ZoomFOV))
-		
-		if math.Distance(x, y, scrw / 2, scrh / 2) * distMul > scrw * 1.1 then
+		if not aimed and math.Distance(x, y, scrw / 2, scrh / 2) * distMul > scrw * 1.1 then
 			render.Clear(0, 0, 0, 255)
 		end
 

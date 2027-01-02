@@ -61,8 +61,8 @@ concommand.Add( 'solidmapvote_vote', function( ply, cmd, args )
     local steamId64 = ply:SteamID64()
 
     if not SolidMapVote.isOpen then return end
-    if not vote then return end
-    if not ply then return end
+    if not vote or ( ply.nextMapVote or 0 ) > RealTime() then return end
+    ply.nextMapVote = RealTime() + 0.5
 
     if table.HasValue( SolidMapVote.maps, vote ) or
     (vote == 'extend' and SolidMapVote[ 'Config' ][ 'Enable Extend' ]) or
@@ -77,8 +77,8 @@ concommand.Add( 'solidmapvote_nominate', function( ply, cmd, args )
     local name = ply:Nick()
 
     if SolidMapVote.isOpen then return end
-    if not nomination then return end
-    if not ply then return end
+    if not nomination or ( ply.nextMapVote or 0 ) > RealTime() then return end
+    ply.nextMapVote = RealTime() + 1
 
     if SolidMapVote.isMapOnCooldown( nomination ) then
         local left = SolidMapVote.getMapCooldown( nomination )

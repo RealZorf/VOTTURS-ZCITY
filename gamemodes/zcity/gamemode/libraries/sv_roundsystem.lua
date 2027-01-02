@@ -179,6 +179,7 @@ function zb:EndRound()
 	--PrintMessage(HUD_PRINTTALK, "Round over.")
 	ProtectedCall(mode.EndRound, mode)
 	hook.Run("ZB_EndRound")
+	zb:PreRound()
 	zb.AddFade()
 end
 
@@ -234,7 +235,7 @@ function zb:EndRoundThink()
 			zb.END_TIME = (CurTime() + (CurrentRound().end_time or 5))
 			if zb.nextround == "coop" and GetGlobalVar("coop_first_round_timer", 0) == 0 then
 
-				zb.END_TIME = (CurTime() + (GetConVar("zb_dev") and 5 or 60))
+				zb.END_TIME = CurTime() + 5
 				SetGlobalVar("coop_first_round_timer", zb.END_TIME)
 			end
 		end

@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/bloocobalt/l4d/items/w_eq_pills.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_painpills")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_painpills.png"
+	SWEP.IconOverride = "entities/zcity/weapon_painkillers.png"
 	SWEP.BounceWeaponIcon = false
 end
 SWEP.AutoSwitchTo = false
@@ -19,8 +19,9 @@ SWEP.AutoSwitchFrom = false
 SWEP.Slot = 3
 SWEP.SlotPos = 1
 SWEP.WorkWithFake = true
-SWEP.offsetVec = Vector(2.5, -2.5, 0)
-SWEP.offsetAng = Angle(-30, 20, 180)
+SWEP.offsetVec = Vector(4.1, -2.9, 2.7)
+SWEP.offsetAng = Angle(0, 90, 180)
+SWEP.HoldRH = "vial_hold"
 SWEP.modeNames = {
 	[1] = "painkiller"
 }
@@ -45,7 +46,6 @@ SWEP.showstats = false
 local hg_healanims = ConVarExists("hg_healanims") and GetConVar("hg_healanims") or CreateConVar("hg_healanims", 0, FCVAR_REPLICATED + FCVAR_ARCHIVE, "Toggle heal/food animations", 0, 1)
 
 function SWEP:Think()
-	self:SetBodyGroups("111")
 	if not self:GetOwner():KeyDown(IN_ATTACK) and hg_healanims:GetBool() then
 		self:SetHolding(math.max(self:GetHolding() - 4, 0))
 	end

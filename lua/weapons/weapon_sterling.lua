@@ -15,7 +15,7 @@ SWEP.FakeAng = Angle(0, 0, 0)
 SWEP.AttachmentPos = Vector(0, 0, 0)
 SWEP.AttachmentAng = Angle(0, 0, 0)
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ins2_sterling")
-SWEP.IconOverride = "vgui/hud/tfa_ins2_sterling"
+SWEP.IconOverride = "entities/zcity/weapon_sterling.png"
 
 SWEP.LocalMuzzlePos = Vector(16.6,1.34,2.8)
 SWEP.LocalMuzzleAng = Angle(0,0,0)

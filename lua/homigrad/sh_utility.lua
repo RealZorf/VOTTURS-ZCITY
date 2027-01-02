@@ -727,12 +727,15 @@ local IsValid = IsValid
 		--debug.Trace()
 		local forceLocalDraw = CLIENT and IsValid(lply) and (self == lply or lply:GetNWEntity("spect") == self or GetViewEntity() == self)
 		if !self.shouldTransmit and !forceLocalDraw then return end
-		if CLIENT and forceLocalDraw then self.ZC_LastLocalRenderFrame = FrameNumber() end
 
 		ent = IsValid(ent) and ent or self
 		if ent:GetMaterial() == "NULL" then ent:DrawShadow( false ) return end
 		if not IsValid(ent) then return end
 		if CLIENT and IsValid(outline.RenderedEntity()) then ent:DrawModel() return end
+		if bit.band(flags, STUDIO_TRANSPARENCY) != 0 and (bit.band(flags, STUDIO_TWOPASS) != 0 or ent.ZC_LastLocalBodyRenderPass == localBodyRenderPass) then
+			if !forceLocalDraw and !hg.converging[self] then ent:DrawModel(flags) end
+			return
+		end
 
 		--local drawornot = hook_Run("PreDrawPlayer2", ent, self) // true means nodraw
 		--if drawornot then return end
@@ -764,23 +767,11 @@ local IsValid = IsValid
 			if not depth and not skybox then localBodyRenderPass = localBodyRenderPass + 1 end
 		end)
 		hook.Add("PostDrawOpaqueRenderables", "ZC_ForceFirstPersonBodyRender", function(depth, skybox)
-			if depth or skybox then return end
-			if not IsValid(lply) or not lply:Alive() then return end
-			if GetViewEntity() != lply then return end
+			if depth or skybox or RENDERING_SCOPE or not IsValid(lply) or not lply:Alive() or GetViewEntity() != lply then return end
 			local body = IsValid(lply.FakeRagdoll) and lply.FakeRagdoll or lply
-			lply.ZC_BodyFallbackFrame = FrameNumber()
-			if body.ZC_LastLocalBodyRenderPass == localBodyRenderPass then
-				lply.ZC_BodyFallbackStatus = "already_drawn"
-				return
-			end
-			if body:IsDormant() then
-				lply.ZC_BodyFallbackStatus = "dormant"
-				return
-			end
+			if body.ZC_LastLocalBodyRenderPass == localBodyRenderPass or body:IsDormant() then return end
 
-			lply.ZC_BodyFallbackStatus = "drawing"
 			hg.renderOverride(lply, body, STUDIO_RENDER)
-			lply.ZC_BodyFallbackStatus = body.ZC_LastLocalBodyRenderPass == localBodyRenderPass and "draw_completed" or "draw_skipped"
 		end)
 	end
 --
@@ -791,16 +782,8 @@ local IsValid = IsValid
 		lean_lerp = lean_lerp or 0
 		curlean = curlean or 0
 		unmodified_angle = unmodified_angle or 0
-		local time = SysTime() - 0.01
 		hook.Add("HUDPaint", "leanin", function()
-			local ply = LocalPlayer()
-			local angles = ply:EyeAngles()
-
-			local dtime = SysTime() - time
-			time = SysTime()
-
-			local lean = (ply.lean or 0)
-			lean_lerp = LerpFT(hg.lerpFrameTime2(1,dtime), lean_lerp, lean)
+			lean_lerp = LocalPlayer().lean or 0
 		end)
 	end
 --

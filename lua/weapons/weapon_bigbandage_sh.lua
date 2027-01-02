@@ -15,8 +15,8 @@ SWEP.offsetAng = Angle(90, 90, 0)
 SWEP.Category = "ZCity Medicine"
 
 if CLIENT then
-	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_bandage")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_bandage.png"
+	SWEP.WepSelectIcon = Material("vgui/hud/weapon_bigbandage_sh.png")
+	SWEP.IconOverride = "entities/weapon_bigbandage_sh.png"
 	SWEP.BounceWeaponIcon = false
 end
 

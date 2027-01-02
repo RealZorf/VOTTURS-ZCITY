@@ -111,7 +111,7 @@ function SWEP:ModelCreated(model)
 end
 --
 SWEP.WepSelectIcon2 = Material("pwb2/vgui/weapons/vectorsmg.png")
-SWEP.IconOverride = "pwb2/vgui/weapons/vectorsmg.png"
+SWEP.IconOverride = "entities/zcity/weapon_vector.png"
 
 SWEP.LocalMuzzlePos = Vector(17.469,0.014,1.617)
 SWEP.LocalMuzzleAng = Angle(0,-0.026,0)

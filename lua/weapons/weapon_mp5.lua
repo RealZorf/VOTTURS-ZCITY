@@ -134,7 +134,7 @@ SWEP.FakeVPShouldUseHand = false
 
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ins2_mp5a4.png")
-SWEP.IconOverride = "vgui/hud/tfa_ins2_mp5a4.png"
+SWEP.IconOverride = "entities/zcity/weapon_mp5.png"
 
 SWEP.CustomShell = "9x19"
 --SWEP.EjectPos = Vector(0,-20,5)

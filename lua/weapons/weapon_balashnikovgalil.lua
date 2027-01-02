@@ -132,7 +132,7 @@ end
 
 SWEP.WepSelectIcon2 = Material("vgui/tfa_ins2_wpns_icons/tfa_ins2_wpn_imigalilarm_kill")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/tfa_ins2_wpns_icons/tfa_ins2_wpn_imigalilarm_kill"
+SWEP.IconOverride = "entities/zcity/weapon_balashnikovgalil.png"
 
 SWEP.Ergonomics = 1.05
 SWEP.WorldPos = Vector(5, -0.8, -1.1)

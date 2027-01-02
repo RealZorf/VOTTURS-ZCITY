@@ -332,7 +332,7 @@ end
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_fibrewire")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_fibrewire"
+	SWEP.IconOverride = "entities/zcity/weapon_hg_fiberwire.png"
 	SWEP.BounceWeaponIcon = false
 end
 

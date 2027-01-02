@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/tourniquet/tourniquet.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("scrappers/jgut.png")
-	SWEP.IconOverride = "scrappers/jgut.png"
+	SWEP.IconOverride = "entities/zcity/weapon_tourniquet.png"
 	SWEP.BounceWeaponIcon = false
 
 	SWEP.WepSelectIcon2 = Material("scrappers/jgut.png")

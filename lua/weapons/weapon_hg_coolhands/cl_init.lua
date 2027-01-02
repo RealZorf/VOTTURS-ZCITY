@@ -12,17 +12,14 @@ SWEP.DrawAmmo = false
 SWEP.DrawCrosshair = false
 SWEP.ViewModelFOV = 45
 SWEP.BounceWeaponIcon = false
-SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_hands")
-SWEP.IconOverride = "vgui/wep_jack_hmcd_hands.png"
+SWEP.WepSelectIcon = Material("vgui/hud/weapon_hg_coolhands.png")
+SWEP.IconOverride = "entities/weapon_hg_coolhands.png"
 SWEP.visualweight = 2
 local math = math -- owo
 local math_random, math_Clamp, CurTime, Color = math.random, math.Clamp, CurTime, Color
 
 local colWhite = Color(255, 255, 255, 255)
 local lerpthing = 1
-local lerpalpha = 0
-local colwhite = Color(0, 0, 0, 0)
-local colred = Color(122, 0, 0, 0)
 local furryPlayerModel = "models/eradium/protogen_player.mdl"
 
 local function isFurryHands(owner)
@@ -55,96 +52,6 @@ function SWEP:DrawHUD()
 	surface.SetDrawColor(colWhite)
 	surface.DrawRect(x - 25 * lerpthing * 0.1, y - 2.5, 50 * lerpthing * 0.1, 5)
 	surface.DrawRect(x - 2.5, y - 25 * lerpthing * 0.1, 5, 50 * lerpthing * 0.1)
-
-	do return end -- mannytko stupid UwU
-
-	local ent = IsValid(Tr.Entity) and Tr.Entity.organism and Tr.Entity or owner
-	if ent.organism then
-		if Tr.Entity == ent then ent.is_lookedat = hg.KeyDown(owner, IN_RELOAD) end
-		lerpalpha = LerpFT(0.1, lerpalpha, hg.KeyDown(owner, IN_RELOAD) and 255 + 2000 or 0)
-		local lerpalpha = lerpalpha - 2000
-		local org = ent.organism
-		local add_x = 0
-		local scrw, scrh = ScrW(), ScrH()
-		local w, h = ScreenScale(30), ScreenScale(30)
-		local add = ScreenScale(2)
-		local posx, posy = scrw * 0.05, scrh * 0.95
-		colwhite.a = lerpalpha / 1.1
-		colred.a = lerpalpha / 1.1
-
-		draw.RoundedBox(0, posx - 4, posy - h * 1.5 - 4, w * 10 + add * 10 + 8, 1.5 * h + 8, colred)
-		draw.RoundedBox(0, posx, posy - h * 1.5, w * 10 + add * 10, 1.5 * h, colwhite)
-
-		surface.SetFont("HomigradFontLarge")
-		surface.SetTextColor(255, 255, 255, lerpalpha)
-		local txt = "Afflictions shown for "..ent:GetPlayerName()..":"
-		local w1, h1 = surface.GetTextSize(txt)
-		surface.SetTextPos(scrw * 0.05, scrh * 0.95 - h - h1)
-		surface.DrawText(txt)
-
-		if org.blood and org.blood < 4000 then
-			hg.DrawAffliction(posx + add_x, posy - h, w, h, (4000 - org.blood) / 4000, hg.afflictions.pale, lerpalpha, "Pale skin")
-
-			add_x = add_x + w + add
-		end
-
-		if org.bleed and org.bleed > 0.1 then
-			hg.DrawAffliction(posx + add_x, posy - h, w, h, math.min(org.bleed / 10, 1), hg.afflictions.bleeding, lerpalpha, "Bleeding")
-
-			add_x = add_x + w + add
-		end
-
-		if org.disorientation and org.disorientation > 0.1 and ent == owner then
-			hg.DrawAffliction(posx + add_x, posy - h, w, h, math.min(org.disorientation / 2, 1), hg.afflictions.concussion, lerpalpha, "Concussion")
-
-			add_x = add_x + w + add
-		end
-
-		if org.rleg and org.rleg > 0 then
-			hg.DrawAffliction(posx + add_x, posy - h, w, h, org.rleg, org.rleg > 0.999 and hg.afflictions.lfracture or hg.afflictions.lblunt, lerpalpha, org.rleg > 0.999 and "Right leg fracture" or "Right leg blunt trauma")
-
-			add_x = add_x + w + add
-		end
-
-		if org.lleg and org.lleg > 0 then
-			hg.DrawAffliction(posx + add_x, posy - h, w, h, org.lleg, org.lleg > 0.999 and hg.afflictions.lfracture or hg.afflictions.lblunt, lerpalpha, org.lleg > 0.999 and "Left leg fracture" or "Left leg blunt trauma")
-
-			add_x = add_x + w + add
-		end
-
-		if org.rarm and org.rarm > 0 then
-			hg.DrawAffliction(posx + add_x, posy - h, w, h, org.rarm, org.rarm > 0.999 and hg.afflictions.afracture or hg.afflictions.ablunt, lerpalpha, org.rarm > 0.999 and "Right arm fracture" or "Right arm blunt trauma")
-
-			add_x = add_x + w + add
-		end
-
-		if org.larm and org.larm > 0 then
-			hg.DrawAffliction(posx + add_x, posy - h, w, h, org.larm, org.larm > 0.999 and hg.afflictions.afracture or hg.afflictions.ablunt, lerpalpha, org.larm > 0.999 and "Left arm fracture" or "Left arm blunt trauma")
-
-			add_x = add_x + w + add
-		end
-
-		if org.pain and org.pain > 20 and not org.otrub then
-			hg.DrawAffliction(posx + add_x, posy - h, w, h, (org.pain - 20) / 30, hg.afflictions.pain, lerpalpha, "Pain")
-
-			add_x = add_x + w + add
-		end
-
-		if org.o2 and org.o2[1] < 5 then
-			hg.DrawAffliction(posx + add_x, posy - h, w, h, (5 - org.o2[1]) / 5, hg.afflictions.lung_failure, lerpalpha, "Lung failure")
-
-			add_x = add_x + w + add
-		end
-
-		--hg.DrawAffliction(scrw * 0.05 + add_x, scrh * 0.95 - h, w, h, 1, 3, 255)
-
-		if add_x == 0 then
-			surface.SetFont("HomigradFontLarge")
-			surface.SetTextColor(255, 255, 255, lerpalpha)
-			surface.SetTextPos(scrw * 0.05, scrh * 0.95 - h)
-			surface.DrawText("No afflictions.")
-		end
-	end
 end
 
 local function qerp(delta, a, b)

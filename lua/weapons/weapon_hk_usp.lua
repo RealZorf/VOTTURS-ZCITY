@@ -117,7 +117,7 @@ if CLIENT then
 end
 
 SWEP.WepSelectIcon2 = Material("pwb2/vgui/weapons/usptactical.png")
-SWEP.IconOverride = "pwb2/vgui/weapons/usptactical.png"
+SWEP.IconOverride = "entities/zcity/weapon_hk_usp.png"
 
 SWEP.CustomShell = "9x19"
 --SWEP.EjectPos = Vector(-5,2,-6)

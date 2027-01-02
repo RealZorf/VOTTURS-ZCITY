@@ -23,8 +23,8 @@ SWEP.AnimList = {
 	["reload_empty"] = "base_reloadempty",
 }
 
-SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ins2_pm.png")
-SWEP.IconOverride = "entities/weapon_insurgencymakarov.png"
+SWEP.WepSelectIcon2 = Material("vgui/hud/weapon_mp-80.png")
+SWEP.IconOverride = "entities/weapon_mp-80.png"
 
 SWEP.CustomShell = "9x18"
 

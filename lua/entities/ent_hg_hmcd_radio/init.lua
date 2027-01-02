@@ -35,41 +35,34 @@ util.AddNetworkString("RadioChangeVolume")
 util.AddNetworkString("RadioPause")
 util.AddNetworkString("RadioStop")
 util.AddNetworkString("RadioLooping")
-util.AddNetworkString("paint_radio")
+
+local function canUseRadio(ply, ent)
+	if not IsValid(ent) or ent:GetClass() ~= "ent_hg_hmcd_radio" or ent:GetPos():Distance(ply:EyePos()) > 75 then return false end
+	if not ply:Alive() or (ply.nextRadioUse or 0) > CurTime() then return false end
+	ply.nextRadioUse = CurTime() + 0.3
+	return true
+end
 
 net.Receive("RadioURLInput", function(len, ply)
-	local url = net.ReadString()
+	local id = net.ReadString()
+	local title = net.ReadString()
 	local ent = net.ReadEntity()
-	
-	if ent:GetClass() != "ent_hg_hmcd_radio" or (ent:GetPos():Distance(ply:EyePos()) > 75) then return end
+
+	if not canUseRadio(ply, ent) or #id > 16 or not string.match(id, "^%w+$") then return end
 
 	net.Start("PlayRadioSound")
-	net.WriteString(url)
+	net.WriteString("https://api.audius.co/v1/tracks/" .. id .. "/stream?app_name=VottursZCity")
 	net.WriteInt(ent:EntIndex(),32)
-	net.Broadcast()
-end)
-
-net.Receive("paint_radio", function(len, ply)
-	local url = net.ReadString()
-	local ent = net.ReadEntity()
-
-	if ent:GetClass() != "ent_hg_hmcd_radio" or (ent:GetPos():Distance(ply:EyePos()) > 75) then return end
-
-	ent:SetTextureURL( url )
-
-	
-	net.Start("paint_radio")
-		net.WriteString( url )
-		net.WriteEntity( ent )
+	net.WriteString(string.sub(string.gsub(title, "%c", ""), 1, 100))
 	net.Broadcast()
 end)
 
 net.Receive("RadioChangeValue", function(len, ply)
-	local val = net.ReadFloat()
+	local val = math.Clamp(net.ReadFloat(), 0, 86400)
 	local index = net.ReadInt(32)
 	local ent = Entity(index)
 
-	if ent:GetClass() != "ent_hg_hmcd_radio" or (ent:GetPos():Distance(ply:EyePos()) > 75) then return end
+	if not canUseRadio(ply, ent) then return end
 
 	net.Start("RadioChangeValue")
 	net.WriteFloat(val)
@@ -78,11 +71,11 @@ net.Receive("RadioChangeValue", function(len, ply)
 end)
 
 net.Receive("RadioChangeVolume", function(len, ply)
-	local val = net.ReadFloat()
+	local val = math.Clamp(net.ReadFloat(), 0, 2)
 	local index = net.ReadInt(32)
 	local ent = Entity(index)
 	
-	if ent:GetClass() != "ent_hg_hmcd_radio" or (ent:GetPos():Distance(ply:EyePos()) > 75) then return end
+	if not canUseRadio(ply, ent) then return end
 
 	net.Start("RadioChangeVolume")
 	net.WriteFloat(val)
@@ -94,7 +87,7 @@ net.Receive("RadioPause", function(len, ply)
 	local bool = net.ReadBool()
 	local ent = net.ReadEntity()
 	
-	if ent:GetClass() != "ent_hg_hmcd_radio" or (ent:GetPos():Distance(ply:EyePos()) > 75) then return end
+	if not canUseRadio(ply, ent) then return end
 	
 	net.Start("RadioPause")
 		net.WriteBool(bool)
@@ -106,7 +99,7 @@ net.Receive("RadioLooping", function(len, ply)
 	local bool = net.ReadBool()
 	local ent = net.ReadEntity()
 
-	if ent:GetClass() != "ent_hg_hmcd_radio" or (ent:GetPos():Distance(ply:EyePos()) > 75) then return end
+	if not canUseRadio(ply, ent) then return end
 
 	net.Start("RadioLooping")
 		net.WriteBool(bool)
@@ -117,7 +110,7 @@ end)
 net.Receive("RadioStop", function(len, ply)
 	local ent = net.ReadEntity()
 
-	if ent:GetClass() != "ent_hg_hmcd_radio" or (ent:GetPos():Distance(ply:EyePos()) > 75) then return end
+	if not canUseRadio(ply, ent) then return end
 
 	net.Start("RadioStop")
 		net.WriteInt(ent:EntIndex(),32)

@@ -27,7 +27,8 @@ if SERVER then
 	util.AddNetworkString("HG_SetFace")
 
 	net.Receive("HG_SetFace", function(_, ply)
-		if not IsValid(ply) or not ply:Alive() then return end
+		if not ply:Alive() or (ply.nextFaceChange or 0) > CurTime() then return end
+		ply.nextFaceChange = CurTime() + 0.2
 
 		local name = net.ReadString()
 		if name ~= "" and not expressions[name] then return end

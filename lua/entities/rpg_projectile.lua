@@ -11,7 +11,7 @@ ENT.SoundFar = "mortar_strike_far_dist_03.wav"
 ENT.SoundWater = "iedins/water/ied_water_detonate_01.wav"
 ENT.Speed = 5249
 ENT.TruhstTime = 0.4
-ENT.IconOverride = "vgui/inventory/weapon_rpg7"
+ENT.IconOverride = "entities/rpg_projectile.png"
 
 ENT.BlastDamage = 200
 ENT.BlastDis = 7
@@ -27,47 +27,42 @@ ENT.AmmoCount = 1
 local base = baseclass.Get("projectile_base")
 
 function ENT:Initialize()
-    base.Initialize(self)
-    
-    if SERVER then
-        self:SetUseType(SIMPLE_USE)
-        
-        self.StartPos = self:GetPos()
-        self.SafetyArmed = false
+    if SERVER and IsValid(self.owner) and self.owner:IsPlayer() and not self.owner:InVehicle() then
+        local start, _, filter = hg.eye(self.owner)
+
+        if start then
+            filter[#filter + 1] = self
+            local tr = util.TraceLine({start = start, endpos = self:GetPos(), filter = filter})
+
+            if tr.HitWorld then
+                self:SetPos(start + tr.Normal * math.max(start:Distance(tr.HitPos) - 24, 0))
+            end
+        end
     end
+
+    base.Initialize(self)
+
+    self.StartPos = self:GetPos()
 end
 
-
 function ENT:CheckSafetyDistance()
-    if not self.StartPos then
-        self.StartPos = self:GetPos()
-        return false
-    end
-    
-    local distance = self:GetPos():Distance(self.StartPos)
-    
-    if distance >= self.SafetyDistance and not self.SafetyArmed then
+    if not self.SafetyArmed and self:GetPos():Distance(self.StartPos) >= self.SafetyDistance then
         self.SafetyArmed = true
         self:EmitSound("buttons/button16.wav", 50, 150, 0.3)
     end
-    
+
     return self.SafetyArmed
 end
 
-local function IsSoftSurface(trace)
-    local surfName = util.GetSurfacePropName(trace.SurfaceProps or 0):lower()
-    
-    if surfName:find("dirt") or 
-       surfName:find("mud") or 
-       surfName:find("grass") or 
-       surfName:find("sand") or
-       surfName:find("gravel") or
-       surfName:find("snow") or
-       surfName:find("flesh") or
-       surfName:find("foliage") then
-        return true
+local softSurfaces = {"dirt", "mud", "grass", "sand", "gravel", "snow", "flesh", "foliage"}
+
+local function IsSoftSurface(surfaceProps)
+    local surfName = (util.GetSurfacePropName(surfaceProps or 0) or ""):lower()
+
+    for _, name in ipairs(softSurfaces) do
+        if surfName:find(name, 1, true) then return true end
     end
-    
+
     return false
 end
 
@@ -97,143 +92,72 @@ function ENT:AboutToHit2(trace)
         return true
     end
     
-    if trace.Hit and not trace.HitSky then
+    if not trace.Hit or trace.HitSky then return end
 
-        if not self:CheckSafetyDistance() then
-            if IsSoftSurface(trace) then
-                self.Duded = true 
-                return true
-            else
-                return true
-            end
-        end
-        
-        if IsSoftSurface(trace) then
-            return true
-        else
-            self:Detonate()
-            return true
-        end
+    local soft = IsSoftSurface(trace.SurfaceProps)
+
+    if self:CheckSafetyDistance() then
+        if not soft then self:Detonate() end
+    elseif soft then
+        self.Duded = true
     end
-    
-    return false
+
+    return true
 end
 
 function ENT:PhysicsCollide2(data, physobj)
-    if self.toremove then return end
+    if self.toremove or self.Exploded then return true end
+
     if superfightermoment(self, data.HitEntity) and not self.dragvec then
         self.dragvec = data.OurOldVelocity:GetNormalized()
         self.Truhst = CurTime() + 10
         return true
     end
-    
-    if IsValid(physobj) then
-        physobj:SetVelocity(Vector(0, 0, 0))
-        physobj:SetAngleVelocity(Vector(0, 0, 0))
-    end
-    
-    local hitEntity = data.HitEntity
-    local hitPos = data.HitPos
-    local hitNormal = data.HitNormal
-    
-    local tr = util.TraceHull({
-        start = self:GetPos(),
-        endpos = hitPos,
-        mins = Vector(-2, -2, -2),
-        maxs = Vector(2, 2, 2),
-        filter = self
-    })
-    
-    local trace = {
-        Hit = tr.Hit,
-        HitPos = tr.HitPos or hitPos,
-        HitNormal = tr.HitNormal or hitNormal,
-        Entity = tr.Entity or hitEntity,
-        MatType = tr.MatType or 0,
-        HitTexture = tr.HitTexture or "unknown",
-        SurfaceProps = tr.SurfaceProps or 0
-    }
-    
-    if IsSoftSurface(trace) then
-        physobj:EnableMotion(false)
-        physobj:Sleep()
-        physobj:SetVelocity(Vector(0, 0, 0))
-        physobj:SetAngleVelocity(Vector(0, 0, 0))
-        self:SetMoveType(MOVETYPE_NONE)
-        
-        local dud_chance
-        if not self:CheckSafetyDistance() then
-            dud_chance = 100 
-        else
-            dud_chance = math.random(1, 100)
-        end
-        
-        if (not self:CheckSafetyDistance()) or (dud_chance <= 5) then
-            local penetrationDepth = -3
-            local embedPos = hitPos + hitNormal * -penetrationDepth
-            local embedAngle = data.OurOldVelocity:Angle()
-            
-            timer.Simple(0, function()
-                if not IsValid(self) then return end
 
-                local ent = ents.Create(self.AmmoEnt)
-                ent.AmmoCount = self.AmmoCount
-                function ent:Use()
-                end
-                ent:SetPos(embedPos)
-                ent:SetAngles(embedAngle)
-                ent:Spawn()
+    local soft = IsSoftSurface(data.TheirSurfaceProps)
 
-                ent:SetSolid(SOLID_VPHYSICS)
-                ent:SetCollisionGroup(COLLISION_GROUP_NONE)
-                ent:SetModel(self:GetModel())
-                ent:PhysicsInit(SOLID_VPHYSICS)
-                local newPhys = ent:GetPhysicsObject()
-                if IsValid(newPhys) then
-                    newPhys:EnableMotion(false)
-                    newPhys:Sleep()
-                end
-
-                if IsValid(hitEntity) and !hitEntity:IsWorld() then
-                    constraint.Weld(ent, hitEntity, 0, data.PhysicsBone or 0, 50000, true, false)
-                end
-                self:Remove()
-            end)
-            
-            self.Duded = false 
-            self.Deactivated = true 
-            self:StopSound("weapons/ins2rpg7/rpg_rocket_loop.wav")
-            self:EmitSound("weapons/pistol/pistol_empty.wav", 60, 100, 0.8)
-        else
-            self:Detonate()
-        end
-        
-        return true
-    else
-        if not self.Exploded then
-            if self:CheckSafetyDistance() then
-                self:Detonate()
-            else
-                self.toremove = true
-                timer.Simple(0, function()
-                    local ent = ents.Create(self.AmmoEnt)
-                    ent.AmmoCount = self.AmmoCount
-                    ent:SetPos(self:GetPos())
-                    ent:SetAngles(self:GetAngles())
-                    ent:Spawn()
-                    ent:SetModel(self:GetModel())
-
-                    local newPhys = ent:GetPhysicsObject()
-                    if IsValid(newPhys) then
-                        newPhys:SetVelocity(data.OurOldVelocity)
-                    end
-
-                    self:Remove()
-                end)
-            end
-        end
+    if self:CheckSafetyDistance() and not (soft and math.random(100) <= 5) then
+        self:Detonate()
         return true
     end
+
+    self.toremove = true
+
+    local stuck = soft and data.HitEntity == game.GetWorld() and util.GetSurfacePropName(data.TheirSurfaceProps) ~= "foliage"
+    local normal, velocity = data.HitNormal, data.OurOldVelocity
+    local pos = stuck and data.HitPos + normal * 3 or physobj:GetPos() - normal * 4
+    local ang = stuck and velocity:Angle() or self:GetAngles()
+
+    timer.Simple(0, function()
+        if not IsValid(self) then return end
+
+        local ent = ents.Create(self.AmmoEnt)
+        ent.AmmoCount = self.AmmoCount
+        ent.Model = self:GetModel()
+        ent.ModelScale = 1
+        ent:SetPos(pos)
+        ent:SetAngles(ang)
+        ent:Spawn()
+
+        if not IsValid(ent:GetPhysicsObject()) then
+            ent:PhysicsInitBox(ent:GetModelBounds())
+        end
+
+        local phys = ent:GetPhysicsObject()
+
+        if stuck then
+            function ent:Use() end
+            ent:SetCollisionGroup(COLLISION_GROUP_NONE)
+            phys:EnableMotion(false)
+        else
+            phys:SetVelocity((velocity - normal * 2 * velocity:Dot(normal)) * 0.1)
+        end
+
+        ent:EmitSound("weapons/pistol/pistol_empty.wav", 60, 100, 0.8)
+        self:Remove()
+    end)
+
+    return true
 end
 
 function ENT:OnTakeDamage(damage)
@@ -269,16 +193,6 @@ function ENT:Use(ply)
     if not SERVER then return end
     if not IsValid(ply) or not ply:IsPlayer() then return end
 
-    if self.Deactivated then
-        if self:GetPos():Distance(ply:GetPos()) > 100 then
-            return
-        end
-        
-        ply:GiveAmmo(self.AmmoCount, self.AmmoType, true)
-        self:Remove()
-        return
-    end
-    
     if self.Duded then
         if self:GetPos():Distance(ply:GetPos()) > 100 then
             return
@@ -421,50 +335,21 @@ local ProblematicNPCs = {
     ["npc_helicopter"] = true,
 }
 
-function ENT:CheckProximityToProblematicNPCs()
-    if CLIENT then return false end
-    if self.Exploded then return false end
-    
-    local pos = self:GetPos()
-    local checkRadius = 150
-    
-    local nearbyEnts = ents.FindInSphere(pos, checkRadius)
-    
-    for _, ent in ipairs(nearbyEnts) do
-        if IsValid(ent) and ent:IsNPC() then
-            local class = ent:GetClass()
-            if ProblematicNPCs[class] then
-                local npcCenter = ent:LocalToWorld(ent:OBBCenter())
-                local distToCenter = pos:Distance(npcCenter)
-                
-                if distToCenter < 200 then
-                    return true
-                end
-                
-                local closestPoint = ent:NearestPoint(pos)
-                local distToClosest = pos:Distance(closestPoint)
-                
-                if distToClosest < 80 then
-                    return true
-                end
+if SERVER then
+    function ENT:Think()
+        if self.Exploded or self.toremove then return end
+
+        self:CheckSafetyDistance()
+
+        local pos = self:GetPos()
+
+        for _, ent in ipairs(ents.FindInSphere(pos, 150)) do
+            if ProblematicNPCs[ent:GetClass()] and (pos:Distance(ent:WorldSpaceCenter()) < 200 or pos:Distance(ent:NearestPoint(pos)) < 80) then
+                self:Detonate()
+                return
             end
         end
-    end
-    
-    return false
-end
 
-function ENT:Think()
-    if SERVER and not self.SafetyArmed then
-        self:CheckSafetyDistance()
+        base.Think(self)
     end
-    
-    if SERVER and not self.Exploded then
-        if self:CheckProximityToProblematicNPCs() then
-            self:Detonate()
-            return
-        end
-    end
-    
-    base.Think(self)
 end

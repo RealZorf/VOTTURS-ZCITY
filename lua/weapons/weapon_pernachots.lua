@@ -39,7 +39,7 @@ SWEP.FakeEmptyReloadSounds = {
 
 SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_ins2_ots_33_pernach")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/hud/tfa_ins2_ots_33_pernach"
+SWEP.IconOverride = "entities/zcity/weapon_pernachots.png"
 
 SWEP.CustomShell = "9x18"
 SWEP.punchmul = 0.65

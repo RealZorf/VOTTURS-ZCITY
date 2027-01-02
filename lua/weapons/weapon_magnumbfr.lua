@@ -50,7 +50,7 @@ SWEP.FakeVPShouldUseHand = false
 
 SWEP.WepSelectIcon2 = Material("vgui/4570")
 SWEP.WepSelectIcon2box = false
-SWEP.IconOverride = "vgui/4570"
+SWEP.IconOverride = "entities/zcity/weapon_magnumbfr.png"
 SWEP.DistSound = "weapons/tfa_ins2/sks/sks_dist.wav"
 
 SWEP.WeaponEyeAngles = Angle(-0.7,0.1,0)

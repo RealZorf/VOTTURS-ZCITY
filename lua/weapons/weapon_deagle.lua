@@ -124,7 +124,7 @@ if CLIENT then
 end
 
 SWEP.WepSelectIcon2 = Material("pwb2/vgui/weapons/deserteagle.png")
-SWEP.IconOverride = "pwb2/vgui/weapons/deserteagle.png"
+SWEP.IconOverride = "entities/zcity/weapon_deagle.png"
 SWEP.FakeEjectBrassATT = "2"
 SWEP.CustomShell = "50ae"
 --SWEP.EjectPos = Vector(0,5,5)

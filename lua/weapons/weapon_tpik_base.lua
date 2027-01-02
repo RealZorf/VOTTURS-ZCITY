@@ -19,8 +19,8 @@ SWEP.Secondary.ClipSize = -1
 SWEP.Secondary.DefaultClip = -1
 SWEP.Secondary.Ammo = "none"
 
-SWEP.WorldModel = "models/weapons/zcity/chands_gestures.mdl"
-SWEP.WorldModelReal = "models/weapons/zcity/chands_gestures.mdl"
+SWEP.WorldModel = "models/weapons/zcity/c_hands_gestures.mdl"
+SWEP.WorldModelReal = "models/weapons/zcity/c_hands_gestures.mdl"
 SWEP.WorldModelExchange = false
 SWEP.ViewModel = ""
 SWEP.HoldType = "slam"

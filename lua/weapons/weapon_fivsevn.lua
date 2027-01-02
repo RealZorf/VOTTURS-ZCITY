@@ -96,7 +96,7 @@ end
 SWEP.FakeMagDropBone = "j_mag1"
 
 SWEP.WepSelectIcon2 = Material("vgui/spawnicons/icon_cs2_fiveseven")
-SWEP.IconOverride = "vgui/spawnicons/icon_cs2_fiveseven"
+SWEP.IconOverride = "entities/zcity/weapon_fivsevn.png"
 
 SWEP.CustomShell = "57x28"
 SWEP.EjectPos = Vector(1,13.6,-4.2)

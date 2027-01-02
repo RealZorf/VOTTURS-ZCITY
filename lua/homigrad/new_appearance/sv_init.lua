@@ -453,11 +453,13 @@ function ApplyAppearance(Client,tAppearance,bRandom,bResponeIsValid,bUseCahsed)
 end
 
 net.Receive("Get_Appearance",function(len,client)
-    local tAppearance = net.ReadTable()
-    local bRandom = net.ReadBool()
-    if !APmodule.AppearanceValidater(tAppearance) then bRandom = true end
+    if (tWaitResponse[client] or 0) < CurTime() then return end
 
-    ApplyAppearance(client,tAppearance, table.IsEmpty(tAppearance) and true or bRandom,true)
+    local tAppearance = net.ReadTable()
+    local bRandom = net.ReadBool() or !APmodule.AppearanceValidater(tAppearance)
+
+    ApplyAppearance(client,tAppearance,bRandom,true)
+    tWaitResponse[client] = nil
 end)
 
 net.Receive("OnlyGet_Appearance",function(len,client)

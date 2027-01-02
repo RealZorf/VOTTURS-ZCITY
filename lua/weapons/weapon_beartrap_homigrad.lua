@@ -67,8 +67,7 @@ end
 if SERVER then return end
 
 SWEP.WepSelectIcon2 = Material("vgui/weapon_beartrap_homigrad.png")
-SWEP.WepSelectIcon2box = true
-SWEP.IconOverride = "vgui/weapon_beartrap_homigrad.png"
+SWEP.IconOverride = "entities/zcity/weapon_beartrap_homigrad.png"
 SWEP.BounceWeaponIcon = false
 
 local handPos, handAng = Vector(8, -3, -1), Angle(-33.826, -67.24, 142.995)

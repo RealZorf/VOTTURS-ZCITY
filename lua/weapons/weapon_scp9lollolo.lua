@@ -183,8 +183,8 @@ for i = 1, 30 do
 	SWEP.Spray[i] = Angle(-0.01 - math.cos(i) * 0.01, math.cos(i * i) * 0.01, 0) * 0.5
 end
 
-SWEP.WepSelectIcon2 = Material("vgui/hud/tfa_asteroidrules_vityaz")
-SWEP.IconOverride = "vgui/hud/tfa_asteroidrules_vityaz"
+SWEP.WepSelectIcon2 = Material("vgui/hud/weapon_scp9lollolo.png")
+SWEP.IconOverride = "entities/zcity/weapon_scp9lollolo.png"
 
 SWEP.Ergonomics = 1.05
 SWEP.WorldPos = Vector(5, -0.8, -1.1)

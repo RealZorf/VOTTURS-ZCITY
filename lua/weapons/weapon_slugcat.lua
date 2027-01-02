@@ -87,8 +87,9 @@ SWEP.AnimList = {
 	["reload_empty"] = "base_reloadempty",
 }
 
-SWEP.WepSelectIcon2 = Material("vgui/wep_jack_hmcd_suppressed.png")
-SWEP.IconOverride = "vgui/wep_jack_hmcd_suppressed.png"
+SWEP.WepSelectIcon2 = Material("entities/zcity/weapon_slugcat.png")
+SWEP.WepSelectIcon2box = true
+SWEP.IconOverride = "entities/zcity/weapon_slugcat.png"
 
 SWEP.weaponInvCategory = 4
 

@@ -18,7 +18,7 @@ SWEP.Secondary.Ammo = "none"
 SWEP.HoldType = "normal"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_ied")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_ied"
+	SWEP.IconOverride = "entities/zcity/weapon_traitor_ied.png"
 	SWEP.BounceWeaponIcon = false
 end
 
@@ -385,15 +385,13 @@ local function ExplodeTheItem(self,ent)
 			if mat == MAT_METAL then
 				local co = coroutine.create(function()
 					local phys = ent:GetPhysicsObject()
-					if not IsValid(phys) then
-						ent.ShrapnelDone = true
-						return
-					end
+					if not IsValid(phys) then return end
 
 					local rawSampleCount = math.Round(phys:GetMass() * 50)
 					local sampleCount = math.min(rawSampleCount, shrapnelSampleCap)
 
 					for i = 1, sampleCount do
+							if not IsValid(ent) then return end
 							local shrapnelStart = SysTime()
 
 							local dir = VectorRand(-1,1):GetNormalized()--vector_up
@@ -409,7 +407,7 @@ local function ExplodeTheItem(self,ent)
 								bullet.Force = 0.01
 								bullet.Damage = BlastDamage
 								bullet.AmmoType = "Metal Debris"
-								bullet.Attacker = self:GetOwner()
+								bullet.Attacker = owner
 								bullet.Distance = 205
 								bullet.DisableLagComp = true
 								bullet.Filter = {ent}
@@ -422,8 +420,6 @@ local function ExplodeTheItem(self,ent)
 								coroutine.yield()
 							end
 					end
-
-					ent.ShrapnelDone = true
 				end)
 
 				local ok, err = coroutine.resume(co)
@@ -443,20 +439,14 @@ local function ExplodeTheItem(self,ent)
 				end
 
 				timer.Create("IEDCheck_" .. index, 0.01, 0, function()
-					local ok, err = coroutine.resume(co)
-					if not ok and not ent.ShrapnelDone then
-						ErrorNoHalt(string.format("[weapon_traitor_ied] shrapnel timer failed: %s\n", tostring(err)))
-						if IsValid(ent) then
-							ent:Remove()
-						end
-						timer.Remove("IEDCheck_" .. index)
+					if coroutine.status(co) ~= "dead" then
+						local ok, err = coroutine.resume(co)
+						if not ok then ErrorNoHalt(string.format("[weapon_traitor_ied] shrapnel timer failed: %s\n", tostring(err))) end
 						return
 					end
 
-					if ent.ShrapnelDone then
-						ent:Remove()
-						timer.Remove("IEDCheck_" .. index)
-					end
+					SafeRemoveEntity(ent)
+					timer.Remove("IEDCheck_" .. index)
 				end)
 			end
 

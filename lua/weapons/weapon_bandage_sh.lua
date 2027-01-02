@@ -20,7 +20,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/bandages.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_bandage")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_bandage.png"
+	SWEP.IconOverride = "entities/zcity/weapon_bandage_sh.png"
 	SWEP.BounceWeaponIcon = false
 end
 
@@ -54,9 +54,16 @@ function SWEP:DrawWorldModel2(nodraw)
 	end
 
 	local mdl = self.Model or self.WorldModel
-	modelshuy[mdl] = IsValid(modelshuy[mdl]) and modelshuy[mdl] or ClientsideModel(mdl)
-	modelshuy[mdl]:SetNoDraw(true)
-	local WorldModel = modelshuy[mdl]
+	local key = self.SubMats and self:GetClass() or mdl
+	if not IsValid(modelshuy[key]) then
+		modelshuy[key] = ClientsideModel(mdl)
+		modelshuy[key]:SetNoDraw(true)
+
+		for id, mat in pairs(self.SubMats or {}) do
+			modelshuy[key]:SetSubMaterial(id, mat)
+		end
+	end
+	local WorldModel = modelshuy[key]
 	local owner = self:GetOwner()
 	owner = hg.GetCurrentCharacter(owner)
 	if not IsValid(WorldModel) then return end
@@ -75,17 +82,18 @@ function SWEP:DrawWorldModel2(nodraw)
 	if IsValid(owner) then
 		local offsetVec = self.offsetVec
 		local offsetAng = self.offsetAng
-		local boneid = owner:LookupBone(((owner.organism and owner.organism.rarmamputated) or (owner.zmanipstart ~= nil and owner.zmanipseq == "interact" and not owner.organism.larmamputated)) and "ValveBiped.Bip01_L_Hand" or "ValveBiped.Bip01_R_Hand")
+		local lefthand = (owner.organism and owner.organism.rarmamputated) or (owner.zmanipstart ~= nil and owner.zmanipseq == "interact" and not owner.organism.larmamputated)
+		local boneid = owner:LookupBone(lefthand and "ValveBiped.Bip01_L_Hand" or "ValveBiped.Bip01_R_Hand")
 		if not boneid then return end
 		local matrix = owner:GetBoneMatrix(boneid)
 		if not matrix then return end
 		local newPos, newAng = LocalToWorld(offsetVec, offsetAng, matrix:GetTranslation(), matrix:GetAngles())
 		WorldModel:SetPos(newPos)
 		WorldModel:SetAngles(newAng)
-		WorldModel:SetupBones()
+		if self.HoldRH and not lefthand then hg.set_holdrh(owner, self.HoldRH) end
 	else
-		WorldModel:SetPos(self:GetPos())
-		WorldModel:SetAngles(self:GetAngles())
+		WorldModel:SetPos(self.DropPos and self:LocalToWorld(self.DropPos) or self:GetPos())
+		WorldModel:SetAngles(self.DropAng and self:LocalToWorldAngles(self.DropAng) or self:GetAngles())
 	end
 
 	WorldModel:SetupBones()
@@ -94,7 +102,13 @@ function SWEP:DrawWorldModel2(nodraw)
 		self:AfterDrawModel(WorldModel,nodraw)
 	end
 	
-	if not nodraw then WorldModel:DrawModel() end
+	if not nodraw then
+		if self.Parts then
+			hg.draw_model_parts(WorldModel, self.Parts)
+		else
+			WorldModel:DrawModel()
+		end
+	end
 
 	if self.Color then
 		render.SetColorModulation(1,1,1)
@@ -225,7 +239,6 @@ if CLIENT then
 		if !owner:IsPlayer() then return end
 		if GetViewEntity() ~= owner then return end
 		if owner:InVehicle() then return end
-		if not IsValid(modelshuy[self.Model or self.WorldModel]) then return end
 		local Tr = hg.eyeTrace(owner)
 		if !Tr then return end
 		local Size = math.max(math.min(1 - Tr.Fraction, 0.5), 0.1)
@@ -245,10 +258,6 @@ if CLIENT then
 			draw.DrawText(Tr.Entity:IsPlayer() and Tr.Entity:GetPlayerName() or Tr.Entity:IsRagdoll() and Tr.Entity:GetPlayerName() or "", "HomigradFontLarge", x + 1, y + 31, coloutline, TEXT_ALIGN_CENTER)
 			draw.DrawText(Tr.Entity:IsPlayer() and Tr.Entity:GetPlayerName() or Tr.Entity:IsRagdoll() and Tr.Entity:GetPlayerName() or "", "HomigradFontLarge", x, y + 30, col, TEXT_ALIGN_CENTER)
 		end
-		local mdl = modelshuy[self.Model or self.WorldModel]
-		self:DrawWorldModel2(true)
-		local p,a = mdl:GetPos(), mdl:GetAngles()
-		local pos,ang = LocalToWorld(self.ofsV,self.ofsA,p,a)
 		if self.showstats and self.modeValues and istable(self.modeValues) then
 			--cam.Start3D()
 				--cam.Start3D2D(pos,ang,0.01)
@@ -430,6 +439,10 @@ function SWEP:SpawnGarbage(mdl_custom, skin_custom, snd_custom, clr_custom, bgs_
 
 	local ent = ents_Create("prop_physics")
 	ent:SetModel(Model((mdl_custom and mdl_custom ~= "" and mdl_custom ~= nil and isstring(mdl_custom)) and mdl_custom or self.WorldModel))
+
+	for id, mat in pairs(self.SubMats or {}) do
+		ent:SetSubMaterial(id, mat)
+	end
 
 	if skin_custom and skin_custom ~= nil and isnumber(skin_custom) then
 		ent:SetSkin(skin_custom or 0)

@@ -20,7 +20,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/eu_homicide/handcuff_keys.mdl"
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_handcuffskey")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_handcuffskey"
+	SWEP.IconOverride = "entities/zcity/weapon_handcuffs_key.png"
 	SWEP.BounceWeaponIcon = false
 end
 

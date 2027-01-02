@@ -169,11 +169,21 @@ hg.ConVars = hg.ConVars or {}
 		hg.ZCClientsideModelGuardsInstalled = nil
 	end
 
+	local spawnFrame, spawnTime = 0, 0
 	function ClientsideModel(...)
+		if spawnFrame ~= FrameNumber() then
+			spawnFrame, spawnTime = FrameNumber(), 0
+		end
+
+		local start = SysTime()
 		local model = hg.oldClientsideModel(...)
+		spawnTime = spawnTime + SysTime() - start
 		table.insert(hg.ClientsideModels,model)
-		--print(model)
 		return model
+	end
+
+	function hg.CanSpawnModel()
+		return spawnFrame ~= FrameNumber() or spawnTime < 0.001
 	end
 
 	function hg.PrintModels()
@@ -883,6 +893,29 @@ players : 1 humans, 0 bots (20 max)
 				applyVoiceVolume(ply)
 
 				if GAMEMODE and GAMEMODE.PlayerEndVoice then
+					GAMEMODE:PlayerEndVoice(ply)
+				end
+			end
+
+			if not IsValid(g_VoicePanelList) then return end
+
+			-- The game sometimes never reports that talking stopped, which leaves the panel on screen
+			for _, panel in ipairs(g_VoicePanelList:GetChildren()) do
+				local ply = panel.ply
+				if not IsValid(ply) then continue end
+
+				local talking
+				if ply == listener then
+					local key = input.LookupBinding("+voicerecord")
+					talking = key and input.IsButtonDown(input.GetKeyCode(key)) or ply:VoiceVolume() > 0.01
+				else
+					talking = ply:IsSpeaking()
+				end
+
+				if talking or panel.fadeAnim or not panel.LastTalk then
+					panel.LastTalk = time
+				elseif panel.LastTalk + 1 < time then
+					ply.IsSpeak = false
 					GAMEMODE:PlayerEndVoice(ply)
 				end
 			end

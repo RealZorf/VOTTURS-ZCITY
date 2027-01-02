@@ -11,7 +11,7 @@ SWEP.ViewModel = ""
 SWEP.WorldModel = "models/tec9/w_ab10.mdl"
 
 SWEP.WepSelectIcon2 = Material("entities/zcity/ab10.png")
-SWEP.IconOverride = "entities/zcity/ab10.png"
+SWEP.IconOverride = "entities/zcity/weapon_ab10.png"
 
 SWEP.weaponInvCategory = 2
 SWEP.CustomShell = "9x19"

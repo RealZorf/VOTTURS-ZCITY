@@ -11,7 +11,7 @@ SWEP.AutoSwitchTo = false
 SWEP.AutoSwitchFrom = false
 if CLIENT then
     SWEP.WepSelectIcon = Material("entities/zcity/gravitygun.png")
-    SWEP.IconOverride = "entities/zcity/gravitygun.png"
+    SWEP.IconOverride = "entities/zcity/weapon_hg_gravitygun.png"
     SWEP.BounceWeaponIcon = false
 end
 

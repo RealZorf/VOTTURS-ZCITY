@@ -100,7 +100,7 @@ function MODE:RenderScreenspaceEffects()
 
 	if disappearance and !hg.fearphrase1 then
 		timer.Simple(math.Rand(20, 40), function()
-			hg.CreateNotification(table.Random(alone))
+			hg.CreateNotification((table.Random(alone)))
 		end)
 		hg.fearphrase1 = true
 	end
@@ -152,7 +152,7 @@ function MODE:RenderScreenspaceEffects()
 	end
 
 	if intensity > time + 30 and !hg.fearphrase2 then
-		hg.CreateNotification(table.Random(atpeace))
+		hg.CreateNotification((table.Random(atpeace)))
 		hg.fearphrase2 = true
 	end
 end
@@ -206,7 +206,7 @@ function MODE:Player_Death(ply)
 
 			self:CreateTimer("fear", 5, 1, function()
 				--RunConsoleCommand("cl_soundscape_flush")
-				hg.CreateNotification(table.Random(notifs))
+				hg.CreateNotification((table.Random(notifs)))
 
 				self:CreateTimer("fear2", 115, 1, function()
 					hg.CreateNotification("bye")

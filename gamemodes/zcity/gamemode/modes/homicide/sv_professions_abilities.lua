@@ -7,7 +7,7 @@ util.AddNetworkString("HMCD_Professions_Abilities_DisplayOrganismInfo")
 
 function MODE.DisplayOrganismInfo(organism, ply)
 	local text_info = ""
-	text_info = text_info .. " Saturation" .. organism.o2 .. "\n"
+	text_info = text_info .. " Saturation " .. math.Round(organism.o2[1]) .. "\n"
 	
 	net.Start("HMCD_Professions_Abilities_DisplayOrganismInfo")
 		net.WriteString(text_info)
@@ -71,7 +71,7 @@ hook.Add("PlayerPostThink", "HMCD_Professions_Abilities", function(ply)
 end)
 
 concommand.Add("hg_create_pipebomb", function(ply)
-	if ply:Alive() and not ply.organism.otrub and ply.Profession == "engineer" then
+	if ply:Alive() and ply.organism and not ply.organism.otrub and ply.Profession == "engineer" then
 		local have_ammo
 		local have_nails
 
@@ -101,7 +101,7 @@ concommand.Add("hg_create_pipebomb", function(ply)
 end)
 
 concommand.Add("hg_create_molotov", function(ply)
-	if ply:Alive() and not ply.organism.otrub and ply.Profession == "engineer" then
+	if ply:Alive() and ply.organism and not ply.organism.otrub and ply.Profession == "engineer" then
 		local have_barrel_nearby
 		local have_bandage = ply:HasWeapon("weapon_bandage_sh") or ply:HasWeapon("weapon_bigbandage_sh")
 		local have_bottle = ply:HasWeapon("weapon_hg_bottle")

@@ -11,7 +11,7 @@ SWEP.Slot = 1
 
 if CLIENT then
 	SWEP.WepSelectIcon = Material("vgui/wep_jack_hmcd_phone")
-	SWEP.IconOverride = "vgui/wep_jack_hmcd_phone"
+	SWEP.IconOverride = "entities/zcity/weapon_spawnmenu_pda.png"
 	SWEP.BounceWeaponIcon = false
 end
 
