@@ -1018,25 +1018,26 @@ end)]]
 
 local holdFade, holdPrompt = 0
 local holdColor, holdShadow = Color(236, 238, 236), Color(12, 13, 13)
+
+local function canHoldWound(ply)
+	local org = IsValid(ply.FakeRagdoll) and ply.organism
+	if not org or org.otrub or org.larmamputated and org.rarmamputated or not ply:Alive() or ply:InVehicle() then return false end
+
+	return ply.wounds and #ply.wounds > 0 or ply.arterialwounds and #ply.arterialwounds > 0
+end
+
 hook.Add("HUDPaint", "HoldWoundPrompt", function()
 	local ply = LocalPlayer()
-	local show = IsValid(ply.FakeRagdoll)
-	if not show and holdFade == 0 then return end
-
-	if show then
-		local org = ply.organism
-		show = (ply.wounds and #ply.wounds > 0 or ply.arterialwounds and #ply.arterialwounds > 0) and org and not org.otrub and not (org.larmamputated and org.rarmamputated) and ply:Alive() and not ply:InVehicle()
+	local show = canHoldWound(ply)
+	if holdFade == 0 then
+		if not show then return end
+		holdPrompt = string.format("(HOLD)[%s + %s] Hold Wound", string.upper(input.LookupBinding("+use") or "E"), string.upper(input.LookupBinding("+jump") or "SPACE"))
 	end
 
-	holdFade = LerpFT(0.12, holdFade, show and 1 or 0)
-	if not show and holdFade < 0.01 then holdFade, holdPrompt = 0 return end
+	holdFade = math.Approach(holdFade, show and 1 or 0, FrameTime() * 4)
+	holdColor.a, holdShadow.a = 255 * holdFade, 255 * holdFade
 
-	holdPrompt = holdPrompt or string.format("(HOLD)[%s + %s] Hold Wound", string.upper(input.LookupBinding("+use") or "E"), string.upper(input.LookupBinding("+jump") or "SPACE"))
-	holdColor.a = 255 * holdFade
-	holdShadow.a = holdColor.a
-
-	-- same look as the ability prompts in homicide
-	local text = ply:GetNWInt("HoldingWound", 0) > 0 and "Holding Wound" or holdPrompt
+	local text = hg.IsHoldingWound(ply, 3) and "Holding Wound" or holdPrompt
 	local x, y = ScrW() * 0.5, ScrH() * 0.9
 	draw.SimpleText(text, "ZC_HMCD_Body", x + 1, y + 1, holdShadow, TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP)
 	draw.SimpleText(text, "ZC_HMCD_Body", x, y, holdColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP)

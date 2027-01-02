@@ -21,7 +21,7 @@ function SWEP:CanReload()
 		end
 	end
 
-	if IsValid(ply.FakeRagdoll) and ply:GetNWInt("HoldingWound", 0) > 0 then return false end
+	if hg.IsHoldingWound(ply, 3) then return false end
 
 	if ply.organism and (ply.organism.larmamputated or ply.organism.rarmamputated) then
 		if not self.Notified and self:Clip1() < self:GetMaxClip1() then
