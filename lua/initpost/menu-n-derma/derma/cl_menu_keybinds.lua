@@ -63,8 +63,9 @@ local ACTIONS = {
 		id = "control_head",
 		group = "RAGDOLL",
 		title = "Crawl",
-		description = "Lift and turn your body while ragdolled. Pick toggle or hold in Options, Gameplay.",
+		description = "Lift and turn your body while ragdolled.",
 		mode = "hold",
+		toggle = "hg_crawl_toggle",
 		context = "fake",
 		inputBits = IN_USE,
 		default = KEY_F,
@@ -200,12 +201,33 @@ local ACTIONS = {
 		id = "lean",
 		group = "MOVEMENT AND VIEW",
 		title = "Lean",
-		description = "Q leans left, E leans right. Pick toggle or hold in Options, Gameplay.",
+		description = "Turn leaning on, then use the Lean Left and Lean Right keys.",
 		command = "+hg_lean",
 		release = "-hg_lean",
 		mode = "hold",
+		toggle = "hg_lean_toggle",
 		context = "standing",
 		default = KEY_B,
+	},
+	{
+		id = "lean_left",
+		group = "MOVEMENT AND VIEW",
+		title = "Lean Left",
+		description = "Lean left while leaning is on.",
+		mode = "hold",
+		context = "standing",
+		direction = true,
+		default = KEY_Q,
+	},
+	{
+		id = "lean_right",
+		group = "MOVEMENT AND VIEW",
+		title = "Lean Right",
+		description = "Lean right while leaning is on.",
+		mode = "hold",
+		context = "standing",
+		direction = true,
+		default = KEY_E,
 	},
 	{
 		id = "free_look",
@@ -232,12 +254,12 @@ local ACTIONS = {
 }
 
 local GROUPS = {
+	"MOVEMENT AND VIEW",
 	"COMBAT",
 	"INTERACTION",
 	"RAGDOLL",
 	"CHARACTER",
 	"EQUIPMENT",
-	"MOVEMENT AND VIEW",
 }
 
 local GAME_KEYS = {
@@ -458,6 +480,20 @@ function Keybinds.ReleaseHeld()
 	table.Empty(actionStates)
 end
 
+function Keybinds.IsActive(id)
+	return actionStates[actionByID[id]]
+end
+
+function Keybinds.UsesKey(key)
+	local fake = IsPlayerFake(LocalPlayer())
+	for _, action in ipairs(ACTIONS) do
+		if action.context == "fake" and not fake or action.context == "standing" and fake or action.direction and not hg.leaning then continue end
+		for _, chord in ipairs(Keybinds.Binds[action.bindKey]) do
+			if #chord == 1 and chord[1] == key then return true end
+		end
+	end
+end
+
 function Keybinds.Assign(bindKey, slot, chord)
 	local action = actionByKey[bindKey]
 	if not action or slot < 1 or slot > MAX_BIND_SLOTS then return false end
@@ -588,8 +624,8 @@ hook.Add("Think", "ZC_Lean", function()
 		local ply = LocalPlayer()
 		if not ply:Alive() or ply:InVehicle() or IsPlayerFake(ply) then
 			hg.leaning = false
-		elseif not InputIsBlocked() then
-			leanTarget = math.Clamp(leanTarget + ((input.IsButtonDown(KEY_E) and 1 or 0) - (input.IsButtonDown(KEY_Q) and 1 or 0)) * FrameTime() * 5, -1.3, 1.3)
+		else
+			leanTarget = math.Clamp(leanTarget + ((Keybinds.IsActive("lean_right") and 1 or 0) - (Keybinds.IsActive("lean_left") and 1 or 0)) * FrameTime() * 5, -1.3, 1.3)
 			ply.leanTarget = leanTarget
 		end
 	elseif leanTarget ~= 0 then
@@ -618,7 +654,7 @@ hook.Add("CreateMove", "ZC_Keybinds_Runtime", function(cmd)
 	local fake = IsPlayerFake(ply)
 	local matches
 	for _, action in ipairs(ACTIONS) do
-		if action.context == "fake" and not fake or action.context == "standing" and fake then continue end
+		if action.context == "fake" and not fake or action.context == "standing" and fake or action.direction and not hg.leaning then continue end
 
 		local best
 		for _, chord in ipairs(Keybinds.Binds[action.bindKey]) do
@@ -630,9 +666,8 @@ hook.Add("CreateMove", "ZC_Keybinds_Runtime", function(cmd)
 		end
 
 		if not best then continue end
-		if action.command == "zc_search_loot" and input.IsButtonDown(MOUSE_LEFT) then continue end
-		if action.command == "+altlook" and input.IsButtonDown(MOUSE_RIGHT) then continue end
-		if hg.leaning and (table.HasValue(best, KEY_Q) or table.HasValue(best, KEY_E)) then continue end
+		if action.command == "zc_search_loot" and input.IsButtonDown(MOUSE_LEFT) and not table.HasValue(best, MOUSE_LEFT) then continue end
+		if action.command == "+altlook" and input.IsButtonDown(MOUSE_RIGHT) and not table.HasValue(best, MOUSE_RIGHT) then continue end
 		matches = matches or {}
 		matches[action] = best
 	end
@@ -641,7 +676,7 @@ hook.Add("CreateMove", "ZC_Keybinds_Runtime", function(cmd)
 	if not matches and not fake and not hg.leaning and not next(actionStates) then return end
 
 	local buttons = cmd:GetButtons()
-	if hg.leaning then buttons = bit.band(buttons, bit.bnot(IN_USE)) end
+	if matches and (matches[actionByID.lean_left] or matches[actionByID.lean_right]) then buttons = bit.band(buttons, bit.bnot(IN_USE)) end
 	if fake then
 		buttons = bit.band(buttons, bit.bnot(FAKE_HAND_INPUT_BITS))
 
@@ -663,6 +698,7 @@ hook.Add("CreateMove", "ZC_Keybinds_Runtime", function(cmd)
 		local active = matches and matches[action]
 		if active and not action.shared then
 			for other, chord in pairs(matches) do
+				if other.direction and not action.direction and action.id ~= "lean" and table.HasValue(active, chord[1]) then active = nil break end
 				if other.shared or #chord <= #active then continue end
 				local inside = true
 				for i = 1, #active do
@@ -805,10 +841,11 @@ local function CreateButton(parent, label, wide, danger, onClick)
 	button:SetText("")
 	button:Dock(RIGHT)
 	button:SetWide(wide)
+	button.Label = label
 	button.Paint = function(self, w, h)
 		local hover = self:IsHovered()
 		PaintBox(w, h, danger and TRAITOR_R or FRAME_R, danger and TRAITOR_G or FRAME_G, danger and TRAITOR_B or FRAME_B, hover and 28 or nil, hover and 210 or 140)
-		draw.SimpleText(label, "ZC_MM_Tiny", w * 0.5, h * 0.5, hover and color_text or color_idle_dim, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		draw.SimpleText(self.Label, "ZC_MM_Tiny", w * 0.5, h * 0.5, hover and color_text or color_idle_dim, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 	end
 	button.OnCursorEntered = function() ClickSound("shitty/tap-resonant.wav") end
 	button.DoClick = function()
@@ -1018,6 +1055,15 @@ function hg.DrawKeybinds(parent)
 
 			local second = CreateCaptureButton(row, action, 2)
 			local first = CreateCaptureButton(row, action, 1)
+			if action.toggle then
+				local toggle = GetConVar(action.toggle)
+				local mode
+				mode = CreateButton(row, toggle:GetBool() and "TOGGLE" or "HOLD", S(84), false, function()
+					hg.leaning = false
+					toggle:SetBool(not toggle:GetBool())
+					mode.Label = toggle:GetBool() and "TOGGLE" or "HOLD"
+				end)
+			end
 			local reset = CreateButton(row, "RESET", S(72), true, function()
 				Keybinds.ReleaseHeld()
 				Keybinds.Binds[action.bindKey] = DefaultSlots(action)

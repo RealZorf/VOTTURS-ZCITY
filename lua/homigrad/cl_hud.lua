@@ -424,7 +424,7 @@ hook.Add("HG_OnOtrub", "resetshit", function(ply)
 	end
 end)
 
-hook.Add("PlayerBindPress", "PlayerBindPressExample2huy", function(ply, bind, pressed)
+hook.Add("PlayerBindPress", "PlayerBindPressExample2huy", function(ply, bind, pressed, code)
 	if bind == "gm_showhelp" then
 		if not (game.SinglePlayer() or zb.CROUND == "sandbox" or zb.HasAccess(lply, "spawnmenu open")) then return end
 
@@ -440,13 +440,13 @@ hook.Add("PlayerBindPress", "PlayerBindPressExample2huy", function(ply, bind, pr
 	end
 
 	if string.find(bind, "+menu", 1, true) then
+		if hg.Keybinds.UsesKey(code) then return true end
 
 		if lply.organism and lply.organism.otrub then
 			return (bind == "+menu") or nil
 		end
 
 		if bind == "+menu" then
-			if hg.leaning then return true end
 			if pressed and not IsValid(MENUPANELHUYHUY) then
 				CreateRadialMenu()
 			else

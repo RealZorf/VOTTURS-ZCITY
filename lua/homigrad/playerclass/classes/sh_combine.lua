@@ -819,8 +819,7 @@ if CLIENT then
         local combine = ply.PlayerClassName == "Combine" and ply:Alive()
         if not combine and not pnv_enabled then return end
 
-        local key = hg.Keybinds.Binds.flashlight[1][1]
-        local toggle = combine and key and CurTime() > next_toggle_time and input.IsButtonDown(key) and not gui.IsGameUIVisible() and not IsValid(vgui.GetKeyboardFocus())
+        local toggle = combine and CurTime() > next_toggle_time and hg.Keybinds.IsActive("flashlight")
         if toggle then next_toggle_time = CurTime() + 1 end
 
         if pnv_enabled then
