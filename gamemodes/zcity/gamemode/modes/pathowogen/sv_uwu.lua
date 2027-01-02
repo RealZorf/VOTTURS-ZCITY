@@ -1017,6 +1017,7 @@ function MODE:Think()
 					if !timer.Exists("zb_pathowogen_long_plyextract_" .. ply:EntIndex()) then
 						ply:SetLocalVar("zb_Pathowogen_Extraction", time + 10)
 						timer.Create("zb_pathowogen_long_plyextract_" .. ply:EntIndex(), 10, 1, function()
+							if zb.ROUND_STATE ~= 1 or not IsValid(ply) or not ply:Alive() or not self.saved.TraitorExtractPoint then return end
 							if (ply:GetPos() - self.saved.TraitorExtractPoint):LengthSqr() < 40000 then
 								if IsValid(ply.FakeRagdoll) then
 									ply.override = false
@@ -1040,6 +1041,7 @@ function MODE:Think()
 					if !timer.Exists("zb_pathowogen_long_plyextract_" .. ply:EntIndex()) then
 						ply:SetLocalVar("zb_Pathowogen_Extraction", time + 10)
 						timer.Create("zb_pathowogen_long_plyextract_" .. ply:EntIndex(), 10, 1, function()
+							if zb.ROUND_STATE ~= 1 or not IsValid(ply) or not ply:Alive() or not self.saved.ExtractPoint then return end
 							if (ply:GetPos() - self.saved.ExtractPoint):LengthSqr() < 40000 then
 								if IsValid(ply.FakeRagdoll) then
 									ply.override = false

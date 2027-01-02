@@ -64,7 +64,7 @@ function MODE:RoundStart()
 		end
 
 		timer.Simple(0.1,function()
-			ply.noSound = false
+			if IsValid(ply) then ply.noSound = false end
 		end)
 
 		ply:SetSuppressPickupNotices(false)

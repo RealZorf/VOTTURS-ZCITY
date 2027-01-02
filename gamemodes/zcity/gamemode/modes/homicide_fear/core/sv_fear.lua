@@ -64,6 +64,8 @@ function MODE:RandomStuff()
 			end
 		end
 
+		if not IsValid(door) then return end
+
 		local pos = door:GetPos() + door:GetAngles():Right() * 1
 		crysound = CreateSound(door, snd)
 		crysound:Play()
@@ -321,19 +323,19 @@ end
 util.AddNetworkString("check_lightness")
 
 local checkedPlayer
-local checkPlayers = {}
 local maxLen = math.sqrt(3)
 net.Receive("check_lightness", function(len, ply)
 	local vec = net.ReadVector()
 	
-	if vec:Length() > maxLen then return end
+	-- written this way so NaN is rejected too
+	if not (vec:Length() <= maxLen) then return end
 	if vec[1] < 0 or vec[2] < 0 or vec[3] < 0 then return end
 
-	if checkedPlayer and !checkPlayers[ply] then
-		checkPlayers[ply] = true
-		
-		checkedPlayer.lightcolor = checkedPlayer.lightcolor or Vector(0.5, 0.5, 0.5)
-		checkedPlayer.lightcolor = LerpVector(0.5, checkedPlayer.lightcolor, vec)
+	-- only the checked player may answer their own probe
+	if checkedPlayer and ply == checkedPlayer then
+		checkedPlayer = nil -- one answer per probe
+
+		ply.lightcolor = LerpVector(0.5, ply.lightcolor or Vector(0.5, 0.5, 0.5), vec)
 	end
 end)
 
@@ -492,11 +494,10 @@ function MODE:RoundThink()
 
 			net.Start("check_lightness")
 			net.WriteEntity(ply)
-			net.Broadcast()
+			net.Send(ply)
 	
 			timer.Simple(0.5, function()
 				checkedPlayer = nil
-				checkPlayers = {}
 			end)
 
 			break

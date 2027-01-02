@@ -462,6 +462,9 @@ function MODE.RecordTraitorRoleStats(role_results, traitors_won)
 end
 
 net.Receive("HMCD_RequestTraitorRoleStats", function(_, ply)
+	if (ply.HMCDNextRoleStatsRequest or 0) > CurTime() then return end
+	ply.HMCDNextRoleStatsRequest = CurTime() + 1
+
 	MODE.SendTraitorRoleStats(ply)
 end)
 
@@ -1007,7 +1010,8 @@ local function HMCDApplyProfessionSelection(actor_ply, target_ply, profession_id
 
 	local profession_name = (MODE.Professions[profession_id] and MODE.Professions[profession_id].Name) or profession_id
 
-	if(HMCDCanApplyProfessionNow(target_ply))then
+	-- Mid-round re-apply hands out the class items again, so only admins may do it to themselves
+	if(HMCDCanApplyProfessionNow(target_ply) and (actor_ply ~= target_ply or zb.HasAccess(actor_ply, "ulx innoclass")))then
 		target_ply.Profession = profession_id
 		MODE.ClearProfessionLoadout(target_ply)
 		MODE.ApplyProfessionLoadout(target_ply)
@@ -1119,7 +1123,7 @@ MODE.Types.standard = {
 		ply:Give("weapon_traitor_poison_consumable")
 		ply:Give("weapon_traitor_suit")
 		local wep = ply:Give("weapon_zoraki")
-		timer.Simple(1,function() wep:ApplyAmmoChanges(2) end)
+		timer.Simple(1,function() if IsValid(wep) then wep:ApplyAmmoChanges(2) end end)
 
 		ply.organism.stamina.range = 220
 
@@ -1333,7 +1337,7 @@ MODE.Types.gunfreezone = {
 		ply:Give("weapon_traitor_suit")
 
 		local wep = ply:Give("weapon_zoraki")
-		timer.Simple(1,function() wep:ApplyAmmoChanges(2) end)
+		timer.Simple(1,function() if IsValid(wep) then wep:ApplyAmmoChanges(2) end end)
 
 		ply.organism.stamina.range = 220
 
@@ -2206,6 +2210,8 @@ end)
 
 net.Receive("HMCD_RequestTraitorStatuses", function(len, ply)
     if not ply.isTraitor or not ply.MainTraitor then return end
+    if (ply.HMCDNextStatusRequest or 0) > CurTime() then return end
+    ply.HMCDNextStatusRequest = CurTime() + 1
     
     MODE:SendTraitorAssistants(ply)
 
@@ -2709,24 +2715,6 @@ function MODE:EndRound()
 				end
 			end)
 		else
-			if traitor and IsValid(traitor) then
-				--local CheckAlive = #self:CheckAlivePlayers()[1]
-				PrintMessage(HUD_PRINTTALK, self.Types[self.Type].Messages[winner]..(winner == 0 and (traitor:Alive() and " neutralized." or " killed.") or ""))
-				
-				timer.Simple(2, function()
-					PrintMessage(HUD_PRINTTALK, self.Types[self.Type].Message..traitor:Name())
-				end)
-
-				if winner == 1 then
-					traitor:GiveExp( math.Rand(30,50) )
-					traitor:GiveSkill( math.Rand(0.15,0.3) )
-					traitor:SetPData("zb_hmcd_t_wins",traitor:GetPData("zb_hmcd_t_wins",0) + 1)
-				else
-					traitor:GiveSkill( -math.Rand(0.05,0.1) )
-				end
-				
-				hook.Run("ZB_TraitorWinOrNot", traitor, winner)
-			else
 				PrintMessage(HUD_PRINTTALK, self.Types[self.Type].Messages[winner]..(winner == 0 and (" killed.") or ""))
 				for _, traitor in ipairs(traitors) do
 					net.Start("hmcd_announce_traitor_lose")
@@ -2734,9 +2722,16 @@ function MODE:EndRound()
 						net.WriteBool(traitor:Alive())
 					net.Broadcast()
 
+					if winner == 1 then
+						traitor:GiveExp( math.random(30,50) )
+						traitor:GiveSkill( math.Rand(0.15,0.3) )
+						traitor:SetPData("zb_hmcd_t_wins",traitor:GetPData("zb_hmcd_t_wins",0) + 1)
+					else
+						traitor:GiveSkill( -math.Rand(0.05,0.1) )
+					end
+
 					hook.Run("ZB_TraitorWinOrNot", traitor, winner)
 				end
-			end
 		end
 	end
 

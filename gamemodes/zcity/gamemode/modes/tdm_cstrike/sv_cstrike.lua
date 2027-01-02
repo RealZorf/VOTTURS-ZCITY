@@ -116,6 +116,7 @@ function MODE:Intermission()
     if zb.rtype == "bomb" then
         timer.Simple(3,function()
             local team_t = team.GetPlayers(0)
+            if #team_t == 0 then return end
             local ply = team_t[math.random(#team_t)]
             
             local ent = ents.Create("bomb")
@@ -130,6 +131,7 @@ function MODE:Intermission()
             local ent = ents.Create("prop_ragdoll")
             local team_t = team.GetPlayers(0)
             local ply = team_t[math.random(#team_t)]
+            if not IsValid(ply) then ent:Remove() return end
 			--ent:SetModel("models/humans/group01/"..(math.random(2) == 1 and "fe" or "").."male_0"..math.random(9)..".mdl")
             ent:SetModel("models/player/hostage/hostage_0"..math.random(4)..".mdl")
             ent:SetPos(ply:GetPos())
@@ -285,6 +287,18 @@ function MODE:EndRound()
 
     
     if zb.nextround != self.name or zb.RoundsLeft <= 1 then
+        -- announce the match winner after the last round
+        if zb.nextround == self.name then
+            zb.Winners[winner] = (zb.Winners[winner] or 0) + 1
+
+            local best, most = nil, 0
+            for team_, roundswon in pairs(zb.Winners) do
+                if team_ ~= 3 and roundswon > most then best, most = team_, roundswon end
+            end
+
+            if best then PrintMessage(HUD_PRINTTALK, GetTeamName(self, best) .. " have won the game.") end
+        end
+
         zb.Winners = {}
         zb.bombexploded = nil
         zb.bomb = nil
@@ -407,9 +421,13 @@ hook.Add("HarmDone", "MoneyGive", function(ply, victim, amt)
 
     --print(add,ply,ply:GetNWInt("TDM_Money"),victim)
 
-    ply:SetNWInt( "TDM_Money", math.max(ply:GetNWInt( "TDM_Money" ) + add, 0) )
-
-    if (ply:Team() == victim:Team()) and add <= 0 then
-        victim:SetNWInt( "TDM_Money", math.max(victim:GetNWInt( "TDM_Money" ) - add, 0) )
+    if ply:Team() == victim:Team() and add < 0 then
+        -- the victim only receives what the attacker can actually pay
+        local taken = math.min(-add, ply:GetNWInt( "TDM_Money", 0 ))
+        ply:SetNWInt( "TDM_Money", ply:GetNWInt( "TDM_Money", 0 ) - taken )
+        victim:SetNWInt( "TDM_Money", victim:GetNWInt( "TDM_Money", 0 ) + taken )
+        return
     end
+
+    ply:SetNWInt( "TDM_Money", math.max(ply:GetNWInt( "TDM_Money" ) + add, 0) )
 end)

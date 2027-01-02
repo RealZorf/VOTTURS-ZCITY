@@ -467,6 +467,10 @@ end
 register("Z-City Rounds", "lockmode", {"!lockmode", "!setforcemode"}, "Plays the same mode every round until you set it to random.", {type = ULib.cmds.StringArg, completes = modeNames, hint = "mode", ULib.cmds.restrictToCompletes})
 
 function ulx.endround(calling_ply)
+	if zb.ROUND_STATE ~= 1 then
+		ULib.tsayError(calling_ply, "There is no round running.", true)
+		return
+	end
 	zb:EndRound()
 	ulx.fancyLogAdmin(calling_ply, true, "#A ended the round")
 end

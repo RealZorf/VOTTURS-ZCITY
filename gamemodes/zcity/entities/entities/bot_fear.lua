@@ -1,7 +1,7 @@
 AddCSLuaFile()
 
 ENT.Type 			= "anim"
-ENT.Spawnable		= true
+ENT.Spawnable		= false
 
 if SERVER then
     ENT.TimeBetweenStep = 0.5
@@ -36,8 +36,8 @@ if SERVER then
         door:SetSaveValue("Speed", old)
     end
 
-    local function not_visible_to_players(vec, excluded_ent)
-        local alive = zb:CheckAlive() -- I really gotta make that function cache values later.
+    local function not_visible_to_players(vec, excluded_ent, alive)
+        alive = alive or zb:CheckAlive() -- I really gotta make that function cache values later.
 
         for i, ply in ipairs(alive) do
             if (ply == excluded_ent) or (ply.FakeRagdoll == excluded_ent) then continue end
@@ -50,8 +50,8 @@ if SERVER then
         return true
     end
 
-    function ENT:FindGeneralDirection()
-        local alive = zb:CheckAlive()
+    function ENT:FindGeneralDirection(alive)
+        alive = alive or zb:CheckAlive()
 
         local pos = self:GetPos()
         for i, ply in ipairs(alive) do
@@ -68,7 +68,7 @@ if SERVER then
     tr.mins = -hull
     tr.maxs = hull
     tr.collisiongroup = COLLISION_GROUP_WEAPON -- world and static stuff
-    tr.filter = {false, false, false}
+    tr.filter = function() return false end -- hit only the world
 
     hook.Add("PostCleanupMap", "filterAdd", function()
         --[[local filta = ents.FindByClass("prop_*")
@@ -88,19 +88,18 @@ if SERVER then
         --[[tr.filter[1] = self
         tr.filter[2] = self.Victim
         tr.filter[3] = hg.GetCurrentCharacter(self.Victim)--]]
-        tr.filter = ents.GetAll()
-        tr.filter[1] = self.Victim
-        local general_direction = self:FindGeneralDirection()
+        local alive = zb:CheckAlive()
+        local general_direction = self:FindGeneralDirection(alive)
         general_direction[3] = 0
 
         local found = false
 
-        for k = 1, 30 do
+        for k = 1, 8 do
             paths[k] = paths[k] or {self:GetPos()}
 
             local path = paths[k]
 
-            for i = 1, 20 do
+            for i = 1, 10 do
                 if found then break end
                 
                 local maxa = 8
@@ -113,7 +112,7 @@ if SERVER then
         
                     local vec = trace.HitPos
 
-                    if not_visible_to_players(vec, self.Victim) then
+                    if not_visible_to_players(vec, self.Victim, alive) then
                         local index = #path
                         path[index + 1] = vec
                         --path[index + 2] = vec + (path[index + 1] - path[index]):GetNormalized() * 500
@@ -123,7 +122,7 @@ if SERVER then
                 end
 
                 tr.start = path[#path]
-                tr.endpos = tr.start + LerpVector(math.Rand(0.25, 0.75), Vector(math.random(-5, 5) * 50, math.random(-5, 5) * 50, (k - 15)), general_direction * math.random(0, 5) * 50)
+                tr.endpos = tr.start + LerpVector(math.Rand(0.25, 0.75), Vector(math.random(-5, 5) * 50, math.random(-5, 5) * 50, (k - 4)), general_direction * math.random(0, 5) * 50)
 
                 local trace = util.TraceHull(tr)
                 
@@ -137,12 +136,16 @@ if SERVER then
         local path = found and paths[found] or table.Random(paths)
         
         -- simplify path
-        self.Path = {}
-        local skip = 0
-        for i = 1, #path do
+        self.Path = {path[1]}
+        for i = 2, #path - 1 do
             if !hg.isVisible(self.Path[#self.Path], path[i + 1], {self.Victim}, MASK_SOLID_BRUSHONLY) then
                 self.Path[#self.Path + 1] = path[i]
             end
+        end
+
+        -- always end at the spot that was found
+        if #path > 1 then
+            self.Path[#self.Path + 1] = path[#path]
         end
 
         self.OpenDoorIds = {}
@@ -173,6 +176,7 @@ if SERVER then
             
             if self.Stuck > 5 then
                 self:Remove()
+                return
             else
                 self:SetPos(self.Victim:GetPos())
             end
@@ -207,6 +211,7 @@ if SERVER then
 
     function ENT:Think()
         if self.CreationTime + 1 > CurTime() then return end --fuck this shit
+        if not IsValid(self.Victim) then self:Remove() return end
 
         if !self.HidingSpot then
             self:FindHidingSpot()
@@ -256,7 +261,8 @@ if SERVER then
                 -- the body by head
 
                 if not_visible then
-                    ent:Remove()
+                    -- never remove a live player entity
+                    if not ent:IsPlayer() then ent:Remove() end
                     self:Remove()
                 end
             end

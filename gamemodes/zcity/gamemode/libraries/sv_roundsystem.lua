@@ -122,6 +122,8 @@ function CurrentRound()
 end
 
 function NextRound(round)
+	if not zb:GetMode(round) then print("[ZCity] Unknown game mode: " .. tostring(round)) return end
+
 	if HasChangeLevel() then
 		zb.nextround = "coop"
 	else
@@ -204,7 +206,10 @@ zb.ROUND_TIME = zb.ROUND_TIME or 300
 function zb:ShouldRoundEnd()
 	local mode = CurrentRound()
 
-	if zb.ROUND_START + (mode.ROUND_TIME or zb.ROUND_TIME) <= CurTime() then
+	-- a planted bomb must be able to finish its countdown after the round timer runs out
+	local bombPlanted = IsValid(zb.bomb) and zb.bomb.active
+
+	if not bombPlanted and zb.ROUND_START + (mode.ROUND_TIME or zb.ROUND_TIME) <= CurTime() then
 		if mode.BoringRoundFunction then
 			PrintMessage(HUD_PRINTTALK, "Stopping round because it was TOO boring.")
 
@@ -515,7 +520,10 @@ end
 
 
 function zb.SetRoundList(newList)
-	local newLista = table.Copy(newList)
+	local newLista = {}
+	for _, name in ipairs(newList) do
+		if zb:GetMode(name) then newLista[#newLista + 1] = name end
+	end
 	if #newLista > 0 then
 		zb.RoundListIsAutomatic = false
 		if not zb.IsRoundPicked() then zb.nextround = table.remove(newLista, 1) end
@@ -677,13 +685,14 @@ net.Receive("AdminSetGameMode", function(_, ply)
 end)
 
 net.Receive("AdminEndRound", function(_, ply)
-	if not zb.HasAccess(ply, "ulx endround") then return end
+	if not zb.HasAccess(ply, "ulx endround") or zb.ROUND_STATE ~= 1 then return end
 	ply:ChatPrint("Round ended!")
 	zb:EndRound()
 end)
 
 concommand.Add("AdminEndRound", function(ply)
 	if IsValid(ply) and not zb.HasAccess(ply, "ulx endround") then return end
+	if zb.ROUND_STATE ~= 1 then return end
 	if IsValid(ply) then ply:ChatPrint("Round ended!") else print("Round ended!") end
 	zb:EndRound()
 end)

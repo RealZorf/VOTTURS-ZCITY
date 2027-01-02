@@ -551,8 +551,8 @@ function GM:PlayerInitialSpawn(ply)
 	end
 
 	if #player.GetHumans() > 1 and hg.addbot then
-		for i,bot in pairs(player.GetListByName("bot")) do
-			RunConsoleCommand("kick",bot:Name())
+		for i,bot in ipairs(player.GetBots()) do
+			bot:Kick()
 		end
 		hg.addbot = false
 	end
@@ -590,6 +590,7 @@ net.Receive("ZB_SpecMode",function(len,ply)
 	ply.nextSpecMode = CurTime() + 1
 
 	local bool = net.ReadBool()
+	if bool and ply:Team() == TEAM_SPECTATOR then return end
 
 	local enable = !hook.Run("ZB_JoinSpectators", ply)
 

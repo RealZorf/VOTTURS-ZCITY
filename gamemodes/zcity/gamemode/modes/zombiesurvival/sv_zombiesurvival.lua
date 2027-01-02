@@ -1057,6 +1057,18 @@ function MODE:BeginLateJoinEnrollment(ply)
 			return
 		end
 
+		-- switched to spectator after this was scheduled: do not pull them back in
+		if ply:Team() == TEAM_SPECTATOR then
+			ply.ZSLateJoinPendingSerial = nil
+			ply.ZSOutbreakLateJoinSerial = nil
+			ply.ZSSpawnReady = nil
+			ply:SetNWBool("ZS_SpawnReady", false)
+			ply.ZSRoundEnrollmentSerial = roundSerial
+			timer.Remove(timerName)
+			timer.Remove(RespawnTimerName(ply))
+			return
+		end
+
 		if MODE.InfectionStarted and ply.ZSIsZombie then
 			if ply:Alive() then
 				ply.ZSLateJoinChangingTeam = true
