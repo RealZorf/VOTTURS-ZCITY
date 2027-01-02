@@ -4151,20 +4151,13 @@ if SERVER then
 
     local drop_cooldown = {}
     local max_drops_per_second = 2
-    local max_ammo_net_violations = 5
+    local max_ammo_net_violations = 60
     local violation_decay = 5
-    local AMMO_NET_BAN_REASON = "Suspected SV crasher"
+    local AMMO_NET_KICK_REASON = "Too many ammo drop requests"
 
-    local function ammo_net_ban( ply )
+    local function ammo_net_kick( ply )
         drop_cooldown[ply] = nil
-
-        if ulx and ulx.ban then
-            ulx.ban( NULL, ply, 0, AMMO_NET_BAN_REASON )
-        elseif ULib and ULib.ban then
-            ULib.ban( ply, 0, AMMO_NET_BAN_REASON )
-        else
-            ply:Kick( AMMO_NET_BAN_REASON )
-        end
+        ply:Kick( AMMO_NET_KICK_REASON )
     end
 
     net.Receive( "drop_ammo", function( len, ply )
@@ -4192,7 +4185,7 @@ if SERVER then
             state.violations = state.violations + 1
 
             if state.violations >= max_ammo_net_violations then
-                ammo_net_ban( ply )
+                ammo_net_kick( ply )
 
                 return
             end
