@@ -633,6 +633,12 @@ hook.Add("HUDPaint","Identifier",function()
 	
 	if not trace then return end
 
+	if cache.loot and not lply:GetActiveWeapon().GetCarrying and not IsValid(lply.FakeRagdoll) and not lply:InVehicle() then
+		local x, y = getCachedHudTraceScreen(trace)
+		surface.SetDrawColor(255, 255, 255, math.min(380 * cache.size, 255))
+		surface.DrawRect(x - 2.5, y - 2.5, 5, 5)
+	end
+
 	if trace.Hit and (trace.Entity:IsRagdoll() or trace.Entity:IsPlayer()) then
 		if trace.Entity.PlayerClassName == "sc_infiltrator" then return end
 		if trace.Entity:GetNetVar("disappearance", nil) then return end
@@ -698,8 +704,12 @@ getCachedHudTrace = function()
 	end
 
 	local trace = hg.eyeTrace(lply)
+	local ent = trace and trace.Entity
+	if hudTraceCache.entity ~= ent then
+		hudTraceCache.loot = IsValid(ent) and (ent:IsRagdoll() and not ent:GetNWBool("IsSeveredPart", false) or string.StartsWith(ent:GetClass(), "prop_") and hg.GetLootBoxData(ent))
+	end
 	hudTraceCache.trace = trace
-	hudTraceCache.entity = trace and trace.Entity or nil
+	hudTraceCache.entity = ent
 	hudTraceCache.size = trace and math.max(math.min(1 - trace.Fraction, 1), 0.1) or 0.1
 
 	return hudTraceCache

@@ -22,6 +22,7 @@ SWEP.HoldAng = Angle(0,0,0)
 
 SWEP.DamageType = DMG_CLUB
 SWEP.DamagePrimary = 48
+SWEP.BreaksProps = true
 
 SWEP.PenetrationPrimary = 7
 

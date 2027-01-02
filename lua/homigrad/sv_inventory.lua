@@ -795,7 +795,8 @@ local function trySearchLoot(ply, cratesOnly)
 		if cratesOnly and not crate then return false end
 
 		if crate and IsValid(ent:GetPhysicsObject()) or not crate and IsValid(body) and body:IsRagdoll() and not body.ZCWheelchairOccupant and not isHMCDThief(ply) then
-			if cratesOnly or not wep.NoHolster or IsValid(ply.FakeRagdoll) or ply.organism.larmamputated or heldents[body:EntIndex()] then
+			if cratesOnly and not wep.GetCarrying then return false end
+			if cratesOnly or wep.GetCarrying or IsValid(ply.FakeRagdoll) or ply.organism.larmamputated or heldents[body:EntIndex()] then
 				ply:Notify(crate and "I need to grab it first." or "I need to grab the body first.", 3, "grabtosearch", 0)
 				return false
 			end

@@ -1419,12 +1419,17 @@ function SWEP:CustomThink()
             end
 
             if multi or newHit then
-                ent:PrecacheGibs()
+                if not soft then ent:PrecacheGibs() end
 
                 if multi or not soft then
+                    local full = dmg
                     dmg = heavy and dmg * 1.5 * engine.TickInterval() / self.HeavyAttackTimeLength
                         or second and dmg / math.max(1, self.AttackRads2 * self.Attack2TimeLength)
                         or dmg / math.max(0.1, math.abs(self.AttackRads * self.AttackTimeLength))
+
+                    if not soft and not heavy and not self.BreaksProps then
+                        dmg = math.min(dmg, full * engine.TickInterval() / (self:GetAttackTime() - self:GetLastAttack()))
+                    end
                 elseif not second then
                     dmg = dmg / 1.5
                 end
