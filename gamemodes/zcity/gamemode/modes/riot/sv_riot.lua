@@ -101,7 +101,10 @@ end
 
 
 function MODE:GiveEquipment()
-    local players = player.GetAll()
+    local players = {}
+    for _, ply in ipairs(player.GetAll()) do
+        if ply:Team() ~= TEAM_SPECTATOR then players[#players + 1] = ply end
+    end
     table.Shuffle(players)
 
     local numPlayers = #players

@@ -96,7 +96,7 @@ if SERVER then
             end
             self.ExtractionRevealed = true
             SetGlobalBool("ZS_ExtractionRevealed", true)
-            PrintMessage(HUD_PRINTTALK, "Extraction marked at site " .. zone.name .. ". Reach the zone! It opens with 30 seconds remaining.")
+            PrintMessage(HUD_PRINTTALK, "Extraction marked at site " .. zone.name .. ". Reach the zone! It opens with " .. self.ExtractionOpenTime .. " seconds remaining.")
             for _, ply in player.Iterator() do ply:SendLua([[surface.PlaySound("ambient/alarms/klaxon1.wav")]]) end
         end
         if remaining <= self.ExtractionOpenTime and not self.ExtractionOpened then

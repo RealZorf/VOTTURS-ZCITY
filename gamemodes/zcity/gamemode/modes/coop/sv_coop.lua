@@ -501,7 +501,7 @@ local zb_coop_maxpossesses = ConVarExists("zb_coop_maxpossesses") and GetConVar(
 
 local function CanPossessNPC(ply, npc)
     if not IsValid(ply) or not IsValid(npc) then return false end
-    if ply:Alive() then return false end
+    if ply:Alive() or ply:Team() == TEAM_SPECTATOR or zb.ROUND_STATE ~= 1 then return false end
     if CurrentRound().name ~= "coop" then return false end
     if not coop_rts:GetBool() then return false end
     if (ply.RTSUses or 0) >= zb_coop_maxpossesses:GetInt() and not zb.HasAccess(ply, "staff no limits") then return false end
@@ -543,6 +543,8 @@ local function PossessNPC(ply, npc)
     
     npc:Remove()
     
+    ply.CoopPossessing = true
+    timer.Simple(1, function() if IsValid(ply) then ply.CoopPossessing = nil end end)
     ply:Spawn()
     ply:SetPos(npcPos)
     ply:SetEyeAngles(Angle(0, npcAngles.y, 0))
@@ -610,7 +612,7 @@ hook.Add("PlayerButtonDown", "checks", function(ply, button)
     if button ~= KEY_E then return end
     if CurrentRound().name ~= "coop" then return end
     if not coop_rts:GetBool() then return end
-    if ply:Alive() then return end
+    if ply:Alive() or ply:Team() == TEAM_SPECTATOR or zb.ROUND_STATE ~= 1 then return end
     if (ply.RTSUses or 0) >= zb_coop_maxpossesses:GetInt() and not zb.HasAccess(ply, "staff no limits") then return end
     
     local observeTarget = ply:GetObserverTarget()

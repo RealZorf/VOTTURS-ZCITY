@@ -470,7 +470,6 @@ function ENT:RunAI( strExp )
 		self.NextOrder = CurTime() + self.NpcOrderCD[npc]*(self.NpcOrdersList[npc] or 0)
 		--table.Random(self.Npcs)
 		local tbl = self:OrderWeightCreationFunc()
-		PrintTable(tbl)
 		self:NpcOrder(SWARM:WeightedRandomSelect(tbl),0.2)
 	end
 	--print(self.Points)

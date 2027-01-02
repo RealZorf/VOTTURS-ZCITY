@@ -1,7 +1,7 @@
 AddCSLuaFile()
 
 ENT.Base 			= "base_nextbot"
-ENT.Spawnable		= true
+ENT.Spawnable		= false
 
 
 local function check_unseen_nav(ent)
@@ -57,7 +57,7 @@ function ENT:Initialize()
         self.movepos = movepos
         
         if shouldremove then
-            ent:Remove()
+            if not ent:IsPlayer() then ent:Remove() end
         end
     end
 end
@@ -67,6 +67,8 @@ function ENT:RunBehaviour()
 		self:StartActivity( ACT_WALK )
 		self.loco:SetDesiredSpeed( 400 )
         
+        if not IsValid(self.Victim) then self:Remove() return end
+
         local ent = hg.GetCurrentCharacter(self.Victim)
         local owner = hg.RagdollOwner(ent) or ent
         
@@ -75,7 +77,7 @@ function ENT:RunBehaviour()
         self.movepos = movepos
 
         if shouldremove then
-            ent:Remove()
+            if not ent:IsPlayer() then ent:Remove() end
         end
         
         if self.movepos then self:MoveToPos(self.movepos) end
@@ -146,7 +148,7 @@ function ENT:BehaveUpdate( fInterval )
             end
     
             if shouldremove then
-                ent:Remove()
+                if not ent:IsPlayer() then ent:Remove() end
                 self:Remove()
             end
         end

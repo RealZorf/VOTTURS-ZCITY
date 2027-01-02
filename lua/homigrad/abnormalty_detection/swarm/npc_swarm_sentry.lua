@@ -237,8 +237,8 @@ function ENT:RunAI( strExp )
 	local lastenem = self:GetEnemy()
 	if( IsValid(lastenem) and (!lastenem.Alive or lastenem:Alive()) )then
 		local aimpos = lastenem:GetShootPos()
-		if(IsValid(lastenem.fakeragdoll))then
-			aimpos=lastenem.fakeragdoll:GetPos()
+		if(IsValid(lastenem.FakeRagdoll))then
+			aimpos=lastenem.FakeRagdoll:GetPos()
 		end
 	
 		if(lastenem:GetPos():Distance(self:GetPos())<300)then	
@@ -248,7 +248,7 @@ function ENT:RunAI( strExp )
 				filter = self,
 			}
 			local trace = util.TraceLine(traceinfo)
-			if(trace.Entity==lastenem or trace.Entity==lastenem.fakeragdoll)then
+			if(trace.Entity==lastenem or trace.Entity==lastenem.FakeRagdoll)then
 				if(self.NextShoot<=CurTime())then	
 					self.NextShoot=CurTime()+self.ShootCD			
 					self:Shoot( ( (aimpos+lastenem:GetVelocity()/4)-self:GetPos() ):GetNormalized()*750 )

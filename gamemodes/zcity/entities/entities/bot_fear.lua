@@ -1,7 +1,7 @@
 AddCSLuaFile()
 
 ENT.Type 			= "anim"
-ENT.Spawnable		= true
+ENT.Spawnable		= false
 
 if SERVER then
     ENT.TimeBetweenStep = 0.5

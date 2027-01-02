@@ -306,7 +306,7 @@ function ENT:RunAI( strExp )
 
 	local lastenem = self:GetEnemy()
 	if( IsValid(lastenem) and (!lastenem.Alive or lastenem:Alive()) )then
-		if(IsValid(lastenem.fakeragdoll))then
+		if(IsValid(lastenem.FakeRagdoll))then
 			if(lastenem:GetPos():Distance(self:GetPos())<self.MeleeRange)then
 				if(self.NextAttack<=CurTime())then
 					self.NextAttack=CurTime()+self.AttackCD

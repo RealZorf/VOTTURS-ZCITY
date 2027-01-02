@@ -205,6 +205,7 @@ if SERVER then
 
 	function SWEP:OnDrop()
 		timer.Simple(0.2,function()
+			if not IsValid(self) then return end
 			if self.ReadyToThrow then
 				if self.Spoon then
 					self:CreateSpoon(self:GetOwner())

@@ -49,6 +49,9 @@ local function loadPlayer(ply)
                     hg.achievements.SetPlayerAchievement(ply, key, ach.needed_value, true)
                 end
             end
+
+            -- a save made during the loop only held the entries read so far
+            if ply.hgAchievementsChanged then savePlayer(ply) end
         end)
     query:Execute()
 end

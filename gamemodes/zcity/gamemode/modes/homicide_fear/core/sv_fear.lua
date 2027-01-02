@@ -64,6 +64,8 @@ function MODE:RandomStuff()
 			end
 		end
 
+		if not IsValid(door) then return end
+
 		local pos = door:GetPos() + door:GetAngles():Right() * 1
 		crysound = CreateSound(door, snd)
 		crysound:Play()

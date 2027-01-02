@@ -606,8 +606,14 @@ function SWEP:PlayAnim(anim,time,cycling,callbackFuncName,reverse,sendtoclient)
             self.callback = self[callbackFuncName] or tAnim[5]
             
             local index = self:EntIndex()
+            local startOwner = self:GetOwner()
             hook.Add("Think","AnimCallback"..index, function()
                 if not IsValid(self) then hook.Remove("Think","AnimCallback"..index) return end
+                -- drop the pending action if the weapon was switched away or changed hands
+                if IsValid(startOwner) and startOwner:IsPlayer() and (self:GetOwner() ~= startOwner or startOwner:GetActiveWeapon() ~= self) then
+                    hook.Remove("Think","AnimCallback"..index)
+                    return
+                end
                 if IsValid(self:GetOwner()) and self.CallbackTime < CurTime() then
                     hook.Remove("Think","AnimCallback"..index)
                     self.callback(self)
