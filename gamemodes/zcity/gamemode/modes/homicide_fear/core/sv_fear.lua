@@ -328,7 +328,8 @@ local maxLen = math.sqrt(3)
 net.Receive("check_lightness", function(len, ply)
 	local vec = net.ReadVector()
 	
-	if vec:Length() > maxLen then return end
+	-- written this way so NaN is rejected too
+	if not (vec:Length() <= maxLen) then return end
 	if vec[1] < 0 or vec[2] < 0 or vec[3] < 0 then return end
 
 	if checkedPlayer and !checkPlayers[ply] then

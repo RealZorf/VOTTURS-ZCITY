@@ -115,6 +115,8 @@ hook.Add("DatabaseConnected", "AchievementsCreateData", function()
                     data = {}
                     players[row.steamid] = data
                     for key, value in pairs(current[row.steamid] or {}) do
+                        -- older rows store {value = n} instead of a plain number
+                        if istable(value) then value = tonumber(value.value) end
                         if isnumber(value) then data[key] = value end
                     end
                 end

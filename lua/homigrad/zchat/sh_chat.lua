@@ -246,6 +246,12 @@ else
 	end)
 
 	hook.Add("PlayerSay", "ZChat", function(ply, text)
+		-- this hook ends the chain before ULX's own mute and gimp check can run
+		if ply.gimp == 2 then return "" end
+		if ply.gimp == 1 and ulx and ulx.gimpSays and #ulx.gimpSays > 0 then
+			text = ulx.gimpSays[math.random(#ulx.gimpSays)]
+		end
+
  		local txtTbl = {text}
 		hook.Run("HG_PlayerSay", ply, txtTbl, text) -- our shit gets called later
 		text = isstring(txtTbl[1]) and txtTbl[1] or text -- checks to see if shit hits the ceiling

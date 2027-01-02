@@ -177,7 +177,39 @@ local function SyncRoundPurchases(ply)
 	if ply.TDMBoughtRound == zb.ROUND_START then return end
 	ply.TDMBoughtRound = zb.ROUND_START
 	ply.TDMBought = {}
+	ply.TDMBoughtState = {}
 	ply:SetLocalVar("TDM_Bought", ply.TDMBought)
+end
+
+-- What a freshly bought item looks like, so a used one can't be refunded
+local function GetItemState(ply, class)
+	local state = {}
+	if string.sub(class, 1, 10) == "ent_armor_" then
+		local placement = hg.GetArmorPlacement(string.sub(class, 11))
+		state.armor = placement and ply.armors_health and ply.armors_health[placement] or 1
+		return state
+	end
+
+	local wep = ply:GetWeapon(class)
+	if not IsValid(wep) then return state end
+	state.clip = wep:Clip1()
+	if istable(wep.modeValues) then state.modes = table.Copy(wep.modeValues) end
+	local ammoType, maxClip = wep:GetPrimaryAmmoType(), wep:GetMaxClip1()
+	if ammoType >= 0 and maxClip > 0 then state.reserve = math.min(ply:GetAmmoCount(ammoType), maxClip) end
+	return state
+end
+
+local function IsItemUsed(ply, class, bought)
+	if not bought then return false end
+	local now = GetItemState(ply, class)
+	for _, key in ipairs({"armor", "clip", "reserve"}) do
+		if bought[key] and now[key] and now[key] < bought[key] then return true end
+	end
+	for key, value in pairs(bought.modes or {}) do
+		local current = now.modes and now.modes[key]
+		if isnumber(value) and isnumber(current) and current < value then return true end
+	end
+	return false
 end
 
 util.AddNetworkString( "tdm_open_buymenu" )
@@ -221,6 +253,10 @@ net.Receive("tdm_buyitem",function(len,ply)
 		if not refund then ply:ChatPrint("You can only refund items bought this round.") return end
 
 		local class = item.ItemClass
+		if IsItemUsed(ply, class, ply.TDMBoughtState and ply.TDMBoughtState[buyKey]) then
+			ply:ChatPrint("You can't refund a used item.")
+			return
+		end
 		if string.sub(class, 1, 10) == "ent_armor_" then
 			local name = string.sub(class, 11)
 			local placement = hg.GetArmorPlacement(name)
@@ -326,6 +362,8 @@ net.Receive("tdm_buyitem",function(len,ply)
 	ply:SetNWInt( "TDM_Money", ply:GetNWInt("TDM_Money",0) - item.Price )
 	if not isAmmo then
 		ply.TDMBought[buyKey] = item.Price
+		ply.TDMBoughtState = ply.TDMBoughtState or {}
+		ply.TDMBoughtState[buyKey] = GetItemState(ply, item.ItemClass)
 		ply:SetLocalVar("TDM_Bought", ply.TDMBought)
 	end
 	ply:EmitSound("items/itempickup.wav")

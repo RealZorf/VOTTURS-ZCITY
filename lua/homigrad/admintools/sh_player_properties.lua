@@ -872,14 +872,25 @@ local function normalizeInventory(inventory)
 	return inventory
 end
 
+-- a claim only holds while the respawn is running or its player still uses the body
+local function isClaimed(body)
+	local claimant = body.HGRespawnClaimedBy
+	if not IsValid(claimant) then return false end
+	return body.HGRespawnPending or (claimant:Alive() and claimant.FakeRagdoll == body)
+end
+
 local function Respawn(ply,body)
 	if not SERVER then return false end
 	if not IsValid(ply) or not ply:IsPlayer() or not IsValid(body) or not body:IsRagdoll() then return false end
-	if IsValid(body.HGRespawnClaimedBy) then return false end
+	if isClaimed(body) then return false end
 	body.HGRespawnClaimedBy = ply
+	body.HGRespawnPending = true
 
 	local function releaseClaim()
-		if IsValid(body) and body.HGRespawnClaimedBy == ply then body.HGRespawnClaimedBy = nil end
+		if IsValid(body) and body.HGRespawnClaimedBy == ply then
+			body.HGRespawnClaimedBy = nil
+			body.HGRespawnPending = nil
+		end
 	end
 
     if ply:Alive() then
@@ -945,6 +956,7 @@ local function Respawn(ply,body)
 					hg.Appearance.ForceApplyAppearance(ply, appearance)
                 end
 				ply:Give("weapon_hands_sh")
+				body.HGRespawnPending = nil
             end)
         end)
     end)
@@ -955,13 +967,13 @@ end
 hg.RespawnIntoBody = Respawn
 
 local function bodyCheck(_, body, ply)
-	return zb.HasAccess(ply, "ulx respawn") and IsValid(body) and body:IsRagdoll() and not (SERVER and IsValid(body.HGRespawnClaimedBy))
+	return zb.HasAccess(ply, "ulx respawn") and IsValid(body) and body:IsRagdoll() and not (SERVER and isClaimed(body))
 end
 
 local function readBodyRequest(ply, action, length, cooldown, max_bits)
 	if not beginRequest(ply, action, length, cooldown or 1, max_bits or 768) then return nil end
 	local body = net.ReadEntity()
-	if not IsValid(body) or not body:IsRagdoll() or IsValid(body.HGRespawnClaimedBy) then
+	if not IsValid(body) or not body:IsRagdoll() or isClaimed(body) then
 		securityLog(ply, "blocked " .. action .. " with an invalid or claimed body")
 		return nil
 	end

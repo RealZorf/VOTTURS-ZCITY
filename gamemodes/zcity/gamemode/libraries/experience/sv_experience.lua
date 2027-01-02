@@ -210,12 +210,22 @@ function plyMeta:GiveExp(amount)
 	self:PS_AddPoints(math.Round(points * math.min(player.GetCount() / 10, 1)))
 end
 
+hook.Add("PlayerSpawn", "ZB_ResetKillCredit", function(ply)
+	-- getting up from a ragdoll also calls Spawn, which is not a new life
+	if OverrideSpawn then return end
+	if zb.LifeHarm then zb.LifeHarm[ply] = nil end
+end)
+
 hook.Add("PlayerDeath", "ZB_GiveKills", function(ply)
+	-- keep this life's table, in case the player respawns before the timer runs
+	zb.LifeHarm[ply] = zb.LifeHarm[ply] or {}
+	local harmed = zb.LifeHarm[ply]
+
 	timer.Simple(0.1, function()
 		if not IsValid(ply) then return end
 
 		local mostHarm, killer = 0, nil
-		for attacker, harm in pairs(zb.HarmDone[ply] or {}) do
+		for attacker, harm in pairs(harmed) do
 			if IsValid(attacker) and harm > mostHarm then
 				mostHarm, killer = harm, attacker
 			end

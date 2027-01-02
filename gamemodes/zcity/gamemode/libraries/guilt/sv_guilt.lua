@@ -3,6 +3,8 @@ zb = zb or {}
 
 zb.GuiltTable = zb.GuiltTable or {}
 zb.HarmDone = zb.HarmDone or {}
+-- harm taken since the victim last spawned, used for kill credit
+zb.LifeHarm = zb.LifeHarm or {}
 zb.HarmDoneKarma = zb.HarmDoneKarma or {}
 zb.HarmDoneDetailed = zb.HarmDoneDetailed or {}
 zb.HarmAttacked = zb.HarmAttacked or {}
@@ -925,6 +927,9 @@ hook.Add("HomigradDamage", "GuiltReg", function(ply, dmgInfo, hitgroup, ent, har
     local oldharmdone = zb.HarmDone[Victim][Attacker] or 0
     zb.HarmDone[Victim][Attacker] = math.Clamp((zb.HarmDone[Victim][Attacker] or 0) + harm, 0, maxharm)
     
+    zb.LifeHarm[Victim] = zb.LifeHarm[Victim] or {}
+    zb.LifeHarm[Victim][Attacker] = math.Clamp((zb.LifeHarm[Victim][Attacker] or 0) + harm, 0, maxharm)
+
     zb.HarmAttacked[Attacker] = zb.HarmAttacked[Attacker] or 0
     zb.HarmAttacked[Attacker] = zb.HarmAttacked[Attacker] + harm
 
@@ -1227,6 +1232,7 @@ hook.Add("ZB_StartRound","NO_HARM",function()
     end
     
     zb.HarmDone = {}
+    zb.LifeHarm = {}
     zb.HarmAttacked = {}
     zb.HarmDoneDetailed = {}
     zb.HarmDoneKarma = {}
