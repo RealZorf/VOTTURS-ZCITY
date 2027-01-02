@@ -11,6 +11,7 @@ local damageVar = CreateConVar("hg_extinguisher_damage", "20", FCVAR_ARCHIVE, "D
 local healthVar = CreateConVar("hg_extinguisher_health", "10", FCVAR_ARCHIVE, "How much damage punctures the tank", 1, 250)
 local instantVar = CreateConVar("hg_extinguisher_instant_damage", "80", FCVAR_ARCHIVE, "Damage taken at once that skips the leak and explodes the tank", 1, 1000)
 local leakTime = CreateConVar("hg_extinguisher_leak_time", "3", FCVAR_ARCHIVE, "How long a punctured tank leaks before it explodes", 0.5, 4)
+local fireTime = CreateConVar("hg_extinguisher_fire_time", "5", FCVAR_ARCHIVE, "How long a tank can be in a fire before it explodes", 0.5, 60)
 local smokeTime = CreateConVar("hg_extinguisher_smoke_time", "7.5", FCVAR_ARCHIVE, "How long the powder cloud stays", 1, 20)
 local inHands = CreateConVar("hg_extinguisher_in_hands", "1", FCVAR_ARCHIVE, "Extinguishers can be punctured while someone is holding them", 0, 1)
 local putOutFires = CreateConVar("hg_extinguisher_put_out_fires", "1", FCVAR_ARCHIVE, "The blast puts out fires", 0, 1)
@@ -182,35 +183,34 @@ local function hitEffect(pos, dir)
 end
 
 hook.Add("EntityTakeDamage", "ExtinguisherDamage", function(ent, dmgInfo)
-	if dmgInfo:IsDamageType(DMG_CRUSH) or not isExtinguisher(ent) or not enabled:GetBool() then return end
-
-	if dmgInfo:IsDamageType(DMG_BULLET + DMG_BUCKSHOT) then
-		if ent:IsWeapon() then return end -- counted in PostEntityFireBullets
-		hitEffect(dmgInfo:GetDamagePosition(), -dmgInfo:GetDamageForce():GetNormalized())
-	end
+	-- bullets are counted in PostEntityFireBullets and fire in the ExtinguisherFire timer
+	if dmgInfo:IsDamageType(DMG_CRUSH + DMG_BULLET + DMG_BUCKSHOT + DMG_BURN + DMG_SLOWBURN) or not isExtinguisher(ent) or not enabled:GetBool() then return end
 
 	damageTank(ent, dmgInfo:GetDamage(), dmgInfo:GetAttacker(), dmgInfo:IsExplosionDamage())
 end)
 
--- Blasts and fire that hurt whoever is holding an extinguisher, called from homigrad-damage
+-- Blasts that hurt whoever is holding an extinguisher, called from homigrad-damage
 function hg.DamageHeldExtinguisher(holder, dmgInfo)
-	if not dmgInfo:IsExplosionDamage() and not dmgInfo:IsDamageType(DMG_BURN + DMG_SLOWBURN) then return end
+	if not dmgInfo:IsExplosionDamage() then return end
 
 	local wep = IsValid(holder) and holder:IsPlayer() and holder:GetActiveWeapon()
 	if IsValid(wep) and wep:GetClass() == "weapon_hg_extinguisher" and enabled:GetBool() and inHands:GetBool() then
-		damageTank(wep, dmgInfo:GetDamage(), dmgInfo:GetAttacker(), dmgInfo:IsExplosionDamage())
+		damageTank(wep, dmgInfo:GetDamage(), dmgInfo:GetAttacker(), true)
 	end
 end
 
--- Bullets can miss dropped weapons or hit the body instead of the tank, so check their path
 local extinguishers = {}
 
 hook.Add("OnEntityCreated", "ExtinguisherTrack", function(ent)
-	if ent:GetClass() ~= "weapon_hg_extinguisher" then return end
+	local isWeapon = ent:GetClass() == "weapon_hg_extinguisher"
+	if not isWeapon and not string.StartsWith(ent:GetClass(), "prop_") then return end
 
-	extinguishers[ent] = true
+	-- props don't have a model yet
 	timer.Simple(0, function()
-		if IsValid(ent) then ent:SetSaveValue("m_takedamage", 1) end -- weapons ignore blasts otherwise
+		if not IsValid(ent) or not isWeapon and not isExtinguisher(ent) then return end
+
+		extinguishers[ent] = true
+		if isWeapon then ent:SetSaveValue("m_takedamage", 1) end -- weapons ignore blasts otherwise
 	end)
 end)
 
@@ -218,6 +218,32 @@ hook.Add("EntityRemoved", "ExtinguisherTrack", function(ent)
 	extinguishers[ent] = nil
 end)
 
+-- Lying around or in someone's hands, but not put away
+local function isExposed(ent)
+	local holder = ent:IsWeapon() and ent:GetOwner()
+	return not IsValid(holder) or inHands:GetBool() and holder:GetActiveWeapon() == ent
+end
+
+local function findFire(pos, fires)
+	for _, fire in ipairs(fires) do
+		local firePos = fire:GetPos() + fire:GetForward() * 5
+		if firePos:Distance(pos) > math.max((vFireBaseRadius(fire:GetFireState()) or 0) * 0.4, 32) then continue end
+		if not util.TraceLine({start = pos, endpos = firePos, mask = MASK_SOLID_BRUSHONLY}).Hit then return fire end
+	end
+end
+
+timer.Create("ExtinguisherFire", 0.5, 0, function()
+	if not next(extinguishers) or not enabled:GetBool() then return end
+
+	local fires = ents.FindByClass("vfire")
+	for ent in pairs(extinguishers) do
+		local fire = fires[1] and isExposed(ent) and findFire(getTankPos(ent), fires)
+		ent.TankFireTime = math.max((ent.TankFireTime or 0) + (fire and 0.5 or -0.5), 0) -- cools down again outside of the fire
+		if fire and ent.TankFireTime >= fireTime:GetFloat() then explode(ent, fire:GetOwner()) end
+	end
+end)
+
+-- Bullets can miss dropped weapons or hit the body instead of the tank, so check their path
 hook.Add("PostEntityFireBullets", "ExtinguisherDamage", function(ent, bullet)
 	if not next(extinguishers) or not enabled:GetBool() then return end
 
@@ -229,23 +255,20 @@ hook.Add("PostEntityFireBullets", "ExtinguisherDamage", function(ent, bullet)
 	local lenSqr = math.max(px * px + py * py + pz * pz, 1)
 	local attacker = IsValid(bullet.Attacker) and bullet.Attacker or ent
 
-	for wep in pairs(extinguishers) do
-		if wep.HasExploded then continue end
+	for tank in pairs(extinguishers) do
+		if tank.HasExploded or not isExposed(tank) or tank:GetOwner() == attacker then continue end
 
-		local holder = wep:GetOwner()
-		if IsValid(holder) and (not inHands:GetBool() or holder == attacker or holder:GetActiveWeapon() ~= wep) then continue end
-
-		local x, y, z = getTankPos(wep):Unpack()
+		local x, y, z = getTankPos(tank):Unpack()
 		x, y, z = x - sx, y - sy, z - sz
 		local frac = math.min((x * px + y * py + z * pz) / lenSqr, 1)
 		if frac <= 0 or frac == 1 and trace.HitWorld then continue end -- it's behind the bullet or behind a wall
 
 		x, y, z = x - px * frac, y - py * frac, z - pz * frac
-		if x * x + y * y + z * z > 144 and trace.Entity ~= wep then continue end
+		if x * x + y * y + z * z > 144 and trace.Entity ~= tank then continue end
 
 		local pos = LerpVector(frac, trace.StartPos, trace.HitPos)
-		if not IsValid(holder) then pos = wep:NearestPoint(pos) end
+		if not IsValid(tank:GetOwner()) then pos = tank:NearestPoint(pos) end
 		hitEffect(pos, -trace.Normal)
-		damageTank(wep, math.max(bullet.Damage or 0, 10), attacker)
+		damageTank(tank, math.max(bullet.Damage or 0, 10), attacker)
 	end
 end)
