@@ -873,6 +873,19 @@ function MODE:RewardTargetDeath(victim, attacker, inflictor)
 	local contractor = self:FindContractorForVictim(victim)
 	if not IsValid(contractor) then return end
 
+	-- the contract only pays for a personal kill; bleeding out has no attacker, so use recent harm
+	local killer = attacker
+	if not IsValid(killer) or killer == victim then
+		local most = 0
+		for ent, harm in pairs(zb.LifeHarm and zb.LifeHarm[victim] or {}) do
+			if IsValid(ent) and ent ~= victim and harm > most then killer, most = ent, harm end
+		end
+	end
+	if killer ~= contractor then
+		contractor:ChatPrint("Your target died by another hand. No payment.")
+		return
+	end
+
 	self:AddKillCount(contractor, 1)
 	local newBalance = self:AddMoney(contractor, self.KillRewardMoney or 250)
 	contractor:ChatPrint("Your target is dead. Contract credited.")

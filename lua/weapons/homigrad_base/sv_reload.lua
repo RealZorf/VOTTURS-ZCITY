@@ -69,7 +69,7 @@ end
 local mRandom, mRand, mClamp = math.random, math.Rand, math.Clamp
 
 concommand.Add("hg_reloadfloorweapon", function(ply, cmd, args)
-	if not IsValid(ply) or not ply:Alive() then return end
+	if not IsValid(ply) or not ply:Alive() or ply:GetNW2Bool("FloorReloading", false) then return end
 	local org = ply.organism
 	if org.rarmamputated and org.larmamputated then return end
 
@@ -134,6 +134,8 @@ concommand.Add("hg_reloadfloorweapon", function(ply, cmd, args)
 			ply:EmitSound("physics/body/body_medium_impact_soft"..mRandom(7)..".wav", 55)
 			ply:ViewPunch(AngleRand(-2, 2))
 			ply:PickupWeapon(ent)
+			-- the pickup can be refused, which leaves the gun on the floor
+			if ent:GetOwner() ~= ply then FailSafe(ply) return end
 			ply:SetActiveWeapon(ent)
 			ent:ReloadEnd()
 

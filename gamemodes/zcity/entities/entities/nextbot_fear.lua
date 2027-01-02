@@ -90,7 +90,8 @@ function ENT:RunBehaviour()
         
         --self:SetPos(ent:GetPos())
         self:StartActivity( ACT_IDLE )
-		coroutine.wait(0)
+		-- searching every nav area is expensive, so don't do it every tick
+		coroutine.wait(0.25)
 
 		coroutine.yield()
 	end

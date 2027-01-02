@@ -101,14 +101,20 @@ hook.Add("DatabaseConnected", "AchievementsCreateData", function()
     mysql:RawQuery("CREATE TABLE IF NOT EXISTS `hg_achievement_progress` (`steamid` VARCHAR(20) NOT NULL, `achievement` VARCHAR(32) NOT NULL, `value` INT NOT NULL, PRIMARY KEY (`steamid`, `achievement`))")
 
     mysql:RawQuery("SELECT `steamid`, `achievements` FROM `hg_achievements`", function(existing)
-        local current = {}
-        for _, row in ipairs(existing or {}) do current[row.steamid] = util.JSONToTable(row.achievements) end
+        local current, broken = {}, {}
+        for _, row in ipairs(existing or {}) do
+            current[row.steamid] = util.JSONToTable(row.achievements)
+            if not current[row.steamid] then
+                broken[row.steamid] = true
+                print("Not merging achievements of " .. row.steamid .. ": the saved row can't be read.")
+            end
+        end
 
         mysql:RawQuery("SELECT `steamid`, `achievement`, 2147483647 AS `value` FROM `hg_achievement_unlocks` UNION ALL SELECT `steamid`, `achievement`, `value` FROM `hg_achievement_progress`", function(rows)
             local players = {}
             for _, row in ipairs(rows or {}) do
                 local ach = hg.achievements.GetAchievementInfo(row.achievement)
-                if not ach then continue end
+                if not ach or broken[row.steamid] then continue end
 
                 local data = players[row.steamid]
                 if not data then

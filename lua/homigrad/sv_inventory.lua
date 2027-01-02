@@ -687,13 +687,17 @@ local functions = {
 
 util.AddNetworkString("ply_take_item")
 
--- Only world and brush geometry blocks looting, so props and other bodies never do
+-- Only map geometry and doors block looting, so props and other bodies never do
+local doorFilter = function(ent) return hgIsDoor(ent) end
+
 local function hasLootLineOfSight(ply, ent)
 	local eye = ply:EyePos()
 	local center = ent:WorldSpaceCenter()
 
 	for _, point in ipairs({center, center + Vector(0, 0, 16), ent:NearestPoint(eye)}) do
-		if not util.TraceLine({start = eye, endpos = point, mask = MASK_SOLID_BRUSHONLY}).Hit then return true end
+		local blocked = util.TraceLine({start = eye, endpos = point, mask = MASK_SOLID_BRUSHONLY}).Hit
+			or util.TraceLine({start = eye, endpos = point, filter = doorFilter, ignoreworld = true}).Hit
+		if not blocked then return true end
 	end
 
 	return false
