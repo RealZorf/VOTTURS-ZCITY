@@ -17,7 +17,7 @@ function hg.TryBlockKick(attacker, defender, hands, hitPos)
     if not IsValid(defender) or not defender:IsPlayer() or defender == attacker or not defender:Alive() then return false end
     if IsValid(defender.FakeRagdoll) then return false end
     local weapon = defender:GetActiveWeapon()
-    if not IsValid(weapon) or not weapon.GetBlocking or not weapon:GetBlocking() or (weapon.BlockTier or 1) < 1 then return false end
+    if not IsValid(weapon) or weapon:GetClass() ~= "weapon_ballistic_shield" or not weapon:GetBlocking() then return false end
 
     local org = defender.organism
     if org and (org.otrub or org.canmove == false) then return false end

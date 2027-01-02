@@ -175,7 +175,7 @@ function SWEP:KeyDown(key)
 end
 
 function SWEP:IsEquipLocked()
-    return (self.EquipLockEnd or 0) > CurTime()
+    return (self.EquipLockEnd or 0) > CurTime() or self:GetOwner().ZCSearch ~= nil
 end
 
 function SWEP:InUse()
@@ -433,6 +433,7 @@ function SWEP:AddBlockPush(normal)
     local localDir = WorldToLocal(ply:GetPos() + normal * 10, Angle(0,0,0), ply:GetPos(), eyeAng)
     localDir:Normalize()
 
+    self.BlockPushEnd = CurTime() + 1.5
     self.BlockPushVel = self.BlockPushVel + localDir * 40
 
     self.BlockPushAngVel = self.BlockPushAngVel + Angle(math.Rand(-20,20), math.Rand(-10,10), math.Rand(-20,20))
@@ -483,12 +484,7 @@ function SWEP:ModelAnim(model, pos, ang)
 
     if !tr then return end
 
-    if CLIENT then
-        self.BlockPushPos = self.BlockPushPos or Vector(0,0,0)
-        self.BlockPushVel = self.BlockPushVel or Vector(0,0,0)
-        self.BlockPushAng = self.BlockPushAng or Angle(0,0,0)
-        self.BlockPushAngVel = self.BlockPushAngVel or Angle(0,0,0)
-
+    if CLIENT and (self.BlockPushEnd or 0) > CurTime() then
         self:UpdateBlockPush()
         addPos:Add(self.BlockPushPos)
         addAng:Add(self.BlockPushAng)
@@ -1047,28 +1043,28 @@ function SWEP:BlockingLogic(ent, mul, attacktype, trace)
     if not ent:IsPlayer() or IsValid(ent.FakeRagdoll) or istable(self.HitEnts) and table.HasValue(self.HitEnts, ent) then return 1 end
 
     local wep = ent:GetActiveWeapon()
-    if not IsValid(wep) or not wep.GetBlocking then return 1 end
+    if not IsValid(wep) or not wep.GetBlocking or self.DamageType == DMG_SLASH and attacktype ~= 3 and wep:GetClass() ~= "weapon_ballistic_shield" then return 1 end
 
     local now = CurTime()
     local blocking = wep:GetBlocking()
-    if not blocking and not (wep.ismelee2 and wep:GetInAttack() and wep:GetLastAttack() - now < 0.1) then return 1 end
+    if not blocking and not (self.ismelee2 and wep.ismelee2 and self:GetInAttack() and wep:GetInAttack() and wep:GetAttackType() ~= 3 and wep.DamagePrimary > 0 and math.abs(wep:GetLastAttack() - self:GetLastAttack()) < 0.1) then return 1 end
 
     local incoming = owner:GetPos() - ent:GetPos()
     incoming.z = 0
     incoming:Normalize()
     if Angle(0, ent:EyeAngles().y, 0):Forward():Dot(incoming) < 0.5 then return 1 end
 
-    local heavy = attacktype == 3
-    local advantage = (self.BlockTier or 1) + (heavy and 1 or 0) - (wep.BlockTier or 1) - (wep.TraitorOwner == ent and 1 or 0)
-    local parry = blocking and now - wep:GetStartedBlocking() < (wep.ParryWindow or 0.35)
-    local passed = parry and 0 or heavy and math.Clamp(0.6 + advantage * 0.1, 0.25, 0.9) or math.Clamp(advantage * 0.2, 0, 0.6)
-    if self.DamageType == DMG_SLASH and not wep.ismelee2 then passed = math.max(passed, 0.6) end
+    local advantage = (self.BlockTier or 1) - (wep.BlockTier or 1)
+    local broken = attacktype == 3 or advantage >= 2 or advantage >= 1 and self.TwoHanded and not wep.TwoHanded
+    if broken and not blocking then return 1 end
+
+    local parry = not broken and blocking and now - wep:GetStartedBlocking() < (wep.ParryWindow or 0.35)
+    local passed = broken and 1 or parry and 0 or math.Clamp(advantage * 0.5, 0, 1)
 
     local stamina = ent.organism and ent.organism.stamina
-    local cost = parry and 0 or math.Clamp((self.DamagePrimary or 15) * 0.4, 5, 20) * (1 + math.max(advantage, 0) * 0.35) * math.min(mul, 2)
-    local broken = heavy and blocking and not parry and wep.ismelee2 and stamina and stamina[1] - cost < 45
-
-    if stamina then stamina.subadd = stamina.subadd + cost end
+    if stamina then
+        stamina.subadd = stamina.subadd + math.Clamp((self.DamagePrimary or 15) * 0.6, 8, 25) * math.min(mul, 1.5) * (parry and 0.5 or 1)
+    end
 
     if passed == 0 and zb and zb.RecordGuiltBlockedMelee then
         zb.RecordGuiltBlockedMelee(owner, ent, self)
@@ -1092,7 +1088,7 @@ function SWEP:BlockingLogic(ent, mul, attacktype, trace)
 
         if self.PunchPlayer then
             self:PunchPlayer(owner, attacktype, -owner:GetAimVector(), parry and 12 or 4)
-            self:PunchPlayer(ent, attacktype, owner:GetAimVector(), heavy and 8 or 4)
+            self:PunchPlayer(ent, attacktype, owner:GetAimVector(), broken and 8 or 4)
         end
 
         if parry and self.SetAttackWait then self:SetAttackWait(self:GetAttackWait() + 0.6) end
@@ -1104,11 +1100,12 @@ function SWEP:BlockingLogic(ent, mul, attacktype, trace)
     end
 
     if broken then
-        hg.DisarmWeapon(ent, wep)
-        return math.max(passed, 0.5)
+        wep:SetBlocking(false)
+        wep:SetStartedBlocking(now)
+        wep:SetNextSecondaryFire(now + 1)
     end
 
-    if not blocking and advantage <= 0 then wep:SetInAttack(false) end
+    if not blocking and advantage == 0 then wep:SetInAttack(false) end
 
     return passed
 end
@@ -1308,8 +1305,12 @@ function SWEP:CustomThink()
     if CLIENT and owner ~= lply then return end
 
     local wasBlocking = self:GetBlocking()
-    local blocking = hg.KeyDown(owner, IN_ATTACK2) and (wasBlocking or now - self:GetStartedBlocking() > 1) and stamina > 60 and not self:GetInAttack() and self:GetAttackTime() < now and self:CanBlock()
+    local blocking = hg.KeyDown(owner, IN_ATTACK2) and (wasBlocking or now - self:GetStartedBlocking() > 1) and stamina > (wasBlocking and 60 or 90) and not self:GetInAttack() and self:GetAttackTime() < now and self:CanBlock()
     self:SetBlocking(blocking)
+
+    if SERVER and blocking and org and org.stamina then
+        org.stamina.subadd = org.stamina.subadd + 12 * FrameTime()
+    end
 
     if blocking ~= wasBlocking then
         if blocking then self:SetStartedBlocking(now) end

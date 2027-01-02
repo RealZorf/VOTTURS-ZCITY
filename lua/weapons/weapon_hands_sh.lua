@@ -401,6 +401,7 @@ function SWEP:AddBlockPush(normal)
 	local localDir = WorldToLocal(ply:GetPos() + normal * 10, Angle(0,0,0), ply:GetPos(), eyeAng)
 	localDir:Normalize()
 
+	self.BlockPushEnd = CurTime() + 1.5
 	self.BlockPushVel = self.BlockPushVel + localDir * 40
 	self.BlockPushAngVel = self.BlockPushAngVel + Angle(math.Rand(-20,20), math.Rand(-10,10), math.Rand(-20,20))
 end
@@ -437,12 +438,7 @@ function SWEP:ModelAnim(model, pos, ang)
 
 	if !pos then return end
 
-	if CLIENT then
-		self.BlockPushPos = self.BlockPushPos or Vector(0,0,0)
-		self.BlockPushVel = self.BlockPushVel or Vector(0,0,0)
-		self.BlockPushAng = self.BlockPushAng or Angle(0,0,0)
-		self.BlockPushAngVel = self.BlockPushAngVel or Angle(0,0,0)
-
+	if CLIENT and (self.BlockPushEnd or 0) > CurTime() then
 		self:UpdateBlockPush()
 		addPos:Add(self.BlockPushPos)
 		addAng:Add(self.BlockPushAng)
@@ -1357,7 +1353,7 @@ function SWEP:ApplyForce()
 			local ply2 = RagdollOwner(self.CarryEnt) or self.CarryEnt
 			local bone = self.CarryEnt:GetBoneName(self.CarryEnt:TranslatePhysBoneToBone(self.CarryBone))
 
-			if ply:KeyPressed(IN_RELOAD) then
+			if ply:KeyPressed(IN_RELOAD) and not ply.ZCSearch then
 				if not ply2.noHead and ply2.organism then
 
 					if ply2.organism.CantCheckPulse then
@@ -1748,7 +1744,7 @@ function SWEP:Think()
 		self:SetFists(true)
 	end
 
-	if IsValid(owner) and owner:KeyDown(IN_ATTACK2) and (not self:GetFists() or isZombieHands(owner)) then
+	if IsValid(owner) and (owner:KeyDown(IN_ATTACK2) or owner.ZCSearch and owner.ZCSearch.held == self.CarryEnt) and (not self:GetFists() or isZombieHands(owner)) then
 		if IsValid(self.CarryEnt) or game.GetWorld() == self.CarryEnt then self:ApplyForce() end
 	elseif self.CarryEnt then
 		if IsValid(self.CarryEnt) and self.CarryEnt.organism and self.CarryEnt.organism.alive then
@@ -1759,7 +1755,7 @@ function SWEP:Think()
 		self:SetCarrying()
 	end
 
-	if self:GetFists() and owner:KeyDown(IN_ATTACK2) and (self:GetNextSecondaryFire() < CurTime()) and owner.PlayerClassName ~= "sc_infiltrator" and not isZombieHands(owner) then
+	if self:GetFists() and owner:KeyDown(IN_ATTACK2) and (self:GetNextSecondaryFire() < CurTime()) and owner.PlayerClassName ~= "sc_infiltrator" and not isZombieHands(owner) and (owner.organism and owner.organism.stamina and owner.organism.stamina[1] or 180) > 30 then
 		self:SetNextPrimaryFire(CurTime() + .5)
 		self:SetBlocking(true)
 	else
@@ -2214,7 +2210,7 @@ end
 heldents = heldents or {}
 
 function hg.RemoveCarryEnt2(ent)
-	heldents[ent] = nil
+	heldents[ent:EntIndex()] = nil
 
 	ent.rememberedang = nil
 	ent.oldaddang = nil
@@ -2292,8 +2288,9 @@ function SWEP:Reload()
 	if not IsFirstTimePredicted() then return end
 
 	local owner = self:GetOwner()
-	local ent = self:GetCarrying()
+	if owner.ZCSearch then return end
 
+	local ent = self:GetCarrying()
 	if SERVER and IsValid(ent) and ent:GetClass() == "prop_ragdoll" and self.CarryBone != nil then
 		local ply2 = RagdollOwner(ent) or ent
 		if not ply2.noHead and ply2.organism then
