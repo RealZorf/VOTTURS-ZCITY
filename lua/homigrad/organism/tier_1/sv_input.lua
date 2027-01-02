@@ -775,6 +775,7 @@ hook.Add("EntityTakeDamage", "homigrad-damage", function(ent, dmgInfo)
 	
 	--if ent:IsNPC() and npcDmg[ent:GetClass()] then hg.NPCDamage(ent,dmgInfo,npcDmg[ent:GetClass()]) return end
 	if ent:IsPlayer() and IsValid(ent.FakeRagdoll) then ent.FakeRagdoll:TakeDamageInfo(dmgInfo) return true end
+	hg.DamageHeldExtinguisher(org.owner, dmgInfo)
 	
 	if dmgInfo:IsDamageType(DMG_CRUSH) then
 		return true
