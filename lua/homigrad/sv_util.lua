@@ -650,6 +650,7 @@ hook.Add("Player_Death", "FLASHLIGHTHUY", function(ply)
 end)
 
 concommand.Add("hg_dropflashlight",function(ply)
+	if !IsValid(ply) or !ply.organism or !ply:GetNetVar("Inventory") then return end
 	if !ply:Alive() or !ply.organism.canmove then return end
 	local inv = ply:GetNetVar("Inventory")
 	if not inv["Weapons"]["hg_flashlight"] then return end
@@ -670,6 +671,7 @@ concommand.Add("hg_dropflashlight",function(ply)
 end)
 
 concommand.Add("hg_dropsling",function(ply)
+	if !IsValid(ply) or !ply.organism or !ply:GetNetVar("Inventory") then return end
 	if !ply:Alive() or !ply.organism.canmove then return end
 	local inv = ply:GetNetVar("Inventory")
 	if not inv["Weapons"] or not inv["Weapons"]["hg_sling"] then return end
@@ -695,6 +697,7 @@ concommand.Add("hg_dropsling",function(ply)
 end)
 
 concommand.Add("hg_dropkastet",function(ply)
+	if !IsValid(ply) or !ply.organism or !ply:GetNetVar("Inventory") then return end
 	if not ply:Alive() then return end
 	local inv = ply:GetNetVar("Inventory")
 	if not inv["Weapons"] or not inv["Weapons"]["hg_brassknuckles"] then return end
@@ -735,6 +738,7 @@ function hgWreckBuildings(blaster, pos, power, range, ignoreVisChecks) -- taken 
 
 		for k, prop in ipairs(allProps) do
 			LastProcess = SysTime()
+			if not IsValid(prop) then continue end
 			if not (table.HasValue(WreckBlacklist, prop:GetClass()) or hook.Run("hg_CanDestroyProp", prop, blaster, pos, power, range, ignore) == false or prop.ExplProof == true) then
 				local physObj = prop:GetPhysicsObject()
 				local propPos = prop:LocalToWorld(prop:OBBCenter())

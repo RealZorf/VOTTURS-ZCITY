@@ -205,7 +205,7 @@ net.Receive("tdm_buyitem",function(len,ply)
 	if not buyItems or not buyItems[category] or not buyItems[category][index] then return end
 	local item = buyItems[category][index]
 
-	if not item then return end
+	if not istable(item) then return end
 	if item.TeamBased != nil and item.TeamBased != ply:Team() then
 		ply:ChatPrint("This item is not available for your team.")
 		return

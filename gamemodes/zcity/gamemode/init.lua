@@ -590,6 +590,7 @@ net.Receive("ZB_SpecMode",function(len,ply)
 	ply.nextSpecMode = CurTime() + 1
 
 	local bool = net.ReadBool()
+	if bool and ply:Team() == TEAM_SPECTATOR then return end
 
 	local enable = !hook.Run("ZB_JoinSpectators", ply)
 

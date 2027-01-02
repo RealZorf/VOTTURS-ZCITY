@@ -192,6 +192,8 @@ if SERVER then
 						drum.lastFireCreated = CurTime() + 0.2
 
 						table.insert(hg.gasolinePath, {tr.HitPos, false})
+						-- the whole path is sent in one net message, so cap it
+						if #hg.gasolinePath > 300 then table.remove(hg.gasolinePath, 1) end
 					end
 				elseif IsValid(tr.Entity) then
 					tr.Entity.shouldburn = tr.Entity.shouldburn and tr.Entity.shouldburn + 1 or 1

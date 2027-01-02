@@ -311,6 +311,7 @@ net.Receive("event_loot_remove", function(len, ply)
 end)
 
 concommand.Add("zb_event_loot_reset", function(ply, _, _, _)
+    if not IsValid(ply) then return end
     if not zb.HasAccess(ply, "staff events") and not MODE.EventersList[ply:SteamID()] then return end
     
     MODE.CustomLootTable = {
@@ -321,7 +322,7 @@ concommand.Add("zb_event_loot_reset", function(ply, _, _, _)
     
     local recipients = {}
     for _, p in player.Iterator() do
-        if zb.HasAccess(p, "staff events") or MODE.EventersList[ply:SteamID()] then
+        if zb.HasAccess(p, "staff events") or MODE.EventersList[p:SteamID()] then
             table.insert(recipients, p)
         end
     end
@@ -341,6 +342,7 @@ concommand.Add("zb_event_loot_save", function(ply, _, _, _)
 end)
 
 concommand.Add("zb_event_lootpoll", function(ply, _, _, _)
+    if not IsValid(ply) then return end
     if not zb.HasAccess(ply, "staff events") and not MODE.EventersList[ply:SteamID()] then
         ply:ChatPrint("You don't have access to this command")
         return
@@ -377,6 +379,7 @@ concommand.Add("zb_event_loot", function(ply, _, _, args)
     if not zb.HasAccess(ply, "staff events") then return end
     
     local enabled = tonumber(args[1]) == 1
+    if enabled and CurrentRound() ~= MODE then return end
     MODE.LootEnabled = enabled
     MODE.LootSpawn = enabled
     

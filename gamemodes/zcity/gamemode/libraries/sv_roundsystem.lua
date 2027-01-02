@@ -520,7 +520,10 @@ end
 
 
 function zb.SetRoundList(newList)
-	local newLista = table.Copy(newList)
+	local newLista = {}
+	for _, name in ipairs(newList) do
+		if zb:GetMode(name) then newLista[#newLista + 1] = name end
+	end
 	if #newLista > 0 then
 		zb.RoundListIsAutomatic = false
 		if not zb.IsRoundPicked() then zb.nextround = table.remove(newLista, 1) end
@@ -682,13 +685,14 @@ net.Receive("AdminSetGameMode", function(_, ply)
 end)
 
 net.Receive("AdminEndRound", function(_, ply)
-	if not zb.HasAccess(ply, "ulx endround") then return end
+	if not zb.HasAccess(ply, "ulx endround") or zb.ROUND_STATE ~= 1 then return end
 	ply:ChatPrint("Round ended!")
 	zb:EndRound()
 end)
 
 concommand.Add("AdminEndRound", function(ply)
 	if IsValid(ply) and not zb.HasAccess(ply, "ulx endround") then return end
+	if zb.ROUND_STATE ~= 1 then return end
 	if IsValid(ply) then ply:ChatPrint("Round ended!") else print("Round ended!") end
 	zb:EndRound()
 end)

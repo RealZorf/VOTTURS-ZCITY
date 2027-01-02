@@ -1043,7 +1043,7 @@ hook.Add("Think", "Fake", function()
 				local head = getCachedHeadPhys(ragdoll)
 
 				if IsValid(head) and math.random(100) == 1 and ragdoll:IsOnFire() then
-					local key, fire = next(ragdoll.fires)
+					local key, fire = next(ragdoll.fires or {})
 
 					if ragdoll:IsOnFire() then
 						shadowControl(ragdoll, 5, 0.001, angle, 0, 0, head:GetPos() - head:GetAngles():Right() * 10, 5050, 100)
@@ -1074,7 +1074,7 @@ hook.Add("Think", "Fake", function()
 				end
 
 				if math.random(100) == 1 and ragdoll:IsOnFire() then
-					local key, fire = next(ragdoll.fires)
+					local key, fire = next(ragdoll.fires or {})
 					
 					if key then 
 						ragdoll.fires[key] = nil
