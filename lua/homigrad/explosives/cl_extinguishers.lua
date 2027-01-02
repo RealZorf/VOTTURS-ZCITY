@@ -39,6 +39,7 @@ net.Receive("hg_extinguisher_explode", function()
 	end
 
 	-- powder on the floor, walls and everything else around
+	local start = pos + Vector(0, 0, 8)
 	for i = 1, lite and 20 or 32 do
 		local dir = VectorRand()
 		if i % 3 == 0 then
@@ -47,8 +48,6 @@ net.Receive("hg_extinguisher_explode", function()
 			dir.z = dir.z * 0.35
 		end
 		dir:Normalize()
-
-		local start = pos + Vector(0, 0, 8)
 		addFoam(util.TraceLine({start = start, endpos = start + dir * radius, mask = MASK_SOLID_BRUSHONLY}))
 	end
 
@@ -72,21 +71,21 @@ end)
 
 net.Receive("hg_extinguisher_leak", function()
 	local ent, duration, axis = net.ReadEntity(), net.ReadFloat(), net.ReadVector()
-	if not IsValid(ent) then return end
+	local emitter = IsValid(ent) and ParticleEmitter(ent:GetPos())
+	if not emitter then return end
 
 	-- Played here because the server doesn't send sounds caused by your own shots back to you
 	local snd = CreateSound(ent, "zcitysnd/extinguisher_foam.wav")
 	snd:SetSoundLevel(95)
 	snd:Play()
 
-	local emitter = ParticleEmitter(ent:GetPos())
 	local nextSmoke, smokeDelay = 0, hg.ConVars.lite_particles:GetBool() and 0.2 or 0.1
 	local name = "ExtinguisherLeak" .. ent:EntIndex()
 	local stopTime = CurTime() + duration
-	timer.Create(name, 0.02, 0, function()
+	timer.Create(name, 0.03, 0, function()
 		if not IsValid(ent) or CurTime() > stopTime then
 			snd:Stop()
-			if emitter then emitter:Finish() end
+			emitter:Finish()
 			timer.Remove(name)
 			return
 		end
@@ -108,7 +107,7 @@ net.Receive("hg_extinguisher_leak", function()
 		addFoam(util.TraceLine({start = pos, endpos = pos + dir * 170, mask = MASK_SOLID_BRUSHONLY}))
 
 		-- powder that hangs in the air and slowly fills the room
-		if not emitter or nextSmoke > CurTime() then return end
+		if nextSmoke > CurTime() then return end
 		nextSmoke = CurTime() + smokeDelay
 		emitter:SetPos(pos)
 		addSmoke(emitter, pos, dir * math.Rand(60, 140), 78, -3, math.Rand(5, 8), math.random(90, 130), math.Rand(14, 24), math.Rand(95, 150))

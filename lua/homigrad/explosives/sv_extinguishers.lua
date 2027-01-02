@@ -16,17 +16,39 @@ local smokeTime = CreateConVar("hg_extinguisher_smoke_time", "7.5", FCVAR_ARCHIV
 local inHands = CreateConVar("hg_extinguisher_in_hands", "1", FCVAR_ARCHIVE, "Extinguishers can be punctured while someone is holding them", 0, 1)
 local putOutFires = CreateConVar("hg_extinguisher_put_out_fires", "1", FCVAR_ARCHIVE, "The blast puts out fires", 0, 1)
 
--- Props and dropped extinguishers, not ones someone is carrying
-local function isExtinguisher(ent)
-	local class = ent:GetClass()
-	if class == "weapon_hg_extinguisher" then return not IsValid(ent:GetOwner()) end
+local extinguishers = {}
 
-	return string.StartsWith(class, "prop_") and string.find(string.lower(ent:GetModel() or ""), "extinguish", 1, true) ~= nil
+hook.Add("OnEntityCreated", "ExtinguisherTrack", function(ent)
+	local isWeapon = ent:GetClass() == "weapon_hg_extinguisher"
+	if not isWeapon and not string.StartsWith(ent:GetClass(), "prop_") then return end
+
+	timer.Simple(0, function() -- props don't have a model yet
+		if not IsValid(ent) or not isWeapon and not string.find(string.lower(ent:GetModel() or ""), "extinguish", 1, true) then return end
+
+		extinguishers[ent] = true
+		if isWeapon then ent:SetSaveValue("m_takedamage", 1) end -- weapons ignore blasts otherwise
+	end)
+end)
+
+hook.Add("EntityRemoved", "ExtinguisherTrack", function(ent)
+	extinguishers[ent] = nil
+end)
+
+-- Whoever is carrying it, nil for props and dropped ones
+local function getHolder(ent)
+	local holder = ent:IsWeapon() and ent:GetOwner()
+	return IsValid(holder) and holder or nil
+end
+
+-- Lying around or in someone's hands, but not put away
+local function isExposed(ent)
+	local holder = getHolder(ent)
+	return not holder or inHands:GetBool() and holder:GetActiveWeapon() == ent
 end
 
 local function getTankPos(ent)
-	local holder = ent:GetOwner()
-	if not ent:IsWeapon() or not IsValid(holder) then return ent:WorldSpaceCenter() end
+	local holder = getHolder(ent)
+	if not holder then return ent:WorldSpaceCenter() end
 
 	local char = hg.GetCurrentCharacter(holder)
 	local bone = char:LookupBone("ValveBiped.Bip01_R_Hand")
@@ -39,8 +61,7 @@ end
 local leak
 
 local function blast(ent, attacker)
-	local pos, radius = getTankPos(ent), radiusVar:GetFloat()
-	local holder = ent:IsWeapon() and ent:GetOwner()
+	local pos, radius, holder = getTankPos(ent), radiusVar:GetFloat(), getHolder(ent)
 	if not IsValid(attacker) then attacker = game.GetWorld() end
 
 	sound.Play("weapons/explode" .. math.random(3, 5) .. ".wav", pos, 110)
@@ -85,7 +106,7 @@ local function blast(ent, attacker)
 			hg.BlastPush(enta, dir * frac * 18000 + Vector(0, 0, frac * 6500))
 		end
 
-		if isExtinguisher(enta) then
+		if extinguishers[enta] then
 			if frac > 0.28 then leak(enta, attacker) end
 			continue
 		end
@@ -112,7 +133,7 @@ local function blast(ent, attacker)
 		end
 	end
 
-	if IsValid(holder) and holder:IsPlayer() and holder:Alive() and holder:GetActiveWeapon() == ent then holder:SelectWeapon("weapon_hands_sh") end
+	if IsValid(holder) and holder:IsPlayer() and holder:GetActiveWeapon() == ent then holder:SelectWeapon("weapon_hands_sh") end
 	if not ent.removed then SafeRemoveEntity(ent) end -- an IED inside removes it once it's done
 end
 
@@ -175,60 +196,27 @@ local function damageTank(ent, damage, attacker, isBlast)
 	end
 end
 
-local function hitEffect(pos, dir)
-	net.Start("hg_extinguisher_hit", true)
-		net.WriteVector(pos)
-		net.WriteNormal(dir)
-	net.SendPVS(pos)
-end
-
 hook.Add("EntityTakeDamage", "ExtinguisherDamage", function(ent, dmgInfo)
-	-- bullets are counted in PostEntityFireBullets and fire in the ExtinguisherFire timer
-	if dmgInfo:IsDamageType(DMG_CRUSH + DMG_BULLET + DMG_BUCKSHOT + DMG_BURN + DMG_SLOWBURN) or not isExtinguisher(ent) or not enabled:GetBool() then return end
+	if not extinguishers[ent] or getHolder(ent) or not enabled:GetBool() then return end
+	if dmgInfo:IsDamageType(DMG_CRUSH + DMG_BULLET + DMG_BUCKSHOT + DMG_BURN + DMG_SLOWBURN) then return end -- bullets and fire are checked below
 
 	damageTank(ent, dmgInfo:GetDamage(), dmgInfo:GetAttacker(), dmgInfo:IsExplosionDamage())
 end)
 
 -- Blasts that hurt whoever is holding an extinguisher, called from homigrad-damage
 function hg.DamageHeldExtinguisher(holder, dmgInfo)
-	if not dmgInfo:IsExplosionDamage() then return end
-
-	local wep = IsValid(holder) and holder:IsPlayer() and holder:GetActiveWeapon()
-	if IsValid(wep) and wep:GetClass() == "weapon_hg_extinguisher" and enabled:GetBool() and inHands:GetBool() then
+	local wep = dmgInfo:IsExplosionDamage() and IsValid(holder) and holder:IsPlayer() and holder:GetActiveWeapon()
+	if wep and extinguishers[wep] and enabled:GetBool() and inHands:GetBool() then
 		damageTank(wep, dmgInfo:GetDamage(), dmgInfo:GetAttacker(), true)
 	end
 end
 
-local extinguishers = {}
-
-hook.Add("OnEntityCreated", "ExtinguisherTrack", function(ent)
-	local isWeapon = ent:GetClass() == "weapon_hg_extinguisher"
-	if not isWeapon and not string.StartsWith(ent:GetClass(), "prop_") then return end
-
-	-- props don't have a model yet
-	timer.Simple(0, function()
-		if not IsValid(ent) or not isWeapon and not isExtinguisher(ent) then return end
-
-		extinguishers[ent] = true
-		if isWeapon then ent:SetSaveValue("m_takedamage", 1) end -- weapons ignore blasts otherwise
-	end)
-end)
-
-hook.Add("EntityRemoved", "ExtinguisherTrack", function(ent)
-	extinguishers[ent] = nil
-end)
-
--- Lying around or in someone's hands, but not put away
-local function isExposed(ent)
-	local holder = ent:IsWeapon() and ent:GetOwner()
-	return not IsValid(holder) or inHands:GetBool() and holder:GetActiveWeapon() == ent
-end
-
 local function findFire(pos, fires)
 	for _, fire in ipairs(fires) do
-		local firePos = fire:GetPos() + fire:GetForward() * 5
-		if firePos:Distance(pos) > math.max((vFireBaseRadius(fire:GetFireState()) or 0) * 0.4, 32) then continue end
-		if not util.TraceLine({start = pos, endpos = firePos, mask = MASK_SOLID_BRUSHONLY}).Hit then return fire end
+		local firePos = fire:GetPos()
+		local reach = math.max((vFireBaseRadius(fire:GetFireState()) or 0) * 0.4, 32)
+		if firePos:DistToSqr(pos) > reach * reach then continue end
+		if not util.TraceLine({start = pos, endpos = firePos + fire:GetForward() * 5, mask = MASK_SOLID_BRUSHONLY}).Hit then return fire end
 	end
 end
 
@@ -256,19 +244,26 @@ hook.Add("PostEntityFireBullets", "ExtinguisherDamage", function(ent, bullet)
 	local attacker = IsValid(bullet.Attacker) and bullet.Attacker or ent
 
 	for tank in pairs(extinguishers) do
-		if tank.HasExploded or not isExposed(tank) or tank:GetOwner() == attacker then continue end
+		local holder = getHolder(tank)
+		if tank.HasExploded or not isExposed(tank) or holder == attacker then continue end
 
 		local x, y, z = getTankPos(tank):Unpack()
 		x, y, z = x - sx, y - sy, z - sz
 		local frac = math.min((x * px + y * py + z * pz) / lenSqr, 1)
-		if frac <= 0 or frac == 1 and trace.HitWorld then continue end -- it's behind the bullet or behind a wall
+		if frac <= 0 then continue end -- it's behind the bullet
 
-		x, y, z = x - px * frac, y - py * frac, z - pz * frac
-		if x * x + y * y + z * z > 144 and trace.Entity ~= tank then continue end
+		if trace.Entity ~= tank then
+			x, y, z = x - px * frac, y - py * frac, z - pz * frac
+			local stopped = frac == 1 and not (holder and trace.Entity == hg.GetCurrentCharacter(holder)) -- by something in front of it
+			if x * x + y * y + z * z > (stopped and 25 or 144) then continue end
+		end
 
 		local pos = LerpVector(frac, trace.StartPos, trace.HitPos)
-		if not IsValid(tank:GetOwner()) then pos = tank:NearestPoint(pos) end
-		hitEffect(pos, -trace.Normal)
+		net.Start("hg_extinguisher_hit", true)
+			net.WriteVector(holder and pos or tank:NearestPoint(pos))
+			net.WriteNormal(-trace.Normal)
+		net.SendPVS(pos)
+
 		damageTank(tank, math.max(bullet.Damage or 0, 10), attacker)
 	end
 end)
