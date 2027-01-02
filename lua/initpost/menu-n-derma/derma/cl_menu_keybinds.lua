@@ -292,7 +292,7 @@ local FRIENDLY_KEYS = {
 
 local function IsValidKey(key)
 	key = tonumber(key)
-	if not key or key <= KEY_NONE or key ~= math.floor(key) then return false end
+	if not key or key <= KEY_NONE or key ~= math.floor(key) or key >= KEY_CAPSLOCKTOGGLE and key <= KEY_SCROLLLOCKTOGGLE then return false end
 	return input.GetKeyName(key) ~= nil
 end
 
