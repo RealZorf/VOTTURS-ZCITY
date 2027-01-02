@@ -595,8 +595,7 @@ function hg.ResetTPIKState(ply)
     ply.lerpedsegmenthit2 = nil
     ply.oldhitnormal = nil
     ply.oldhitnormal2 = nil
-    ply.oldposlh = nil
-    ply.oldposrh = nil
+    ply.grabLerp = nil
     ply.BonesLength = nil
     ply.leftClicking = nil
     ply.lerp_hand = nil
@@ -760,8 +759,9 @@ function hg.MainTPIKFunction(ent, ply, wpn)
         --print("FlashlightPos: ", SysTime() - systime)
 
         --local systime = SysTime()
-        if IsValid(wpn) and (wpn:GetClass() ~= "weapon_hands_sh") and IsValid(ply:GetNetVar("carryent2")) then
-            hg.DragHands(ply,wpn)
+        if IsValid(wpn) and wpn:GetClass() ~= "weapon_hands_sh" then
+            ply.grabLerp = math.Approach(ply.grabLerp or 0, IsValid(ply:GetNetVar("carryent2")) and 1 or 0, FrameTime() * 2.5)
+            if ply.grabLerp > 0 then hg.DragHands(ply, wpn) end
         end
 		
 		if IsValid(wpn) and wpn:GetClass() == "weapon_hands_sh" and ply:GetNetVar("headcrab") and not ply.ZCDisableHeadcrabHands and ply.PlayerClassName ~= "headcrabzombie" then
@@ -1603,14 +1603,27 @@ function hg.DragHands(ply,self)
     if not ply_spine_matrix then return end
     local ply_spine_pos = ply_spine_matrix:GetTranslation()
 
-	local ent = IsValid(ply:GetNetVar("carryent")) and ply:GetNetVar("carryent") or ply:GetNetVar("carryent2")
-	if not IsValid(ent) then return end
+	local primary = self.GetCarrying and IsValid(ply:GetNetVar("carryent"))
+	local ent = ply:GetNetVar(primary and "carryent" or "carryent2")
+	local ease = not self.GetCarrying and self.lhandik and math.ease.InOutSine(ply.grabLerp or 1)
+
+	if not IsValid(ent) then
+		local lh = ease and ply.grabPos and cachedLookupBone(ply, "ValveBiped.Bip01_L_Hand")
+		local lhmat = lh and ply:GetBoneMatrix(lh)
+		if not lhmat then return end
+
+		local pos, ang = LocalToWorld(ply.grabPos, ply.grabAng, ply_spine_pos, ply_spine_matrix:GetAngles())
+		lhmat:SetTranslation(LerpVector(ease, lhmat:GetTranslation(), pos))
+		lhmat:SetAngles(LerpAngle(ease, lhmat:GetAngles(), ang))
+		hg.bone_apply_matrix(ply, lh, lhmat)
+		return
+	end
+
 	local pos = ent:GetPos()
-	local bon = ply:GetNetVar("carrybone",0) ~= 0 and ply:GetNetVar("carrybone",0) or ply:GetNetVar("carrybone2",0)
-	local lpos = ply:GetNetVar("carrypos",nil) or ply:GetNetVar("carrypos2",nil)
-	--local twohands = (ply:GetNetVar("carrymass",0) ~= 0 and ply:GetNetVar("carrymass",0) or ply:GetNetVar("carrymass2",0)) > 15
+	local bon = ply:GetNetVar(primary and "carrybone" or "carrybone2", 0)
+	local lpos = ply:GetNetVar(primary and "carrypos" or "carrypos2")
 	local wep = IsValid(ply:GetActiveWeapon()) and ply:GetActiveWeapon()
-	local twohands = ply:GetNetVar("carrymass",0) > 15 or (!hg.CanUseLeftHand(ply) and wep and wep:GetClass() == "weapon_hands_sh")
+	local twohands = primary and ply:GetNetVar("carrymass",0) > 15 or (!hg.CanUseLeftHand(ply) and wep and wep:GetClass() == "weapon_hands_sh")
 
 	local norm
     local dist
@@ -1694,8 +1707,6 @@ function hg.DragHands(ply,self)
             end
 
             hg.bone_apply_matrix(ply,rh,rhmat)
-            
-            ply.oldposrh = pos - oldpos
             self.rhandik = true
         end
 
@@ -1708,6 +1719,11 @@ function hg.DragHands(ply,self)
 
         if norm then
             local pos,newang = LocalToWorld(twohands and vec1 or vector_origin,ang1,pos,norm:Angle())
+            if ease then
+                ply.grabPos, ply.grabAng = WorldToLocal(pos, newang, ply_spine_pos, ply_spine_matrix:GetAngles())
+                pos = LerpVector(ease, oldpos, pos)
+                newang = LerpAngle(ease, lhmat:GetAngles(), newang)
+            end
             lhmat:SetTranslation(pos)
             lhmat:SetAngles(newang)
         end
@@ -1715,8 +1731,6 @@ function hg.DragHands(ply,self)
         if hg.CanUseLeftHand(ply) then
             hg.bone_apply_matrix(ply,lh,lhmat)
         end
-        ply.oldposlh = pos - oldpos
-        
         self.lhandik = true
     end
 end
@@ -1751,7 +1765,6 @@ function hg.DragRightHand(ply,self,pos,norm,anglh)
         end
 
         hg.bone_apply_matrix(ply,rh,rhmat)
-        ply.oldposrh = pos - oldpos
     end
 end
 
@@ -1785,7 +1798,6 @@ function hg.DragLeftHand(ply, self, pos, norm, anglh)
         end
 
         hg.bone_apply_matrix(ply,lh,lhmat)
-        ply.oldposlh = pos - oldpos
     end
 end
 
@@ -1811,7 +1823,6 @@ function hg.DragLeftHand_Ex(ply, self, pos, ang, anglh)
         end
 
         hg.bone_apply_matrix(ply,lh,lhmat)
-        ply.oldposlh = pos - oldpos
     end
 end
 
@@ -1837,7 +1848,6 @@ function hg.DragRightHand_Ex(ply, self, pos, ang, angrh)
         end
 
         hg.bone_apply_matrix(ply,rh,rhmat)
-        ply.oldposrh = pos - oldpos
     end
 end
 
@@ -1883,7 +1893,6 @@ function hg.DragHandsToPos(ply,self,pos,twohanded,twohanddist,norm,angrh,anglh)
             end
             
             hg.bone_apply_matrix(ply,rh,rhmat)
-            ply.oldposrh = pos - oldpos
         end
 
 
@@ -1899,7 +1908,6 @@ function hg.DragHandsToPos(ply,self,pos,twohanded,twohanddist,norm,angrh,anglh)
         end
 
         hg.bone_apply_matrix(ply,lh,lhmat)
-        ply.oldposlh = pos - oldpos
     end
 end
 

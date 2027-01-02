@@ -134,8 +134,6 @@ function SWEP:Initialize()
 		self.HudHintMarkup = markup.Parse("<font=ZCity_Tiny>".. self.PrintName .."</font>\n<font=ZCity_SuperTiny><colour=125,125,125>".. self.HowToUseInstructions .."</colour></font>",450)
 	end
 
-	self:MapEvents()
-
 	if self:GetOwner():IsNPC() then
 		if self.HoldType == "rpg" then
 			self.HoldType = "smg"
@@ -259,11 +257,11 @@ end
 
 function SWEP:OwnerChanged()
 	self.init = true
-	self.reload = nil
-	
-	if CLIENT and IsValid(self.worldModel) then
-		--self.worldModel:Remove()
+
+	if CLIENT and self.reload and IsValid(self.worldModel) then
+		self.worldModel:Remove()
 	end
+	self.reload = nil
 
 	--self:PlayAnim("idle", 1, not self.NoIdleLoop)
 

@@ -815,14 +815,22 @@ local function trySearchLoot(ply, cratesOnly)
 	ply.ZCNextLootSearch = CurTime() + 0.3
 
 	if offhand then
-		local direct = trace.Entity == held
-		local bone = direct and trace.PhysicsBone or 0
+		local bone, best = trace.PhysicsBone, math.huge
+		if trace.Entity ~= held then
+			for i = 0, held:GetPhysicsObjectCount() - 1 do
+				local phys = held:GetPhysicsObjectNum(i)
+				local dist = IsValid(phys) and phys:GetPos():DistToSqr(trace.HitPos) or math.huge
+				if dist < best then bone, best = i, dist end
+			end
+		end
+
 		local phys = held:GetPhysicsObjectNum(bone)
 		if not IsValid(phys) then return false end
 
-		local pos = direct and trace.HitPos or phys:GetPos()
+		local pos = trace.Entity == held and trace.HitPos or phys:GetPos()
+		local offset = pos - trace.StartPos
 		if IsValid(ply:GetNetVar("carryent2")) then hg.SetCarryEnt2(ply) end
-		hg.SetCarryEnt2(ply, held, held:TranslatePhysBoneToBone(bone), phys:GetMass(), held:IsRagdoll() and WorldToLocal(pos, angle_zero, phys:GetPos(), phys:GetAngles()) or held:WorldToLocal(pos), pos)
+		hg.SetCarryEnt2(ply, held, held:TranslatePhysBoneToBone(bone), phys:GetMass(), held:IsRagdoll() and WorldToLocal(pos, angle_zero, phys:GetPos(), phys:GetAngles()) or held:WorldToLocal(pos), trace.StartPos + offset * math.min(45 / offset:Length(), 1))
 	end
 
 	ply.ZCSearch = {ent = ent, held = held, offhand = offhand}

@@ -69,10 +69,8 @@ if CLIENT then
 		if IsValid(ent) then
 			ent:SetClip1(ammo)
 			ent.reload = nil
-			ent.countevent = nil
 			ent:ReloadEnd()
 			ent.FakeSoundPlayed = nil
-			ent.FakeEventPlayed = nil
 		end
 	end)
 end
@@ -91,19 +89,6 @@ SWEP.FakeReloadEvents = {
 	--[0.3] = function( self ) end,
 }
 
-function SWEP:MapEvents()
-	self.FakeReloadEventsMap = {}
-	local tbl = table.Flip(self.FakeReloadEvents)
-	table.RemoveByValue(tbl, "BaseClass")
-	for event, time in SortedPairsByValue(tbl) do
-		table.insert(self.FakeReloadEventsMap, time)
-	end
-end
-
-hook.Add("OnReloadedWep", "changeeventmap", function(self)
-	self:MapEvents()
-end)
-
 function SWEP:Step_Reload(time)
 	if self:KeyDown(IN_WALK) and self:KeyDown(IN_RELOAD) then
 		self.checkingammo = true
@@ -115,10 +100,8 @@ function SWEP:Step_Reload(time)
 	
 	if time2 and time2 < time then
 		self.reload = nil
-		self.countevent = nil
 		self:ReloadEnd()
 		self.FakeSoundPlayed = nil
-		self.FakeEventPlayed = nil
 	else
 		self:ClearAnims()
 	end
@@ -133,20 +116,16 @@ function SWEP:Step_Reload(time)
 		end
 
 		if self:ShouldUseFakeModel() and IsValid(self:GetWM()) then
-			if not self.countevent then self.countevent = 1 end
-			local time = math.max(math.Round(part,2),0.15)
+			local step = math.Clamp(math.Round(part * 100), 15, 115)
 			if self.GetDebug then
-				self:GetOwner():PrintMessage( 4,tostring(time) )
+				self:GetOwner():PrintMessage( 4,tostring(step / 100) )
 			end
-			--local nextTimeEvent = self.FakeReloadEventsMap[self.countevent]
-			--local event = self.FakeReloadEvents[nextTimeEvent]
-			local event = self.FakeReloadEvents[time]
-			--print(self.FakeReloadEvents[time])
-			--if event and nextTimeEvent < time and self.FakeEventPlayed ~= event then
-			if event and self.FakeEventPlayed ~= event then
-				self.FakeEventPlayed = event -- before the event, so one with an error does not run again every frame
-				self.countevent = self.countevent + 1
-				event( self, self.StaminaReloadMul )
+
+			if step < (self.reloadStep or 116) then self.reloadStep = 14 end
+			while self.reloadStep < step do
+				self.reloadStep = self.reloadStep + 1
+				local event = self.FakeReloadEvents[self.reloadStep / 100]
+				if event then event(self, self.StaminaReloadMul) end
 			end
 		end
 		
@@ -155,7 +134,6 @@ function SWEP:Step_Reload(time)
 		if self:AnimationReload(part, self.StaminaReloadTime) or shouldalreadyreload then
 			time2 = nil
 			self.reload = nil
-			self.countevent = nil
 			self:ReloadEnd()
 		end
 	end

@@ -40,9 +40,10 @@ function SWEP:Holster(wep)
 		self:SetDeploy(0)
 		self.deploy = nil
 	end
-	self.reload = nil
 
 	if self.WorldModelFake then self:PlayAnim("idle", 1, not self.NoIdleLoop) end
+	if self.reload and IsValid(self.worldModel) then self.worldModel:Remove() end
+	self.reload = nil
 
 	do return true end --!!
 
