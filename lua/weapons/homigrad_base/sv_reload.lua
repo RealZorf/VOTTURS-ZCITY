@@ -55,6 +55,8 @@ end
 
 local function SafeCheck(ply, ent, dist)
 	if not IsValid(ply) or not ply:Alive() or not IsValid(ent) then return false end
+	-- the gun must still be unowned and within reach when each step runs
+	if IsValid(ent:GetOwner()) or ent:GetPos():DistToSqr(ply:GetPos()) > 6000 then FailSafe(ply) return false end
 	if (ply:GetNetVar("carryent2") ~= ent and not IsValid(ply.FakeRagdoll)) or dist then FailSafe(ply) return false end
 
 	local org = ply.organism

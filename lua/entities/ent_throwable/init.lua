@@ -191,6 +191,7 @@ function ENT:Use(ply)
 		wep:SetAngles(self:GetAngles())
 		wep.poisoned2 = self.poisoned2
 		hg.MoveIED(self, wep)
+		self.removed = true
 		self:Remove()
 
 		if constraint.FindConstraint( self, "Weld" ) then

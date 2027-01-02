@@ -281,6 +281,7 @@ if SERVER then
 
 		if wep.Drum[val] != 0 then
 			local value = -(-wep.Drum[val])
+			if wep:Clip1() < value then return end
 			wep.Drum[val] = 0
 			wep:SendDrum()
 			wep:SetClip1(wep:Clip1() - math.max(value,0))
