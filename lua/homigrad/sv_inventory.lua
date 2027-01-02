@@ -50,9 +50,7 @@ local function canSearchPlayerInventory(ply, ent)
 	return true
 end
 
-function hg.HMCDCanThiefSearchLive(ply, ent)
-	return canThiefSearchLive(ply, ent)
-end
+hg.HMCDCanThiefSearchLive = canThiefSearchLive
 
 local function getThiefPickupKeys(tab, key, ...)
 	if tab == "Armor" then
@@ -120,11 +118,6 @@ local function thiefNowOwnsItem(ply, tab, key, ...)
 	end
 
 	return false
-end
-
-local function buildSearchVisibilityMask(ent)
-	if not isHMCDThief(ent) then return nil end
-	return table.Copy(ent.HMCD_ThiefPickupInventory or {})
 end
 
 local function weaponUsesSling(wepClass, weaponEnt)
@@ -725,17 +718,14 @@ function playerMeta:OpenInventory(ent)
     if ent:IsPlayer() then hg.RenewInv(ent) end
     if self:IsPlayer() then hg.RenewInv(self) end
     self.cooldown_takeitem = CurTime() + 0.5
-    local visibilityMask = buildSearchVisibilityMask(ent)
-    local liveThiefSearch = ent:IsPlayer() and not IsValid(ent.FakeRagdoll) and canThiefSearchLive(self, ent)
+    local isThief = isHMCDThief(ent)
     ent:SendNetVar("Inventory")
     ent:SendNetVar("Armor")
     net.Start("should_open_inv")
     net.WriteEntity(ent)
-    net.WriteBool(visibilityMask ~= nil)
-    if visibilityMask then
-        net.WriteTable(visibilityMask)
-    end
-    net.WriteBool(liveThiefSearch)
+    net.WriteBool(isThief)
+    if isThief then net.WriteTable(ent.HMCD_ThiefPickupInventory or {}) end
+    net.WriteBool(ent:IsPlayer() and not IsValid(ent.FakeRagdoll))
     net.Send(self)
 end
 
@@ -789,7 +779,7 @@ local function trySearchLoot(ply, cratesOnly)
 			end
 		elseif cratesOnly then
 			return false
-		elseif IsValid(body) and body:IsRagdoll() and not body.ZCWheelchairOccupant then
+		elseif IsValid(body) and body:IsRagdoll() and not body.ZCWheelchairOccupant and not isHMCDThief(ply) then
 			ply:Notify("I need to grab the body first.", 3, "grabtosearch", 0)
 			return false
 		end

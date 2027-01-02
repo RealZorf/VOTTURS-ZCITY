@@ -890,7 +890,7 @@ For people who like to play chess.]],
 	--==\\
 	["traitor_thief"] = {
 		Name = "Thief",
-		Description = [[Can search standing players.
+		Description = [[Can search standing players, and downed players or bodies without grabbing them.
 Every item found while searching a player is instantly revealed.
 Searches hide your starting gear, including your knife and fiberwire. Only items you pick up during the round are visible.
 Carries burglary tools and everything a mugger needs.]],
@@ -908,7 +908,7 @@ Carries burglary tools and everything a mugger needs.]],
 	--==\\
 	["traitor_thief_soe"] = {
 		Name = "Thief",
-		Description = [[Can search standing players.
+		Description = [[Can search standing players, and downed players or bodies without grabbing them.
 Every item found while searching a player is instantly revealed.
 Searches hide your starting gear, including your knife and fiberwire. Only items you pick up during the round are visible.
 Carries a taser or cuffs for quick robberies, and can bring a charge to blow doors open.]],
