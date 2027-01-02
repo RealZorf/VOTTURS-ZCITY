@@ -193,7 +193,7 @@ if SERVER then
 
 						table.insert(hg.gasolinePath, {tr.HitPos, false})
 					end
-				elseif tr.Entity != Entity(0) then
+				elseif IsValid(tr.Entity) then
 					tr.Entity.shouldburn = tr.Entity.shouldburn and tr.Entity.shouldburn + 1 or 1
 				end
 

@@ -1030,7 +1030,7 @@ hook.Add("HomigradDamage", "GuiltReg", function(ply, dmgInfo, hitgroup, ent, har
         threatState = threatState,
         source = damageSource,
         oldHarmDone = oldharmdone,
-        victimAlive = Victim:IsPlayer() and Victim:Alive() or true,
+        victimAlive = not Victim:IsPlayer() or Victim:Alive(),
         lethalContribution = newharm >= maxharm and oldharmdone < newharm,
     })
 
@@ -1227,6 +1227,8 @@ hook.Add("ZB_StartRound","NO_HARM",function()
     end
     
     zb.HarmDone = {}
+    zb.HarmAttacked = {}
+    zb.HarmDoneDetailed = {}
     zb.HarmDoneKarma = {}
     zb.GuiltTable = {}
     zb.GuiltCombatHistory = {}

@@ -186,10 +186,12 @@ function ENT:Think()
 	self:NextThink(CurTime())
 	if self.active then
 		if self:GetNetVar("timer") < CurTime() then
+			self.active = nil
 			zb.bombexploded = true
 			util.ScreenShake( self:GetPos(), 95, 500, 4, 1000 )
 			hg.PropExplosion(self, "Fire", 300, 100)
-			zb.bomb:SetNWBool("active",false)
+			if IsValid(zb.bomb) then zb.bomb:SetNWBool("active",false) end
+			return true
 		end
 
 		--;; WHAT THE FAK YUUUUUUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH
@@ -220,10 +222,12 @@ function ENT:Think()
 	end
 
 	if self.user and not self:IsPlayerHolding() then
-		net.Start("bomb_look")
-		net.WriteEntity(NULL)
-		net.Send(self.user)
-		self.user.bomb = nil
+		if IsValid(self.user) then
+			net.Start("bomb_look")
+			net.WriteEntity(NULL)
+			net.Send(self.user)
+			self.user.bomb = nil
+		end
 		self.user = nil
 	end
 

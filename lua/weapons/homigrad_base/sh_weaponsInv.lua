@@ -30,7 +30,7 @@ if SERVER then
 	local function Remove(self, slot)
 		local id
 		for i = 1, #slot do
-			if slot[i] == wep then
+			if slot[i] == self then
 				id = i
 				break
 			end
@@ -41,7 +41,8 @@ if SERVER then
 		end
 
 		table.remove(slot, id)
-		weaponInv.Sync(self:GetOwner())
+		local owner = self:GetOwner()
+		if IsValid(owner) and owner:IsPlayer() then weaponInv.Sync(owner) end
 	end
 
 	function weaponInv.Insert(ply, wep)

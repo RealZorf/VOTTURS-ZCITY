@@ -1119,7 +1119,7 @@ MODE.Types.standard = {
 		ply:Give("weapon_traitor_poison_consumable")
 		ply:Give("weapon_traitor_suit")
 		local wep = ply:Give("weapon_zoraki")
-		timer.Simple(1,function() wep:ApplyAmmoChanges(2) end)
+		timer.Simple(1,function() if IsValid(wep) then wep:ApplyAmmoChanges(2) end end)
 
 		ply.organism.stamina.range = 220
 
@@ -1333,7 +1333,7 @@ MODE.Types.gunfreezone = {
 		ply:Give("weapon_traitor_suit")
 
 		local wep = ply:Give("weapon_zoraki")
-		timer.Simple(1,function() wep:ApplyAmmoChanges(2) end)
+		timer.Simple(1,function() if IsValid(wep) then wep:ApplyAmmoChanges(2) end end)
 
 		ply.organism.stamina.range = 220
 
@@ -2709,24 +2709,6 @@ function MODE:EndRound()
 				end
 			end)
 		else
-			if traitor and IsValid(traitor) then
-				--local CheckAlive = #self:CheckAlivePlayers()[1]
-				PrintMessage(HUD_PRINTTALK, self.Types[self.Type].Messages[winner]..(winner == 0 and (traitor:Alive() and " neutralized." or " killed.") or ""))
-				
-				timer.Simple(2, function()
-					PrintMessage(HUD_PRINTTALK, self.Types[self.Type].Message..traitor:Name())
-				end)
-
-				if winner == 1 then
-					traitor:GiveExp( math.Rand(30,50) )
-					traitor:GiveSkill( math.Rand(0.15,0.3) )
-					traitor:SetPData("zb_hmcd_t_wins",traitor:GetPData("zb_hmcd_t_wins",0) + 1)
-				else
-					traitor:GiveSkill( -math.Rand(0.05,0.1) )
-				end
-				
-				hook.Run("ZB_TraitorWinOrNot", traitor, winner)
-			else
 				PrintMessage(HUD_PRINTTALK, self.Types[self.Type].Messages[winner]..(winner == 0 and (" killed.") or ""))
 				for _, traitor in ipairs(traitors) do
 					net.Start("hmcd_announce_traitor_lose")
@@ -2734,9 +2716,16 @@ function MODE:EndRound()
 						net.WriteBool(traitor:Alive())
 					net.Broadcast()
 
+					if winner == 1 then
+						traitor:GiveExp( math.random(30,50) )
+						traitor:GiveSkill( math.Rand(0.15,0.3) )
+						traitor:SetPData("zb_hmcd_t_wins",traitor:GetPData("zb_hmcd_t_wins",0) + 1)
+					else
+						traitor:GiveSkill( -math.Rand(0.05,0.1) )
+					end
+
 					hook.Run("ZB_TraitorWinOrNot", traitor, winner)
 				end
-			end
 		end
 	end
 

@@ -207,6 +207,7 @@ if SERVER then
 
     function ENT:Think()
         if self.CreationTime + 1 > CurTime() then return end --fuck this shit
+        if not IsValid(self.Victim) then self:Remove() return end
 
         if !self.HidingSpot then
             self:FindHidingSpot()
@@ -256,7 +257,8 @@ if SERVER then
                 -- the body by head
 
                 if not_visible then
-                    ent:Remove()
+                    -- never remove a live player entity
+                    if not ent:IsPlayer() then ent:Remove() end
                     self:Remove()
                 end
             end

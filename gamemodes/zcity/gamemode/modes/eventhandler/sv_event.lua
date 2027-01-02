@@ -352,22 +352,22 @@ end)
 
 concommand.Add("zb_event_name", function(ply, _, _, args)
     if not zb.HasAccess(ply, "staff events") then return end
-    SetGlobalString("ZB_EventName", args)
+    SetGlobalString("ZB_EventName", table.concat(args, " "))
 end)
 
 concommand.Add("zb_event_role", function(ply, _, _, args)
     if not zb.HasAccess(ply, "staff events") then return end
-    SetGlobalString("ZB_EventRole", args)
+    SetGlobalString("ZB_EventRole", table.concat(args, " "))
 end)
 
 concommand.Add("zb_event_objective", function(ply, _, _, args)
     if not zb.HasAccess(ply, "staff events") then return end
-    SetGlobalString("ZB_EventObjective", args)
+    SetGlobalString("ZB_EventObjective", table.concat(args, " "))
 end)
 
 concommand.Add("zb_event_endlogic", function(ply, _, _, args)
     if not zb.HasAccess(ply, "staff events") then return end
-    local logicType = tonumber(args) or 2
+    local logicType = tonumber(args[1]) or 2
     logicType = math.Clamp(logicType, 1, 3)
     MODE.EndLogicType = logicType
     ply:ChatPrint("Event end logic set to: " .. logicType)
@@ -376,7 +376,7 @@ end)
 concommand.Add("zb_event_loot", function(ply, _, _, args)
     if not zb.HasAccess(ply, "staff events") then return end
     
-    local enabled = tonumber(args) == 1
+    local enabled = tonumber(args[1]) == 1
     MODE.LootEnabled = enabled
     MODE.LootSpawn = enabled
     
@@ -431,13 +431,13 @@ end)
 
 concommand.Add("zb_event_eventer_add", function(ply, _, _, args)
     if not zb.HasAccess(ply, "staff events") then return end
-    local target = player.GetBySteamID(args) or player.GetByID(tonumber(args) or 0)
+    local target = player.GetBySteamID(args[1] or "") or player.GetByID(tonumber(args[1]) or 0)
     
     if IsValid(target) then
         MODE.EventersList[target:SteamID()] = true
         ply:ChatPrint("Added " .. target:Nick() .. " as an eventer")
         
-        if zb.ROUND_PLAYING then
+        if zb.ROUND_STATE == 1 and CurrentRound() == MODE then
             zb.GiveRole(target, "Eventer", Color(50, 200, 50))
         end
         
@@ -453,13 +453,13 @@ end)
 
 concommand.Add("zb_event_eventer_remove", function(ply, _, _, args)
     if not zb.HasAccess(ply, "staff events") then return end
-    local target = player.GetBySteamID(args) or player.GetByID(tonumber(args) or 0)
+    local target = player.GetBySteamID(args[1] or "") or player.GetByID(tonumber(args[1]) or 0)
     
     if IsValid(target) then
         MODE.EventersList[target:SteamID()] = nil
         ply:ChatPrint("Removed " .. target:Nick() .. " as an eventer")
         
-        if zb.ROUND_PLAYING then
+        if zb.ROUND_STATE == 1 and CurrentRound() == MODE then
             zb.GiveRole(target, GetGlobalString("ZB_EventRole","Player"), Color(190,15,15))
         end
         
@@ -476,8 +476,8 @@ end)
 concommand.Add("zb_event_end", function(ply, _, _, _)
     if not zb.HasAccess(ply, "staff events") then return end
     
-    if zb.ROUND_PLAYING then
-        MODE:EndRound()
+    if zb.ROUND_STATE == 1 and CurrentRound() == MODE then
+        zb:EndRound()
         ply:ChatPrint("Ending the event round...")
     else
         ply:ChatPrint("No event round is currently active.")

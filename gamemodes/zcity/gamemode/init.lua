@@ -551,8 +551,8 @@ function GM:PlayerInitialSpawn(ply)
 	end
 
 	if #player.GetHumans() > 1 and hg.addbot then
-		for i,bot in pairs(player.GetListByName("bot")) do
-			RunConsoleCommand("kick",bot:Name())
+		for i,bot in ipairs(player.GetBots()) do
+			bot:Kick()
 		end
 		hg.addbot = false
 	end

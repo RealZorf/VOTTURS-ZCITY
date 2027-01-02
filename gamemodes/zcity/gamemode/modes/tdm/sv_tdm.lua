@@ -200,7 +200,7 @@ net.Receive("tdm_buyitem",function(len,ply)
 	if not istable(tItem) then return end
 	local category = tItem[1]
 	local index = tItem[2]
-	if not category or not index then return end
+	if not isstring(category) or not isnumber(index) then return end
 	local buyItems = round.BuyItems
 	if not buyItems or not buyItems[category] or not buyItems[category][index] then return end
 	local item = buyItems[category][index]

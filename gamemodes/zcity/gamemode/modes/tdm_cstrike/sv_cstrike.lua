@@ -117,6 +117,7 @@ function MODE:Intermission()
         timer.Simple(3,function()
             local team_t = team.GetPlayers(0)
             local ply = team_t[math.random(#team_t)]
+            if not IsValid(ply) then return end
             
             local ent = ents.Create("bomb")
             ent:SetPos(ply:EyePos())

@@ -243,14 +243,14 @@ function zb.tdm_checkpoints()
 
         if not foundB then
             local points = zb.TranslateVectorsToPoints(vecs)
-            zb.SaveMapPoints( "BOMB_ZONE_B", points )
+            if #zb.GetMapPoints( "BOMB_ZONE_B" ) == 0 then zb.SaveMapPoints( "BOMB_ZONE_B", points ) end
             foundB = true
             continue
         end
 
         if not foundA then
             local points = zb.TranslateVectorsToPoints(vecs)
-            zb.SaveMapPoints( "BOMB_ZONE_A", points )
+            if #zb.GetMapPoints( "BOMB_ZONE_A" ) == 0 then zb.SaveMapPoints( "BOMB_ZONE_A", points ) end
             foundA = true
             continue
         end

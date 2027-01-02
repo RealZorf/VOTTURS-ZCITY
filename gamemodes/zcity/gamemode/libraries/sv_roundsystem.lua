@@ -122,6 +122,8 @@ function CurrentRound()
 end
 
 function NextRound(round)
+	if not zb:GetMode(round) then print("[ZCity] Unknown game mode: " .. tostring(round)) return end
+
 	if HasChangeLevel() then
 		zb.nextround = "coop"
 	else
@@ -204,7 +206,10 @@ zb.ROUND_TIME = zb.ROUND_TIME or 300
 function zb:ShouldRoundEnd()
 	local mode = CurrentRound()
 
-	if zb.ROUND_START + (mode.ROUND_TIME or zb.ROUND_TIME) <= CurTime() then
+	-- a planted bomb must be able to finish its countdown after the round timer runs out
+	local bombPlanted = IsValid(zb.bomb) and zb.bomb.active
+
+	if not bombPlanted and zb.ROUND_START + (mode.ROUND_TIME or zb.ROUND_TIME) <= CurTime() then
 		if mode.BoringRoundFunction then
 			PrintMessage(HUD_PRINTTALK, "Stopping round because it was TOO boring.")
 
