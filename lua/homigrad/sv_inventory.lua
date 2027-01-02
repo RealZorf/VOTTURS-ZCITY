@@ -603,7 +603,7 @@ local functions = {
             --if weapon.SetInfo then weapon:SetInfo(tbl) end
         end
 
-        weapon.DontEquipInstantly = not weapon.NoHolster and (weapon.weaponInvCategory != 1 or ply.inventory.Weapons["hg_sling"] != nil)
+        weapon.DontEquipInstantly = true
         ent.inventory.Weapons[wep] = nil
 
         if ent:IsPlayer() then
@@ -622,18 +622,19 @@ local functions = {
         weapon.IsSpawned = false
         weapon.init = false
 
-        if not hook.Run("PlayerCanPickupWeapon",ply,weapon) then 
-            --print("huy")
+        local active = ply:GetActiveWeapon()
+        local loose = !ply.organism.allowholster and !ply:HasWeapon(wep) and (weapon.NoHolster or weapon.weaponInvCategory == 1 and !weapon.bigNoDrop and !weapon.sling and zb.CROUND == "hmcd" and GetConVar("hg_slings"):GetBool() and !ply.inventory.Weapons["hg_sling"])
+        if loose and (not active.GetCarrying or IsValid(ply.ZCSearch.loose)) or not hook.Run("PlayerCanPickupWeapon",ply,weapon) then
             weapon.IsSpawned = true weapon.init = true 
             weapon:SetPos(ply:EyePos())
+            weapon:PhysWake()
             return
         end
         
-        if IsValid(weapon) and weapon:IsWeapon() then
-            ply:PickupWeapon(weapon)
-        end
+        ply:PickupWeapon(weapon)
+        if IsValid(active) and active:GetOwner() ~= ply then ply:SelectWeapon("weapon_hands_sh") end
 
-        if not weapon.DontEquipInstantly then timer.Simple(0,function() if IsValid(ply) and IsValid(weapon) then ply:SelectWeapon(weapon:GetClass()) end end) end
+        if loose then ply.ZCSearch.loose = weapon end
     end,
     ["Ammo"] = function(ply, ent, ammo, amt)
         local amt2 = ent.inventory.Ammo[tonumber(ammo)]
@@ -769,6 +770,12 @@ local function endSearch(ply)
 	elseif wep.GetCarrying and wep:GetCarrying() == search.held and not ply:KeyDown(IN_ATTACK2) then
 		wep:SetCarrying()
 	end
+
+	local loose = search.loose
+	if IsValid(loose) and loose:GetOwner() == ply and wep.GetCarrying and ply:Alive() and not IsValid(ply.FakeRagdoll) then
+		ply.thinkdropwep = CurTime() + 0.5
+		ply:SelectWeapon(loose:GetClass())
+	end
 end
 
 net.Receive("zc_search_end", function(_, ply) endSearch(ply) end)
@@ -839,8 +846,11 @@ local function trySearchLoot(ply, cratesOnly)
 	local name, fake = "ZCSearch" .. ply:EntIndex(), IsValid(ply.FakeRagdoll)
 	timer.Create(name, 0.1, 0, function()
 		if not IsValid(ply) then timer.Remove(name) return end
+
+		local active = ply:GetActiveWeapon()
+		if active.GetCarrying or not IsValid(wep) or wep:GetOwner() ~= ply then wep = active end
 		if IsValid(ent) and ply:Alive() and not ply.organism.otrub and IsValid(ply.FakeRagdoll) == fake and ent:GetPos():DistToSqr(ply:GetPos()) <= 15625
-			and (not held or getHeld(ply) == held and ply:GetActiveWeapon() == wep) then return end
+			and (not held or getHeld(ply) == held and active == wep) then return end
 
 		endSearch(ply)
 		net.Start("zc_search_end")
