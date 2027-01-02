@@ -110,10 +110,10 @@ SolidMapVote["Config"]["Nomination Permissions"] = function(ply) return true end
 
 -- Extend/Random Settings
 SolidMapVote["Config"]["Enable Extend"] = true
-SolidMapVote["Config"]["Extend Image"] = "http://i.imgur.com/zzBeMid.png"
+SolidMapVote["Config"]["Extend Image"] = "https://i.imgur.com/zzBeMid.png"
 SolidMapVote["Config"]["Enable Random"] = false
 SolidMapVote["Config"]["Random Mode"] = 2
-SolidMapVote["Config"]["Random Image"] = "http://i.imgur.com/oqeqWhl.png"
+SolidMapVote["Config"]["Random Image"] = "https://i.imgur.com/oqeqWhl.png"
 
 -- Missing Image
 SolidMapVote["Config"]["Missing Image"] = ""
@@ -237,7 +237,7 @@ SolidMapVote["Config"]["Specific Maps"] = {
     {
         filename = "gm_hetveer_hmcd",
         displayname = "Hetveer HMCD",
-        image = "https://images.steamusercontent.com/ugc/15337037532585591182/F12CF9699F451603E69B63B17839BDD70BDAF919/?imw=268imh=268&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
+        image = "https://images.steamusercontent.com/ugc/15337037532585591182/F12CF9699F451603E69B63B17839BDD70BDAF919/?imw=268&imh=268&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
         width = 268,
         height = 268
     },
@@ -601,7 +601,7 @@ SolidMapVote["Config"]["Specific Maps"] = {
     {
         filename = "ttt_skyscraper",
         displayname = "Skyscraper",
-        image = "https://images.steamusercontent.com/ugc/451793768186031535/588EE152F7ECB18368C9C9E8A7A714459D55402A/?imw=268imh=268&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
+        image = "https://images.steamusercontent.com/ugc/451793768186031535/588EE152F7ECB18368C9C9E8A7A714459D55402A/?imw=268&imh=268&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
         width = 268,
         height = 268
     },

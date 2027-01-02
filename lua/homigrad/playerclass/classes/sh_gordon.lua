@@ -775,7 +775,7 @@ elseif SERVER then
     hook.Add("HomigradDamage", "HEV_Medical",function(ply, dmgInfo, hitgroup, ent, entharm)
         if ply.PlayerClassName == "Gordon" and ply:GetNetVar("HEVSuit") then
             timer.Simple(0, function()
-                timer.Create("HEV_CheckDMG",2,1,function()
+                timer.Create("HEV_CheckDMG" .. ply:EntIndex(),2,1,function()
                     if not IsValid(ply) or not ply:Alive() or ply.PlayerClassName ~= "Gordon" or ply.HEV.Medicine <= 0 then return end
                     
                     if ply:Health() < 35 then
@@ -785,19 +785,21 @@ elseif SERVER then
                     end
                 end)
 
-                timer.Create("HEV_CheckHP",10,1,function()
+                timer.Create("HEV_CheckHP" .. ply:EntIndex(),10,1,function()
                     if not IsValid(ply) or not ply:Alive() or ply.PlayerClassName ~= "Gordon" or ply.HEV.Medicine <= 0 then return end
                     if !entharm or entharm < 1 then return end
                     
-                    local org = ply.organism
-
                     net.Start("HEV_DAMAGE")
                         net.WriteString("hl1/fvox/automedic_on.wav")
                     net.Send(ply)
 
                     local oldMedicine = ply.HEV.Medicine
                     
-                    timer.Create("HEV_CheckHP",5,1,function()
+                    timer.Create("HEV_CheckHP" .. ply:EntIndex(),5,1,function()
+                        if not IsValid(ply) or not ply:Alive() or ply.PlayerClassName ~= "Gordon" or not ply.HEV then return end
+                        local org = ply.organism
+                        if not org then return end
+
                         local ammoutNeeds = 0
 
                         for _,v in ipairs(CheckBones) do
@@ -837,7 +839,7 @@ elseif SERVER then
                         ply.HEV.BloodLossDetect = CurTime() + 5
                     end
 
-                    timer.Create("HEV_StopBleed", 5, 1, function()
+                    timer.Create("HEV_StopBleed" .. ply:EntIndex(), 5, 1, function()
                         if not IsValid(ply) or not ply:Alive() or ply.PlayerClassName ~= "Gordon" or ply.HEV.Medicine <= 0 then return end
                         
                         local bleedneedRemove = ply.organism.bleed

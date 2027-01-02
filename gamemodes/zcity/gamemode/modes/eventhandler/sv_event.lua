@@ -102,7 +102,7 @@ function MODE:RoundStart()
 		ply:SelectWeapon("weapon_hands_sh")
 
 		timer.Simple(0.1,function()
-			ply.noSound = false
+			if IsValid(ply) then ply.noSound = false end
 		end)
 
 		ply:SetSuppressPickupNotices(false)
@@ -226,6 +226,16 @@ function MODE:SaveLootTable()
     print("[Event Mode] Loot table saved for server: " .. serverIdentifier)
 end
 
+local function validLootEntry(weight, class)
+    weight = tonumber(weight)
+    if not weight or weight ~= weight or weight <= 0 or weight > 10000 then return end
+    if not isstring(class) then return end
+    -- class names can contain - . / (weapon_mp-80, ent_ammo_12/70gauge)
+    class = string.Trim(class)
+    if #class < 1 or #class > 64 or string.find(class, "[%c%s\"]") then return end
+    return {weight, class}
+end
+
 function MODE:LoadLootTable()
     if not file.Exists("zbattle/event_loot/loot_table_" .. serverIdentifier .. ".txt", "DATA") then
         print("[Event Mode] No saved loot table found for server: " .. serverIdentifier)
@@ -247,7 +257,20 @@ function MODE:LoadLootTable()
         return
     end
     
-    self.CustomLootTable = loadedTable
+    local entries = istable(loadedTable) and istable(loadedTable[1]) and loadedTable[1][2]
+    if not istable(entries) then
+        print("[Event Mode] Bad loot table data for server: " .. serverIdentifier)
+        self.CustomLootTable = { {50, {}} }
+        return
+    end
+
+    local clean = {}
+    for _, entry in ipairs(entries) do
+        local valid = istable(entry) and validLootEntry(entry[1], entry[2])
+        if valid then clean[#clean + 1] = valid end
+    end
+
+    self.CustomLootTable = { {50, clean} }
     print("[Event Mode] Loot table loaded for server: " .. serverIdentifier .. " with " .. #self.CustomLootTable[1][2] .. " items")
 end
 
@@ -264,9 +287,12 @@ net.Receive("event_loot_add", function(len, ply)
     
     local itemData = net.ReadTable()
     
-    if not itemData or not itemData.weight or not itemData.class then return end
+    if not istable(itemData) then return end
+
+    local entry = validLootEntry(itemData.weight, itemData.class)
+    if not entry then return end
     
-    table.insert(MODE.CustomLootTable[1][2], {itemData.weight, itemData.class})
+    table.insert(MODE.CustomLootTable[1][2], entry)
     
     MODE:SaveLootTable()
     
@@ -281,7 +307,7 @@ net.Receive("event_loot_add", function(len, ply)
     net.WriteTable(MODE.CustomLootTable[1][2])
     net.Send(recipients)
     
-    ply:ChatPrint("Added item: " .. itemData.class .. " with weight " .. itemData.weight)
+    ply:ChatPrint("Added item: " .. entry[2] .. " with weight " .. entry[1])
 end)
 
 net.Receive("event_loot_remove", function(len, ply)
@@ -311,6 +337,7 @@ net.Receive("event_loot_remove", function(len, ply)
 end)
 
 concommand.Add("zb_event_loot_reset", function(ply, _, _, _)
+    if not IsValid(ply) then return end
     if not zb.HasAccess(ply, "staff events") and not MODE.EventersList[ply:SteamID()] then return end
     
     MODE.CustomLootTable = {
@@ -321,7 +348,7 @@ concommand.Add("zb_event_loot_reset", function(ply, _, _, _)
     
     local recipients = {}
     for _, p in player.Iterator() do
-        if zb.HasAccess(p, "staff events") or MODE.EventersList[ply:SteamID()] then
+        if zb.HasAccess(p, "staff events") or MODE.EventersList[p:SteamID()] then
             table.insert(recipients, p)
         end
     end
@@ -341,6 +368,7 @@ concommand.Add("zb_event_loot_save", function(ply, _, _, _)
 end)
 
 concommand.Add("zb_event_lootpoll", function(ply, _, _, _)
+    if not IsValid(ply) then return end
     if not zb.HasAccess(ply, "staff events") and not MODE.EventersList[ply:SteamID()] then
         ply:ChatPrint("You don't have access to this command")
         return
@@ -352,22 +380,22 @@ end)
 
 concommand.Add("zb_event_name", function(ply, _, _, args)
     if not zb.HasAccess(ply, "staff events") then return end
-    SetGlobalString("ZB_EventName", args)
+    SetGlobalString("ZB_EventName", table.concat(args, " "))
 end)
 
 concommand.Add("zb_event_role", function(ply, _, _, args)
     if not zb.HasAccess(ply, "staff events") then return end
-    SetGlobalString("ZB_EventRole", args)
+    SetGlobalString("ZB_EventRole", table.concat(args, " "))
 end)
 
 concommand.Add("zb_event_objective", function(ply, _, _, args)
     if not zb.HasAccess(ply, "staff events") then return end
-    SetGlobalString("ZB_EventObjective", args)
+    SetGlobalString("ZB_EventObjective", table.concat(args, " "))
 end)
 
 concommand.Add("zb_event_endlogic", function(ply, _, _, args)
     if not zb.HasAccess(ply, "staff events") then return end
-    local logicType = tonumber(args) or 2
+    local logicType = tonumber(args[1]) or 2
     logicType = math.Clamp(logicType, 1, 3)
     MODE.EndLogicType = logicType
     ply:ChatPrint("Event end logic set to: " .. logicType)
@@ -376,7 +404,8 @@ end)
 concommand.Add("zb_event_loot", function(ply, _, _, args)
     if not zb.HasAccess(ply, "staff events") then return end
     
-    local enabled = tonumber(args) == 1
+    local enabled = tonumber(args[1]) == 1
+    if enabled and CurrentRound() ~= MODE then return end
     MODE.LootEnabled = enabled
     MODE.LootSpawn = enabled
     
@@ -431,13 +460,13 @@ end)
 
 concommand.Add("zb_event_eventer_add", function(ply, _, _, args)
     if not zb.HasAccess(ply, "staff events") then return end
-    local target = player.GetBySteamID(args) or player.GetByID(tonumber(args) or 0)
+    local target = player.GetBySteamID(args[1] or "") or player.GetByID(tonumber(args[1]) or 0)
     
     if IsValid(target) then
         MODE.EventersList[target:SteamID()] = true
         ply:ChatPrint("Added " .. target:Nick() .. " as an eventer")
         
-        if zb.ROUND_PLAYING then
+        if zb.ROUND_STATE == 1 and CurrentRound() == MODE then
             zb.GiveRole(target, "Eventer", Color(50, 200, 50))
         end
         
@@ -453,13 +482,13 @@ end)
 
 concommand.Add("zb_event_eventer_remove", function(ply, _, _, args)
     if not zb.HasAccess(ply, "staff events") then return end
-    local target = player.GetBySteamID(args) or player.GetByID(tonumber(args) or 0)
+    local target = player.GetBySteamID(args[1] or "") or player.GetByID(tonumber(args[1]) or 0)
     
     if IsValid(target) then
         MODE.EventersList[target:SteamID()] = nil
         ply:ChatPrint("Removed " .. target:Nick() .. " as an eventer")
         
-        if zb.ROUND_PLAYING then
+        if zb.ROUND_STATE == 1 and CurrentRound() == MODE then
             zb.GiveRole(target, GetGlobalString("ZB_EventRole","Player"), Color(190,15,15))
         end
         
@@ -476,8 +505,8 @@ end)
 concommand.Add("zb_event_end", function(ply, _, _, _)
     if not zb.HasAccess(ply, "staff events") then return end
     
-    if zb.ROUND_PLAYING then
-        MODE:EndRound()
+    if zb.ROUND_STATE == 1 and CurrentRound() == MODE then
+        zb:EndRound()
         ply:ChatPrint("Ending the event round...")
     else
         ply:ChatPrint("No event round is currently active.")

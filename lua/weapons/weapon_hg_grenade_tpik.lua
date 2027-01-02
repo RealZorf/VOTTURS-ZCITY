@@ -205,6 +205,7 @@ if SERVER then
 
 	function SWEP:OnDrop()
 		timer.Simple(0.2,function()
+			if not IsValid(self) then return end
 			if self.ReadyToThrow then
 				if self.Spoon then
 					self:CreateSpoon(self:GetOwner())
@@ -569,7 +570,7 @@ function SWEP:CreateSpoon(entownr)
 			end
 		end
 
-		hg.EmitAISound(hand:GetTranslation(), 96, 5, 8)
+		hg.EmitAISound(pos, 96, 5, 8)
 	else
 		entasd = ents.Create("ent_hg_spoon")
 		entasd:SetModel(self.spoon)
@@ -582,7 +583,7 @@ function SWEP:CreateSpoon(entownr)
 
 		if self.SpoonSounds then
 			for k,v in ipairs(self.SpoonSounds) do
-				self:GetOwner():EmitSound(v[1], v[2], v[3], v[5])
+				entasd:EmitSound(v[1], v[2], v[3], v[5]) -- there is no owner on this path
 
 				if v[4] then
 					local effectData = EffectData()

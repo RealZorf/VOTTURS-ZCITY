@@ -42,8 +42,11 @@ function SWEP:InitializeAdd()
 end
 
 function SWEP:DrawWorldModel2()
-	render.SetColorModulation(0.5,0,0)
-	self.model = IsValid(self.model) and self.model or ClientsideModel( self:GetCurModel() )
+	if not IsValid(self.model) then
+		self.model = ClientsideModel( self:GetCurModel() )
+		self:CallOnRemove("remove_food_model", function() SafeRemoveEntity(self.model) end)
+	end
+	if not IsValid(self.model) then return end
 	self.model:SetNoDraw(true)
 	local WorldModel = self.model
 	local owner = hg.GetCurrentCharacter(self:GetOwner())
@@ -71,6 +74,7 @@ function SWEP:DrawWorldModel2()
 		WorldModel:SetAngles(self:GetAngles())
 	end
 	
+	render.SetColorModulation(0.5,0,0)
 		WorldModel:DrawModel()
 	render.SetColorModulation(1,1,1)
 end

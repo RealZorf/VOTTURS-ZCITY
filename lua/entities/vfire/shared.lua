@@ -802,7 +802,7 @@ if SERVER then
 
 
 		-- Loop through whatever we're burning
-		for _, ent in pairs(self.burning) do
+		for k, ent in pairs(self.burning) do
 			
 			if IsValid(ent) then
 

@@ -201,9 +201,17 @@ SWEP.GunCamAng = Angle(190,-5,-95)
 local function reloadFunc(self)
 	if not SERVER then return end
 
+	if not IsValid(self) then return end
+	local owner = self:GetOwner()
+	if not IsValid(owner) or not owner:IsPlayer() then self:SetNetVar("shootgunReload", 0) return end
+
 	self:SetNetVar("shootgunReload",CurTime() + 1.6)
 	if (self:GetOwner():GetAmmoCount(self:GetPrimaryAmmoType())) >= 2 then
 		self:PlayAnim(self.AnimList["insert"] or "sgreload_insert", 1.5, false, function()
+			if not IsValid(self) then return end
+			local owner = self:GetOwner()
+			if not IsValid(owner) or not owner:IsPlayer() then self:SetNetVar("shootgunReload", 0) return end
+
 			self:InsertAmmo(1)
 			local key = hg.KeyDown(self:GetOwner(), IN_RELOAD)
 			if key and self:CanReload() then
@@ -248,6 +256,10 @@ function SWEP:Reload(time)
 	if SERVER then
 		self:SetNetVar("shootgunReload", CurTime() + 2)
 		self:PlayAnim(self.AnimList["start"] or "sgreload_start",1.9,false,function()
+			if not IsValid(self) then return end
+			local owner = self:GetOwner()
+			if not IsValid(owner) or not owner:IsPlayer() then self:SetNetVar("shootgunReload", 0) return end
+
 			if self:Clip1() < 3 then
 				reloadFunc(self)
 				self:InsertAmmo(1)

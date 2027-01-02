@@ -85,9 +85,10 @@ function ENT:ActivateExplosive()
 				coroutine.yield()
 			end
 
-			self.ShrapnelDone = true
 			--end
 		end
+
+		self.ShrapnelDone = true
 	end)
 
 	coroutine.resume(co)
@@ -95,6 +96,7 @@ function ENT:ActivateExplosive()
 	timer.Create("GrenadeCheck_" .. index, 0.01, 0, function()
 		if !IsValid(self) then
 			timer.Remove("GrenadeCheck_" .. index)
+			return
 		end
 
 		coroutine.resume(co)

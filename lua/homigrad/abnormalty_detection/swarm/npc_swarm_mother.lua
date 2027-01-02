@@ -296,8 +296,21 @@ function ENT:Think()
 	self:SetAngles(Angle(0,0,180))
 end
 
+local SWARM_MaxNpcs = 40
+
+local function swarmAtCap()
+	local amt = 0
+	for _,npc in ipairs(ents.FindByClass("npc_swarm*"))do
+		if(npc:GetClass()~="npc_swarm_bullseye")then
+			amt = amt + 1
+		end
+	end
+	return amt >= SWARM_MaxNpcs
+end
+
 function ENT:NpcOrder( class, time )
 	if(self.NpcOrderTime)then return end
+	if(swarmAtCap())then return end
 	if(self.NpcCost[class] and self.NpcCost[class]>self.Points)then return end
 	self.Points=self.Points-(self.NpcCost[class] or 0)
 	self.NpcOrderClass=class
@@ -470,7 +483,6 @@ function ENT:RunAI( strExp )
 		self.NextOrder = CurTime() + self.NpcOrderCD[npc]*(self.NpcOrdersList[npc] or 0)
 		--table.Random(self.Npcs)
 		local tbl = self:OrderWeightCreationFunc()
-		PrintTable(tbl)
 		self:NpcOrder(SWARM:WeightedRandomSelect(tbl),0.2)
 	end
 	--print(self.Points)

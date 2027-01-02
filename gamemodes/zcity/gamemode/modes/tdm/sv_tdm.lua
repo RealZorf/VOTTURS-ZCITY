@@ -131,7 +131,7 @@ function MODE:GiveEquipment()
 			ply:SelectWeapon("weapon_hands_sh")
 
 			timer.Simple(0.1,function()
-				ply.noSound = false
+				if IsValid(ply) then ply.noSound = false end
 			end)
 
 			ply:SetSuppressPickupNotices(false)
@@ -177,7 +177,39 @@ local function SyncRoundPurchases(ply)
 	if ply.TDMBoughtRound == zb.ROUND_START then return end
 	ply.TDMBoughtRound = zb.ROUND_START
 	ply.TDMBought = {}
+	ply.TDMBoughtState = {}
 	ply:SetLocalVar("TDM_Bought", ply.TDMBought)
+end
+
+-- What a freshly bought item looks like, so a used one can't be refunded
+local function GetItemState(ply, class)
+	local state = {}
+	if string.sub(class, 1, 10) == "ent_armor_" then
+		local placement = hg.GetArmorPlacement(string.sub(class, 11))
+		state.armor = placement and ply.armors_health and ply.armors_health[placement] or 1
+		return state
+	end
+
+	local wep = ply:GetWeapon(class)
+	if not IsValid(wep) then return state end
+	state.clip = wep:Clip1()
+	if istable(wep.modeValues) then state.modes = table.Copy(wep.modeValues) end
+	local ammoType, maxClip = wep:GetPrimaryAmmoType(), wep:GetMaxClip1()
+	if ammoType >= 0 and maxClip > 0 then state.reserve = math.min(ply:GetAmmoCount(ammoType), maxClip) end
+	return state
+end
+
+local function IsItemUsed(ply, class, bought)
+	if not bought then return false end
+	local now = GetItemState(ply, class)
+	for _, key in ipairs({"armor", "clip", "reserve"}) do
+		if bought[key] and now[key] and now[key] < bought[key] then return true end
+	end
+	for key, value in pairs(bought.modes or {}) do
+		local current = now.modes and now.modes[key]
+		if isnumber(value) and isnumber(current) and current < value then return true end
+	end
+	return false
 end
 
 util.AddNetworkString( "tdm_open_buymenu" )
@@ -196,16 +228,18 @@ net.Receive("tdm_buyitem",function(len,ply)
 	if !round.buymenu then return end
 	if not zb:CanActivelyParticipate(ply) then return end
 	if ((zb.ROUND_START or 0) + 40 < CurTime()) then ply:ChatPrint("Time's up!") return end
+	if (ply.nextTDMBuy or 0) > CurTime() then return end
+	ply.nextTDMBuy = CurTime() + 0.15
 	local tItem = net.ReadTable()
 	if not istable(tItem) then return end
 	local category = tItem[1]
 	local index = tItem[2]
-	if not category or not index then return end
+	if not isstring(category) or not isstring(index) then return end
 	local buyItems = round.BuyItems
 	if not buyItems or not buyItems[category] or not buyItems[category][index] then return end
 	local item = buyItems[category][index]
 
-	if not item then return end
+	if not istable(item) then return end
 	if item.TeamBased != nil and item.TeamBased != ply:Team() then
 		ply:ChatPrint("This item is not available for your team.")
 		return
@@ -221,6 +255,10 @@ net.Receive("tdm_buyitem",function(len,ply)
 		if not refund then ply:ChatPrint("You can only refund items bought this round.") return end
 
 		local class = item.ItemClass
+		if IsItemUsed(ply, class, ply.TDMBoughtState and ply.TDMBoughtState[buyKey]) then
+			ply:ChatPrint("You can't refund a used item.")
+			return
+		end
 		if string.sub(class, 1, 10) == "ent_armor_" then
 			local name = string.sub(class, 11)
 			local placement = hg.GetArmorPlacement(name)
@@ -303,8 +341,10 @@ net.Receive("tdm_buyitem",function(len,ply)
 
 	if ((ply:GetNWInt("TDM_Money",0) - item.Price) < 0) then ply:ChatPrint("Not enough money.") return end
 	local ent = ply:Give(item.ItemClass)
+	-- Give returns NULL when it fails, e.g. the player already has this weapon
+	if not IsValid(ent) then ply:ChatPrint("You can't get this item right now.") return end
 	
-	if ent.Use and IsValid(ent) then
+	if ent.Use then
 		ent:Use( ply )
 	end
 
@@ -324,6 +364,8 @@ net.Receive("tdm_buyitem",function(len,ply)
 	ply:SetNWInt( "TDM_Money", ply:GetNWInt("TDM_Money",0) - item.Price )
 	if not isAmmo then
 		ply.TDMBought[buyKey] = item.Price
+		ply.TDMBoughtState = ply.TDMBoughtState or {}
+		ply.TDMBoughtState[buyKey] = GetItemState(ply, item.ItemClass)
 		ply:SetLocalVar("TDM_Bought", ply.TDMBought)
 	end
 	ply:EmitSound("items/itempickup.wav")

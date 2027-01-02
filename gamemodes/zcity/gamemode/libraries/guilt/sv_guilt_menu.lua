@@ -1837,6 +1837,8 @@ end)
 
 concommand.Add("zcity_guilt_menu", function(ply)
     if not IsValid(ply) or not ply:IsPlayer() then return end
+    if (ply.zcityNextGuiltMenu or 0) > CurTime() then return end
+    ply.zcityNextGuiltMenu = CurTime() + 0.3
     if isTraitorLike(ply) then
         clearVictimTracking(ply)
         notifyPlayer(ply, "No eligible players found for forgiveness or punishment.")
@@ -2416,6 +2418,8 @@ end
 
 net.Receive("zcity_guilt_action", function(_, victim)
     if not IsValid(victim) or not victim:IsPlayer() then return end
+    if (victim.zcityNextGuiltAction or 0) > CurTime() then return end
+    victim.zcityNextGuiltAction = CurTime() + 0.2
 
     local caseid = net.ReadUInt(32)
     local attackerSteamID64 = net.ReadString()

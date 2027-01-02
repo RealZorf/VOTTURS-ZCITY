@@ -46,8 +46,8 @@ SWEP.WorkWithFake = false
 SWEP.offsetVec = Vector(3.21, -1.82, -1.5)
 SWEP.offsetAng = Angle(0, 0, 0)
 
-if SERVER then
-	function SWEP:OnRemove() end
+function SWEP:OnRemove()
+	if CLIENT then SafeRemoveEntity(self.model) end
 end
 
 function SWEP:SetupDataTables()

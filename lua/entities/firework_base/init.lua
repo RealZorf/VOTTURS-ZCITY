@@ -84,7 +84,7 @@ function ENT:OnTakeDamage(dmginfo)
 end
 
 function ENT:OnRemove()
-	self:StopLoopingSound(self.LoopSndID)
+	if self.LoopSndID then self:StopLoopingSound(self.LoopSndID) end
 end
 util.AddNetworkString("projectileFarSound")
 function ENT:Detonate()

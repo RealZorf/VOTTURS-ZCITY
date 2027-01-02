@@ -27,7 +27,7 @@ hook.Add( "OnPlayerChat", "HGPlayerChat", function( ply, strText, bTeam, bDead, 
 end )
 
 hook.Add("HG_OnPlayerChat", "TextModificationBasedOnStuff", function(ply, text, bTeam, bDead, plyColor, plyName, bWhisper)
-	local txt = text[1]
+	local txt = utf8.force(text[1])
 	
 	local dist = ply:GetPos():Distance(lply:GetPos())
 	local checkdist = bWhisper and 64 or 512

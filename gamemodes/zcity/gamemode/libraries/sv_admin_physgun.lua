@@ -278,9 +278,16 @@ local function tracePhysgunTarget(ply)
 end
 
 hook.Add("StartCommand", "ZC_AdminPhysgunPrime", function(ply, cmd)
+	local weapon = ply:GetActiveWeapon()
+	local held = IsValid(weapon) and weapon:GetClass()
+	-- this runs for every player every tick, so skip the permission lookup when it can't matter
+	if held ~= PHYSGUN_CLASS and held ~= GRAVGUN_CLASS and not ply.ZCAdminGravHoldingTarget then
+		ply.ZCAdminGravAttack1Down = false
+		ply.ZCAdminGravAttack2Down = false
+		return
+	end
 	if not zb.HasAccess(ply, "ulx physgunplayer") then return end
 
-	local weapon = ply:GetActiveWeapon()
 	if not IsValid(weapon) then
 		ply.ZCAdminGravAttack2Down = false
 		ply.ZCAdminGravAttack1Down = false

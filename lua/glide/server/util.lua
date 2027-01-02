@@ -239,7 +239,8 @@ function Glide.SwitchSeat( ply, seatIndex )
     timer.Simple(0.1, function()
         if not IsValid( ply ) then return end
 
-        if IsValid( seat ) then
+        -- the player may have died or passed out during the delay
+        if IsValid( seat ) and ply:Alive() and not ( ply.organism and ply.organism.otrub ) then
             ply:EnterVehicle( seat )
         end
 

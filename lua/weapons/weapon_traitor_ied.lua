@@ -240,6 +240,7 @@ end
 
 local function ExplodeTheItem(self,ent)
 	if not IsValid(ent) then self:Remove() return end
+	if ent:IsPlayer() then self:Remove() return end -- a player entity must never be removed
 
 	local ent = ent
 	local body
@@ -409,7 +410,7 @@ local function ExplodeTheItem(self,ent)
 								bullet.Force = 0.01
 								bullet.Damage = BlastDamage
 								bullet.AmmoType = "Metal Debris"
-								bullet.Attacker = self:GetOwner()
+								bullet.Attacker = IsValid(owner) and owner or ent
 								bullet.Distance = 205
 								bullet.DisableLagComp = true
 								bullet.Filter = {ent}
@@ -557,7 +558,10 @@ if SERVER then
 			local Owner = self:GetOwner()
 			local Tr = self:GetEyeTrace()
 
-			if IsValid(Tr.Entity) and IsValid(Tr.Entity:GetPhysicsObject()) and Tr.Entity:GetPhysicsObject():GetMass() < 500 then
+			local target = Tr.Entity
+			-- never plant into something alive or a body: detonating removes the entity
+			if IsValid(target) and not (target:IsPlayer() or target:IsNPC() or target:IsNextBot() or target:IsRagdoll())
+				and IsValid(target:GetPhysicsObject()) and target:GetPhysicsObject():GetMass() < 500 then
 				local min, max = Tr.Entity:GetModelBounds()
 				local minmaxs = (max - min)
 				local size = minmaxs[1] + minmaxs[2] + minmaxs[3]

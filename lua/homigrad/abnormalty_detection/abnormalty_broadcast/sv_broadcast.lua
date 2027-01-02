@@ -35,7 +35,7 @@ local function TryBroadcast(zone, ply)
 	
 	if(PLUGIN.GetZoneOrPlyEqualizers(zone, ply) >= consumption)then
 		local owner = PLUGIN.FindPlyInZone(zone, ply, 2, function(ent)
-			return !ply.Abnormalties_BroadcastNextFadeTime
+			return !ent.Abnormalties_BroadcastNextFadeTime
 		end)
 		
 		if(owner)then

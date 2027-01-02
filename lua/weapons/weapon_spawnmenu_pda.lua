@@ -134,19 +134,24 @@ if SERVER then
         ply.DeliverCD = ply.DeliverCD or 0
         if ply.DeliverCD > CurTime() then wep:AddNotificate("You can't exucute new deliver. Wait "..( math.Round((ply.DeliverCD - CurTime())/300, 1)).. " min" ) return end
 
+        if (ply.nextDeliverRequest or 0) > CurTime() then return end
+        ply.nextDeliverRequest = CurTime() + 1
+        if len > 65536 then return end
+
         local Cart = net.ReadTable()
         local CartWeight = 0
         
         for k, item in pairs(Cart) do
-            if not item or not item[1] then wep:AddNotificate("No.") return end
-            local entStore = scripted_ents.GetStored(item[1])
-            local entTbl = weapons.GetStored(item[1]) or (entStore and entStore.t) or nil
+            if not istable(item) or not isstring(item[1]) then wep:AddNotificate("No.") return end
             CartWeight = CartWeight + 5
+            if CartWeight > 140 then wep:AddNotificate("Too much weight to ship.") return end
+            local entStore = scripted_ents.GetStored(item[1])
+            -- weapons.Get applies base inheritance, like the client menu does
+            local entTbl = weapons.Get(item[1]) or (entStore and entStore.t) or nil
             if not entTbl or not CategoresAllowed[entTbl.Category] then wep:AddNotificate("No.") return end
-            if not item[1] or BlackList[item[1]] then wep:AddNotificate("No.") return end
+            if not entTbl.Spawnable or entTbl.AdminOnly then wep:AddNotificate("No.") return end
+            if BlackList[item[1]] then wep:AddNotificate("No.") return end
         end
-
-        if CartWeight > 140 then wep:AddNotificate("Too much weight to ship.") return end
 
         local Time = (CartWeight/KgInTime)*60
         if Time == 0 then wep:AddNotificate("First, get stuff in your cart.") return end

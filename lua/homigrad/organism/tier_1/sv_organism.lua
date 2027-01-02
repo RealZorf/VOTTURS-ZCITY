@@ -921,7 +921,7 @@ hook.Add("Org Think", "Main", function(owner, org, timeValue)
 		end
 	end
 
-	if org.assimilated == 1 then
+	if org.assimilated == 1 and org.owner:IsPlayer() then
 		org.assimilated = 0
 		org.owner:SetPlayerClass("furry")
 	end
@@ -1363,7 +1363,7 @@ local function fixlimb(org, key, fixer)
 			local dmgInfo = DamageInfo()
 			dmgInfo:SetDamage(50)
 			dmgInfo:SetDamageType(DMG_CLUB)
-			hg.organism.input_list[key.."down"](org.owner.organism, 1, 6, dmgInfo, 0, vector_up)
+			(hg.organism.input_list[key.."down"] or hg.organism.input_list[key])(org.owner.organism, 1, 6, dmgInfo, 0, vector_up)
 		end
 
 		if fixer == org.owner and fixer.tries > 3 and math.random(3) == 1 then
@@ -1374,6 +1374,8 @@ end
 
 concommand.Add("hg_fixdislocation", function(ply, cmd, args)
 	local fixer = ply
+
+	if not tonumber(args[1]) or not tonumber(args[2]) then return end
 
 	if math.Round(tonumber(args[2])) == 1 then
 		ply = hg.eyeTrace(fixer).Entity
@@ -1387,7 +1389,7 @@ concommand.Add("hg_fixdislocation", function(ply, cmd, args)
 	if !fixer:Alive() or !org or fixer.organism.otrub then return end
 	if (fixer.tried_fixing_limb or 0) > CurTime() then return end
 	if !fixer.organism.canmove or !fixer.organism.canmovehead or fixer.organism.pain > 60 then return end
-	fixer.tried_fixing_limb = CurTime() + fixer.organism.pain / 30
+	fixer.tried_fixing_limb = CurTime() + math.max(0.75, fixer.organism.pain / 30)
 
 	if math.Round(tonumber(args[1])) == 1 then
 		if org.llegdislocation then

@@ -52,7 +52,7 @@ function ENT:Think()
 
 		for i,ent in ipairs(ents_FindInSphere(pos,124)) do
 			if (not ent.organism) then continue end
-			if not ent.organism.owner:IsPlayer() then continue end
+			if not IsValid(ent.organism.owner) or not ent.organism.owner:IsPlayer() then continue end
 			if util.TraceLine({start = pos,endpos = ent:GetPos(),filter = {self,ent},mask = MASK_SOLID_BRUSHONLY}).Hit then continue end
 
 			if (ent.organism.owner.armors["face"] != "mask2") and ent.PlayerClassName ~= "Combine" and (math.random(2) == 1) then

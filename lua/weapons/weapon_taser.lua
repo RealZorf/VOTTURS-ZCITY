@@ -178,6 +178,15 @@ function SWEP:Shoot(override)
                 ply = hg.RagdollOwner(ent) or ent
             end
 
+			-- corpses and prop ragdolls have no player to stun
+			if not ply:IsPlayer() then
+				ent:EmitSound("tazer.wav")
+				timer.Simple(5, function()
+					if IsValid(ent) then ent:StopSound("tazer.wav") end
+				end)
+				return
+			end
+
 			if ply:InVehicle() then
 				ply:ExitVehicle()
 			end
@@ -272,12 +281,12 @@ function SWEP:Shoot(override)
 					hg.ShadowControl(ragdoll, 12, 0.001, ang, mul, damp, vector_origin, 0, 0)
 				end
 
-                if ent:IsPlayer() then
+                if ent:IsPlayer() and ent.organism then
                     ent.organism.avgpain = ent.organism.avgpain + 0.02
 					--ent:SelectWeapon("weapon_hands_sh")
                 end
 
-				if math.random(10000) == 1 then
+				if ent.organism and math.random(10000) == 1 then
 					ent.organism.heartstop = !ent.organism.heartstop
 				end
 

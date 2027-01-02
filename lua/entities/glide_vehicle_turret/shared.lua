@@ -132,8 +132,14 @@ function ENT:FireBullet( pos, ang, attacker, shellDir )
 
         if IsValid( ent ) then
             local entPos = ent:IsPlayer() and ent:GetShootPos() + PLAYER_COMPENSATION_OFFSET or ent:GetPos()
-            dir = entPos - pos
-            dir:Normalize()
+            local toEnt = entPos - pos
+            local length = toEnt:Length()
+            toEnt:Normalize()
+
+            -- The entity is reported by the client, only use it if the turret is actually facing it
+            if length <= self.BulletMaxDistance and toEnt:Dot( ang:Forward() ) >= 0.98 then
+                dir = toEnt
+            end
         end
 
         if IsValid( attacker ) and attacker:IsPlayer() then

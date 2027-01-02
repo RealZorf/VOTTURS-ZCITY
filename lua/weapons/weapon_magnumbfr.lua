@@ -393,9 +393,18 @@ local function reloadFunc(self)
 	local cycl = {"1.4","0.78"}
 
 	self:PlayAnim(self.AnimList["insert"] or "sgreload_insert",self.Drum[1] == 1 and table.Add(cycl) or 1.4 , false, function(ply)
+		local inserted = true
 		if self.Drum[1] != 1 then
-			self:SetClip1(self:Clip1() + 1)
-			self.Drum[1] = 1
+			local owner = self:GetOwner()
+			local ammo = self:GetPrimaryAmmoType()
+			local count = IsValid(owner) and owner.GetAmmoCount and owner:GetAmmoCount(ammo)
+			if IsValid(owner) and self:Clip1() < self:GetMaxClip1() and (not count or count > 0) then
+				if count then owner:SetAmmo(count - 1, ammo) end
+				self:SetClip1(self:Clip1() + 1)
+				self.Drum[1] = 1
+			else
+				inserted = false
+			end
 			self:ShiftDrum(1)
 			self:SendDrum()
 		else
@@ -408,7 +417,7 @@ local function reloadFunc(self)
 		end
 
 		local key = hg.KeyDown(self:GetOwner(), IN_RELOAD)
-		if key and self:CanReload() then
+		if inserted and key and self:CanReload() then
 			reloadFunc(self)
 			return
 		end

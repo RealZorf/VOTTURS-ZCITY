@@ -3,6 +3,24 @@ local vecZero = Vector(0, 0, 0)
 local angZero = Angle(0, 0, 0)
 local shadowparams = {}
 
+-- Use what the ragdoll hand touches once per key press and entity, not every tick
+local function handUse(ply, ragdoll, useent, lastKey)
+	if not useent or useent:IsVehicle() then return end
+
+	-- momentary_rot_button only turns while it keeps being used
+	if useent:GetClass() ~= "momentary_rot_button" then
+		if ragdoll[lastKey] == useent then return end
+
+		ragdoll.handUseNext = ragdoll.handUseNext or setmetatable({}, {__mode = "k"})
+		if (ragdoll.handUseNext[useent] or 0) > CurTime() then return end
+
+		ragdoll.handUseNext[useent] = CurTime() + 0.5
+		ragdoll[lastKey] = useent
+	end
+
+	if hook.Run("PlayerUse", ply, useent) then useent:Use(ply) end
+end
+
 local function manipulateFingerChainSafe(ragdoll, side, ang)
 	if not IsValid(ragdoll) then return end
 
@@ -846,6 +864,8 @@ hook.Add("Think", "Fake", function()
 				ply:Notify( math.random(1,2) == 1 and "I'm at my limits here!" or "I can't hold on much longer...", 25, "ragdoll_almostfall", 0, nil, Color(200, 55, 55))
 			end
 
+			if not ply:KeyDown(IN_SPEED) then ragdoll.handUsedLH = nil end
+
 			if ply:KeyDown(IN_SPEED) and org.canmove and !org.larmamputated and (!ply.HandsStun or ply.HandsStun < CurTime()) then
 				if IsValid(ragdoll.ConsLH) then
 					if hg_fake_stamina:GetBool() then
@@ -876,7 +896,7 @@ hook.Add("Think", "Fake", function()
 						})
 
 						local useent = (IsValid(usetrace.Entity) and usetrace.Entity) or false
-						if useent and not useent:IsVehicle() and hook.Run("PlayerUse", ply, useent) then useent:Use(ply) end
+						handUse(ply, ragdoll, useent, "handUsedLH")
 						local wep = useent and useent:IsWeapon() and useent or false
 						ply.force_pickup = true
 						if IsValid(wep) and hook.Run("PlayerCanPickupWeapon", ply, wep) then ply:PickupWeapon(wep) end
@@ -927,6 +947,8 @@ hook.Add("Think", "Fake", function()
 				end
 			end
 
+			if not ply:KeyDown(IN_WALK) then ragdoll.handUsedRH = nil end
+
 			if ply:KeyDown(IN_WALK) and org.canmove and !(ishgweapon(wep) or wep.ismelee2) and !org.rarmamputated and (!ply.HandsStun or ply.HandsStun < CurTime()) then
 				if IsValid(ragdoll.ConsRH) then
 					if hg_fake_stamina:GetBool() then
@@ -956,7 +978,7 @@ hook.Add("Think", "Fake", function()
 						})
 
 						local useent = (IsValid(usetrace.Entity) and usetrace.Entity) or false
-						if useent and not useent:IsVehicle() and hook.Run("PlayerUse", ply, useent) then useent:Use(ply) end
+						handUse(ply, ragdoll, useent, "handUsedRH")
 						local wep = useent and useent:IsWeapon() and useent or false
 						ply.force_pickup = true
 						if IsValid(wep) and hook.Run("PlayerCanPickupWeapon", ply, wep) then ply:PickupWeapon(wep) end
@@ -1043,7 +1065,7 @@ hook.Add("Think", "Fake", function()
 				local head = getCachedHeadPhys(ragdoll)
 
 				if IsValid(head) and math.random(100) == 1 and ragdoll:IsOnFire() then
-					local key, fire = next(ragdoll.fires)
+					local key, fire = next(ragdoll.fires or {})
 
 					if ragdoll:IsOnFire() then
 						shadowControl(ragdoll, 5, 0.001, angle, 0, 0, head:GetPos() - head:GetAngles():Right() * 10, 5050, 100)
@@ -1074,7 +1096,7 @@ hook.Add("Think", "Fake", function()
 				end
 
 				if math.random(100) == 1 and ragdoll:IsOnFire() then
-					local key, fire = next(ragdoll.fires)
+					local key, fire = next(ragdoll.fires or {})
 					
 					if key then 
 						ragdoll.fires[key] = nil

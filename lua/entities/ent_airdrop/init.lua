@@ -34,6 +34,8 @@ function ENT:OnTakeDamage(dmginfo)
 end
 
 function ENT:BreakCrate()
+	if self.Broken then return end
+	self.Broken = true
 	local contents = self:GetNWString("Contents")
 	local items = string.Explode(",", contents)
 	for _, item in ipairs(items) do

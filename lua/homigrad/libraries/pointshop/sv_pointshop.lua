@@ -10,7 +10,8 @@ end
 local function SaveField(ply, column, value)
 	local vars = ply:GetPointshopVars()
 	vars[column] = value
-	if not PLUGIN.Active then return end
+	-- never write over a stored row that was not loaded
+	if not PLUGIN.Active or not vars.loaded then return end
 
 	local query = mysql:Update("hg_pointshop")
 		query:Update(column, column == "items" and util.TableToJSON(value) or value)
@@ -44,7 +45,7 @@ hook.Add("PlayerInitialSpawn", "Pointshop_OnInitSpawn", function(ply)
 		query:Select("items")
 		query:Where("steamid", steamID64)
 		query:Callback(function(result)
-			if not IsValid(ply) then return end
+			if not IsValid(ply) or result == false then return end
 
 			if istable(result) and #result > 0 and result[1].donpoints then
 				local updateQuery = mysql:Update("hg_pointshop")
@@ -57,6 +58,7 @@ hook.Add("PlayerInitialSpawn", "Pointshop_OnInitSpawn", function(ply)
 					donpoints = tonumber(result[1].donpoints) or 0,
 					points = tonumber(result[1].points) or 0,
 					items = istable(items) and items or {},
+					loaded = true,
 				}
 			else
 				local insertQuery = mysql:Insert("hg_pointshop")
@@ -68,6 +70,7 @@ hook.Add("PlayerInitialSpawn", "Pointshop_OnInitSpawn", function(ply)
 				insertQuery:Execute()
 
 				PLUGIN.PlayerInstances[steamID64] = EmptyRow()
+				PLUGIN.PlayerInstances[steamID64].loaded = true
 			end
 		end)
 	query:Execute()
@@ -182,7 +185,9 @@ function PLUGIN:NET_BuyItem(ply, uid)
 	self:NET_SendPointShopVars(ply)
 end
 
-net.Receive("hg_pointshop_net", function(_, ply)
+net.Receive("hg_pointshop_net", function(len, ply)
+	-- len is in bits; real requests are tiny, so don't decode oversized tables
+	if len > 2048 then return end
 	if ply.PSNetCD and ply.PSNetCD > CurTime() then return end
 	ply.PSNetCD = CurTime() + 0.05
 

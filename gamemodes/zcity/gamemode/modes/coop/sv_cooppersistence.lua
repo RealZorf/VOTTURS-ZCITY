@@ -289,7 +289,7 @@ hook.Add("PlayerSpawn", "CoopPersistence_MidRoundSpawn", function(ply)
     if not CurrentRound or CurrentRound().name ~= "coop" then return end
     if not zb or zb.ROUND_STATE ~= 1 then return end 
     timer.Simple(0.5, function()
-        if not IsValid(ply) or not ply:Alive() then return end
+        if not IsValid(ply) or not ply:Alive() or ply.CoopPossessing then return end
         local hasWeapons = #ply:GetWeapons() > 1 
         if hasWeapons then return end
         if CurrentRound().GetPlySpawn then

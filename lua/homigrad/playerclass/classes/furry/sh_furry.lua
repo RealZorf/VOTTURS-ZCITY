@@ -193,33 +193,33 @@ function CLASS.On(self, data)
 
 	hg.Fake(self, nil, true)
 	timer.Create("furry"..self:EntIndex(), 1.6, 1, function()
-		if IsValid(self) then
-			hg.SavePoses(self)
-			hg.FakeUp(self, true, true)
+		if not IsValid(self) or not self:Alive() or self.PlayerClassName ~= "furry" then return end
 
-			self:SetModel("models/eradium/protogen_player.mdl")
+		hg.SavePoses(self)
+		hg.FakeUp(self, true, true)
 
-			self:SetSubMaterial()
+		self:SetModel("models/eradium/protogen_player.mdl")
 
-			if self.SetNetVar then
-				self:SetNetVar("Accessories", "")
-			end
+		self:SetSubMaterial()
 
-			Randomize(self)
+		if self.SetNetVar then
+			self:SetNetVar("Accessories", "")
+		end
 
-			for i = 1, self:GetFlexNum() - 1 do
-				self:SetFlexWeight(i, 0)
-			end
+		Randomize(self)
 
-			hg.Fake(self, nil, true)
-			hg.ApplyPoses(self)
+		for i = 1, self:GetFlexNum() - 1 do
+			self:SetFlexWeight(i, 0)
+		end
 
-			hg.organism.Clear( self.organism )
+		hg.Fake(self, nil, true)
+		hg.ApplyPoses(self)
 
-			if self.organism then
-				self.oldbloodtype = self.organism.bloodtype
-				self.organism.bloodtype = "c-"
-			end
+		hg.organism.Clear( self.organism )
+
+		if self.organism then
+			self.oldbloodtype = self.organism.bloodtype
+			self.organism.bloodtype = "c-"
 		end
 	end)
 end

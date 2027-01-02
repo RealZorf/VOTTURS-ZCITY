@@ -45,7 +45,12 @@ else
         if not IsValid(wep) or wep:GetOwner() ~= ply then return end
         wep.drawBullet = nil
         if wep and wep:GetOwner() == ply and ishgweapon(wep) and wep:Clip1() > 0 and wep:CanUse() then
-			ply:GiveAmmo(wep:Clip1(), wep:GetPrimaryAmmoType(), true)
+			-- guns with mixed shells give each one back as its own type
+			if wep.RefundAmmo then
+				wep:RefundAmmo(ply)
+			else
+				ply:GiveAmmo(wep:Clip1(), wep:GetPrimaryAmmoType(), true)
+			end
 			wep:SetClip1(0)
 			if wep.Unload then
 				wep:Unload()
@@ -66,6 +71,8 @@ else
 	    if not wep:CanUse() then return end
 	    if not wep.AmmoTypes or not wep.AmmoTypes[type_] then return end
 	    if not wep.AllwaysChangeAmmo and wep:Clip1() ~= 0 then return end
+	    if (ply.nextAmmoTypeChange or 0) > CurTime() then return end
+	    ply.nextAmmoTypeChange = CurTime() + 0.3
 	    wep:ApplyAmmoChanges(type_)
 	end)
 end
@@ -115,6 +122,7 @@ else
 	util.AddNetworkString("change_posture")
 	net.Receive("change_posture", function(len, ply)
 		local pos = net.ReadInt(8)
+		if pos < -1 or pos > #hg.postures then return end
 
 		if (ply.change_posture_cooldown or 0) > CurTime() then return end
 		ply.change_posture_cooldown = CurTime() + 0.1

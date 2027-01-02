@@ -270,10 +270,22 @@ function SWEP:RevolverPostInit()
 end
 
 if SERVER then
+	local function canHandleDrum(ply, wep)
+		if not IsValid(wep) or not wep.Drum then return false end
+		if wep.reload or wep.deploy then return false end
+
+		local org = ply.organism
+		return not (org and (org.otrub or org.handcuffed))
+	end
+
 	concommand.Add("hg_insertbullet",function( ply, cmd, args )
+		if not IsValid(ply) or not ply:Alive() or (ply.nextDrumInsert or 0) > CurTime() then return end
 		local val = tonumber(args[1])
 		local wep = ply:GetActiveWeapon() 
-		if not IsValid(wep) then return end
+		if not canHandleDrum(ply, wep) then return end
+		local org = ply.organism
+		if org and (org.larmamputated or org.rarmamputated) then return end
+		ply.nextDrumInsert = CurTime() + 0.15
 		local primaryammo = wep:GetPrimaryAmmoType()
 		local primaryammocount = ply:GetAmmoCount(primaryammo)
 
@@ -281,6 +293,7 @@ if SERVER then
 
 		if wep.Drum[val] != 0 then
 			local value = -(-wep.Drum[val])
+			if wep:Clip1() < value then return end
 			wep.Drum[val] = 0
 			wep:SendDrum()
 			wep:SetClip1(wep:Clip1() - math.max(value,0))
@@ -300,8 +313,10 @@ if SERVER then
 	end)
 
 	concommand.Add("hg_rolldrum",function(ply, cmd, args)
+		if not IsValid(ply) or not ply:Alive() or (ply.nextDrumRoll or 0) > CurTime() then return end
 		local wep = ply:GetActiveWeapon()
-		if IsValid(wep) and wep.Drum then
+		if canHandleDrum(ply, wep) then
+			ply.nextDrumRoll = CurTime() + 0.4
 			wep:ShiftDrum(math.random(#wep.Drum))
 			ply:EmitSound("weapons/357/357_spin1.wav")
 			wep.Rolled = true

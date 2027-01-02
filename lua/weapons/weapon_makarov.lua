@@ -114,41 +114,12 @@ SWEP.SightSlideOffset = 1.2
 
 SWEP.podkid = 1
 
-SWEP.BMerge = nil
-function SWEP:SetupBoneMerge(mdl)
-	if not mdl then return end
-
-	local owner = self:GetOwner()
-	if not IsValid(owner) then return end
-
-	local vm = self:GetWeaponEntity()
-	if not IsValid(vm) then return end
-
-	if not IsValid(self.BMerge) then
-		self.BMerge = ClientsideModel(mdl, RENDERGROUP_VIEWMODEL)
-		if IsValid(self.BMerge) then
-			self.BMerge:SetPos(vm:GetPos())
-			self.BMerge:SetAngles(vm:GetAngles())
-			self.BMerge:AddEffects(EF_BONEMERGE)
-			self.BMerge:SetNoDraw(true)
-			self.BMerge:SetParent(vm)
-			self.BMerge:SetupBones()
-			self.BMerge:DrawModel()
-		end
-	end
-end
-
 function SWEP:DrawPost()
 	local owner = self:GetOwner()
 	if IsValid(owner) and owner.GetActiveWeapon and IsValid(owner:GetActiveWeapon()) then
 		if owner:GetActiveWeapon() ~= nil and owner:GetActiveWeapon() ~= NULL and owner:GetActiveWeapon() ~= self then return end
 	end
-	if not IsValid(self.BMerge) then
-		self:SetupBoneMerge("models/weapons/upgrades/a_magazine_makarov_8.mdl")
-	else
-		self.BMerge:SetupBones()
-		self.BMerge:DrawModel()
-	end
+	self:DrawBoneMerge("models/weapons/upgrades/a_magazine_makarov_8.mdl")
 
 	local wep = self:GetWM()
 	if CLIENT and IsValid(wep) then

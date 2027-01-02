@@ -197,11 +197,11 @@ function MODE:GiveEquipment()
 				local hands = ply:Give("weapon_hands_sh")
 
 				ply:SetSuppressPickupNotices(false)
-				ply.noSound = false
+				if IsValid(ply) then ply.noSound = false end
 			end
 
 			timer.Simple(0.5,function()
-				ply.noSound = false
+				if IsValid(ply) then ply.noSound = false end
 			end)
 
 			ply:SetSuppressPickupNotices(false)
@@ -255,7 +255,7 @@ function MODE:GiveEquipment()
 				ply:Give("weapon_hands_sh")
 
 				ply:SetSuppressPickupNotices(false)
-				ply.noSound = false
+				if IsValid(ply) then ply.noSound = false end
 			end)
 		end)
 

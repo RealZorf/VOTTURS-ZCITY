@@ -1313,7 +1313,16 @@ local function AddStaffULXMenu(menu, ply)
 	if not IsValid(lp) or not IsValid(ply) then return end
 
 	local nick = string.gsub(ply:Nick() or "unknown", "\"", "")
-	local quoted = '"' .. nick .. '"'
+	-- names are player chosen and ULib reads some of them as selectors, so target by SteamID
+	local quoted
+	if ply:IsBot() then
+		local name = ply:Nick() or ""
+		if name == "" or string.find(name, '"', 1, true) or string.find(name, "^[%$#%%!%^%*@]") then return end
+		quoted = '"' .. name .. '"'
+	else
+		quoted = '"$' .. ply:SteamID() .. '"'
+	end
+
 	local entries = {
 		{"Teleport", "icon16/arrow_right.png", "Bring here", "icon16/arrow_left.png", "ulx bring"},
 		{"Teleport", "icon16/arrow_right.png", "Go to player", "icon16/arrow_up.png", "ulx goto"},

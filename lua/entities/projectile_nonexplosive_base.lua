@@ -230,13 +230,13 @@ if SERVER then
 
 		local tbl = table.remove(org.LodgedEntities, i)
 
-		local mat = ent:GetBoneMatrix(ent:TranslatePhysBoneToBone(org.LodgedEntities.PhysBoneID or 0))
+		local mat = ent:GetBoneMatrix(ent:TranslatePhysBoneToBone(tbl.PhysBoneID or 0))
 		
 		if mat then
-			local lpos, lang = org.LodgedEntities.OffsetPos, org.LodgedEntities.OffsetAng
+			local lpos, lang = tbl.OffsetPos, tbl.OffsetAng
 			
 			for i = 1, 5 do
-				hg.organism.AddWoundManual(org.owner, 50, vector_origin, AngleRand(-180, 180), ent:GetBoneName(ent:TranslatePhysBoneToBone(org.LodgedEntities.PhysBoneID or 0)), CurTime() + math.Rand(0, 2))
+				hg.organism.AddWoundManual(org.owner, 50, vector_origin, AngleRand(-180, 180), ent:GetBoneName(ent:TranslatePhysBoneToBone(tbl.PhysBoneID or 0)), CurTime() + math.Rand(0, 2))
 			end
 		end
 

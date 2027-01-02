@@ -76,7 +76,7 @@ local ExpTypes = {
     Fire = function(Ent, Force, Mass)
 		local multi = math.min(Mass / 10,20)
 		Force = Force * multi
-        local SelfPos, Owner = Ent:LocalToWorld(Ent:OBBCenter()), (Ent.owner or Ent)
+        local SelfPos, Owner = Ent:LocalToWorld(Ent:OBBCenter()), (IsValid(Ent.owner) and Ent.owner or Ent)
 		local rad = (Force / 8)
         util.BlastDamage(Ent, Owner, SelfPos, rad / 0.01905, Force * 2)
 		--hgWreckBuildings(Ent, SelfPos, Force / 50)
@@ -155,7 +155,7 @@ local ExpTypes = {
 
     Sharpnel = function(Ent,Force,Mass)
 		local rad = (Force / 8)
-        local SelfPos, Owner = Ent:LocalToWorld(Ent:OBBCenter()), (Ent.owner or Ent)
+        local SelfPos, Owner = Ent:LocalToWorld(Ent:OBBCenter()), (IsValid(Ent.owner) and Ent.owner or Ent)
         util.BlastDamage(Ent, Owner, SelfPos, (Force/7.5) / 0.01905, Force * 1)
 		--hgWreckBuildings(Ent, SelfPos, Force / 50)
 		hgBlastDoors(Ent, SelfPos, Force / 50)
@@ -219,7 +219,7 @@ local ExpTypes = {
     end,
     Normal = function(Ent,Force)
 		local rad = (Force / 8)
-        local SelfPos, Owner = Ent:LocalToWorld(Ent:OBBCenter()), (Ent.owner or Ent)
+        local SelfPos, Owner = Ent:LocalToWorld(Ent:OBBCenter()), (IsValid(Ent.owner) and Ent.owner or Ent)
         util.BlastDamage(Ent, Owner, SelfPos, (Force / 7.5) / 0.01905, Force * 1)
 		--hgWreckBuildings(Ent, SelfPos, Force / 50)
 		hgBlastDoors(Ent, SelfPos, Force / 50)
@@ -272,7 +272,7 @@ hook.Add("EntityTakeDamage", "ExplosiveDamage", function( target, dmginfo )
 				local tbl = expItems[target:GetModel()]
 				target.babahnut = true
 				
-				hg.PropExplosion( target, tbl.ExpType, (target.Volume or tbl.Force) * 2, target:GetPhysicsObject():GetMass() )
+				hg.PropExplosion( target, tbl.ExpType, (target.Volume or tbl.Force) * 2, IsValid(target:GetPhysicsObject()) and target:GetPhysicsObject():GetMass() or 20 )
 			end
 		end
 

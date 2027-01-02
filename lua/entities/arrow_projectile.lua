@@ -36,6 +36,9 @@ if SERVER then
 	end
 
 	function ENT:Use(ply)
+		if not (IsValid(ply) and ply:IsPlayer()) or self.removed then return end
+		self.removed = true
+
 		ply:GiveAmmo(1, "Arrow", true)
 		ply:EmitSound("weapons/bow_deerhunter/arrow_load_0"..math.random(3)..".wav", 55)
 

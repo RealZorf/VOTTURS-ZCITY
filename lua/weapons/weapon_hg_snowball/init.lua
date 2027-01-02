@@ -63,7 +63,10 @@ function SWEP:Holster( wep )
 				self.Spoon = false
 				self:SetShowSpoon(false)
 			end
+			self.ReadyToThrow = false
+			self.InThrowing = false
 			self:Throw(0, self.SpoonTime or CurTime(),nil,Vector(0,0,0),Angle(0,0,0))
+			self:Remove()
 		end
 
 		return true

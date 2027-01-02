@@ -214,10 +214,11 @@ function PLAYER:LegAttack()
                 dmginfo:SetDamageCustom(9201)
             end
 
-            PenetrationGlobal = 1
-			MaxPenLenGlobal = 1
+            local oldPenetration, oldPenLen = PenetrationGlobal, MaxPenLenGlobal
+            PenetrationGlobal, MaxPenLenGlobal = 1, 1
             hg.AddForceRag(ent, tr.PhysicsBone or 0, normal * dmg * 1000, 0.25)
             ent:TakeDamageInfo(dmginfo)
+            PenetrationGlobal, MaxPenLenGlobal = oldPenetration, oldPenLen
             
             if IsValid(phys) then
                 phys:ApplyForceOffset(normal * dmg * 200, tr.HitPos)

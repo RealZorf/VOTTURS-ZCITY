@@ -150,6 +150,7 @@ function SWEP:Shoot(_, ply, override)
 			self:PlayAnim("fire",1,nil,false)
 			self:SetNWBool("IsShooting", true)
 			timer.Simple(0.35, function()
+				if not IsValid(self) then return end
 				local primary = self.Primary
 				self:SetNWBool("IsShooting", false)
 				if primary.Next > CurTime() then return false end
@@ -162,8 +163,7 @@ function SWEP:Shoot(_, ply, override)
 				end
 				if not IsValid(self:GetOwner()) then return end
 				local ply = self:GetOwner()
-				local wep = IsValid(ply:GetActiveWeapon()) and ply:GetActiveWeapon()
-				if wep:GetClass() == "weapon_tumberahui" then
+				if ply:GetActiveWeapon() == self then
 					self.Shooted = self.Shooted + 1
 
 					primary.Next = CurTime() + primary.Wait

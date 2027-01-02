@@ -1866,7 +1866,9 @@ local function velocityDamage(ent, data)
 	local att = data.HitObject:GetEntity():GetPhysicsAttacker(15)
 	att = IsValid(att) and att or ent:GetPhysicsAttacker(15)
 	dmgInfo:SetAttacker(IsValid(att) and att or IsValid(dmgInfo:GetAttacker()) and dmgInfo:GetAttacker() or game.GetWorld())
-	att.harm = dmgInfo:GetDamage() / 15
+	-- att is NULL when nobody caused the impact, e.g. a plain fall
+	local harm = dmgInfo:GetDamage() / 15
+	if IsValid(att) then att.harm = harm end
 	-- 100 is kil
 	
 	local ply = hg.RagdollOwner(ent)
@@ -1948,7 +1950,7 @@ local function velocityDamage(ent, data)
 		end
 	end
 
-	hook_Run("HomigradDamage", ent, dmgInfo, hitgroup, ent, att.harm, {}, {})
+	hook_Run("HomigradDamage", ent, dmgInfo, hitgroup, ent, harm, {}, {})
 	
 	if org.isPly and ply then
 		hook.Run("Org Think Call", ply, org)
@@ -1974,7 +1976,7 @@ local function velocityDamage(ent, data)
 		end
 	end)
 
-	att.harm = 0
+	if IsValid(att) then att.harm = 0 end
 
 	local dmghuy = dmg * 20
 

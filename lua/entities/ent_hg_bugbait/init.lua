@@ -73,15 +73,20 @@ function ENT:Detonate(data)
 			npc:EmitSound("npc/antlion/distract1.wav", 100, math.random(80, 120))
 			npc.SatisfactionEndTime = CurTime() + 60
 
-			if not npc.SatisfactionEndTime then
-				hook.Add("Think", npc:EntIndex(), function()
-					if npc.SatisfactionEndTime < CurTime() or not IsValid(npc) then
-						npc:AddRelationship("player D_HT 99")
-						npc.SatisfactionEndTime = nil
-						hook.Remove("Think", npc:EntIndex())
-					end
-				end)
-			end
+			-- re-adding under the same name replaces the hook, so this is safe to repeat
+			local hookName = "hg_bugbait_" .. npc:EntIndex()
+			hook.Add("Think", hookName, function()
+				if not IsValid(npc) then
+					hook.Remove("Think", hookName)
+					return
+				end
+
+				if (npc.SatisfactionEndTime or 0) < CurTime() then
+					npc:AddRelationship("player D_HT 99")
+					npc.SatisfactionEndTime = nil
+					hook.Remove("Think", hookName)
+				end
+			end)
 
 			for i, ent in ipairs(ents.FindInSphere(SelfPos, 512)) do
 				if ent ~= self:GetOwner() and npc:Visible(ent) and ent:GetClass() ~= "npc_antlion" then

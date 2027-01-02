@@ -331,7 +331,7 @@ end
             for i = 1, #Clothes do
                 local Cloth = Entity(Clothes[i])
 
-                for slot, _ in pairs(Cloth.SlotOccupation) do
+                for slot, _ in pairs(IsValid(Cloth) and Cloth.SlotOccupation or {}) do
                     if isnumber(slot) and tonumber(args[1]) == slot then
                         Cloth:Unwear(ply)
                         return
@@ -353,7 +353,7 @@ end
                 for i = 1, #Clothes do
                     local Cloth = Entity(Clothes[i])
 
-                    for slot, _ in pairs(Cloth.SlotOccupation) do
+                    for slot, _ in pairs(IsValid(Cloth) and Cloth.SlotOccupation or {}) do
                         commands[i] = {
                             [1] = function()
                                 local id = next(Cloth.SlotOccupation)

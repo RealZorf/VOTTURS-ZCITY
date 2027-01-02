@@ -29,7 +29,8 @@ function ENT:Use(activator)
 end
 
 function ENT:TakeByPlayer(activator)
-	if activator:IsPlayer() then-- and not table.HasValue(activator.inventory.Attachments, self.name) then
+	if activator:IsPlayer() and not self.removed then-- and not table.HasValue(activator.inventory.Attachments, self.name) then
+		self.removed = true
 		activator.inventory = activator:GetNetVar("Inventory") or activator.inventory
 		activator.inventory.Attachments[#activator.inventory.Attachments + 1] = self.name
 		if hg.MarkThiefPickup then

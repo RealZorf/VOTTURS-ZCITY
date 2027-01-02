@@ -396,11 +396,15 @@ end
 if SERVER then
 	concommand.Add("hg_walkietalkie_adjust", function(ply, cmd, args)
 		if SERVER then
-			if not args[1] then return end
+			if not IsValid(ply) then return end
+			local adjust = tonumber(args[1])
+			if not adjust or adjust ~= adjust or math.abs(adjust) > 30 then return end
 			local ActiveWep = ply:GetActiveWeapon()
 			local walkietalkie = IsValid(ActiveWep) and ActiveWep:GetClass() == "weapon_walkie_talkie" and ActiveWep or false
 			if not walkietalkie then return end
-			walkietalkie:AdjustFrequency( tonumber( args[1] ) )
+			if (ply.nextWalkieAdjust or 0) > CurTime() then return end
+			ply.nextWalkieAdjust = CurTime() + 0.15
+			walkietalkie:AdjustFrequency( adjust )
 		end
 	end)
 end

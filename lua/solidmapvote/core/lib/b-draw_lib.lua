@@ -19,6 +19,11 @@ local _error = Material("error")
 local mats = {}
 local fetchedavatars = {}
 
+-- PNG or JPEG signature, so error pages are never kept as images
+local function isImage(data)
+	return isstring(data) and (data:sub(1, 4) == "\137PNG" or data:sub(1, 3) == "\255\216\255")
+end
+
 local function fetch_asset(url)
 	if not url then return _error end
 
@@ -27,19 +32,30 @@ local function fetch_asset(url)
 	end
 
 	local crc = crc(url)
+	local path = "downloaded_assets/" .. crc .. ".png"
 
-	if exists("downloaded_assets/" .. crc .. ".png", "DATA") then
-		mats[url] = Material("data/downloaded_assets/" .. crc .. ".png")
+	if exists(path, "DATA") then
+		if isImage(file.Read(path, "DATA")) then
+			mats[url] = Material("data/" .. path)
 
-		return mats[url]
+			return mats[url]
+		end
+
+		file.Delete(path)
 	end
 
 	mats[url] = _error
 
-	fetch(url, function(data)
-		write("downloaded_assets/" .. crc .. ".png", data)
-		mats[url] = Material("data/downloaded_assets/" .. crc .. ".png")
-	end)
+	local function retryLater()
+		timer.Simple(60, function() mats[url] = nil end)
+	end
+
+	fetch(url, function(data, _, _, code)
+		if code ~= 200 or not isImage(data) then retryLater() return end
+
+		write(path, data)
+		mats[url] = Material("data/" .. path)
+	end, retryLater)
 
 	return mats[url]
 end
@@ -52,7 +68,7 @@ local function fetchAvatarAsset( id64, size )
 		return fetchedavatars[ id64 .. " " .. size ]
 	end
 
-	fetchedavatars[ id64 .. " " .. size ] = id64 == "BOT" and "http://steamcdn-a.akamaihd.net/steamcommunity/public/images/avatars/09/09962d76e5bd5b91a94ee76b07518ac6e240057a_full.jpg" or "http://i.imgur.com/uaYpdq7.png"
+	fetchedavatars[ id64 .. " " .. size ] = id64 == "BOT" and "http://steamcdn-a.akamaihd.net/steamcommunity/public/images/avatars/09/09962d76e5bd5b91a94ee76b07518ac6e240057a_full.jpg" or "https://i.imgur.com/uaYpdq7.png"
 	if id64 == "BOT" then return end
 	fetch("http://steamcommunity.com/profiles/" .. id64 .. "/?xml=1",function( body )
 		local link = body:match("http://cdn.akamai.steamstatic.com/steamcommunity/public/images/avatars/.-jpg")

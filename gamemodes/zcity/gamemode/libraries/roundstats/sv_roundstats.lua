@@ -2,7 +2,7 @@
 	Round stats: sends one JSON report per round to the stats collector.
 
 	The module only records what happens. Kill credit is the game's own (the XP system's rule:
-	the player with the most harm in zb.HarmDone). The collector applies every other rule.
+	the player with the most harm in zb.LifeHarm). The collector applies every other rule.
 
 	server.cfg:  zb_stats_key "<key>"   (required, nothing is sent without it)
 	Optional:    zb_stats_url, zb_stats_server_id, zb_stats_min_humans, zb_stats_enabled
@@ -131,10 +131,10 @@ local function weaponOf(dmgInfo, attacker)
 	return IsValid(wep) and wep:GetClass() or "unknown"
 end
 
--- The game's own credit (same rule as the XP system): the player with the most harm in zb.HarmDone.
+-- The game's own credit (same rule as the XP system): the player with the most harm in zb.LifeHarm.
 local function mostHarm(victim, skipSelf)
 	local best, most = nil, 0
-	for ent, harm in pairs(zb.HarmDone and zb.HarmDone[victim] or {}) do
+	for ent, harm in pairs(zb.LifeHarm and zb.LifeHarm[victim] or {}) do
 		if IsValid(ent) and not (skipSelf and ent == victim) and num(harm) > most then best, most = ent, num(harm) end
 	end
 	return best

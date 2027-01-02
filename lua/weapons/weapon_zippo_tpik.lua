@@ -178,8 +178,15 @@ end
 
 if SERVER then
 	net.Receive("hg_zippo_refill", function(len, ply)
+		if (ply.NextZippoRefill or 0) > CurTime() then return end
+		ply.NextZippoRefill = CurTime() + 1
+
 		local ent = net.ReadEntity()
 		if not IsValid(ent) or ply:GetPos():DistToSqr(ent:GetPos()) > 150 * 150 then return end
+		if not ply:Alive() or not ply.organism or ply.organism.otrub then return end
+
+		local tr = hg.eyeTrace(ply, 150)
+		if not tr or tr.Entity ~= ent then return end
 
 		local wep = ply:GetActiveWeapon()
 		if not IsValid(wep) or wep:GetClass() ~= "weapon_zippo_tpik" then return end
@@ -187,6 +194,11 @@ if SERVER then
 		local drum = hg.drums[ent:EntIndex()]
 		if not drum or drum.Volume <= 0 then
 			ply:ChatPrint("This drum is empty!")
+			return
+		end
+
+		if wep.Fuel >= wep.MaxFuel - 1 then
+			ply:ChatPrint("The lighter is already full.")
 			return
 		end
 

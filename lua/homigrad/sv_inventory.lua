@@ -658,7 +658,9 @@ local functions = {
         end
     end,
     ["Armor"] = function(ply, ent, placement, armor)
-        if hg.armor[placement][armor].nodrop then return end
+        -- placement and armor come from the client
+        local data = hg.armor[placement] and hg.armor[placement][armor]
+        if not data or data.nodrop or not ent.armors or not ply.armors then return end
         if (not ent.armors[placement]) or (ent.armors[placement] ~= armor) or ply.armors[placement] then return end
         if !hg.AddArmor(ply, armor) then return end
         ent.armors[placement] = nil
@@ -684,6 +686,23 @@ local functions = {
 }
 
 util.AddNetworkString("ply_take_item")
+
+-- Only map geometry and doors block looting, so props and other bodies never do
+local doorFilter = function(ent) return hgIsDoor(ent) end
+
+local function hasLootLineOfSight(ply, ent)
+	local eye = ply:EyePos()
+	local center = ent:WorldSpaceCenter()
+
+	for _, point in ipairs({center, center + Vector(0, 0, 16), ent:NearestPoint(eye)}) do
+		local blocked = util.TraceLine({start = eye, endpos = point, mask = MASK_SOLID_BRUSHONLY}).Hit
+			or util.TraceLine({start = eye, endpos = point, filter = doorFilter, ignoreworld = true}).Hit
+		if not blocked then return true end
+	end
+
+	return false
+end
+
 net.Receive("ply_take_item", function(len, ply)
     if (ply.cooldown_takeitem or 0) > CurTime() then return end
     ply.cooldown_takeitem = CurTime() + 0.5
@@ -694,9 +713,15 @@ net.Receive("ply_take_item", function(len, ply)
 	local ent = net.ReadEntity()
 
 	if !IsValid(ent) or !ply:Alive() or ply.organism.otrub then return end
+	if tblIndex ~= "Armor" and not ent.inventory then return end
 	if ent.IsSeveredPart or ent:GetNWBool("IsSeveredPart", false) then return end
+	if not hasLootLineOfSight(ply, ent) then return end
 	local ragdollOwner = hg.RagdollOwner(ent)
 	if IsValid(ragdollOwner) then ent = ragdollOwner end
+	-- Only the inventory the server opened for this player can be taken from
+	if ply.ZCOpenedLoot ~= ent then return end
+	local _, _, canloot = hook.Run("ZB_CanLootInventory", ply, ent)
+	if canloot == false then return end
 	if isOwnInventoryTarget(ply, ent) then return end
     if not canSearchPlayerInventory(ply, ent) then return end
     if not isThiefPickupVisible(ent, tblIndex, thing, unpack(tbl)) then return end
@@ -714,6 +739,15 @@ net.Receive("ply_take_item", function(len, ply)
     ent:SyncArmor()
 end)
 
+hook.Add("Player Spawn", "ZC_ClearOpenedLoot", function(ply)
+	if OverrideSpawn then return end
+	ply.ZCOpenedLoot = nil
+end)
+
+hook.Add("PlayerDeath", "ZC_ClearOpenedLoot", function(ply)
+	ply.ZCOpenedLoot = nil
+end)
+
 util.AddNetworkString("should_open_inv")
 local playerMeta = FindMetaTable("Player")
 function playerMeta:OpenInventory(ent)
@@ -725,6 +759,8 @@ function playerMeta:OpenInventory(ent)
     if ent:IsPlayer() then hg.RenewInv(ent) end
     if self:IsPlayer() then hg.RenewInv(self) end
     self.cooldown_takeitem = CurTime() + 0.5
+    local owner = hg.RagdollOwner(ent)
+    self.ZCOpenedLoot = IsValid(owner) and owner or ent
     local visibilityMask = buildSearchVisibilityMask(ent)
     local liveThiefSearch = ent:IsPlayer() and not IsValid(ent.FakeRagdoll) and canThiefSearchLive(self, ent)
     ent:SendNetVar("Inventory")

@@ -410,10 +410,10 @@ net.Receive("hg_phrase", function(len, ply)
 		ply.sndplay:SetDSP(muffed and 16 or 0)
 		ply.sndplay:PlayEx(0.01, voicePitch)
 		timer.Simple(0.2, function()
-			ply.sndplay:ChangeVolume(1)
+			if IsValid(ply) and ply.sndplay then ply.sndplay:ChangeVolume(1) end
 		end)
 		timer.Simple(hg.precachedsounds[phrase] * 100 / voicePitch - 0.5, function()
-			ply.sndplay:ChangeVolume(0)
+			if IsValid(ply) and ply.sndplay then ply.sndplay:ChangeVolume(0) end
 		end)
 		ply.phrCld = CurTime() + hg.precachedsounds[phrase] * 100 / voicePitch
 		ply.lastPhr = phrase
@@ -517,7 +517,7 @@ concommand.Add("hg_phrase_context",function(ply, cmd, args)
 	if !phrase then return end
 
 	phrase = args[2] and phrase[tonumber(args[2])] or table.Random(phrase)
-	if SoundDuration(phrase) == 0 then return end
+	if not phrase or SoundDuration(phrase) == 0 then return end
 	ply:EmitSound(phrase, nil, ply.VoicePitch or 100)
 	ply.phrCld = CurTime() + (SoundDuration(phrase) or 0)
 	ply.lastPhr = phrase

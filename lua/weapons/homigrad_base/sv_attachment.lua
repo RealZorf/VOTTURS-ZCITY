@@ -13,7 +13,15 @@ local attachsounds = {
 util.AddNetworkString("ZB_AttachAdd")
 util.AddNetworkString("ZB_AttachRemove")
 util.AddNetworkString("ZB_AttachDrop")
+
+local function canEditAttachments(ply)
+	local org = ply.organism
+	return ply:Alive() and org and not org.otrub and org.canmove and ply.inventory
+end
+
 net.Receive("ZB_AttachAdd", function(len, ply)
+	if not canEditAttachments(ply) then return end
+
 	local att = net.ReadString()
 	local wep = ply:GetActiveWeapon()
 	hg.AddAttachment(ply,wep,att)
@@ -21,9 +29,8 @@ net.Receive("ZB_AttachAdd", function(len, ply)
 end)
 
 function hg.AddAttachment(ply,wep,att)
-	if wep:GetNWFloat("addAttachment", 0) + 1 > CurTime() then return end
-
 	if not IsValid(wep) or not wep.attachments or att == "" then return end
+	if wep:GetNWFloat("addAttachment", 0) + 1 > CurTime() then return end
 	if not IsValid(ply) then return end
 	if not table.HasValue(ply.inventory.Attachments, att) then return end --oops :(
 	if ply.organism.larmamputated or ply.organism.rarmamputated then return end --teeth
@@ -159,6 +166,8 @@ function hg.AddAttachmentForce(ply,wep,att)
 end
 
 net.Receive("ZB_AttachRemove", function(len, ply)
+	if not canEditAttachments(ply) then return end
+
 	local att = net.ReadString()
 	local wep = ply:GetActiveWeapon()
 	if not IsValid(wep) or not wep.attachments then return end
@@ -176,6 +185,7 @@ net.Receive("ZB_AttachRemove", function(len, ply)
 	end
 
 	if not placement then return end
+	if not wep.attachments[placement] or not wep.availableAttachments[placement] then return end
 	if wep.attachments[placement][1] != att then return end
 	if table.IsEmpty(wep.attachments[placement]) or wep.attachments[placement][1] == "empty" then return end
 	if wep.availableAttachments[placement].cannotremove then return end

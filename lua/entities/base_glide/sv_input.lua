@@ -140,7 +140,10 @@ function ENT:SetInputFloat( seatIndex, action, value )
     local floats = self.inputFloats[seatIndex]
 
     if floats then
-        floats[action] = value
+        -- values can come from client convars, so reject NaN and clamp
+        value = tonumber(value) or 0
+        if value ~= value then value = 0 end
+        floats[action] = math.Clamp(value, -1, 1)
     end
 end
 

@@ -52,6 +52,7 @@ function ENT:OnTakeDamage(dmginfo)
 end
 
 function ENT:Think()
+	if self.Exploded then return end
 	if self:GetPhysicsObject():GetVelocity():Length() < 50 or self:WaterLevel() > 0 and not self.Exploded then
 		local ent = ents.Create("weapon_hg_molotov_tpik")
 		ent:SetPos(self:GetPos())
@@ -81,6 +82,7 @@ function ENT:Detonate()
 	--Boom:SetOwner(Owner)
 	--Boom:Spawn()
 	--Boom:Fire("explode", 0)
+	local vel = self.Velocity or vector_origin -- nil if the bottle burned before colliding
 	timer.Simple(.01, function()
 		if not IsValid(self) then return end
 		for i = 0, 25 do
@@ -90,9 +92,9 @@ function ENT:Detonate()
 				--util.Decal("BeerSplash", Tr.HitPos + Tr.HitNormal, Tr.HitPos - Tr.HitNormal)
 				if Tr.Entity:IsPlayer() then Tr.Entity:Ignite() end
 				--local fire = CreateVFire(Tr.Entity, Tr.HitPos, Tr.HitNormal, 7, self)
-				CreateVFireBall(30, 12, Tr.HitPos + vector_up * 4, self.Velocity / 5 - vector_up * 10 + VectorRand() * 150,self.owner or self)
+				CreateVFireBall(30, 12, Tr.HitPos + vector_up * 4, vel / 5 - vector_up * 10 + VectorRand() * 150,self.owner or self)
 			else
-				CreateVFireBall(25, 7, SelfPos + vector_up * 12, self.Velocity/2+ VectorRand() * 250,self.owner or self)
+				CreateVFireBall(25, 7, SelfPos + vector_up * 12, vel/2+ VectorRand() * 250,self.owner or self)
 			end
 		end
 	end)

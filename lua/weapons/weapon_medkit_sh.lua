@@ -161,6 +161,7 @@ if SERVER then
 		elseif self.mode == 1 then
 			self:Bandage(ent, bone)
 		elseif self.mode == 4 then
+			if (self.modeValues[4] or 0) <= 0 then return end
 			if self:Tourniquet(ent, bone) then self.modeValues[4] = 0 end
 		elseif self.mode == 5 then
 			--if ((org.lungsL[2] + org.lungsR[2]) / 2 >= 0.5) and not org.needle then

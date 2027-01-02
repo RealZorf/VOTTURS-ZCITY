@@ -797,12 +797,14 @@ function SWEP:Deploy()
 end
 
 function SWEP:Holster(wep)
+    self.PryEnd = nil
     self:SetInAttack(false)
     if self.CanHeavyAttack then self:SetChargeState(0) end
     return true
 end
 
 function SWEP:OnDrop()
+    self.PryEnd = nil
     self:SetInAttack(false)
     if self.CanHeavyAttack then self:SetChargeState(0) end
 end
@@ -1208,7 +1210,13 @@ function SWEP:CustomThink()
 
     if SERVER and self.PryDoors then
         if door and door:GetInternalVariable("m_bLocked") then
-            self.PryEnd = self.PryEnd or now + math.random(15, 20)
+            -- restart if this is another door or prying was interrupted
+            if not self.PryEnd or self.PryDoor ~= door or now - (self.PryLast or 0) > 0.5 then
+                self.PryEnd = now + math.random(15, 20)
+            end
+
+            self.PryDoor = door
+            self.PryLast = now
 
             if (self.NextPrySound or 0) < now then
                 self.NextPrySound = now + math.Rand(1, 2)
@@ -1852,6 +1860,8 @@ end
 
 function SWEP:NPCThink()
     local npc = self:GetOwner()
+    if not IsValid(npc) then return end
+
     local holdType = npc:GetClass() == "npc_metropolice" and "smg" or "melee"
     if self.NPCHoldType ~= holdType then
         self.NPCHoldType = holdType
@@ -1859,7 +1869,7 @@ function SWEP:NPCThink()
     end
 
     local enemy = npc:GetEnemy()
-    if not enemy then return end
+    if not IsValid(enemy) then return end
 
     local dist = enemy:GetPos():Distance(npc:GetPos())
 

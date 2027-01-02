@@ -267,7 +267,12 @@ function SWEP:Holster()
 end
 
 function SWEP:OnRemove()
-	--
+	if CLIENT then
+		SafeRemoveEntity(self.DatDetModel)
+		SafeRemoveEntity(self.DatDetViewModel)
+		self.DatDetModel = nil
+		self.DatDetViewModel = nil
+	end
 end
 
 function SWEP:SecondaryAttack()

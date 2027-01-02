@@ -42,7 +42,7 @@ commands[Glide.CMD_UPLOAD_ENGINE_STREAM_PRESET] = function( ply )
 
     local data = net.ReadData( size )
 
-    data = util.Decompress( data )
+    data = util.Decompress( data, Glide.MAX_DECOMPRESSED_JSON_SIZE )
     if not data then return end
 
     data = Glide.FromJSON( data )
@@ -72,7 +72,7 @@ commands[Glide.CMD_UPLOAD_MISC_SOUNDS_PRESET] = function( ply )
 
     local data = net.ReadData( size )
 
-    data = util.Decompress( data )
+    data = util.Decompress( data, Glide.MAX_DECOMPRESSED_JSON_SIZE )
     if not data then return end
 
     data = Glide.FromJSON( data )
@@ -204,3 +204,16 @@ function Glide.ToolCheckMissingWiremod( target )
         immediate = true
     } )
 end
+
+local function CanTakeSeat( ply )
+    return ply:Alive() and not ( ply.organism and ply.organism.otrub )
+end
+
+hook.Add( "Glide_CanSwitchSeat", "Glide.BlockIncapacitatedSeatSwitch", function( ply )
+    if not CanTakeSeat( ply ) then return false end
+end )
+
+-- Glide.SwitchSeat re-enters after a short delay, so check again at that point
+hook.Add( "CanPlayerEnterVehicle", "Glide.BlockIncapacitatedSeatReentry", function( ply )
+    if ply.switchingseat and not CanTakeSeat( ply ) then return false end
+end )
