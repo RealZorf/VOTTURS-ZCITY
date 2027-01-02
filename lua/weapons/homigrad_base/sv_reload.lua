@@ -69,7 +69,7 @@ local mRandom, mRand, mClamp = math.random, math.Rand, math.Clamp
 concommand.Add("hg_reloadfloorweapon", function(ply, cmd, args)
 	if not IsValid(ply) or not ply:Alive() then return end
 	local org = ply.organism
-	if org.rarmamputated and org.larmamputated then return end
+	if org.rarmamputated and org.larmamputated or hg.IsHoldingWound(ply, 3) then return end
 
 	local ent = (IsValid(hg.eyeTrace(ply).Entity) and hg.eyeTrace(ply).Entity) or (IsValid(ply:GetNetVar("carryent")) and ply:GetNetVar("carryent"))
 	if not IsValid(ent) or not ishgweapon(ent) or ent:GetPos():DistToSqr(ply:GetPos()) > 6000 then return end

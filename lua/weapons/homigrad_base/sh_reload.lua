@@ -21,6 +21,8 @@ function SWEP:CanReload()
 		end
 	end
 
+	if hg.IsHoldingWound(ply, 3) then return false end
+
 	if ply.organism and (ply.organism.larmamputated or ply.organism.rarmamputated) then
 		if not self.Notified and self:Clip1() < self:GetMaxClip1() then
 			ply:Notify("I can't reload it in my hand...", 10)

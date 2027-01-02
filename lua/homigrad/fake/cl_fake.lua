@@ -1015,3 +1015,30 @@ hook.Add("Move","PushAwayRagdolls",function(ply) -- lagging
 		ent.pushCooldown = CurTime() + 0.1
     end
 end)]]
+
+local holdFade, holdPrompt = 0
+local holdColor, holdShadow = Color(236, 238, 236), Color(12, 13, 13)
+
+local function canHoldWound(ply)
+	local org = IsValid(ply.FakeRagdoll) and ply.organism
+	if not org or org.otrub or org.larmamputated and org.rarmamputated or not ply:Alive() or ply:InVehicle() then return false end
+
+	return ply.wounds and #ply.wounds > 0 or ply.arterialwounds and #ply.arterialwounds > 0
+end
+
+hook.Add("HUDPaint", "HoldWoundPrompt", function()
+	local ply = LocalPlayer()
+	local show = canHoldWound(ply)
+	if holdFade == 0 then
+		if not show then return end
+		holdPrompt = string.format("(HOLD)[%s + %s] Hold Wound", string.upper(input.LookupBinding("+use") or "E"), string.upper(input.LookupBinding("+jump") or "SPACE"))
+	end
+
+	holdFade = math.Approach(holdFade, show and 1 or 0, FrameTime() * 4)
+	holdColor.a, holdShadow.a = 255 * holdFade, 255 * holdFade
+
+	local text = hg.IsHoldingWound(ply, 3) and "Holding Wound" or holdPrompt
+	local x, y = ScrW() * 0.5, ScrH() * 0.9
+	draw.SimpleText(text, "ZC_HMCD_Body", x + 1, y + 1, holdShadow, TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP)
+	draw.SimpleText(text, "ZC_HMCD_Body", x, y, holdColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP)
+end)

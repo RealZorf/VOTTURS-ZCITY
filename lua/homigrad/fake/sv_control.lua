@@ -412,6 +412,92 @@ local vecfive = Vector(5,5,5)
 
 local player_GetHumans = player.GetHumans
 
+-- Holding a wound with E + SPACE, based on remorseism
+local artery_offsets = {
+	["arteria"] = Vector(2, 2.85, 0),
+	["spineartery"] = Vector(1.5, 0, 4),
+	["larmartery"] = Vector(0.5, 0, 1.5),
+	["rarmartery"] = Vector(0.5, 0, 1.5),
+	["llegartery"] = Vector(1, 0, 2.5),
+	["rlegartery"] = Vector(1, 0, 2.5),
+	["ValveBiped.Bip01_L_Forearmartery"] = Vector(2, 0, 2.5),
+	["ValveBiped.Bip01_R_Forearmartery"] = Vector(2, 0, 2.5),
+	["ValveBiped.Bip01_L_Calfartery"] = Vector(2.5, 0, 4),
+	["ValveBiped.Bip01_R_Calfartery"] = Vector(2.5, 0, 4)
+}
+
+local hold_parts = { -- left and right physbone, distance from the wound, speed, damping
+	{3, 2, 14, 18, 12},
+	{4, 6, 8, 55, 14},
+	{5, 7, 4, 55, 14}
+}
+
+-- 1 left, 2 right, 3 both, an arm can't reach its own wounds
+local function getHoldHands(wound, left, right)
+	return (left and not left_arm[wound[4]] and 1 or 0) + (right and not right_arm[wound[4]] and 2 or 0)
+end
+
+local function findHeldWound(org, ragdoll, wounds, left, right)
+	local best
+
+	for _, wound in ipairs(wounds) do
+		if getHoldHands(wound, left, right) == 0 or not cachedLookupBone(ragdoll, wound[4]) then continue end
+		if wound == org.heldWound then return wound end
+		if not best or wound[1] > best[1] then best = wound end
+	end
+
+	return best
+end
+
+local function pickHeldWound(ply, org, ragdoll, wep)
+	local left = not org.larmamputated and not org.larmdislocation and not IsValid(ragdoll.ConsLH)
+	local right = not org.rarmamputated and not org.rarmdislocation and not IsValid(ragdoll.ConsRH)
+	local wound = findHeldWound(org, ragdoll, org.arterialwounds, left, right) or findHeldWound(org, ragdoll, org.wounds, left, right)
+	if not wound then return nil, 0 end
+
+	local start = ragdoll:GetPos()
+	if not util_TraceLine({start = start, endpos = start - vector_up * 60, filter = {ply, ragdoll}}).Hit then return nil, 0 end
+
+	local hands = getHoldHands(wound, left, right)
+	return wound, hands == 3 and IsValid(wep) and wep:GetClass() ~= "weapon_hands_sh" and 1 or hands -- the right hand keeps the weapon
+end
+
+local function setHeldWound(ply, org, wound, hands)
+	if org.heldWoundHands ~= hands then ply:SetNWInt("HoldingWound", hands) end
+	org.heldWound, org.heldWoundHands = wound, hands
+end
+
+-- returns which hands are busy
+local function holdWound(ply, org, ragdoll, wep, ragdollcombat)
+	if not ply:KeyDown(IN_JUMP) or not ply:KeyDown(IN_USE) or not org.canmove or ragdollcombat or ply:InVehicle() then
+		setHeldWound(ply, org, nil, 0)
+		return
+	end
+
+	if (org.heldWoundPick or 0) < CurTime() then
+		org.heldWoundPick = CurTime() + 0.1
+		setHeldWound(ply, org, pickHeldWound(ply, org, ragdoll, wep))
+	end
+
+	local wound, hands = org.heldWound, org.heldWoundHands
+	if not wound then return end
+
+	local pos = LocalToWorld(wound[2] + (artery_offsets[wound[7]] or vector_origin), wound[3], ragdoll:GetBonePosition(cachedLookupBone(ragdoll, wound[4])))
+
+	for _, part in ipairs(hold_parts) do
+		for hand = 1, 2 do
+			if hands ~= 3 and hands ~= hand then continue end
+
+			local phys = ragdoll:GetPhysicsObjectNum(realPhysNum(ragdoll, part[hand]))
+			if not IsValid(phys) then continue end
+
+			shadowControl(ragdoll, part[hand], 0.03, nil, nil, nil, pos + (phys:GetPos() - pos):GetNormalized() * part[3], part[4], part[5])
+		end
+	end
+
+	return hands ~= 2, hands ~= 1
+end
+
 hook.Add("Think", "Fake", function()
 	hg.humans_cached = player_GetHumans()
 
@@ -436,6 +522,7 @@ hook.Add("Think", "Fake", function()
 		end
 
 		if hook_Run("CanControlFake", ply, ragdoll) ~= nil then
+			if ply.organism then setHeldWound(ply, ply.organism, nil, 0) end
 			ply.lastFake = 0
 			--ply:SetNetVar("lastFake",0)
 			if ply:Alive() and ply.FakeRagdoll == ragdoll and !ply:InVehicle() then
@@ -609,8 +696,10 @@ hook.Add("Think", "Fake", function()
 		local forward = ply:KeyDown(IN_FORWARD)
 		local back = ply:KeyDown(IN_BACK)
 		time = CurTime()
+
+		local holdLeft, holdRight = holdWound(ply, org, ragdoll, wep, ragdollcombat)
 		
-		if ply.organism and ply.organism.wounds and not table.IsEmpty(ply.organism.wounds) and org.canmove and (ply.fakecd and (ply.fakecd + 1) > CurTime()) then
+		if not holdLeft and not holdRight and ply.organism and ply.organism.wounds and not table.IsEmpty(ply.organism.wounds) and org.canmove and (ply.fakecd and (ply.fakecd + 1) > CurTime()) then
 			local tr = {}
 			tr.start = ragdoll:GetPos()
 			tr.endpos = ragdoll:GetPos() - vector_up * 60
@@ -653,7 +742,7 @@ hook.Add("Think", "Fake", function()
 		
 		if not wep.RagdollFunc then
 			local force = math.max(1 - org.larm / 1.3, 0)
-			if !IsValid(ragdoll.ConsLH) and (ply:KeyDown(IN_ATTACK) and !ishgweapon(wep)) or (((ishgweapon(wep) and (!wep:IsResting() or ply:KeyDown(IN_FORWARD) or ply:KeyDown(IN_BACK))) or wep.ismelee2) and (ply:KeyDown(IN_USE) or ply:KeyDown(IN_ATTACK2))) then-- || ply:InVehicle() then
+			if !holdLeft and (!IsValid(ragdoll.ConsLH) and (ply:KeyDown(IN_ATTACK) and !ishgweapon(wep)) or (((ishgweapon(wep) and (!wep:IsResting() or ply:KeyDown(IN_FORWARD) or ply:KeyDown(IN_BACK))) or wep.ismelee2) and (ply:KeyDown(IN_USE) or ply:KeyDown(IN_ATTACK2)))) then-- || ply:InVehicle() then
 				if org.canmove and IsValid(lhand) then
 					--if !ply:InVehicle() then
 						ang2:Set(angles)
@@ -774,7 +863,7 @@ hook.Add("Think", "Fake", function()
 
 			local force = math.max(1 - org.rarm / 1.3, 0)
 
-			if !IsValid(ragdoll.ConsRH) and ply:KeyDown(IN_ATTACK2) or ((ishgweapon(wep) or wep.ismelee2) and ply:KeyDown(IN_USE)) then-- || ply:InVehicle() then
+			if !holdRight and (!IsValid(ragdoll.ConsRH) and ply:KeyDown(IN_ATTACK2) or ((ishgweapon(wep) or wep.ismelee2) and ply:KeyDown(IN_USE))) then-- || ply:InVehicle() then
 				if org.canmove and IsValid(rhand) then
 					--if org.shock > 1 and not ply:KeyDown(IN_ATTACK2) then angles = spine:GetAngles() end
 					--if !ply:InVehicle() then
