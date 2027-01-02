@@ -34,6 +34,7 @@ local rebels = {
 
 function CLASS.Off(self)
     if CLIENT then return end
+    hook.Remove("OnEntityCreated", "refugee_relation_ship"..self:EntIndex())
     
     for k,v in ipairs(ents.FindByClass("npc_*")) do
         if table.HasValue(rebels,v:GetClass()) then
@@ -182,10 +183,10 @@ function CLASS.GiveEquipment(self, class)
     local ply = self
     
     local wep = ply:Give(primary[math.random(#primary)])
-    ply:GiveAmmo(wep:GetMaxClip1() * 2, wep:GetPrimaryAmmoType(), true)
+    if IsValid(wep) then ply:GiveAmmo(wep:GetMaxClip1() * 2, wep:GetPrimaryAmmoType(), true) end
 
     local wep = ply:Give(secondary[math.random(#secondary)])
-    ply:GiveAmmo(wep:GetMaxClip1() * 2, wep:GetPrimaryAmmoType(), true)
+    if IsValid(wep) then ply:GiveAmmo(wep:GetMaxClip1() * 2, wep:GetPrimaryAmmoType(), true) end
 
     if class ~= "medic" then
         --local wep = ply:Give("weapon_hg_hl2nade_tpik")

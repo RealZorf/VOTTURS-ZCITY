@@ -1446,8 +1446,10 @@ function hg.DoTPIK(ply, ent)
         twistForearm(ent, ply_l_ulna_index, ply_l_wrist_index, ang, twist)
     end
     
-    self.lhandik = false
-    self.rhandik = false
+    if IsValid(self) then
+        self.lhandik = false
+        self.rhandik = false
+    end
 end
 
 hg.IKSolve = solve

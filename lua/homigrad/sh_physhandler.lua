@@ -401,6 +401,31 @@ function IsReasonable( pos )
 end
 
 local crazyCount, crazyReset = 0, 0
+local crazyOffenders, crazyPaused = {}, false
+
+local function ResumeCrazyPhysics()
+	for ent in pairs(crazyOffenders) do
+		if not IsValid(ent) or ent:IsPlayer() then continue end
+
+		for i = 0, ent:GetPhysicsObjectCount() - 1 do
+			local phys = ent:GetPhysicsObjectNum(i)
+			if IsValid(phys) then phys:EnableMotion(false) end
+		end
+	end
+
+	crazyOffenders, crazyPaused, crazyCount = {}, false, 0
+	physenv.SetPhysicsPaused(false)
+end
+
+if SERVER then
+	hook.Add("PostCleanupMap", "crazy_physics_unpause", function()
+		crazyOffenders, crazyCount = {}, 0
+
+		if crazyPaused then
+			ResumeCrazyPhysics()
+		end
+	end)
+end
 
 hook.Add("OnCrazyPhysics","crazy_physics",function(ent, physobj)
 	if ent.__removed__ then return end
@@ -411,12 +436,20 @@ hook.Add("OnCrazyPhysics","crazy_physics",function(ent, physobj)
 		if crazyReset < now then
 			crazyReset = now + 1
 			crazyCount = 0
+			if not crazyPaused then crazyOffenders = {} end
 		end
 
 		crazyCount = crazyCount + 1
+		crazyOffenders[ent] = true
 
-		if crazyCount > 500 then
+		if crazyCount > 500 and not crazyPaused then
+			crazyPaused = true
 			physenv.SetPhysicsPaused(true)
+
+			-- timers still run while physics is paused
+			timer.Simple(1, function()
+				if crazyPaused then ResumeCrazyPhysics() end
+			end)
 		end
 
 		if ent:IsRagdoll() then

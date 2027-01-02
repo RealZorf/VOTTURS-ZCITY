@@ -225,6 +225,10 @@ hook.Add("Think", "APScheduledExplosions", function()	--; AimPoint Mr.Point
 		end
 	end
 end)
+
+hook.Add("PostCleanupMap", "APScheduledExplosions", function()
+	table.Empty(APScheduledExplosions)
+end)
 --=//
 
 --=\\Explosive Projectile
@@ -255,7 +259,6 @@ local function onstopped_explosive(self, last_unsure_penetration_pos, reason, tr
 			local attacker = self.Shooter
 			local pos = self.Pos - self.Vel:GetNormalized() * 2
 			local vec_cone = Vector(0, 0, 0)
-			local shrapnel_coroutine_id = #APScheduledExplosions + 1
 			
 			util.ScreenShake(self.Pos, 35, 1, 1, 3000)
 
@@ -281,11 +284,9 @@ local function onstopped_explosive(self, last_unsure_penetration_pos, reason, tr
 			--util.Effect("eff_jack_fragsplosion", effectdata)
 	
 			timer.Simple(.15,function()
+				local shrapnel_coroutine_id
 				local coroutine_antilag = coroutine.create(function()
-					local last_shrapnel = SysTime()
-
 					for i = 1, 600 do
-						last_shrapnel = SysTime()
 						local dir = VectorRand(-1, 1)
 						
 						dir:Normalize()
@@ -308,9 +309,7 @@ local function onstopped_explosive(self, last_unsure_penetration_pos, reason, tr
 						
 						game.GetWorld():FireLuaBullets(bullet, true)
 
-						last_shrapnel = SysTime() - last_shrapnel
-
-						if(last_shrapnel > 0.001)then
+						if(i % 50 == 0)then
 							coroutine.yield()
 						end
 					end
@@ -318,6 +317,8 @@ local function onstopped_explosive(self, last_unsure_penetration_pos, reason, tr
 					APScheduledExplosions[shrapnel_coroutine_id] = nil
 				end)
 
+				-- taken here, not earlier, so that explosions close together never share a slot
+				shrapnel_coroutine_id = #APScheduledExplosions + 1
 				APScheduledExplosions[shrapnel_coroutine_id] = coroutine_antilag
 				
 				coroutine.resume(coroutine_antilag)
@@ -4151,20 +4152,13 @@ if SERVER then
 
     local drop_cooldown = {}
     local max_drops_per_second = 2
-    local max_ammo_net_violations = 5
+    local max_ammo_net_violations = 60
     local violation_decay = 5
-    local AMMO_NET_BAN_REASON = "Suspected SV crasher"
+    local AMMO_NET_KICK_REASON = "Too many ammo drop requests"
 
-    local function ammo_net_ban( ply )
+    local function ammo_net_kick( ply )
         drop_cooldown[ply] = nil
-
-        if ulx and ulx.ban then
-            ulx.ban( NULL, ply, 0, AMMO_NET_BAN_REASON )
-        elseif ULib and ULib.ban then
-            ULib.ban( ply, 0, AMMO_NET_BAN_REASON )
-        else
-            ply:Kick( AMMO_NET_BAN_REASON )
-        end
+        ply:Kick( AMMO_NET_KICK_REASON )
     end
 
     net.Receive( "drop_ammo", function( len, ply )
@@ -4192,7 +4186,7 @@ if SERVER then
             state.violations = state.violations + 1
 
             if state.violations >= max_ammo_net_violations then
-                ammo_net_ban( ply )
+                ammo_net_kick( ply )
 
                 return
             end
@@ -4223,6 +4217,7 @@ if SERVER then
         local AmmoEnt = ents.Create( "ent_ammo_"..string.lower( string.Replace(game.GetAmmoName(ammotype)," ", "") ) )
 		if not IsValid(AmmoEnt) then
 			ply:ChatPrint("Invalid entitytype...")
+			return
 		else
 			AmmoEnt:SetPos( pos )
 			AmmoEnt:Spawn()

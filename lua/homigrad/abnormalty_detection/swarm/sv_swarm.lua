@@ -182,7 +182,14 @@ end)
 hook.Add('Think','Swarm2',function()
 	if(SWARM.NextSpawn<=CurTime())then
 		SWARM.NextSpawn=CurTime()+SWARM.SpawnCD
+		-- same population limit as the swarm mother
+		local alive = 0
+		for _,npc in ipairs(ents.FindByClass('npc_swarm*'))do
+			if(npc:GetClass()~='npc_swarm_bullseye')then alive = alive + 1 end
+		end
 		for id,spawn in pairs(SWARM.Spawns)do
+			if(alive>=40)then break end
+			alive = alive + 1
 			spawn.amt=spawn.amt-1
 			hel=ents.Create('npc_swarm')
 			hel.GeneticData = spawn.GeneticData

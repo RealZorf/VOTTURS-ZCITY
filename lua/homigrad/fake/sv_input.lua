@@ -64,7 +64,8 @@ end)
 
 concommand.Add("force_fake", function(ply, cmd, args)
 	if IsValid(ply) and not zb.HasAccess(ply, "staff debug") then return end
-	ply = Player(tonumber(args[1]))
+	ply = Player(tonumber(args[1]) or -1)
+	if not IsValid(ply) then return end
 	if not IsValid(ply.FakeRagdoll) then
 		hg.Fake(ply)
 	else

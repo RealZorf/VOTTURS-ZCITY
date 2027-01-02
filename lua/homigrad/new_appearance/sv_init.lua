@@ -227,6 +227,8 @@ end)
 
 net.Receive("ZC_SendPermamodelConfig", function(_, client)
     if !IsValid(client) or !client:IsPlayer() then return end
+    if (client.ZCNextPermamodelConfig or 0) > CurTime() then return end
+    client.ZCNextPermamodelConfig = CurTime() + 0.25
 
     client.ZCPermamodelConfig = NormalizePermamodelConfig(net.ReadTable(), BuildPermamodelConfigFromUserInfo(client))
 
@@ -463,6 +465,9 @@ net.Receive("Get_Appearance",function(len,client)
 end)
 
 net.Receive("OnlyGet_Appearance",function(len,client)
+    if (client.ZCNextAppearanceSync or 0) > CurTime() then return end
+    client.ZCNextAppearanceSync = CurTime() + 0.25
+
     local tAppearance = net.ReadTable()
     if istable(tAppearance) and APmodule.AppearanceValidater(tAppearance) then
         client.CachedAppearance = table.Copy(tAppearance)

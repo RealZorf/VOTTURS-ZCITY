@@ -35,6 +35,8 @@ util.AddNetworkString("Abnormalties(SendOpenedPage)")
 				ply.AbnormaltiesReady = true
 			end
 			
+			ply.AbnormaltiesKnowledge = knowledge
+			
 			if(ply.AbnormaltiesStoredAddConsequences or ply.AbnormaltiesStoredConsequences)then
 				if(ply.AbnormaltiesStoredConsequences)then
 					PLUGIN.SetConsequences(ply, ply.AbnormaltiesStoredConsequences)
@@ -58,15 +60,19 @@ util.AddNetworkString("Abnormalties(SendOpenedPage)")
 			local steam_id_64 = ply:SteamID64()
 			PLUGIN.PlayerStats[steam_id_64] = PLUGIN.PlayerStats[steam_id_64] or {}
 			
-			for stat_name, stat_value in pairs(PLUGIN.PlayerStats[steam_id_64]) do
+			-- merge the saved stats once; values set before the load finished are newer
+			if(not ply.AbnormaltiesStatsLoaded)then
+			ply.AbnormaltiesStatsLoaded = registered
+			for stat_name, stat_value in pairs(stats) do
 				if(stats[stat_name])then
 					if(PLUGIN.PlayerStatsToAddAfterLoad[stat_name])then
 						PLUGIN.PlayerStats[steam_id_64][stat_name] = PLUGIN.PlayerStats[steam_id_64][stat_name] or 0
 						PLUGIN.PlayerStats[steam_id_64][stat_name] = stats[stat_name] + PLUGIN.PlayerStats[steam_id_64][stat_name]
-					else
+					elseif(PLUGIN.PlayerStats[steam_id_64][stat_name] == nil)then
 						PLUGIN.PlayerStats[steam_id_64][stat_name] = stats[stat_name]
 					end
 				end
+			end
 			end
 		end, dont_create_data)
 		

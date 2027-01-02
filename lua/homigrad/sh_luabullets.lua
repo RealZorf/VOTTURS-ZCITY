@@ -568,7 +568,7 @@ function ENTITY:FireLuaBullets(tInfo)
 	
 	local iAmmoNPCDamage = tAmmoData.npcdmg
 	
-	if pWeapon then pWeapon.bullet = tInfo end
+	if bWeaponValid then pWeapon.bullet = tInfo end
 
 	if (isstring(iAmmoNPCDamage)) then
 		iAmmoNPCDamage = GetConVar(iAmmoNPCDamage):GetFloat()

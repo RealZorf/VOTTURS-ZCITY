@@ -78,7 +78,8 @@ function wOS.DynaBase:FixActivities( data )
 
 end
 
-concommand.Add( "wos_dynabase_debug_reloadfixedmodels", function()
+concommand.Add( "wos_dynabase_debug_reloadfixedmodels", function( ply )
+    if SERVER and IsValid( ply ) and not ply:IsSuperAdmin() then return end
 	wOS.DynaBase.ReloadFixedModels = true
     for name, data in pairs( wOS.DynaBase:GetAllSources() ) do
         if not data.PreventActivities then continue end
@@ -101,7 +102,8 @@ local function FixConflictingBases()
 end
 hook.Add( "InitLoadAnimations", "wOS.DynaBase.FixConflictingBases", FixConflictingBases )
 
-concommand.Add( "wos_dynabase_fixconflicts", function()
+concommand.Add( "wos_dynabase_fixconflicts", function( ply )
+    if SERVER and IsValid( ply ) and not ply:IsSuperAdmin() then return end
     FixConflictingBases()
     print( "[wOS-DynaBase] Conflicting bases have been unloaded for this session. Double check by running the wos_dynabase_help command!\n\nNote: The addon may still be mounted when you restart your game.")
 end )

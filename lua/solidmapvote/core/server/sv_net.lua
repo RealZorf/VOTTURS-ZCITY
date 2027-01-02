@@ -57,6 +57,8 @@ end
 
 
 concommand.Add( 'solidmapvote_vote', function( ply, cmd, args )
+    if not IsValid( ply ) then return end
+
     local vote = args[1]
     local steamId64 = ply:SteamID64()
 
@@ -72,6 +74,8 @@ concommand.Add( 'solidmapvote_vote', function( ply, cmd, args )
 end )
 
 concommand.Add( 'solidmapvote_nominate', function( ply, cmd, args )
+    if not IsValid( ply ) then return end
+
     local nomination = args[1]
     local steamId64 = ply:SteamID64()
     local name = ply:Nick()
@@ -101,8 +105,9 @@ concommand.Add( 'solidmapvote_nominate', function( ply, cmd, args )
     if table.HasValue( SolidMapVote.mapPool, nomination ) and
     not table.HasValue( SolidMapVote.nominations, nomination ) and
     SolidMapVote[ 'Config' ][ 'Allow Nominations' ] then
+        local changed = SolidMapVote.playerHasNominated( steamId64 )
         SolidMapVote.nominate( steamId64, nomination )
-        if SolidMapVote.playerHasNominated( steamId64 ) then
+        if changed then
             SolidMapVote.sendMessage( { Color( 0, 177, 106 ), name, color_white, ' has changed his map nomination to ', Color( 0, 177, 106 ), nomination }, true )
         else
             SolidMapVote.sendMessage( { Color( 0, 177, 106 ), name, color_white, ' has nominated ', Color( 0, 177, 106 ), nomination, color_white, ' to the map vote.' }, true )
@@ -111,10 +116,18 @@ concommand.Add( 'solidmapvote_nominate', function( ply, cmd, args )
 end )
 
 concommand.Add( 'solidmapvote_request_mappool', function( ply, cmd, args )
+    if not IsValid( ply ) then return end
+    if ( ply.nextMapPoolReq or 0 ) > RealTime() then return end
+    ply.nextMapPoolReq = RealTime() + 0.5
+
     SolidMapVote.sendMapPool( false, ply )
     SolidMapVote.sendCooldowns( false, ply )
 end )
 
 concommand.Add( 'solidmapvote_request_nominations', function( ply, cmd, args )
+    if not IsValid( ply ) then return end
+    if ( ply.nextNomReq or 0 ) > RealTime() then return end
+    ply.nextNomReq = RealTime() + 0.5
+
     SolidMapVote.sendNominations( false, ply )
 end )

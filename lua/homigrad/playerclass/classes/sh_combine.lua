@@ -40,8 +40,16 @@ local function AssignCombineCallsign(ply, isLeader)
     local squad = CombineSquads.squads[squadName]
     if not squad then return callsigns[math.random(#callsigns)] .. "-" .. math.random(10, 99) end
     
-    local num
-    repeat num = math.random(10, 99) until not squad.usedNumbers[num]
+    local free = {}
+    for i = 10, 99 do
+        if not squad.usedNumbers[i] then free[#free + 1] = i end
+    end
+    if #free == 0 then
+        squad.usedNumbers = {}
+        for i = 10, 99 do free[#free + 1] = i end
+    end
+
+    local num = free[math.random(#free)]
     squad.usedNumbers[num] = true
     table.insert(squad.members, ply)
     CombineSquads.playerSquad[ply] = squadName

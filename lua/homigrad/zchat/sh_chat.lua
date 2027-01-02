@@ -238,7 +238,11 @@ else
 
 		local maxLen = maxLength:GetInt()
 
-		if (text:utf8len() > maxLen) then
+		-- the checker errors on malformed UTF-8, which clients can send
+		local ok, length = pcall(string.utf8len, text)
+		if not ok then return end
+
+		if (length > maxLen) then
 			text = text:utf8sub(0, maxLen)
 		end
 
@@ -246,6 +250,12 @@ else
 	end)
 
 	hook.Add("PlayerSay", "ZChat", function(ply, text)
+		-- this hook ends the chain before ULX's own mute and gimp check can run
+		if ply.gimp == 2 then return "" end
+		if ply.gimp == 1 and ulx and ulx.gimpSays and #ulx.gimpSays > 0 then
+			text = ulx.gimpSays[math.random(#ulx.gimpSays)]
+		end
+
  		local txtTbl = {text}
 		hook.Run("HG_PlayerSay", ply, txtTbl, text) -- our shit gets called later
 		text = isstring(txtTbl[1]) and txtTbl[1] or text -- checks to see if shit hits the ceiling
@@ -290,9 +300,24 @@ else
 		return ""
 	end)
 
-	net.Receive("zChatTyping", function(len, ply)
-		local typing = net.ReadBool() and not (ply:Alive() and ply.organism and ply.organism.otrub)
+	local function applyTyping(ply)
+		if not IsValid(ply) then return end
+
+		ply.zcTypingNext = CurTime() + 0.2
+		local typing = ply.zcTypingWanted and not (ply:Alive() and ply.organism and ply.organism.otrub) or false
 		if typing ~= (ply:GetNetVar("bIsTyping") or false) then ply:SetNetVar("bIsTyping", typing) end
+	end
+
+	net.Receive("zChatTyping", function(len, ply)
+		ply.zcTypingWanted = net.ReadBool()
+
+		local wait = (ply.zcTypingNext or 0) - CurTime()
+		if wait <= 0 then
+			applyTyping(ply)
+		else
+			-- the latest value is applied when the cooldown ends, so the final state is not lost
+			timer.Create("ZChatTyping" .. ply:EntIndex(), wait, 1, function() applyTyping(ply) end)
+		end
 	end)
 
 	hook.Add("HG_OnOtrub", "TypingBool", function(ply)

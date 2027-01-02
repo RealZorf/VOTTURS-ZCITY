@@ -58,12 +58,15 @@ function PLUGIN.NetworkBulletFull(bullet, ply, forced)
 		PLUGIN.NetCreateUsage = 0
 	end
 	
-	if(forced or PLUGIN.NetCreateUsage < PLUGIN.NetMaxCreateBullet)then
+	-- Resends to a single player do not use up the shared broadcast budget
+	if(ply or forced or PLUGIN.NetCreateUsage < PLUGIN.NetMaxCreateBullet)then
 		local recipients = RecipientFilter(true)
 		
 		recipients:AddPVS(bullet.Pos)
 	
-		PLUGIN.NetCreateUsage = PLUGIN.NetCreateUsage + recipients:GetCount()
+		if(not ply)then
+			PLUGIN.NetCreateUsage = PLUGIN.NetCreateUsage + recipients:GetCount()
+		end
 	
 		net.Start("HG.Plugin[bullet](CreateBullet)", true)
 			if(PLUGIN.NetworkWriteBulletsTable(bullet, PLUGIN.NetworkTableFull) == false)then
@@ -90,12 +93,42 @@ function PLUGIN.NetworkBulletRemove(bullet, ply)
 	end
 end
 
+local RESEND_KEY_DELAY = 0.5
+local RESEND_MAX_PER_SECOND = 30
+
+local function canResendBullet(ply, key)
+	local now = CurTime()
+	local state = ply.HG_PHYSBULLET_Resend
+
+	if(not state)then
+		state = {start = now, count = 0, keys = {}}
+		ply.HG_PHYSBULLET_Resend = state
+	end
+
+	if(state.start + 1 <= now or state.start > now)then
+		state.start = now
+		state.count = 0
+
+		for old_key, next_time in pairs(state.keys) do
+			if(next_time <= now)then
+				state.keys[old_key] = nil
+			end
+		end
+	end
+
+	if(state.count >= RESEND_MAX_PER_SECOND or (state.keys[key] or 0) > now)then return false end
+
+	state.count = state.count + 1
+	state.keys[key] = now + RESEND_KEY_DELAY
+	return true
+end
+
 net.Receive("HG.Plugin[bullet](CreateBullet)", function(len, ply)
 	-- if(not ply.HG_PHYSBULLET_LastFullNet or (ply.HG_PHYSBULLET_LastFullNet + PLUGIN.NetCDCreateBullet) <= CurTime())then
 	local bullet_key = PLUGIN.net_readkey()
 	local bullet = PLUGIN.BulletsTable[bullet_key]
 	
-	if(bullet)then
+	if(bullet and ply:TestPVS(bullet.Pos) and canResendBullet(ply, bullet_key))then
 		PLUGIN.NetworkBulletFull(bullet, ply)
 	end
 	-- end

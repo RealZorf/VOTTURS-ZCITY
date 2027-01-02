@@ -56,11 +56,12 @@ function Player:GiveSwep(list, mulClip1) --improved tdm.GiveSwep
 end
 
 util.AddNetworkString("setupclass")
-hook.Add("PlayerInitializeSpawn", "PlayerClass", function(plySend)
-	local delay = 0
+hook.Add("PlayerInitialSpawn", "PlayerClass", function(plySend)
+	-- wait for the joining client to be able to receive net messages
+	local delay = 10
 
 	for _, ply in player.Iterator() do
-		if not ply:GetPlayerClass() then continue end
+		if ply == plySend or not ply:GetPlayerClass() then continue end
 
 		delay = delay + 0.03
 		timer.Simple(delay, function()
@@ -68,8 +69,8 @@ hook.Add("PlayerInitializeSpawn", "PlayerClass", function(plySend)
 
 			net.Start("setupclass")
 			net.WriteEntity(ply)
-			net.WriteString(ply:GetNWString("Class"))
-			net.WriteString(ply:GetNWString("ClassOld"))
+			net.WriteString(ply.PlayerClassName or "none")
+			net.WriteString(ply.PlayerClassNameOld or "")
 			net.WriteTable({})
 			net.Send(plySend)
 		end)

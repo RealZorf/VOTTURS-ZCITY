@@ -302,7 +302,7 @@ function Gib_Input(rag, bone, force, gibForce)
 
 		local ent = ents_Create("prop_dynamic")
 		ent:SetModel(headboom_mdl)
-		local att = rag:GetAttachment(3)
+		local att = rag:GetAttachment(3) or {Pos = rag:GetPos(), Ang = rag:GetAngles()}
 		local pos, ang = LocalToWorld(ThatPlyIsFemale(rag) and headpos_female or headpos_male, headang, att.Pos, att.Ang)
 		ent:SetPos(pos)
 		ent:SetAngles(ang)

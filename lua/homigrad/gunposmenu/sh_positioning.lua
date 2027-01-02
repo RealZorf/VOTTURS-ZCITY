@@ -24,16 +24,23 @@ if SERVER then
     local HasSeenGunPos = HasSeenGunPos or {}
 
     util.AddNetworkString("send_positioning")
+
+    -- the value comes from the client, so reject NaN and clamp it
+    local function gunOrigin(ply, name)
+        local v = ply:GetInfoNum(name, 0)
+        if v ~= v then return 0 end
+        return math.Clamp(v, -4, 4)
+    end
     hook.Add("Think","gunposchange",function()
         if time > CurTime() then return end
         time = CurTime() + 1
         local NetworkingTable = {}
 
         for i, ply in player.Iterator() do
-            local v1 = math.Clamp(ply:GetInfoNum("hg_gunorigin_x",0),-4,4)
-            local v2 = math.Clamp(ply:GetInfoNum("hg_gunorigin_y",0),-4,4)
-            local v3 = math.Clamp(ply:GetInfoNum("hg_gunorigin_z",0),-4,4)
-            local changedtable = hg.GunPositions[ply].ChangedTable or {}
+            local v1 = gunOrigin(ply, "hg_gunorigin_x")
+            local v2 = gunOrigin(ply, "hg_gunorigin_y")
+            local v3 = gunOrigin(ply, "hg_gunorigin_z")
+            local changedtable = (hg.GunPositions[ply] and hg.GunPositions[ply].ChangedTable) or {}
             local gunpostable = {v1,v2,v3,ChangedTable = changedtable}
             hg.GunPositions[ply] = gunpostable
             
@@ -48,20 +55,31 @@ if SERVER then
 
         if not next(NetworkingTable) then return end
 
-        net.Start("send_positioning",true)
+        net.Start("send_positioning")
             net.WriteTable(NetworkingTable)
         net.Broadcast()
     end)
 
     hook.Add("PlayerInitialSpawn", "SendGunPos", function(ply)
-        hg.GunPositions[ply] = {ply:GetInfoNum("hg_gunorigin_x",0),ply:GetInfoNum("hg_gunorigin_y",0),ply:GetInfoNum("hg_gunorigin_z",0)}
+        hg.GunPositions[ply] = {gunOrigin(ply,"hg_gunorigin_x"),gunOrigin(ply,"hg_gunorigin_y"),gunOrigin(ply,"hg_gunorigin_z")}
         timer.Simple(5, function()
             if not IsValid(ply) then return end
 
-            net.Start("send_positioning", true)
-                net.WriteTable(hg.GunPositions)
+            local snapshot = {}
+            for other, pos in pairs(hg.GunPositions) do
+                if IsValid(other) then
+                    snapshot[other] = {pos[1], pos[2], pos[3]}
+                end
+            end
+
+            net.Start("send_positioning")
+                net.WriteTable(snapshot)
             net.Send(ply)
         end)
+    end)
+
+    hook.Add("PlayerDisconnected", "RemoveGunPos", function(ply)
+        hg.GunPositions[ply] = nil
     end)
 else
     net.Receive("send_positioning",function()

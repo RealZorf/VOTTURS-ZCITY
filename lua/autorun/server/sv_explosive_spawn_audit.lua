@@ -49,6 +49,11 @@ end
 
 local function appendAudit(line)
     file.CreateDir("zcity")
+    -- keep one old copy so the log cannot grow without limit
+    if (file.Size("zcity/explosive_audit.txt", "DATA") or 0) > 5 * 1024 * 1024 then
+        file.Delete("zcity/explosive_audit_old.txt")
+        file.Rename("zcity/explosive_audit.txt", "zcity/explosive_audit_old.txt")
+    end
     file.Append("zcity/explosive_audit.txt", line .. "\n")
 end
 

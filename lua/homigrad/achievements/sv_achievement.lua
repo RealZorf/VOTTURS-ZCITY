@@ -10,6 +10,8 @@ local function updatePercents()
     end
 end
 
+local savePlayer
+
 local function loadPlayer(ply)
     if not hg.achievements.SqlActive or ply:IsBot() then return end
 
@@ -41,13 +43,23 @@ local function loadPlayer(ply)
             update:Execute()
 
             ply.hgAchievements = {}
+            local upgraded = false
             for key, value in pairs(saved) do
                 local ach = hg.achievements.GetAchievementInfo(key)
+                -- older rows store {value = n} instead of a plain number
+                if istable(value) then
+                    value = tonumber(value.value)
+                    upgraded = true
+                end
                 if isnumber(value) then
                     ply.hgAchievements[key] = {value = ach and math.min(value, ach.needed_value) or value}
-                elseif ach and istable(value) and (tonumber(value.value) or 0) >= ach.needed_value then
-                    hg.achievements.SetPlayerAchievement(ply, key, ach.needed_value, true)
                 end
+            end
+
+            -- save only after every entry has been read
+            if upgraded then
+                ply.hgAchievementsChanged = true
+                savePlayer(ply)
             end
         end)
     query:Execute()
@@ -98,20 +110,28 @@ hook.Add("DatabaseConnected", "AchievementsCreateData", function()
     mysql:RawQuery("CREATE TABLE IF NOT EXISTS `hg_achievement_progress` (`steamid` VARCHAR(20) NOT NULL, `achievement` VARCHAR(32) NOT NULL, `value` INT NOT NULL, PRIMARY KEY (`steamid`, `achievement`))")
 
     mysql:RawQuery("SELECT `steamid`, `achievements` FROM `hg_achievements`", function(existing)
-        local current = {}
-        for _, row in ipairs(existing or {}) do current[row.steamid] = util.JSONToTable(row.achievements) end
+        local current, broken = {}, {}
+        for _, row in ipairs(existing or {}) do
+            current[row.steamid] = util.JSONToTable(row.achievements)
+            if not current[row.steamid] then
+                broken[row.steamid] = true
+                print("Not merging achievements of " .. row.steamid .. ": the saved row can't be read.")
+            end
+        end
 
         mysql:RawQuery("SELECT `steamid`, `achievement`, 2147483647 AS `value` FROM `hg_achievement_unlocks` UNION ALL SELECT `steamid`, `achievement`, `value` FROM `hg_achievement_progress`", function(rows)
             local players = {}
             for _, row in ipairs(rows or {}) do
                 local ach = hg.achievements.GetAchievementInfo(row.achievement)
-                if not ach then continue end
+                if not ach or broken[row.steamid] then continue end
 
                 local data = players[row.steamid]
                 if not data then
                     data = {}
                     players[row.steamid] = data
                     for key, value in pairs(current[row.steamid] or {}) do
+                        -- older rows store {value = n} instead of a plain number
+                        if istable(value) then value = tonumber(value.value) end
                         if isnumber(value) then data[key] = value end
                     end
                 end
@@ -144,7 +164,7 @@ end)
 
 hook.Add("PlayerInitialSpawn", "hg_Exp_OnInitSpawn", loadPlayer)
 
-local function savePlayer(ply)
+function savePlayer(ply)
     if not ply.hgAchievementsChanged then return end
     ply.hgAchievementsChanged = nil
 

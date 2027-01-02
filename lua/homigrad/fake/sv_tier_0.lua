@@ -1145,6 +1145,7 @@ function hg.RemoveDeadBodies(veh)
 
 	if veh.rags then
 		for i, ragdoll in pairs(veh.rags) do
+			if not IsValid(ragdoll) then veh.rags[i] = nil continue end
 			if ragdoll.organism and ragdoll.organism.isPly then continue end
 			ragdoll.removingwelds = true
 			if ragdoll.welds then

@@ -34,6 +34,7 @@ local rebels = {
 
 function CLASS.Off(self)
     if CLIENT then return end
+    hook.Remove("OnEntityCreated", "rebel_relation_ship"..self:EntIndex())
     
     for k,v in ipairs(ents.FindByClass("npc_*")) do
         if table.HasValue(rebels,v:GetClass()) then
