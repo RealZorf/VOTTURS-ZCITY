@@ -285,6 +285,7 @@ local GROUPS = {
 }
 
 local GAME_KEYS = {
+	{"Aim", "Aim the gun you are holding.", "+attack2", "hg_aim_toggle"},
 	{"Use", "Pick up items, open doors and the container you are holding.", "+use"},
 	{"Radial Menu", "Gestures, phrases, dropping items and more.", "+menu"},
 	{"Crouch", "Crouch down.", "+duck"},
@@ -747,6 +748,30 @@ hook.Add("CreateMove", "ZC_Keybinds_Runtime", function(cmd)
 	cmd:SetButtons(buttons)
 end)
 
+local aimToggle = CreateClientConVar("hg_aim_toggle", "0", true, false, "Press the aim key to start and stop aiming instead of holding it", 0, 1)
+local aimWeapon, aimHeld
+
+hook.Add("CreateMove", "ZC_AimToggle", function(cmd)
+	local down = cmd:KeyDown(IN_ATTACK2)
+	if not aimToggle:GetBool() or not down and not aimWeapon then aimWeapon, aimHeld = nil, down return end
+
+	local ply = LocalPlayer()
+	local wep = ply:GetActiveWeapon()
+	if not ply:Alive() or not ishgweapon(wep) or IsPlayerFake(ply) or ply:InVehicle() or vgui.CursorVisible() or hg.WeaponSelector.Show > CurTime() then
+		aimWeapon, aimHeld = nil, down
+		return
+	end
+
+	if down and not aimHeld then
+		aimWeapon = aimWeapon ~= wep and not cmd:KeyDown(IN_USE) and wep or nil
+	elseif aimWeapon ~= wep or cmd:KeyDown(IN_SPEED) and not ply:KeyDown(IN_SPEED) then
+		aimWeapon = nil
+	end
+	aimHeld = down
+
+	if aimWeapon then cmd:AddKey(IN_ATTACK2) else cmd:RemoveKey(IN_ATTACK2) end
+end)
+
 hook.Add("PlayerBindPress", "ZC_Keybinds_Override", function(ply, bind, _, code)
 	local noclip = bind == "noclip"
 	if not noclip and bind ~= "impulse 100" and bind ~= "impulse 201" then return end
@@ -1071,6 +1096,16 @@ function hg.DrawKeybinds(parent)
 		return block.rows
 	end
 
+	local function AddModeButton(row, convar)
+		local toggle = GetConVar(convar)
+		local mode
+		mode = CreateButton(row, toggle:GetBool() and "TOGGLE" or "HOLD", S(84), false, function()
+			hg.leaning = false
+			toggle:SetBool(not toggle:GetBool())
+			mode.Label = toggle:GetBool() and "TOGGLE" or "HOLD"
+		end)
+	end
+
 	local refresh = {}
 	for _, group in ipairs(GROUPS) do
 		local rows = AddBlock(group)
@@ -1082,15 +1117,7 @@ function hg.DrawKeybinds(parent)
 
 			local second = CreateCaptureButton(row, action, 2)
 			local first = CreateCaptureButton(row, action, 1)
-			if action.toggle then
-				local toggle = GetConVar(action.toggle)
-				local mode
-				mode = CreateButton(row, toggle:GetBool() and "TOGGLE" or "HOLD", S(84), false, function()
-					hg.leaning = false
-					toggle:SetBool(not toggle:GetBool())
-					mode.Label = toggle:GetBool() and "TOGGLE" or "HOLD"
-				end)
-			end
+			if action.toggle then AddModeButton(row, action.toggle) end
 			local reset = CreateButton(row, "RESET", S(72), true, function()
 				Keybinds.ReleaseHeld()
 				Keybinds.Binds[action.bindKey] = DefaultSlots(action)
@@ -1116,11 +1143,13 @@ function hg.DrawKeybinds(parent)
 		local key = vgui.Create("DPanel", row)
 		key:Dock(RIGHT)
 		key:SetWide(S(150))
+		key:DockMargin(S(6), 0, 0, 0)
 		local label = string.upper(input.LookupBinding(info[3]) or "NOT SET")
 		key.Paint = function(_, w, h)
 			PaintBox(w, h, FRAME_R, FRAME_G, FRAME_B, nil, 90)
 			draw.SimpleText(label, "ZC_MM_Tiny", w * 0.5, h * 0.5, color_idle_dim, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 		end
+		if info[4] then AddModeButton(row, info[4]) end
 	end
 
 	local profileRows = AddBlock("PROFILES")
